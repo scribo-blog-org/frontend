@@ -5,7 +5,8 @@ import { useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
 import { getAdminUsers, setVerified, updateRole } from '../../api/users.api';
-import { format_back, format_date_time } from '../../utils/format';
+import { format_back } from '../../utils/format';
+import { formatDateTime, formatNumber } from './DashboardParts/format';
 
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import RedirectIcon from '../../assets/svg/redirect.svg';
@@ -28,6 +29,7 @@ import {
 } from './adminRoles';
 import { typeOf } from './logTypes';
 
+import '../../components/Ui/Skeleton/Skeleton.scss';
 import './Users.scss';
 
 const PAGE_SIZE = 20;
@@ -37,13 +39,19 @@ const SORTS = [
     { value: 'registered', label: 'Newest' },
 ];
 
-const formatNumber = (value: any) =>
-    new Intl.NumberFormat('ru-RU').format(value || 0);
-
 const SummaryItem = ({ label, value }: any) => (
     <div className="admin_users_summary_item">
         <p className="admin_users_summary_label">{label}</p>
-        <p className="admin_users_summary_value">{formatNumber(value)}</p>
+        <p className="admin_users_summary_value">
+            {value == null ? (
+                <span
+                    className="admin_users_summary_placeholder"
+                    aria-hidden="true"
+                />
+            ) : (
+                formatNumber(value)
+            )}
+        </p>
     </div>
 );
 
@@ -201,23 +209,19 @@ const UsersPage = () => {
 
     return (
         <div className="admin_users">
-            {summary ? (
-                <div className="admin_users_summary">
-                    <SummaryItem label="All users" value={summary.total} />
-                    <SummaryItem
-                        label="Active in 24 hours"
-                        value={summary.active_24h}
-                    />
-                    <SummaryItem
-                        label="Active in 7 days"
-                        value={summary.active_7d}
-                    />
-                    <SummaryItem
-                        label="Joined in 7 days"
-                        value={summary.new_7d}
-                    />
-                </div>
-            ) : null}
+            {/* Always rendered: the cards keep their place while the numbers load. */}
+            <div className="admin_users_summary">
+                <SummaryItem label="All users" value={summary?.total} />
+                <SummaryItem
+                    label="Active in 24 hours"
+                    value={summary?.active_24h}
+                />
+                <SummaryItem
+                    label="Active in 7 days"
+                    value={summary?.active_7d}
+                />
+                <SummaryItem label="Joined in 7 days" value={summary?.new_7d} />
+            </div>
 
             <div className="admin_users_toolbar">
                 <InputField
@@ -315,9 +319,7 @@ const UsersPage = () => {
                                             )}
                                         </div>
                                         <p className="admin_users_item_registered">
-                                            {format_date_time(
-                                                user.created_date,
-                                            )}
+                                            {formatDateTime(user.created_date)}
                                         </p>
                                         <div className="admin_users_item_actions">
                                             <Tooltip text="More actions">

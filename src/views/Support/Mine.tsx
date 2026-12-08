@@ -21,6 +21,8 @@ import Pagination from '../../components/Ui/Pagination';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
 import DropDown from '../../components/Ui/DropDown';
+import EmptyState from '../../components/Ui/EmptyState';
+import SupportIcon from '../../assets/svg/support.svg';
 
 import './Support.scss';
 import '../AdminPanel/Requests.scss';
@@ -246,9 +248,11 @@ const SupportMine = () => {
                                     </button>
                                 ))
                             ) : (
-                                <p className="admin_panel_content_requests_page_empty">
-                                    No requests yet
-                                </p>
+                                <EmptyState
+                                    icon={SupportIcon}
+                                    title="No requests yet"
+                                    hint="Requests you send will show up here with their status."
+                                />
                             )
                         }
                     </Pagination>

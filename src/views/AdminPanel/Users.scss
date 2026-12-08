@@ -61,6 +61,17 @@
             font-weight: 600;
             letter-spacing: -0.02em;
         }
+
+        // Same line box as a number, so nothing moves when the value arrives.
+        &_placeholder {
+            display: inline-block;
+            width: 36px;
+            height: 0.8em;
+            vertical-align: baseline;
+            border-radius: var(--radius-sm);
+            background: var(--bg-active);
+            animation: skeleton_pulse 1.4s ease-in-out infinite;
+        }
     }
 
     &_toolbar {

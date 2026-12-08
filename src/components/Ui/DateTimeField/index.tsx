@@ -63,15 +63,17 @@ const parse = (value: string): Date | null => {
     );
 };
 
+// The UI is English: show "Dec 2, 2026" / "Dec 2, 2026, 14:05" regardless
+// of the browser locale. The value itself stays ISO (YYYY-MM-DD[THH:mm]).
 const display = (date: Date | null, withTime: boolean) => {
     if (!date) {
         return '';
     }
 
-    const day = `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+    const day = `${MONTHS[date.getMonth()].slice(0, 3)} ${date.getDate()}, ${date.getFullYear()}`;
 
     return withTime
-        ? `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+        ? `${day}, ${pad(date.getHours())}:${pad(date.getMinutes())}`
         : day;
 };
 
@@ -109,6 +111,7 @@ type Props = {
     clearable?: boolean;
     align?: 'left' | 'right';
     className?: string;
+    placeholder?: string;
 };
 
 const DateTimeField = ({
@@ -122,6 +125,7 @@ const DateTimeField = ({
     clearable = true,
     align = 'left',
     className = '',
+    placeholder,
 }: Props) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const popRef = useRef<HTMLDivElement>(null);
@@ -323,7 +327,8 @@ const DateTimeField = ({
                 {label ? <span className="dt_field_label">{label}</span> : null}
                 <span className="dt_field_value">
                     {display(current, withTime) ||
-                        (withTime ? 'dd.mm.yyyy --:--' : 'dd.mm.yyyy')}
+                        placeholder ||
+                        (withTime ? 'Any time' : 'Select date')}
                 </span>
                 {value && clearable ? (
                     <button

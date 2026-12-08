@@ -8,8 +8,10 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 import { AppContext } from '@/providers/AppProviders';
+import { FeedHeaderContext } from '@/layouts/FeedLayout/context';
 import {
     getPosts,
     unwrapPostsResponse,
@@ -19,7 +21,8 @@ import {
 import './Posts.scss';
 
 import PostsFilters from '../../components/PostsFilters';
-import NoPosts from '../NoPosts';
+import PostIcon from '../../assets/svg/post.svg';
+import EmptyState from '../Ui/EmptyState';
 import PostCard from '../PostCard';
 import InfiniteScroll from '../Ui/InfiniteScroll';
 import Loading from '../Ui/Loading';
@@ -48,6 +51,7 @@ const Posts = ({
 }: any) => {
     const isControlled = Boolean(controlledFeed);
     const { profile } = useContext(AppContext);
+    const { tabsSlot } = useContext(FeedHeaderContext);
 
     const [tab, setTab] = useState<'all' | 'following'>(
         postsFilters.includes('following') ? 'following' : 'all',
@@ -181,18 +185,23 @@ const Posts = ({
         setTab(next);
     };
 
+    const filtersNode =
+        showFilters && !isControlled ? (
+            <PostsFilters filters={filters} onSelect={handleFilters} />
+        ) : null;
+
     return (
         <div className="posts posts_columns" id="posts_column">
-            {showFilters && !isControlled && (
-                <PostsFilters filters={filters} onSelect={handleFilters} />
-            )}
+            {filtersNode && tabsSlot
+                ? createPortal(filtersNode, tabsSlot)
+                : filtersNode}
 
             {loading && feed.items.length === 0 ? (
                 <SkeletonGate>
                     <PostListSkeleton count={4} />
                 </SkeletonGate>
             ) : feed.items.length === 0 ? (
-                (empty ?? <NoPosts />)
+                (empty ?? <EmptyState icon={PostIcon} title="No posts yet" />)
             ) : (
                 <InfiniteScroll
                     hasNext={feed.hasNext}

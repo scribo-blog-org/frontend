@@ -125,8 +125,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .notifications_page_item_wrapper,
-    .notifications_page_empty {
+    .notifications_page_item_wrapper {
         animation: none;
     }
 }

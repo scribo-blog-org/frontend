@@ -37,6 +37,7 @@ const UserRow = ({
                         <UserActivityStatus
                             user={user}
                             viewerId={viewerId}
+                            variant="labeled"
                             className="user_row_status"
                         />
                     ) : null)}

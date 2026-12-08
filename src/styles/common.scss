@@ -130,22 +130,8 @@ span::selection {
 
 :where(button, [role='button']) {
     transition-property:
-        color, background-color, border-color, box-shadow, opacity, scale;
-    transition-duration: 300ms, 300ms, 300ms, 300ms, 300ms, 100ms;
-}
-
-button:not(:disabled):active,
-[role='button']:not([aria-disabled='true']):active,
-.press:active {
-    scale: 0.97;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    button:not(:disabled):active,
-    [role='button']:not([aria-disabled='true']):active,
-    .press:active {
-        scale: none;
-    }
+        color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 300ms;
 }
 
 .app-transition svg.app-transition {

@@ -13,16 +13,7 @@ import { Pill } from '../../components/Ui';
 
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS } from './logTypes';
-
-const formatMoment = (date: any) =>
-    new Date(date).toLocaleString('ru-RU', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-    });
+import { formatMoment } from './DashboardParts/format';
 
 const Card = ({
     rows,

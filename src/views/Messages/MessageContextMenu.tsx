@@ -63,6 +63,9 @@ const MessageContextMenu = ({
     messageId,
     anchor,
     visible = false,
+    closing = false,
+    dropped = false,
+    selecting = false,
 }: any) => {
     const openedAtRef = useRef(Date.now());
     const [bubbleHtml, setBubbleHtml] = useState('');
@@ -145,6 +148,41 @@ const MessageContextMenu = ({
         ? touchPlace ||
           placeTouchMenu(anchor, 188, estimateMenuHeight(items.length))
         : null;
+
+    // Entering select mode swaps the composer for the selection bar, which
+    // moves the list a few pixels. The copy therefore glides to where the
+    // original is right now (re-read every frame), not to where it was when
+    // the menu opened, so the hand-over doesn't drop.
+    const liftRef = useRef<HTMLDivElement | null>(null);
+    const liftTop = anchor ? anchor.top - (touchLayout?.lift || 0) : 0;
+    useLayoutEffect(() => {
+        const el = liftRef.current;
+
+        if (!closing || !selecting || !el || !messageId) {
+            return;
+        }
+
+        const startedAt = performance.now();
+        let frame = 0;
+        const tick = (now: number) => {
+            const bubble = document
+                .getElementById(`message_${messageId}`)
+                ?.querySelector('.messages_bubble');
+
+            if (bubble) {
+                const progress = Math.min(1, (now - startedAt) / 280);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.style.transform = `translateY(${
+                    (bubble.getBoundingClientRect().top - liftTop) * eased
+                }px)`;
+            }
+
+            frame = requestAnimationFrame(tick);
+        };
+        tick(startedAt);
+
+        return () => cancelAnimationFrame(frame);
+    }, [closing, selecting, messageId, liftTop]);
 
     useEffect(() => {
         const onKeyDown = (event: any) => {
@@ -276,12 +314,26 @@ const MessageContextMenu = ({
                 />
                 {anchor && bubbleHtml ? (
                     <div
+                        ref={liftRef}
                         className={`messages_menu_lift messages_item${
                             anchor.own ? ' messages_item_own' : ''
                         }${
                             isTouch ? '' : ' messages_item_menu_target'
-                        }${visible ? ' messages_menu_lift_visible' : ''}`}
+                        }${closing ? ' messages_menu_lift_closing' : ''}${
+                            closing && selecting
+                                ? ' messages_menu_lift_selecting'
+                                : ''
+                        }${dropped ? ' messages_menu_lift_dropped' : ''}`}
                         style={{
+                            // Choosing "Select" shifts incoming bubbles right
+                            // to make room for the check circle; the copy
+                            // glides along so it never covers that circle.
+                            ['--select-shift' as any]:
+                                closing && selecting && !anchor.own
+                                    ? '32px'
+                                    : '0px',
+                            // Closing slides the copy back down by the same
+                            // lift it rose by, then the original shows again.
                             top: anchor.top - (touchLayout?.lift || 0),
                             left: anchor.left,
                             width: anchor.width,
@@ -296,7 +348,12 @@ const MessageContextMenu = ({
     );
 };
 
-export default function MessageContextMenuSlot({ menu, onClose }: any) {
+export default function MessageContextMenuSlot({
+    menu,
+    onClose,
+    isLeaving,
+    selecting,
+}: any) {
     const { mounted, visible } = useOverlayPresence(Boolean(menu));
     const retainedRef = useRef<any>(menu);
 
@@ -319,6 +376,11 @@ export default function MessageContextMenuSlot({ menu, onClose }: any) {
             messageId={current.messageId}
             anchor={current.anchor}
             visible={visible}
+            closing={!menu}
+            selecting={Boolean(selecting)}
+            // Deleted from the menu: no glide back, the copy drops at once
+            // and the original plays its leave animation.
+            dropped={!menu && Boolean(isLeaving?.(current.messageId))}
             onClose={onClose}
         />
     );
