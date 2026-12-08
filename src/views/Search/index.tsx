@@ -309,7 +309,7 @@ const SearchPage = () => {
                     ) : (
                         <section
                             key="posts"
-                            className="search_page_group"
+                            className="search_page_group search_page_posts"
                             role="tabpanel"
                         >
                             {posts.length ? (
