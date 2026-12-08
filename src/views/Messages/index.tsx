@@ -937,6 +937,7 @@ const MessagesPage = () => {
     const beginMessageLeaveRef = useRef<any>(() => {});
     const lastReplyGestureRef = useRef(0);
     const sendLockRef = useRef(false);
+    const sendChainRef = useRef<Promise<any>>(Promise.resolve());
     const typingConversationRef = useRef<any>(null);
     const openJoinPromptRef = useRef<any>(() => {});
     const longPressRef = useRef<any>(null);
@@ -2761,7 +2762,7 @@ const MessagesPage = () => {
         if (
             !text ||
             !conversationId ||
-            isSending ||
+            (editingMessage && isSending) ||
             isChatLoading ||
             sendLockRef.current
         ) {
@@ -2769,6 +2770,7 @@ const MessagesPage = () => {
         }
 
         sendLockRef.current = true;
+        let holdsLock = true;
         holdComposerFocus();
         if (typingConversationRef.current === conversationId) {
             typingConversationRef.current = null;
@@ -2891,18 +2893,22 @@ const MessagesPage = () => {
             });
             setDraft('');
             setReplyTo(null);
-            setIsSending(true);
             pinMessagesToBottom();
 
-            let result;
-            try {
-                result = await sendMessage(conversationId, {
+            // The composer is free again right away, so a quick second
+            // message is its own send instead of piling into the draft. The
+            // requests still go out one at a time, in order.
+            sendLockRef.current = false;
+            holdsLock = false;
+
+            const task = sendChainRef.current.then(() =>
+                sendMessage(conversationId, {
                     text,
                     replyTo: replyTo?._id,
-                });
-            } finally {
-                setIsSending(false);
-            }
+                }),
+            );
+            sendChainRef.current = task.catch(() => null);
+            const result = await task;
 
             if (!result?.status) {
                 setMessages((current: any) =>
@@ -2983,10 +2989,11 @@ const MessagesPage = () => {
                 });
             });
         } finally {
-            sendLockRef.current = false;
+            if (holdsLock) {
+                sendLockRef.current = false;
+            }
         }
     };
-
 
     const handleComposerKeyDown = (event: any) => {
         if (event.key === 'Escape') {
