@@ -626,7 +626,9 @@ const MessageItem = memo(
                     motion ? ' messages_item_enter' : ''
                 }${motion === 'to' ? ' messages_item_enter_open' : ''}${
                     isMenuTarget ? ' messages_item_menu_target' : ''
-                }${isMenuSource ? ' messages_item_menu_source' : ''}`}
+                }${isMenuSource ? ' messages_item_menu_source' : ''}${
+                    isSelected ? ' messages_item_selected' : ''
+                }`}
                 style={
                     isLeaving
                         ? ({
@@ -4460,6 +4462,7 @@ const MessagesPage = () => {
             <MessageContextMenu
                 menu={messageMenu}
                 isLeaving={(id: any) => leavingIdsRef.current.has(String(id))}
+                selecting={isSelecting}
                 onClose={() => setMessageMenu(null)}
             />
         </div>

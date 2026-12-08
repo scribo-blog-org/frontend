@@ -65,6 +65,7 @@ const MessageContextMenu = ({
     visible = false,
     closing = false,
     dropped = false,
+    selecting = false,
 }: any) => {
     const openedAtRef = useRef(Date.now());
     const [bubbleHtml, setBubbleHtml] = useState('');
@@ -283,9 +284,18 @@ const MessageContextMenu = ({
                         }${
                             isTouch ? '' : ' messages_item_menu_target'
                         }${closing ? ' messages_menu_lift_closing' : ''}${
-                            dropped ? ' messages_menu_lift_dropped' : ''
-                        }`}
+                            closing && selecting
+                                ? ' messages_menu_lift_selecting'
+                                : ''
+                        }${dropped ? ' messages_menu_lift_dropped' : ''}`}
                         style={{
+                            // Choosing "Select" shifts incoming bubbles right
+                            // to make room for the check circle; the copy
+                            // glides along so it never covers that circle.
+                            ['--select-shift' as any]:
+                                closing && selecting && !anchor.own
+                                    ? '32px'
+                                    : '0px',
                             // Closing slides the copy back down by the same
                             // lift it rose by, then the original shows again.
                             top: anchor.top - (touchLayout?.lift || 0),
@@ -306,6 +316,7 @@ export default function MessageContextMenuSlot({
     menu,
     onClose,
     isLeaving,
+    selecting,
 }: any) {
     const { mounted, visible } = useOverlayPresence(Boolean(menu));
     const retainedRef = useRef<any>(menu);
@@ -330,6 +341,7 @@ export default function MessageContextMenuSlot({
             anchor={current.anchor}
             visible={visible}
             closing={!menu}
+            selecting={Boolean(selecting)}
             // Deleted from the menu: no glide back, the copy drops at once
             // and the original plays its leave animation.
             dropped={!menu && Boolean(isLeaving?.(current.messageId))}
