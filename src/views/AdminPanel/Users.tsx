@@ -29,6 +29,7 @@ import {
 } from './adminRoles';
 import { typeOf } from './logTypes';
 
+import '../../components/Ui/Skeleton/Skeleton.scss';
 import './Users.scss';
 
 const PAGE_SIZE = 20;
@@ -41,7 +42,16 @@ const SORTS = [
 const SummaryItem = ({ label, value }: any) => (
     <div className="admin_users_summary_item">
         <p className="admin_users_summary_label">{label}</p>
-        <p className="admin_users_summary_value">{formatNumber(value)}</p>
+        <p className="admin_users_summary_value">
+            {value == null ? (
+                <span
+                    className="admin_users_summary_placeholder"
+                    aria-hidden="true"
+                />
+            ) : (
+                formatNumber(value)
+            )}
+        </p>
     </div>
 );
 
@@ -199,23 +209,22 @@ const UsersPage = () => {
 
     return (
         <div className="admin_users">
-            {summary ? (
-                <div className="admin_users_summary">
-                    <SummaryItem label="All users" value={summary.total} />
-                    <SummaryItem
-                        label="Active in 24 hours"
-                        value={summary.active_24h}
-                    />
-                    <SummaryItem
-                        label="Active in 7 days"
-                        value={summary.active_7d}
-                    />
-                    <SummaryItem
-                        label="Joined in 7 days"
-                        value={summary.new_7d}
-                    />
-                </div>
-            ) : null}
+            {/* Always rendered: the cards keep their place while the numbers load. */}
+            <div className="admin_users_summary">
+                <SummaryItem label="All users" value={summary?.total} />
+                <SummaryItem
+                    label="Active in 24 hours"
+                    value={summary?.active_24h}
+                />
+                <SummaryItem
+                    label="Active in 7 days"
+                    value={summary?.active_7d}
+                />
+                <SummaryItem
+                    label="Joined in 7 days"
+                    value={summary?.new_7d}
+                />
+            </div>
 
             <div className="admin_users_toolbar">
                 <InputField
