@@ -5,9 +5,11 @@ import {
     useContext,
     useEffect,
     useLayoutEffect,
+    memo,
     useMemo,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import { Link, useNavigate, useParams } from '@/navigation';
 
@@ -38,7 +40,7 @@ import {
     is_same_calendar_day,
 } from '../../utils/format';
 import SplitLayout from '../../layouts/SplitLayout';
-import { ModalFooter } from '../../components/Ui';
+import { EmptyState, ModalFooter } from '../../components/Ui';
 import UserBadge from '../../components/UserBadge';
 import UserActivityStatus from '../../components/UserActivityStatus';
 import {
@@ -76,6 +78,7 @@ import SendIcon from '../../assets/svg/send.svg';
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import InfoIcon from '../../assets/svg/info.svg';
 import MessageIcon from '../../assets/svg/message.svg';
+import SearchIcon from '../../assets/svg/search.svg';
 import LogoutIcon from '../../assets/svg/logout.svg';
 import TickIcon from '../../assets/svg/tick.svg';
 import TickCircleIcon from '../../assets/svg/tick-circle.svg';
@@ -144,6 +147,14 @@ const normalizeIncomingMessage = (message: any, userId: any) => ({
         !message.system_event && String(message.sender?._id) === String(userId),
 });
 
+const sameMessageContent = (a: any, b: any) => {
+    try {
+        return JSON.stringify(a) === JSON.stringify(b);
+    } catch {
+        return false;
+    }
+};
+
 const mergeMessage = (list: any, message: any) => {
     const index = list.findIndex((item: any) => item._id === message._id);
 
@@ -151,12 +162,20 @@ const mergeMessage = (list: any, message: any) => {
         return [...list, message];
     }
 
-    const next = [...list];
-    next[index] = {
-        ...next[index],
+    const merged = {
+        ...list[index],
         ...message,
-        ...(next[index].status === 'read' ? { status: 'read' } : {}),
+        ...(list[index].status === 'read' ? { status: 'read' } : {}),
     };
+
+    // The HTTP reply and the socket echo of a send carry what is already on
+    // screen. Keeping the same list (and row) means they cost no re-render.
+    if (sameMessageContent(list[index], merged)) {
+        return list;
+    }
+
+    const next = [...list];
+    next[index] = merged;
     return next;
 };
 
@@ -228,6 +247,66 @@ const sortConversations = (list: any) =>
         return bTime - aTime;
     });
 
+const DAY_CHIP_OPEN_MS = 300;
+const DAY_CHIP_CLOSE_MS = 340;
+
+// Opens a day's date chip from zero height, or closes it to zero, on the
+// same timing as the message that starts or ends the day. The section's own
+// margin absorbs the list gap above it, so nothing snaps when it mounts or
+// unmounts.
+const animateDayChip = (section: HTMLElement, mode: 'open' | 'close') => {
+    const chip = section.querySelector<HTMLElement>('.messages_date_divider');
+
+    if (
+        !chip ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return;
+    }
+
+    const style = getComputedStyle(chip);
+    const shown = {
+        height: style.height,
+        minHeight: style.minHeight,
+        paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom,
+        marginTop: style.marginTop,
+        opacity: '1',
+    };
+    const hidden = {
+        height: '0px',
+        minHeight: '0px',
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        marginTop: '0px',
+        opacity: '0',
+    };
+    const open = mode === 'open';
+    const timing = {
+        duration: open ? DAY_CHIP_OPEN_MS : DAY_CHIP_CLOSE_MS,
+        easing: 'ease',
+        fill: open ? ('none' as const) : ('forwards' as const),
+    };
+
+    chip.style.overflow = 'hidden';
+    const animation = chip.animate(
+        open ? [hidden, shown] : [shown, hidden],
+        timing,
+    );
+    section.animate(
+        open
+            ? [{ marginTop: '-12px' }, { marginTop: '0px' }]
+            : [{ marginTop: '0px' }, { marginTop: '-12px' }],
+        timing,
+    );
+
+    if (open) {
+        animation.onfinish = animation.oncancel = () => {
+            chip.style.overflow = '';
+        };
+    }
+};
+
 const buildMessageDayGroups = (list: any) => {
     const groups: any[] = [];
     let current: any = null;
@@ -239,8 +318,13 @@ const buildMessageDayGroups = (list: any) => {
             !previous ||
             !is_same_calendar_day(previous.created_at, message.created_at)
         ) {
+            // Keyed by the calendar day: a key built from created_at and the
+            // list index remounted the day (cutting its animation short) when
+            // the server confirmed a pending message or a message was removed.
             current = {
-                key: `day-${message.created_at}-${index}`,
+                key: `day-${new Date(message.created_at)
+                    .toDateString()
+                    .replace(/\s+/g, '-')}`,
                 label: format_message_date_label(message.created_at),
                 messages: [],
             };
@@ -329,6 +413,35 @@ const DeleteChatModalActions = ({
     );
 };
 
+const getDeleteMessagesModalContent = ({
+    count,
+    requestCloseModal,
+    onConfirm,
+}: any) => (
+    <div className="messages_delete_modal messages_modal_body">
+        <Banner tone="danger">
+            {count === 1
+                ? 'This message will be deleted for everyone in the chat.'
+                : `These ${count} messages will be deleted for everyone in the chat.`}
+        </Banner>
+        <ModalFooter hint="This cannot be undone">
+            <ActionButton type="button" onClick={requestCloseModal}>
+                Cancel
+            </ActionButton>
+            <DangerButton
+                type="button"
+                isActive
+                onClick={() => {
+                    requestCloseModal();
+                    onConfirm();
+                }}
+            >
+                Delete
+            </DangerButton>
+        </ModalFooter>
+    </div>
+);
+
 const JUMP_MOTION_MS = 320;
 
 function JumpToLatestButton({ visible, onClick }: any) {
@@ -396,6 +509,367 @@ const getDeleteChatModalContent = ({
     </div>
 );
 
+const MessageComposerBody = ({
+    draftRef,
+    subscribeDraft,
+    setDraft,
+    composerInputRef,
+    conversationId,
+    typingConversationRef,
+    onKeyDown,
+    isChatLoading,
+    isSending,
+    editingMessage,
+    onSend,
+}: any) => {
+    const draft = useSyncExternalStore(
+        subscribeDraft,
+        () => draftRef.current,
+        () => '',
+    );
+
+    useLayoutEffect(() => {
+        const field = composerInputRef.current;
+        if (!field) {
+            return;
+        }
+
+        const wasFocused = document.activeElement === field;
+        field.style.maxHeight = 'none';
+        field.style.minHeight = '0px';
+        field.style.height = '0px';
+        const contentHeight = field.scrollHeight;
+        const lines = Math.min(
+            COMPOSER_MAX_LINES,
+            Math.max(
+                1,
+                Math.ceil(
+                    (contentHeight - COMPOSER_PAD_Y * 2) /
+                        COMPOSER_LINE_HEIGHT -
+                        0.15,
+                ),
+            ),
+        );
+        field.style.maxHeight = '';
+        field.style.minHeight = '';
+        field.style.height = `${lines * COMPOSER_LINE_HEIGHT + COMPOSER_PAD_Y * 2}px`;
+        field.style.overflowY =
+            contentHeight > COMPOSER_MAX_HEIGHT ? 'auto' : 'hidden';
+        if (wasFocused && document.activeElement !== field) {
+            field.focus({ preventScroll: true });
+        }
+    }, [draft, composerInputRef, conversationId]);
+
+    return (
+        <>
+            <RichInputField
+                preset="social"
+                isMultiline
+                multilineRows={1}
+                length={FIELD_LIMITS.chatMessage.max}
+                className="messages_composer_input"
+                inputRef={composerInputRef}
+                value={draft}
+                onChange={(event: any) => {
+                    const value = event.target.value;
+                    setDraft(value);
+                    if (!conversationId) {
+                        return;
+                    }
+                    if (value.length > 0) {
+                        typingConversationRef.current = conversationId;
+                        notifyTyping(conversationId);
+                        return;
+                    }
+                    if (typingConversationRef.current === conversationId) {
+                        typingConversationRef.current = null;
+                    }
+                    notifyTypingStop(conversationId);
+                }}
+                onKeyDown={onKeyDown}
+                placeholder="Message"
+                blocked={isChatLoading}
+            />
+            <PrimaryButton
+                type="submit"
+                className="messages_composer_send"
+                aria-label={editingMessage ? 'Save' : 'Send'}
+                disabled={!draft.trim() || isChatLoading}
+                isLoading={isSending}
+                onMouseDown={(event: any) => {
+                    event.preventDefault();
+                }}
+                onTouchStart={(event: any) => {
+                    event.preventDefault();
+                }}
+                onTouchEnd={(event: any) => {
+                    event.preventDefault();
+                    onSend();
+                }}
+            >
+                {editingMessage ? <TickIcon /> : <SendIcon />}
+            </PrimaryButton>
+        </>
+    );
+};
+
+const sameReplyQuote = (a: any, b: any) =>
+    a === b ||
+    (Boolean(a) &&
+        Boolean(b) &&
+        a.deleted === b.deleted &&
+        a.author === b.author &&
+        a.text === b.text);
+
+const MessageItem = memo(
+    function MessageItem({
+        ui,
+        message,
+        motionKey,
+        groupChat,
+        leaveHeight,
+        isSelected,
+        motion,
+        isMenuTarget,
+        isMenuSource,
+        replyQuote,
+    }: any) {
+        const isLeaving = leaveHeight !== undefined;
+        const isOwn = message.is_own;
+        const isDeleted = Boolean(message.deleted_at);
+        const hasEmbeds = !isDeleted && /https?:\/\//.test(message.text || '');
+        const replyTargetId = message.reply_to || message.reply_preview?._id;
+        const onLayoutChange = useCallback(
+            () => ui.current.scrollIfPinned(),
+            [ui],
+        );
+
+        return (
+            <article
+                id={`message_${message._id}`}
+                data-motion-key={motionKey}
+                className={`messages_item app-transition${
+                    isOwn ? ' messages_item_own' : ''
+                }${isLeaving ? ' messages_item_leaving' : ''}${
+                    motion ? ' messages_item_enter' : ''
+                }${motion === 'to' ? ' messages_item_enter_open' : ''}${
+                    isMenuTarget ? ' messages_item_menu_target' : ''
+                }${isMenuSource ? ' messages_item_menu_source' : ''}${
+                    isSelected ? ' messages_item_selected' : ''
+                }`}
+                style={
+                    isLeaving
+                        ? ({
+                              '--leave-height': `${leaveHeight}px`,
+                          } as React.CSSProperties)
+                        : undefined
+                }
+                onAnimationEnd={(event: any) => {
+                    if (
+                        event.target !== event.currentTarget ||
+                        event.animationName !== 'messages_item_leave'
+                    ) {
+                        return;
+                    }
+
+                    ui.current.finishMessageLeave(message._id);
+                }}
+                onTransitionEnd={(event: any) => {
+                    if (
+                        event.target !== event.currentTarget ||
+                        event.propertyName !== 'grid-template-rows'
+                    ) {
+                        return;
+                    }
+
+                    ui.current.finishMessageEnter(motionKey);
+                }}
+                onMouseDown={(event: any) =>
+                    ui.current.preventRepeatedClickSelection(event)
+                }
+                onTouchStart={(event: any) =>
+                    ui.current.handleMessageTouchStart(
+                        event,
+                        ui.current.getActions(message),
+                        message,
+                    )
+                }
+                onTouchMove={(event: any) =>
+                    ui.current.handleMessageTouchMove(event)
+                }
+                onTouchEnd={(event: any) =>
+                    ui.current.handleMessageTouchEnd(event)
+                }
+                onTouchCancel={() => ui.current.clearLongPress()}
+                onMouseUp={(event: any) => {
+                    if (event.detail > 1) {
+                        ui.current.handleMessageDoubleClick(event, message);
+                    }
+                }}
+                onClickCapture={(event: any) => {
+                    if (!ui.current.suppressMessageClickRef.current) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                }}
+                onClick={(event: any) => {
+                    const suppressRef = ui.current.suppressMessageClickRef;
+                    if (suppressRef.current) {
+                        suppressRef.current = false;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return;
+                    }
+
+                    if (!ui.current.isSelecting || event.detail > 1) {
+                        return;
+                    }
+
+                    ui.current.toggleMessageSelection(message);
+                }}
+                onDoubleClick={(event: any) =>
+                    ui.current.handleMessageDoubleClick(event, message)
+                }
+                onContextMenu={(event: any) => {
+                    if (ui.current.messageMenu) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    ui.current.openMessageMenu(
+                        event,
+                        ui.current.getActions(message),
+                        message,
+                    );
+                }}
+            >
+                <div className="messages_item_motion">
+                    {!isDeleted ? (
+                        <span
+                            className="messages_select_slot"
+                            aria-hidden="true"
+                        >
+                            <span
+                                className={`messages_select${
+                                    isSelected ? ' messages_select_on' : ''
+                                }`}
+                            >
+                                <TickIcon />
+                            </span>
+                        </span>
+                    ) : null}
+                    <div
+                        className={`messages_bubble_wrap${
+                            groupChat && !isOwn
+                                ? ' messages_bubble_wrap_incoming'
+                                : ''
+                        }`}
+                    >
+                        {groupChat && !isOwn && !isDeleted ? (
+                            <UserBadge
+                                data={message.sender}
+                                avatarOnly
+                                asLink={false}
+                                className="messages_group_avatar"
+                            />
+                        ) : null}
+                        <div className="messages_bubble_column">
+                            {groupChat && !isOwn && !isDeleted ? (
+                                <span
+                                    className="messages_sender"
+                                    style={{
+                                        color: senderColor(message.sender?._id),
+                                    }}
+                                >
+                                    {message.sender?.nick_name || 'User'}
+                                </span>
+                            ) : null}
+                            <div className="messages_bubble">
+                                {replyQuote ? (
+                                    replyQuote.deleted ? (
+                                        <div className="messages_quote messages_quote_deleted app-transition">
+                                            <span className="messages_quote_author">
+                                                {replyQuote.author}
+                                            </span>
+                                            <span className="messages_quote_text">
+                                                {replyQuote.text}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="messages_quote app-transition"
+                                            onClick={() =>
+                                                ui.current.handleReplyPreviewClick(
+                                                    {
+                                                        _id: replyTargetId,
+                                                        deleted:
+                                                            replyQuote.deleted,
+                                                    },
+                                                )
+                                            }
+                                        >
+                                            <span className="messages_quote_author">
+                                                {replyQuote.author}
+                                            </span>
+                                            <span className="messages_quote_text">
+                                                {replyQuote.text}
+                                            </span>
+                                        </button>
+                                    )
+                                ) : null}
+
+                                <div
+                                    className={`messages_body${
+                                        hasEmbeds
+                                            ? ' messages_body_with_post'
+                                            : ''
+                                    }`}
+                                >
+                                    <MessageContent
+                                        text={message.text}
+                                        className="messages_text"
+                                        deleted={isDeleted}
+                                        onLayoutChange={onLayoutChange}
+                                    />
+
+                                    <div className="messages_meta">
+                                        <span className="messages_time">
+                                            {format_time(message.created_at)}
+                                        </span>
+                                        {message.edited_at ? (
+                                            <span className="messages_edited">
+                                                updated
+                                            </span>
+                                        ) : null}
+                                        {isOwn ? (
+                                            <MessageStatus
+                                                status={message.status}
+                                            />
+                                        ) : null}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        );
+    },
+    (prev: any, next: any) =>
+        prev.message === next.message &&
+        prev.motionKey === next.motionKey &&
+        prev.groupChat === next.groupChat &&
+        prev.leaveHeight === next.leaveHeight &&
+        prev.isSelected === next.isSelected &&
+        prev.motion === next.motion &&
+        prev.isMenuTarget === next.isMenuTarget &&
+        prev.isMenuSource === next.isMenuSource &&
+        sameReplyQuote(prev.replyQuote, next.replyQuote),
+);
+
 const MessagesPage = () => {
     const { conversationId } = useParams();
     const navigate = useNavigate();
@@ -407,7 +881,20 @@ const MessagesPage = () => {
     const leaveTimer = useRef<any>(0);
     const [activeConversation, setActiveConversation] = useState<any>(null);
     const [messages, setMessages] = useState<any[]>([]);
-    const [draft, setDraft] = useState<any>('');
+    const draftRef = useRef<string>('');
+    const draftListenersRef = useRef(new Set<() => void>());
+    const subscribeDraft = useCallback((listener: () => void) => {
+        draftListenersRef.current.add(listener);
+        return () => {
+            draftListenersRef.current.delete(listener);
+        };
+    }, []);
+    // The draft lives outside React state so typing never re-renders the
+    // whole chat (message list included); only the composer subscribes.
+    const setDraft = useCallback((value: string) => {
+        draftRef.current = value;
+        draftListenersRef.current.forEach((listener) => listener());
+    }, []);
     const [replyTo, setReplyTo] = useState<any>(null);
     const [editingMessage, setEditingMessage] = useState<any>(null);
     const [isListLoading, setIsListLoading] = useState<any>(true);
@@ -417,6 +904,25 @@ const MessagesPage = () => {
     const [messageMenu, setMessageMenu] = useState<any>(null);
     const messageMenuRef = useRef<any>(null);
     messageMenuRef.current = messageMenu;
+    // Message whose bubble is hidden behind the lifted copy. It outlives the
+    // menu by the copy's glide back, so the original reappears only once the
+    // copy has landed on it.
+    const [menuSourceId, setMenuSourceId] = useState<string | null>(null);
+
+    useLayoutEffect(() => {
+        if (messageMenu?.anchor) {
+            setMenuSourceId(String(messageMenu.messageId));
+            return;
+        }
+
+        // Closed by Delete: the copy drops at once and the original shows
+        // right away, so it leaves together with its day chip.
+        setMenuSourceId((current) =>
+            current && leavingIdsRef.current.has(current) ? null : current,
+        );
+        const timer = window.setTimeout(() => setMenuSourceId(null), 280);
+        return () => window.clearTimeout(timer);
+    }, [messageMenu]);
     const [onlineByUserId, setOnlineByUserId] = useState<any>({});
     const [activityAtByUserId, setActivityAtByUserId] = useState<any>({});
     const [typingByConversationId, setTypingByConversationId] = useState<any>(
@@ -463,10 +969,12 @@ const MessagesPage = () => {
     const beginMessageLeaveRef = useRef<any>(() => {});
     const lastReplyGestureRef = useRef(0);
     const sendLockRef = useRef(false);
+    const sendChainRef = useRef<Promise<any>>(Promise.resolve());
     const typingConversationRef = useRef<any>(null);
     const openJoinPromptRef = useRef<any>(() => {});
     const longPressRef = useRef<any>(null);
     const suppressMessageClickRef = useRef(false);
+    const messageUiRef = useRef<any>(null);
     const enterFollowRef = useRef(false);
     const pendingScrollAnchorRef = useRef<any>(null);
     const restoringScrollRef = useRef(false);
@@ -501,10 +1009,19 @@ const MessagesPage = () => {
     }, []);
 
     const forceBottomUntilRef = useRef(0);
+    // While a new message slides in, the transformed sections extend the
+    // list's scrollable overflow, so scrolling to scrollHeight would overshoot
+    // and make the slide jump. The list is already at the bottom then.
+    const enterSlideUntilRef = useRef(0);
+    const slideOverflowTimerRef = useRef<any>(undefined);
 
     const scrollMessagesToBottom = useCallback(() => {
         const el = listRef.current;
-        if (!el || jumpingToBottomRef.current) {
+        if (
+            !el ||
+            jumpingToBottomRef.current ||
+            Date.now() < enterSlideUntilRef.current
+        ) {
             return;
         }
 
@@ -1355,10 +1872,142 @@ const MessagesPage = () => {
             return;
         }
 
+        const freshSet = new Set(fresh);
+        const openedDays = new Set<HTMLElement>();
+
+        // Pinned to the bottom: the new rows take their final height at once
+        // and the list slides up with a transform. Animating the row height
+        // instead re-lays-out the whole list on every frame.
+        const list = listRef.current as HTMLElement | null;
+        if (
+            list &&
+            stickToBottomRef.current &&
+            !userGestureRef.current &&
+            typeof list.animate === 'function'
+        ) {
+            const rows = Array.from(
+                list.querySelectorAll<HTMLElement>(
+                    '.messages_item, .messages_system',
+                ),
+            );
+            const firstIndex = rows.findIndex((row) =>
+                freshSet.has(row.dataset.motionKey as string),
+            );
+            const articles = rows.filter((row) =>
+                freshSet.has(row.dataset.motionKey as string),
+            );
+            const previous = firstIndex > 0 ? rows[firstIndex - 1] : null;
+            // A message that starts a new day brings its date chip along: the
+            // whole new section is revealed top-down while it slides in, the
+            // reverse of how a day closes on delete.
+            const newDaySections = new Set<HTMLElement>();
+            articles.forEach((row) => {
+                const section = row.closest<HTMLElement>('.messages_day_group');
+
+                if (
+                    section &&
+                    Array.from(
+                        section.querySelectorAll<HTMLElement>(
+                            '.messages_item, .messages_system',
+                        ),
+                    ).every((item) =>
+                        freshSet.has(item.dataset.motionKey as string),
+                    )
+                ) {
+                    newDaySections.add(section);
+                }
+            });
+
+            // A message that opens a new day takes the date chip's own open
+            // animation below, the mirror of how the chip closes on delete.
+            // The transform slide jumped when the chip appeared with it.
+            if (previous && articles.length && !newDaySections.size) {
+                const shift =
+                    articles[articles.length - 1].getBoundingClientRect()
+                        .bottom - previous.getBoundingClientRect().bottom;
+
+                if (shift > 0) {
+                    const timing = {
+                        duration: 300,
+                        easing: 'ease',
+                    } as const;
+                    // Land at the final bottom now, then hold further
+                    // scroll-to-bottom calls until the slide has finished.
+                    // While an earlier slide is still running, scrollHeight
+                    // includes its transform overflow, so grow the scroll
+                    // position by this message's height instead.
+                    const sliding = Date.now() < enterSlideUntilRef.current;
+                    ignoreScrollRef.current = true;
+                    list.scrollTop = sliding
+                        ? list.scrollTop + shift
+                        : list.scrollHeight;
+                    ignoreScrollRef.current = false;
+                    enterSlideUntilRef.current =
+                        Date.now() + timing.duration + 40;
+
+                    // The shifted sections overflow the list's bottom while
+                    // they slide in, which would flash a scrollbar (and
+                    // jump the layout) in a chat that otherwise fits.
+                    if (
+                        list.style.overflowY === 'hidden' ||
+                        (!sliding && list.scrollHeight <= list.clientHeight + 1)
+                    ) {
+                        list.style.overflowY = 'hidden';
+                        window.clearTimeout(slideOverflowTimerRef.current);
+                        slideOverflowTimerRef.current = window.setTimeout(
+                            () => {
+                                list.style.overflowY = '';
+                            },
+                            timing.duration + 40,
+                        );
+                    }
+
+                    // `add` stacks with a slide that is still in flight, so
+                    // a burst of messages keeps moving without a jump.
+                    list.querySelectorAll<HTMLElement>(
+                        '.messages_day_group',
+                    ).forEach((section) => {
+                        section.animate(
+                            [
+                                { transform: `translateY(${shift}px)` },
+                                { transform: 'translateY(0)' },
+                            ],
+                            { ...timing, composite: 'add' },
+                        );
+                    });
+                    articles.forEach((row) => {
+                        row.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+                    });
+
+                    return;
+                }
+            }
+        }
+
         fresh.forEach((id: any) => {
-            document
-                .querySelector(`[data-motion-key="${CSS.escape(id)}"]`)
-                ?.classList.add('messages_item_enter');
+            const element = document.querySelector<HTMLElement>(
+                `[data-motion-key="${CSS.escape(id)}"]`,
+            );
+            element?.classList.add('messages_item_enter');
+
+            // The message starts a new day: its date chip opens from zero.
+            const section = element?.closest<HTMLElement>(
+                '.messages_day_group',
+            );
+            const isNewDay =
+                section &&
+                Array.from(
+                    section.querySelectorAll<HTMLElement>(
+                        '.messages_item, .messages_system',
+                    ),
+                ).every((item) =>
+                    freshSet.has(item.dataset.motionKey as string),
+                );
+
+            if (section && isNewDay && !openedDays.has(section)) {
+                openedDays.add(section);
+                animateDayChip(section, 'open');
+            }
         });
 
         setMessageMotion((current) => {
@@ -1644,7 +2293,7 @@ const MessagesPage = () => {
             return;
         }
 
-        const heights = new Map<Element, number>();
+        const heights = new WeakMap<Element, number>();
         const observer = new ResizeObserver((entries) => {
             if (restoringScrollRef.current) {
                 for (const entry of entries) {
@@ -1693,12 +2342,30 @@ const MessagesPage = () => {
             }
         });
 
-        for (const child of el.querySelectorAll('article[id^="message_"]')) {
-            observer.observe(child);
-        }
+        // Observe only rows that are new. Re-observing every row on each
+        // messages change made the observer replay a callback for the whole
+        // list, right while the new message was animating in.
+        const observed = new WeakSet<Element>();
+        const observeNewRows = () => {
+            for (const child of el.querySelectorAll(
+                'article[id^="message_"]',
+            )) {
+                if (!observed.has(child)) {
+                    observed.add(child);
+                    observer.observe(child);
+                }
+            }
+        };
 
-        return () => observer.disconnect();
-    }, [conversationId, isChatLoading, messages, scrollMessagesToBottom]);
+        observeNewRows();
+        const mutations = new MutationObserver(observeNewRows);
+        mutations.observe(el, { childList: true, subtree: true });
+
+        return () => {
+            observer.disconnect();
+            mutations.disconnect();
+        };
+    }, [conversationId, isChatLoading, scrollMessagesToBottom]);
 
     useLayoutEffect(() => {
         if (isChatLoading) {
@@ -1872,6 +2539,18 @@ const MessagesPage = () => {
         }
 
         const id = String(message._id);
+
+        // Unselecting the last message leaves select mode, same as closing it.
+        if (
+            Array.isArray(selectionIds) &&
+            selectionIds.length === 1 &&
+            selectionIds[0] === id
+        ) {
+            captureListAnchor();
+            setSelectionIds(null);
+            return;
+        }
+
         setSelectionIds((current: any) => {
             if (!Array.isArray(current)) {
                 return current;
@@ -2106,11 +2785,11 @@ const MessagesPage = () => {
     };
 
     const handleSend = async () => {
-        const text = draft.trim();
+        const text = draftRef.current.trim();
         if (
             !text ||
             !conversationId ||
-            isSending ||
+            (editingMessage && isSending) ||
             isChatLoading ||
             sendLockRef.current
         ) {
@@ -2118,6 +2797,7 @@ const MessagesPage = () => {
         }
 
         sendLockRef.current = true;
+        let holdsLock = true;
         holdComposerFocus();
         if (typingConversationRef.current === conversationId) {
             typingConversationRef.current = null;
@@ -2240,18 +2920,22 @@ const MessagesPage = () => {
             });
             setDraft('');
             setReplyTo(null);
-            setIsSending(true);
             pinMessagesToBottom();
 
-            let result;
-            try {
-                result = await sendMessage(conversationId, {
+            // The composer is free again right away, so a quick second
+            // message is its own send instead of piling into the draft. The
+            // requests still go out one at a time, in order.
+            sendLockRef.current = false;
+            holdsLock = false;
+
+            const task = sendChainRef.current.then(() =>
+                sendMessage(conversationId, {
                     text,
                     replyTo: replyTo?._id,
-                });
-            } finally {
-                setIsSending(false);
-            }
+                }),
+            );
+            sendChainRef.current = task.catch(() => null);
+            const result = await task;
 
             if (!result?.status) {
                 setMessages((current: any) =>
@@ -2281,16 +2965,26 @@ const MessagesPage = () => {
                 );
 
                 if (exists) {
+                    const existing = filtered.find(
+                        (item: any) => item._id === result.data._id,
+                    );
+                    const merged = {
+                        ...existing,
+                        ...result.data,
+                        status: existing.status === 'read' ? 'read' : 'sent',
+                        local_key: existing.local_key || pendingId,
+                    };
+
+                    // The socket echo already put this message on screen.
+                    if (
+                        filtered.length === current.length &&
+                        sameMessageContent(existing, merged)
+                    ) {
+                        return current;
+                    }
+
                     return filtered.map((item: any) =>
-                        item._id === result.data._id
-                            ? {
-                                  ...item,
-                                  ...result.data,
-                                  status:
-                                      item.status === 'read' ? 'read' : 'sent',
-                                  local_key: item.local_key || pendingId,
-                              }
-                            : item,
+                        item._id === result.data._id ? merged : item,
                     );
                 }
 
@@ -2322,47 +3016,11 @@ const MessagesPage = () => {
                 });
             });
         } finally {
-            sendLockRef.current = false;
+            if (holdsLock) {
+                sendLockRef.current = false;
+            }
         }
     };
-
-    const resizeComposerInput = useCallback(() => {
-        const field = composerInputRef.current;
-
-        if (!field) {
-            return;
-        }
-
-        field.style.maxHeight = 'none';
-        field.style.minHeight = '0px';
-        field.style.height = '0px';
-        const contentHeight = field.scrollHeight;
-        const lines = Math.min(
-            COMPOSER_MAX_LINES,
-            Math.max(
-                1,
-                Math.ceil(
-                    (contentHeight - COMPOSER_PAD_Y * 2) /
-                        COMPOSER_LINE_HEIGHT -
-                        0.15,
-                ),
-            ),
-        );
-        field.style.maxHeight = '';
-        field.style.minHeight = '';
-        field.style.height = `${lines * COMPOSER_LINE_HEIGHT + COMPOSER_PAD_Y * 2}px`;
-        field.style.overflowY =
-            contentHeight > COMPOSER_MAX_HEIGHT ? 'auto' : 'hidden';
-    }, []);
-
-    useLayoutEffect(() => {
-        const field = composerInputRef.current;
-        const wasFocused = field != null && document.activeElement === field;
-        resizeComposerInput();
-        if (wasFocused && document.activeElement !== field) {
-            field.focus({ preventScroll: true });
-        }
-    }, [draft, resizeComposerInput, conversationId]);
 
     const handleComposerKeyDown = (event: any) => {
         if (event.key === 'Escape') {
@@ -2396,7 +3054,9 @@ const MessagesPage = () => {
                 return current;
             }
 
-            return current.filter((item: any) => item !== id);
+            const rest = current.filter((item: any) => item !== id);
+
+            return rest.length ? rest : null;
         });
         setLeavingHeights((current: any) => {
             if (!(id in current)) {
@@ -2428,6 +3088,25 @@ const MessagesPage = () => {
         }
 
         leavingIdsRef.current.add(id);
+
+        // The day's last message: its date chip closes to zero with it.
+        const section = element.closest<HTMLElement>('.messages_day_group');
+        const isDayEnding =
+            section &&
+            Array.from(
+                section.querySelectorAll<HTMLElement>(
+                    '.messages_item, .messages_system',
+                ),
+            ).every(
+                (item) =>
+                    item.id.startsWith('message_') &&
+                    leavingIdsRef.current.has(item.id.slice(8)),
+            );
+
+        if (section && isDayEnding) {
+            animateDayChip(section, 'close');
+        }
+
         setLeavingHeights((current: any) => ({
             ...current,
             [id]: element.offsetHeight,
@@ -2456,6 +3135,17 @@ const MessagesPage = () => {
             deletedMessageIdsRef.current.delete(id);
             leavingIdsRef.current.delete(id);
         });
+        // A day chip that was closing with these messages opens back up.
+        document
+            .querySelectorAll<HTMLElement>(
+                '.messages_day_group, .messages_date_divider',
+            )
+            .forEach((node) => {
+                node.getAnimations()
+                    .filter((animation) => !('animationName' in animation))
+                    .forEach((animation) => animation.cancel());
+                node.style.overflow = '';
+            });
         setLeavingHeights((current: any) => {
             if (!ids.some((id: any) => id in current)) {
                 return current;
@@ -2530,7 +3220,8 @@ const MessagesPage = () => {
               .filter(
                   (item: any) =>
                       selectionIds.includes(String(item._id)) &&
-                      !item.deleted_at,
+                      !item.deleted_at &&
+                      !(String(item._id) in leavingHeights),
               )
               .sort(
                   (a: any, b: any) =>
@@ -2570,7 +3261,6 @@ const MessagesPage = () => {
         pendingIds.forEach((id: any) => beginMessageLeave(id));
 
         if (!ids.length) {
-            clearSelection();
             return;
         }
 
@@ -2578,8 +3268,9 @@ const MessagesPage = () => {
             ids.includes(String(item._id)),
         );
 
+        // The selection stays during the exit animation so the outline holds;
+        // finishMessageLeave drops each id as its message is removed.
         ids.forEach((id: any) => beginMessageLeave(id));
-        clearSelection();
 
         setIsDeletingSelection(true);
         let result;
@@ -2598,10 +3289,40 @@ const MessagesPage = () => {
         }
     };
 
+    const confirmDeleteMessages = (count: number, onConfirm: () => void) => {
+        showModalWindow({
+            title: count === 1 ? 'Delete message?' : 'Delete messages?',
+            subtitle: count === 1 ? undefined : `${count} selected`,
+            icon: <DeleteIcon />,
+            size: 'small',
+            showCloseButton: false,
+            closeFunc: () => {},
+            content: getDeleteMessagesModalContent({
+                count,
+                requestCloseModal,
+                onConfirm,
+            }),
+        });
+    };
+
+    const confirmDeleteMessage = (messageId: any) =>
+        confirmDeleteMessages(1, () => void handleDelete(messageId));
+
+    const confirmDeleteSelection = () => {
+        if (!selectedMessages.length || isDeletingSelection) {
+            return;
+        }
+
+        confirmDeleteMessages(
+            selectedMessages.length,
+            () => void handleDeleteSelection(),
+        );
+    };
+
     const messageActionHandlers = {
         onReply: handleStartReply,
         onEdit: handleStartEdit,
-        onDelete: handleDelete,
+        onDelete: confirmDeleteMessage,
         onCopy: handleCopyMessage,
         onSelect: startSelection,
         icons: {
@@ -3037,6 +3758,40 @@ const MessagesPage = () => {
 
     useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
+    // A chat's history fades in once, right after it has loaded.
+    const [isRevealingChat, setIsRevealingChat] = useState(false);
+
+    // Layout effect: the class must be on before the history is first painted.
+    useLayoutEffect(() => {
+        if (isChatLoading || !conversationId) {
+            return;
+        }
+
+        setIsRevealingChat(true);
+        const timer = window.setTimeout(() => setIsRevealingChat(false), 320);
+        return () => window.clearTimeout(timer);
+    }, [isChatLoading, conversationId]);
+
+    // Opening a chat from the empty state: keep the empty state underneath
+    // while the chat slides in over it, instead of dropping it at once.
+    const [isEnteringChat, setIsEnteringChat] = useState(false);
+    const previousConversationIdRef = useRef(conversationId);
+
+    // Layout effect: the underlay must be in place in the very first frame
+    // of the new chat, or the empty state blinks out before the slide.
+    useLayoutEffect(() => {
+        const previous = previousConversationIdRef.current;
+        previousConversationIdRef.current = conversationId;
+
+        if (!conversationId || previous) {
+            return;
+        }
+
+        setIsEnteringChat(true);
+        const timer = window.setTimeout(() => setIsEnteringChat(false), 360);
+        return () => window.clearTimeout(timer);
+    }, [conversationId]);
+
     const closeChat = () => {
         if (isLeavingChat) {
             return;
@@ -3064,6 +3819,49 @@ const MessagesPage = () => {
             </div>
         );
     }
+
+    const blankState = (
+        <div className="messages_blank">
+            <div className="messages_blank_sheet" aria-hidden="true">
+                <NewMessageIllustration className="app-transition" />
+            </div>
+            <div className="messages_blank_copy">
+                <h1>Select a conversation</h1>
+                <p className="messages_blank_lead">
+                    Choose a chat on the left. Or open a profile and click
+                    “Start a conversation”.
+                </p>
+            </div>
+        </div>
+    );
+
+    // Message rows are memoized, so they reach the latest handlers and UI
+    // state through this ref at event time instead of through props.
+    messageUiRef.current = {
+        isSelecting,
+        messageMenu,
+        suppressMessageClickRef,
+        scrollIfPinned,
+        preventRepeatedClickSelection,
+        handleMessageTouchStart,
+        handleMessageTouchMove,
+        handleMessageTouchEnd,
+        clearLongPress,
+        handleMessageDoubleClick,
+        toggleMessageSelection,
+        openMessageMenu,
+        handleReplyPreviewClick,
+        finishMessageEnter,
+        finishMessageLeave,
+        getActions: (message: any) =>
+            getMessageActions({
+                message,
+                isOwn: message.is_own,
+                isChatLoading,
+                editingMessage,
+                handlers: messageActionHandlers,
+            }),
+    };
 
     return (
         <div className="messages_page">
@@ -3206,35 +4004,37 @@ const MessagesPage = () => {
                             ))}
                         </ul>
                     ) : (
-                        <p className="messages_empty_hint">
-                            {conversationFilter.trim()
-                                ? 'Nothing found for this search.'
-                                : 'No conversations yet. Start one from a the user profile.'}
-                        </p>
+                        <EmptyState
+                            size="sm"
+                            icon={
+                                conversationFilter.trim()
+                                    ? SearchIcon
+                                    : MessageIcon
+                            }
+                            title={
+                                conversationFilter.trim()
+                                    ? 'Nothing found'
+                                    : 'No conversations yet'
+                            }
+                            hint={
+                                conversationFilter.trim()
+                                    ? 'Try a different name.'
+                                    : "Start one from someone's profile."
+                            }
+                        />
                     )}
                 </SplitLayout.Aside>
 
                 <SplitLayout.Main className="messages_chat">
                     {!conversationId ? (
-                        <div className="messages_blank">
-                            <div
-                                className="messages_blank_sheet"
-                                aria-hidden="true"
-                            >
-                                <NewMessageIllustration className="app-transition" />
-                            </div>
-                            <div className="messages_blank_copy">
-                                <h1>Select a conversation</h1>
-                                <p className="messages_blank_lead">
-                                    Choose a chat on the left. Or open a profile
-                                    and click “Start a conversation”.
-                                </p>
-                            </div>
-                        </div>
+                        blankState
                     ) : (
                         <>
                             <header className="messages_chat_head">
-                                <div className="messages_chat_head_main">
+                                <div
+                                    key={conversationId}
+                                    className="messages_chat_head_main"
+                                >
                                     <button
                                         type="button"
                                         className="messages_back app-transition"
@@ -3261,6 +4061,7 @@ const MessagesPage = () => {
                                             <UserActivityStatus
                                                 user={participant}
                                                 viewerId={profile._id}
+                                                variant="labeled"
                                                 isOnline={
                                                     onlineByUserId[
                                                         String(participant._id)
@@ -3406,6 +4207,10 @@ const MessagesPage = () => {
                                             messageMenu?.source === 'touch'
                                                 ? ' messages_list_menu_touch'
                                                 : ''
+                                        }${
+                                            isRevealingChat
+                                                ? ' messages_list_reveal'
+                                                : ''
                                         }`}
                                         ref={listRef}
                                         onScroll={handleListScroll}
@@ -3429,462 +4234,137 @@ const MessagesPage = () => {
                                                 (
                                                     group: any,
                                                     groupIndex: any,
-                                                ) => (
-                                                    <section
-                                                        key={group.key}
-                                                        id={`messages_day_${group.key}`}
-                                                        className="messages_day_group"
-                                                    >
-                                                        <div
-                                                            className="messages_date_divider"
-                                                            style={{
-                                                                zIndex:
-                                                                    messageDayGroups.length -
-                                                                    groupIndex,
-                                                            }}
+                                                ) => {
+                                                    return (
+                                                        <section
+                                                            key={group.key}
+                                                            id={`messages_day_${group.key}`}
+                                                            className="messages_day_group"
                                                         >
-                                                            <button
-                                                                type="button"
-                                                                className="messages_date_label app-transition"
-                                                                onClick={() =>
-                                                                    scrollToMessageDay(
-                                                                        group.key,
-                                                                    )
-                                                                }
+                                                            <div
+                                                                className="messages_date_divider"
+                                                                style={{
+                                                                    zIndex:
+                                                                        messageDayGroups.length -
+                                                                        groupIndex,
+                                                                }}
                                                             >
-                                                                {group.label}
-                                                            </button>
-                                                        </div>
+                                                                <button
+                                                                    type="button"
+                                                                    className="messages_date_label app-transition"
+                                                                    onClick={() =>
+                                                                        scrollToMessageDay(
+                                                                            group.key,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        group.label
+                                                                    }
+                                                                </button>
+                                                            </div>
 
-                                                        {group.messages.map(
-                                                            (message: any) => {
-                                                                if (
-                                                                    message.system_event
-                                                                ) {
-                                                                    return (
-                                                                        <p
-                                                                            key={
-                                                                                message._id
-                                                                            }
-                                                                            id={`message_${message._id}`}
-                                                                            className="messages_system"
-                                                                        >
-                                                                            {
-                                                                                message.text
-                                                                            }
-                                                                        </p>
-                                                                    );
-                                                                }
+                                                            {group.messages.map(
+                                                                (
+                                                                    message: any,
+                                                                ) => {
+                                                                    if (
+                                                                        message.system_event
+                                                                    ) {
+                                                                        return (
+                                                                            <p
+                                                                                key={
+                                                                                    message._id
+                                                                                }
+                                                                                id={`message_${message._id}`}
+                                                                                className="messages_system"
+                                                                            >
+                                                                                {
+                                                                                    message.text
+                                                                                }
+                                                                            </p>
+                                                                        );
+                                                                    }
 
-                                                                const isLeaving =
-                                                                    message._id in
-                                                                    leavingHeights;
-                                                                const isOwn =
-                                                                    message.is_own;
-                                                                const isDeleted =
-                                                                    Boolean(
-                                                                        message.deleted_at,
-                                                                    );
+                                                                    const isLeaving =
+                                                                        message._id in
+                                                                        leavingHeights;
+                                                                    if (
+                                                                        message.deleted_at &&
+                                                                        !isLeaving
+                                                                    ) {
+                                                                        return null;
+                                                                    }
 
-                                                                if (
-                                                                    isDeleted &&
-                                                                    !isLeaving
-                                                                ) {
-                                                                    return null;
-                                                                }
-                                                                const hasEmbeds =
-                                                                    !isDeleted &&
-                                                                    /https?:\/\//.test(
-                                                                        message.text ||
-                                                                            '',
-                                                                    );
-                                                                const replyQuote =
-                                                                    resolveReplyQuote(
-                                                                        message,
-                                                                        messageById,
-                                                                    );
-                                                                const replyTargetId =
-                                                                    message.reply_to ||
-                                                                    message
-                                                                        .reply_preview
-                                                                        ?._id;
-
-                                                                const isSelected =
-                                                                    isSelecting &&
-                                                                    selectionIds.includes(
+                                                                    const idKey =
                                                                         String(
                                                                             message._id,
-                                                                        ),
-                                                                    );
-                                                                const motionKey =
-                                                                    String(
-                                                                        message.local_key ||
-                                                                            message._id,
-                                                                    );
-                                                                const motion =
-                                                                    messageMotion[
-                                                                        motionKey
-                                                                    ];
-
-                                                                const actionItems =
-                                                                    getMessageActions(
-                                                                        {
-                                                                            message,
-                                                                            isOwn,
-                                                                            isChatLoading,
-                                                                            editingMessage,
-                                                                            handlers:
-                                                                                messageActionHandlers,
-                                                                        },
-                                                                    );
-
-                                                                return (
-                                                                    <article
-                                                                        key={
-                                                                            motionKey
-                                                                        }
-                                                                        id={`message_${message._id}`}
-                                                                        data-motion-key={
-                                                                            motionKey
-                                                                        }
-                                                                        className={`messages_item app-transition${
-                                                                            isOwn
-                                                                                ? ' messages_item_own'
-                                                                                : ''
-                                                                        }${
-                                                                            isLeaving
-                                                                                ? ' messages_item_leaving'
-                                                                                : ''
-                                                                        }${
-                                                                            motion
-                                                                                ? ' messages_item_enter'
-                                                                                : ''
-                                                                        }${
-                                                                            motion ===
-                                                                            'to'
-                                                                                ? ' messages_item_enter_open'
-                                                                                : ''
-                                                                        }${
-                                                                            messageMenu?.source !==
-                                                                                'touch' &&
-                                                                            String(
-                                                                                messageMenu?.messageId,
-                                                                            ) ===
-                                                                                String(
-                                                                                    message._id,
-                                                                                )
-                                                                                ? ' messages_item_menu_target'
-                                                                                : ''
-                                                                        }${
-                                                                            messageMenu?.anchor &&
-                                                                            String(
-                                                                                messageMenu.messageId,
-                                                                            ) ===
-                                                                                String(
-                                                                                    message._id,
-                                                                                )
-                                                                                ? ' messages_item_menu_source'
-                                                                                : ''
-                                                                        }`}
-                                                                        style={
-                                                                            isLeaving
-                                                                                ? ({
-                                                                                      '--leave-height': `${leavingHeights[message._id]}px`,
-                                                                                  } as React.CSSProperties)
-                                                                                : undefined
-                                                                        }
-                                                                        onAnimationEnd={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                event.target !==
-                                                                                event.currentTarget
-                                                                            ) {
-                                                                                return;
-                                                                            }
-
-                                                                            if (
-                                                                                event.animationName !==
-                                                                                'messages_item_leave'
-                                                                            ) {
-                                                                                return;
-                                                                            }
-
-                                                                            finishMessageLeave(
+                                                                        );
+                                                                    const motionKey =
+                                                                        String(
+                                                                            message.local_key ||
                                                                                 message._id,
-                                                                            );
-                                                                        }}
-                                                                        onTransitionEnd={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                event.target !==
-                                                                                    event.currentTarget ||
-                                                                                event.propertyName !==
-                                                                                    'grid-template-rows'
-                                                                            ) {
-                                                                                return;
-                                                                            }
+                                                                        );
 
-                                                                            finishMessageEnter(
-                                                                                motionKey,
-                                                                            );
-                                                                        }}
-                                                                        onMouseDown={
-                                                                            preventRepeatedClickSelection
-                                                                        }
-                                                                        onTouchStart={(
-                                                                            event: any,
-                                                                        ) =>
-                                                                            handleMessageTouchStart(
-                                                                                event,
-                                                                                actionItems,
+                                                                    return (
+                                                                        <MessageItem
+                                                                            key={
+                                                                                motionKey
+                                                                            }
+                                                                            ui={
+                                                                                messageUiRef
+                                                                            }
+                                                                            message={
+                                                                                message
+                                                                            }
+                                                                            motionKey={
+                                                                                motionKey
+                                                                            }
+                                                                            groupChat={Boolean(
+                                                                                groupChat,
+                                                                            )}
+                                                                            leaveHeight={
+                                                                                isLeaving
+                                                                                    ? leavingHeights[
+                                                                                          message
+                                                                                              ._id
+                                                                                      ]
+                                                                                    : undefined
+                                                                            }
+                                                                            isSelected={
+                                                                                isSelecting &&
+                                                                                selectionIds.includes(
+                                                                                    idKey,
+                                                                                )
+                                                                            }
+                                                                            motion={
+                                                                                messageMotion[
+                                                                                    motionKey
+                                                                                ]
+                                                                            }
+                                                                            isMenuTarget={
+                                                                                messageMenu?.source !==
+                                                                                    'touch' &&
+                                                                                String(
+                                                                                    messageMenu?.messageId,
+                                                                                ) ===
+                                                                                    idKey
+                                                                            }
+                                                                            isMenuSource={
+                                                                                menuSourceId ===
+                                                                                idKey
+                                                                            }
+                                                                            replyQuote={resolveReplyQuote(
                                                                                 message,
-                                                                            )
-                                                                        }
-                                                                        onTouchMove={
-                                                                            handleMessageTouchMove
-                                                                        }
-                                                                        onTouchEnd={
-                                                                            handleMessageTouchEnd
-                                                                        }
-                                                                        onTouchCancel={
-                                                                            clearLongPress
-                                                                        }
-                                                                        onMouseUp={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                event.detail >
-                                                                                1
-                                                                            ) {
-                                                                                handleMessageDoubleClick(
-                                                                                    event,
-                                                                                    message,
-                                                                                );
-                                                                            }
-                                                                        }}
-                                                                        onClickCapture={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                !suppressMessageClickRef.current
-                                                                            ) {
-                                                                                return;
-                                                                            }
-
-                                                                            event.preventDefault();
-                                                                            event.stopPropagation();
-                                                                        }}
-                                                                        onClick={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                suppressMessageClickRef.current
-                                                                            ) {
-                                                                                suppressMessageClickRef.current = false;
-                                                                                event.preventDefault();
-                                                                                event.stopPropagation();
-                                                                                return;
-                                                                            }
-
-                                                                            if (
-                                                                                !isSelecting ||
-                                                                                event.detail >
-                                                                                    1
-                                                                            ) {
-                                                                                return;
-                                                                            }
-
-                                                                            toggleMessageSelection(
-                                                                                message,
-                                                                            );
-                                                                        }}
-                                                                        onDoubleClick={(
-                                                                            event: any,
-                                                                        ) =>
-                                                                            handleMessageDoubleClick(
-                                                                                event,
-                                                                                message,
-                                                                            )
-                                                                        }
-                                                                        onContextMenu={(
-                                                                            event: any,
-                                                                        ) => {
-                                                                            if (
-                                                                                messageMenu
-                                                                            ) {
-                                                                                event.preventDefault();
-                                                                                return;
-                                                                            }
-
-                                                                            openMessageMenu(
-                                                                                event,
-                                                                                actionItems,
-                                                                                message,
-                                                                            );
-                                                                        }}
-                                                                    >
-                                                                        <div className="messages_item_motion">
-                                                                            {!isDeleted ? (
-                                                                                <span
-                                                                                    className="messages_select_slot"
-                                                                                    aria-hidden="true"
-                                                                                >
-                                                                                    <span
-                                                                                        className={`messages_select${
-                                                                                            isSelected
-                                                                                                ? ' messages_select_on'
-                                                                                                : ''
-                                                                                        }`}
-                                                                                    >
-                                                                                        <TickIcon />
-                                                                                    </span>
-                                                                                </span>
-                                                                            ) : null}
-                                                                            <div
-                                                                                className={`messages_bubble_wrap${
-                                                                                    groupChat &&
-                                                                                    !isOwn
-                                                                                        ? ' messages_bubble_wrap_incoming'
-                                                                                        : ''
-                                                                                }`}
-                                                                            >
-                                                                                {groupChat &&
-                                                                                !isOwn &&
-                                                                                !isDeleted ? (
-                                                                                    <UserBadge
-                                                                                        data={
-                                                                                            message.sender
-                                                                                        }
-                                                                                        avatarOnly
-                                                                                        asLink={
-                                                                                            false
-                                                                                        }
-                                                                                        className="messages_group_avatar"
-                                                                                    />
-                                                                                ) : null}
-                                                                                <div className="messages_bubble_column">
-                                                                                    {groupChat &&
-                                                                                    !isOwn &&
-                                                                                    !isDeleted ? (
-                                                                                        <span
-                                                                                            className="messages_sender"
-                                                                                            style={{
-                                                                                                color: senderColor(
-                                                                                                    message
-                                                                                                        .sender
-                                                                                                        ?._id,
-                                                                                                ),
-                                                                                            }}
-                                                                                        >
-                                                                                            {message
-                                                                                                .sender
-                                                                                                ?.nick_name ||
-                                                                                                'User'}
-                                                                                        </span>
-                                                                                    ) : null}
-                                                                                    <div className="messages_bubble">
-                                                                                        {replyQuote
-                                                                                            ? (() => {
-                                                                                                  if (
-                                                                                                      replyQuote.deleted
-                                                                                                  ) {
-                                                                                                      return (
-                                                                                                          <div className="messages_quote messages_quote_deleted app-transition">
-                                                                                                              <span className="messages_quote_author">
-                                                                                                                  {
-                                                                                                                      replyQuote.author
-                                                                                                                  }
-                                                                                                              </span>
-                                                                                                              <span className="messages_quote_text">
-                                                                                                                  {
-                                                                                                                      replyQuote.text
-                                                                                                                  }
-                                                                                                              </span>
-                                                                                                          </div>
-                                                                                                      );
-                                                                                                  }
-
-                                                                                                  return (
-                                                                                                      <button
-                                                                                                          type="button"
-                                                                                                          className="messages_quote app-transition"
-                                                                                                          onClick={() =>
-                                                                                                              handleReplyPreviewClick(
-                                                                                                                  {
-                                                                                                                      _id: replyTargetId,
-                                                                                                                      deleted:
-                                                                                                                          replyQuote.deleted,
-                                                                                                                  },
-                                                                                                              )
-                                                                                                          }
-                                                                                                      >
-                                                                                                          <span className="messages_quote_author">
-                                                                                                              {
-                                                                                                                  replyQuote.author
-                                                                                                              }
-                                                                                                          </span>
-                                                                                                          <span className="messages_quote_text">
-                                                                                                              {
-                                                                                                                  replyQuote.text
-                                                                                                              }
-                                                                                                          </span>
-                                                                                                      </button>
-                                                                                                  );
-                                                                                              })()
-                                                                                            : null}
-
-                                                                                        <div
-                                                                                            className={`messages_body${
-                                                                                                hasEmbeds
-                                                                                                    ? ' messages_body_with_post'
-                                                                                                    : ''
-                                                                                            }`}
-                                                                                        >
-                                                                                            <MessageContent
-                                                                                                text={
-                                                                                                    message.text
-                                                                                                }
-                                                                                                className="messages_text"
-                                                                                                deleted={
-                                                                                                    isDeleted
-                                                                                                }
-                                                                                                onLayoutChange={
-                                                                                                    scrollIfPinned
-                                                                                                }
-                                                                                            />
-
-                                                                                            <div className="messages_meta">
-                                                                                                <span className="messages_time">
-                                                                                                    {format_time(
-                                                                                                        message.created_at,
-                                                                                                    )}
-                                                                                                </span>
-                                                                                                {message.edited_at ? (
-                                                                                                    <span className="messages_edited">
-                                                                                                        updated
-                                                                                                    </span>
-                                                                                                ) : null}
-                                                                                                {isOwn ? (
-                                                                                                    <MessageStatus
-                                                                                                        status={
-                                                                                                            message.status
-                                                                                                        }
-                                                                                                    />
-                                                                                                ) : null}
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </article>
-                                                                );
-                                                            },
-                                                        )}
-                                                    </section>
-                                                ),
+                                                                                messageById,
+                                                                            )}
+                                                                        />
+                                                                    );
+                                                                },
+                                                            )}
+                                                        </section>
+                                                    );
+                                                },
                                             )
                                         )}
                                     </div>
@@ -3944,7 +4424,7 @@ const MessagesPage = () => {
                                                             isDeletingSelection
                                                         }
                                                         onClick={
-                                                            handleDeleteSelection
+                                                            confirmDeleteSelection
                                                         }
                                                     >
                                                         <DeleteIcon />
@@ -4029,94 +4509,33 @@ const MessagesPage = () => {
                                                     </div>
                                                 </div>
                                                 <div className="messages_composer_body">
-                                                    <RichInputField
-                                                        preset="social"
-                                                        isMultiline
-                                                        multilineRows={1}
-                                                        length={
-                                                            FIELD_LIMITS
-                                                                .chatMessage.max
+                                                    <MessageComposerBody
+                                                        draftRef={draftRef}
+                                                        subscribeDraft={
+                                                            subscribeDraft
                                                         }
-                                                        className="messages_composer_input"
-                                                        inputRef={
+                                                        setDraft={setDraft}
+                                                        composerInputRef={
                                                             composerInputRef
                                                         }
-                                                        value={draft}
-                                                        onChange={(
-                                                            event: any,
-                                                        ) => {
-                                                            const value =
-                                                                event.target
-                                                                    .value;
-                                                            setDraft(value);
-                                                            if (
-                                                                !conversationId
-                                                            ) {
-                                                                return;
-                                                            }
-                                                            if (
-                                                                value.length > 0
-                                                            ) {
-                                                                typingConversationRef.current =
-                                                                    conversationId;
-                                                                notifyTyping(
-                                                                    conversationId,
-                                                                );
-                                                                return;
-                                                            }
-                                                            if (
-                                                                typingConversationRef.current ===
-                                                                conversationId
-                                                            ) {
-                                                                typingConversationRef.current =
-                                                                    null;
-                                                            }
-                                                            notifyTypingStop(
-                                                                conversationId,
-                                                            );
-                                                        }}
+                                                        conversationId={
+                                                            conversationId
+                                                        }
+                                                        typingConversationRef={
+                                                            typingConversationRef
+                                                        }
                                                         onKeyDown={
                                                             handleComposerKeyDown
                                                         }
-                                                        placeholder="Message"
-                                                        blocked={isChatLoading}
-                                                    />
-                                                    <PrimaryButton
-                                                        type="submit"
-                                                        className="messages_composer_send"
-                                                        aria-label={
-                                                            editingMessage
-                                                                ? 'Save'
-                                                                : 'Send'
-                                                        }
-                                                        disabled={
-                                                            !draft.trim() ||
+                                                        isChatLoading={
                                                             isChatLoading
                                                         }
-                                                        isLoading={isSending}
-                                                        onMouseDown={(
-                                                            event: any,
-                                                        ) => {
-                                                            event.preventDefault();
-                                                        }}
-                                                        onTouchStart={(
-                                                            event: any,
-                                                        ) => {
-                                                            event.preventDefault();
-                                                        }}
-                                                        onTouchEnd={(
-                                                            event: any,
-                                                        ) => {
-                                                            event.preventDefault();
-                                                            handleSend();
-                                                        }}
-                                                    >
-                                                        {editingMessage ? (
-                                                            <TickIcon />
-                                                        ) : (
-                                                            <SendIcon />
-                                                        )}
-                                                    </PrimaryButton>
+                                                        isSending={isSending}
+                                                        editingMessage={
+                                                            editingMessage
+                                                        }
+                                                        onSend={handleSend}
+                                                    />
                                                 </div>
                                             </form>
                                         )}
@@ -4126,9 +4545,16 @@ const MessagesPage = () => {
                         </>
                     )}
                 </SplitLayout.Main>
+                {isLeavingChat || isEnteringChat ? (
+                    <div className="messages_blank_underlay" aria-hidden="true">
+                        {blankState}
+                    </div>
+                ) : null}
             </SplitLayout>
             <MessageContextMenu
                 menu={messageMenu}
+                isLeaving={(id: any) => leavingIdsRef.current.has(String(id))}
+                selecting={isSelecting}
                 onClose={() => setMessageMenu(null)}
             />
         </div>

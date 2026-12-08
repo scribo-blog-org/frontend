@@ -11,6 +11,7 @@ import { Pill } from '../../components/Ui';
 import { formatDuration } from './logFormat';
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS } from './logTypes';
+import { formatMoment } from './DashboardParts/format';
 
 type Row = {
     label: string;
@@ -70,16 +71,6 @@ export const queryString = (query: unknown) => {
 
     return text ? `?${text}` : '';
 };
-
-const formatMoment = (date: any) =>
-    new Date(date).toLocaleString('ru-RU', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-    });
 
 const label = (key: string) => {
     const text = key.replace(/_/g, ' ');

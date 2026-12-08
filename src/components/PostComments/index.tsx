@@ -638,7 +638,7 @@ const PostComments = ({ postId, navigateTo, onCommentsChange }: any) => {
 
     return (
         <div className="post_comments">
-            {
+            {profile ? (
                 <CommentForm
                     value={commentText}
                     onChange={setCommentText}
@@ -648,7 +648,20 @@ const PostComments = ({ postId, navigateTo, onCommentsChange }: any) => {
                     navigate={navigate}
                     profile={profile}
                 />
-            }
+            ) : (
+                <div className="comment_guest">
+                    <p className="comment_guest_text">
+                        Log in to join the discussion
+                    </p>
+                    <PrimaryButton
+                        type="button"
+                        size="sm"
+                        onClick={() => navigate('/auth/login')}
+                    >
+                        Log in
+                    </PrimaryButton>
+                </div>
+            )}
             <div className="post_comments_list">
                 {comments?.map((comment: any, index: any) => (
                     <Comment

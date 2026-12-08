@@ -62,18 +62,57 @@
             margin-top: 0;
         }
     }
+    // Actions sit in the flow at the end of the form, not as a floating bar.
     .settings_panel_actions {
-        position: sticky;
-        bottom: calc(var(--bottom-inset, 0px) + var(--space-4));
-        z-index: 2;
         display: flex;
         justify-content: flex-end;
         align-items: center;
         gap: 12px;
-        padding: var(--space-3) 0 0;
-        border-top: 1px solid var(--line-color);
-        background: var(--bg);
         flex-wrap: wrap;
+    }
+
+    // Save lives inside the Account card, bottom-right.
+    .settings_account_actions {
+        margin-top: var(--space-2);
+    }
+
+    .settings_saved {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--text-sm);
+        color: var(--success-color);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 200ms ease,
+            visibility 0s linear 200ms;
+
+        svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        &_visible {
+            opacity: 1;
+            visibility: visible;
+            transition:
+                opacity 200ms ease,
+                visibility 0s linear 0s;
+        }
+    }
+
+    .settings_visually_hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
 
     .settings_password {
@@ -373,5 +412,10 @@
     .settings .settings_sessions_empty,
     .settings .settings_sessions_item {
         animation: none;
+    }
+
+    .settings .settings_saved,
+    .settings .settings_saved_visible {
+        transition: none;
     }
 }

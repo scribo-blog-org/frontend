@@ -10,7 +10,8 @@ import {
     runBackup,
     uploadBackup,
 } from '../../api/backups.api';
-import { format_back, format_date_time } from '../../utils/format';
+import { format_back } from '../../utils/format';
+import { formatDateTime } from './DashboardParts/format';
 
 import {
     Banner,
@@ -122,7 +123,7 @@ const BackupDetails = ({ item, info }: any) => {
                 {
                     label: 'Taken',
                     icon: <ClockIcon />,
-                    value: format_date_time(
+                    value: formatDateTime(
                         source?.created_at ?? item.started_at,
                     ),
                 },
@@ -548,9 +549,7 @@ const BackupsPage = () => {
                                 key={item._id}
                                 className="admin_panel_content_backups_page_item"
                             >
-                                <Tooltip
-                                    text={format_date_time(item.started_at)}
-                                >
+                                <Tooltip text={formatDateTime(item.started_at)}>
                                     <p className="admin_panel_content_backups_page_item_time">
                                         {format_back(item.started_at)}
                                     </p>
@@ -578,7 +577,7 @@ const BackupsPage = () => {
                                     <span className="admin_panel_content_backups_page_item_meta">
                                         {formatSize(item.size_bytes)}
                                         {item.source
-                                            ? ` · taken ${format_date_time(item.source.created_at)}`
+                                            ? ` · taken ${formatDateTime(item.source.created_at)}`
                                             : ` · ${formatDuration(item)}`}
                                     </span>
                                     {item.contents ? (

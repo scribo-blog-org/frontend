@@ -8,6 +8,7 @@ import {
     offset,
     shift,
     useFloating,
+    useFocus,
     useHover,
     useInteractions,
     useRole,
@@ -38,7 +39,11 @@ const Tooltip = ({ text, children, className, clickable = false }: any) => {
     const { isMounted, styles: transitionStyles } = useTransitionStyles(
         context,
         {
-            duration: 300,
+            duration:
+                typeof window !== 'undefined' &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 0
+                    : 150,
             initial: ({ side }: any) => ({
                 opacity: 0,
                 transform: getSlideTransform(side),
@@ -60,9 +65,15 @@ const Tooltip = ({ text, children, className, clickable = false }: any) => {
         handleClose: safePolygon({ buffer: 4 }),
         delay: { open: 80, close: 0 },
     });
+    // Keyboard users get the tooltip on focus-visible, not on mouse focus.
+    const focus = useFocus(context, {
+        enabled: !suppressed,
+        visibleOnly: true,
+    });
     const role = useRole(context, { role: 'tooltip' });
     const { getReferenceProps, getFloatingProps } = useInteractions([
         hover,
+        focus,
         role,
     ]);
 

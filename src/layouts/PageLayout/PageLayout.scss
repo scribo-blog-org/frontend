@@ -8,11 +8,12 @@
     flex-direction: column;
     flex: 1;
     min-height: 100dvh;
-    padding-top: 24px;
+    --page-padding-top: 24px;
+    padding-top: var(--page-padding-top);
     padding-bottom: 48px;
 
     @include screen() {
-        padding-top: 20px;
+        --page-padding-top: 20px;
         padding-bottom: 32px;
         min-height: 100dvh;
     }

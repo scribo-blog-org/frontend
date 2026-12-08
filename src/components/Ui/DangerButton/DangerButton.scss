@@ -7,7 +7,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--red-button-primary-color);
     background-color: transparent;
     color: var(--red-button-primary-color);
     @include button-sizes;
@@ -36,9 +36,30 @@
 }
 
 .danger_button_active {
-    background-color: rgb(from var(--red-button-primary-color) r g b / 0.1);
+    background-color: var(--red-button-primary-color);
     border-color: var(--red-button-primary-color);
-    color: var(--red-button-primary-color);
+    color: #fff;
+
+    @include hover {
+        background-color: var(--red-button-hover-color);
+        border-color: var(--red-button-hover-color);
+        color: #fff;
+    }
+}
+
+// Dark theme: the primary red is the lighter one, so the resting fill and
+// the hover fill trade places.
+body.dark-theme
+    .danger_button_active:not(.danger_button_disabled):not(
+        .danger_button_loading
+    ) {
+    background-color: var(--red-button-hover-color);
+    border-color: var(--red-button-hover-color);
+
+    @include hover {
+        background-color: var(--red-button-primary-color);
+        border-color: var(--red-button-primary-color);
+    }
 }
 
 .danger_button_loading {

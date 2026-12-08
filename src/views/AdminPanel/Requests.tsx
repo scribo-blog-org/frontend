@@ -11,7 +11,8 @@ import {
     kindLabel,
     statusLabel,
 } from '../Support/constants';
-import { format_back, format_date_time } from '../../utils/format';
+import { format_back } from '../../utils/format';
+import { formatDateTime } from './DashboardParts/format';
 
 import DropDown from '../../components/Ui/DropDown';
 import Pagination from '../../components/Ui/Pagination';
@@ -158,7 +159,7 @@ const RequestsPage = () => {
                                     {item.message_preview}
                                 </p>
                                 <Tooltip
-                                    text={format_date_time(item.created_date)}
+                                    text={formatDateTime(item.created_date)}
                                 >
                                     <p className="admin_panel_content_requests_page_item_time">
                                         {format_back(item.created_date)}

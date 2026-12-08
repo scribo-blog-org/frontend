@@ -83,9 +83,10 @@
 
     &_views {
         cursor: default;
+        user-select: none;
 
         p {
-            @include use-transition();
+            font-variant-numeric: tabular-nums;
         }
 
         @include hover {

@@ -56,7 +56,8 @@
         gap: var(--space-2);
         max-height: min(216px, 32vh);
         overflow-y: auto;
-        scrollbar-gutter: stable;
+        // Gutter on both sides keeps the grid centred under the label row.
+        scrollbar-gutter: stable both-edges;
         padding: 2px;
     }
 
@@ -153,8 +154,10 @@
         padding: var(--space-4) 0;
     }
 
+    // Spans the same column as the label row; no extra inset.
     &_empty {
-        padding: var(--space-3);
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-sm);
     }
 
     &_back {

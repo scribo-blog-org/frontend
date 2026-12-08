@@ -14,6 +14,7 @@ import { AppContext } from '@/providers/AppProviders';
 
 import { getRuntimeLogs } from '../../api/logs.api';
 import { format_message_date_label } from '../../utils/format';
+import { formatClock } from './DashboardParts/format';
 
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 
@@ -72,7 +73,7 @@ const dayKey = (date: any) => new Date(date).toDateString();
 const clock = (date: any) => {
     const value = new Date(date);
 
-    return `${value.toLocaleTimeString([], { hour12: false })}.${String(value.getMilliseconds()).padStart(3, '0')}`;
+    return `${formatClock(value)}.${String(value.getMilliseconds()).padStart(3, '0')}`;
 };
 
 const statusOf = (entry: any) => {
