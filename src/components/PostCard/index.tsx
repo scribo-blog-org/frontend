@@ -10,10 +10,9 @@ import PostActions from '../PostActions';
 import PostMedia from '../PostMedia';
 import HashtagHtml from '../HashtagHtml';
 
-import Sceleton from '../Ui/Sceleton/Sceleton';
 import { normalizePostMedia } from '../../utils/postMedia';
 
-const PostCard = ({ isLoading = false, post, setPosts }: any) => {
+const PostCard = ({ post, setPosts }: any) => {
     const updatePost = useCallback(
         (next: any) => {
             setPosts((prev: any) =>
@@ -52,27 +51,16 @@ const PostCard = ({ isLoading = false, post, setPosts }: any) => {
 
     const navigate = useNavigate();
     const media = normalizePostMedia(post);
-    const ready = !isLoading && Boolean(post._id);
 
     return (
         <article
             className={`posts_item app-transition${isLeaving ? ' posts_item_leaving' : ''}`}
         >
-            <PostHeader
-                post={post}
-                isLoading={isLoading}
-                onDeletePost={deletePost}
-            />
-            {ready ? (
-                post.content_text || post.excerpt ? (
-                    <PostText post={post} />
-                ) : null
-            ) : (
-                <Sceleton isLoading={true} rounded={true} section={false}>
-                    <div className="posts_item_text_skeleton" />
-                </Sceleton>
-            )}
-            {ready && media.length ? (
+            <PostHeader post={post} onDeletePost={deletePost} />
+            {post.content_text || post.excerpt ? (
+                <PostText post={post} />
+            ) : null}
+            {media.length ? (
                 <div
                     className="posts_item_media"
                     onClick={(event: any) => {
@@ -90,11 +78,7 @@ const PostCard = ({ isLoading = false, post, setPosts }: any) => {
                     <PostMedia media={media} variant="feed" />
                 </div>
             ) : null}
-            <PostActions
-                article={post}
-                isLoading={isLoading}
-                setArticle={updatePost}
-            />
+            <PostActions article={post} setArticle={updatePost} />
         </article>
     );
 };
