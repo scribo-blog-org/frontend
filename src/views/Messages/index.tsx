@@ -1914,7 +1914,10 @@ const MessagesPage = () => {
                 }
             });
 
-            if (previous && articles.length) {
+            // A message that opens a new day takes the date chip's own open
+            // animation below, the mirror of how the chip closes on delete.
+            // The transform slide jumped when the chip appeared with it.
+            if (previous && articles.length && !newDaySections.size) {
                 const shift =
                     articles[articles.length - 1].getBoundingClientRect()
                         .bottom - previous.getBoundingClientRect().bottom;
@@ -1966,15 +1969,6 @@ const MessagesPage = () => {
                                 { transform: 'translateY(0)' },
                             ],
                             { ...timing, composite: 'add' },
-                        );
-                    });
-                    newDaySections.forEach((section) => {
-                        section.animate(
-                            [
-                                { clipPath: 'inset(0 0 100% 0)' },
-                                { clipPath: 'inset(0 0 0 0)' },
-                            ],
-                            timing,
                         );
                     });
                     articles.forEach((row) => {
