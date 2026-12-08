@@ -2511,6 +2511,18 @@ const MessagesPage = () => {
         }
 
         const id = String(message._id);
+
+        // Unselecting the last message leaves select mode, same as closing it.
+        if (
+            Array.isArray(selectionIds) &&
+            selectionIds.length === 1 &&
+            selectionIds[0] === id
+        ) {
+            captureListAnchor();
+            setSelectionIds(null);
+            return;
+        }
+
         setSelectionIds((current: any) => {
             if (!Array.isArray(current)) {
                 return current;
@@ -3008,7 +3020,9 @@ const MessagesPage = () => {
                 return current;
             }
 
-            return current.filter((item: any) => item !== id);
+            const rest = current.filter((item: any) => item !== id);
+
+            return rest.length ? rest : null;
         });
         setLeavingHeights((current: any) => {
             if (!(id in current)) {
