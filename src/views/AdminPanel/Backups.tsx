@@ -549,9 +549,7 @@ const BackupsPage = () => {
                                 key={item._id}
                                 className="admin_panel_content_backups_page_item"
                             >
-                                <Tooltip
-                                    text={formatDateTime(item.started_at)}
-                                >
+                                <Tooltip text={formatDateTime(item.started_at)}>
                                     <p className="admin_panel_content_backups_page_item_time">
                                         {format_back(item.started_at)}
                                     </p>

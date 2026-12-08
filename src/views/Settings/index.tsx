@@ -501,10 +501,10 @@ const Settings = () => {
 
     const isProfileDirty = Boolean(
         profile &&
-            (fields.userAvatar instanceof File ||
-                (fields.userAvatar ?? null) !== (profile.avatar ?? null) ||
-                fields.userNickName !== (profile.nick_name ?? '') ||
-                fields.userDescription !== (profile.description ?? '')),
+        (fields.userAvatar instanceof File ||
+            (fields.userAvatar ?? null) !== (profile.avatar ?? null) ||
+            fields.userNickName !== (profile.nick_name ?? '') ||
+            fields.userDescription !== (profile.description ?? '')),
     );
 
     const save_settings = async () => {

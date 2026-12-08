@@ -32,8 +32,7 @@ const hasInAppHistory = () => {
 
     try {
         const entry = performance.getEntriesByType('navigation')[0] as
-            | PerformanceNavigationTiming
-            | undefined;
+            PerformanceNavigationTiming | undefined;
         if (entry?.name) {
             const landed = new URL(entry.name);
             if (

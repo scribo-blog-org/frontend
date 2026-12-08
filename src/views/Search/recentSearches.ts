@@ -44,10 +44,10 @@ export const pushRecentSearch = (query: string): string[] => {
     const key = value.toLowerCase();
 
     return write(
-        [
-            value,
-            ...current.filter((item) => item.toLowerCase() !== key),
-        ].slice(0, LIMIT),
+        [value, ...current.filter((item) => item.toLowerCase() !== key)].slice(
+            0,
+            LIMIT,
+        ),
     );
 };
 

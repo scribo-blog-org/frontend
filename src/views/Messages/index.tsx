@@ -637,8 +637,7 @@ const MessageItem = memo(
         const isLeaving = leaveHeight !== undefined;
         const isOwn = message.is_own;
         const isDeleted = Boolean(message.deleted_at);
-        const hasEmbeds =
-            !isDeleted && /https?:\/\//.test(message.text || '');
+        const hasEmbeds = !isDeleted && /https?:\/\//.test(message.text || '');
         const replyTargetId = message.reply_to || message.reply_preview?._id;
         const onLayoutChange = useCallback(
             () => ui.current.scrollIfPinned(),
@@ -716,8 +715,9 @@ const MessageItem = memo(
                     event.stopPropagation();
                 }}
                 onClick={(event: any) => {
-                    if (ui.current.suppressMessageClickRef.current) {
-                        ui.current.suppressMessageClickRef.current = false;
+                    const suppressRef = ui.current.suppressMessageClickRef;
+                    if (suppressRef.current) {
+                        suppressRef.current = false;
                         event.preventDefault();
                         event.stopPropagation();
                         return;
@@ -747,7 +747,10 @@ const MessageItem = memo(
             >
                 <div className="messages_item_motion">
                     {!isDeleted ? (
-                        <span className="messages_select_slot" aria-hidden="true">
+                        <span
+                            className="messages_select_slot"
+                            aria-hidden="true"
+                        >
                             <span
                                 className={`messages_select${
                                     isSelected ? ' messages_select_on' : ''
@@ -971,6 +974,7 @@ const MessagesPage = () => {
     const openJoinPromptRef = useRef<any>(() => {});
     const longPressRef = useRef<any>(null);
     const suppressMessageClickRef = useRef(false);
+    const messageUiRef = useRef<any>(null);
     const enterFollowRef = useRef(false);
     const pendingScrollAnchorRef = useRef<any>(null);
     const restoringScrollRef = useRef(false);
@@ -3833,7 +3837,6 @@ const MessagesPage = () => {
 
     // Message rows are memoized, so they reach the latest handlers and UI
     // state through this ref at event time instead of through props.
-    const messageUiRef = useRef<any>(null);
     messageUiRef.current = {
         isSelecting,
         messageMenu,
@@ -4508,15 +4511,29 @@ const MessagesPage = () => {
                                                 <div className="messages_composer_body">
                                                     <MessageComposerBody
                                                         draftRef={draftRef}
-                                                        subscribeDraft={subscribeDraft}
+                                                        subscribeDraft={
+                                                            subscribeDraft
+                                                        }
                                                         setDraft={setDraft}
-                                                        composerInputRef={composerInputRef}
-                                                        conversationId={conversationId}
-                                                        typingConversationRef={typingConversationRef}
-                                                        onKeyDown={handleComposerKeyDown}
-                                                        isChatLoading={isChatLoading}
+                                                        composerInputRef={
+                                                            composerInputRef
+                                                        }
+                                                        conversationId={
+                                                            conversationId
+                                                        }
+                                                        typingConversationRef={
+                                                            typingConversationRef
+                                                        }
+                                                        onKeyDown={
+                                                            handleComposerKeyDown
+                                                        }
+                                                        isChatLoading={
+                                                            isChatLoading
+                                                        }
                                                         isSending={isSending}
-                                                        editingMessage={editingMessage}
+                                                        editingMessage={
+                                                            editingMessage
+                                                        }
                                                         onSend={handleSend}
                                                     />
                                                 </div>

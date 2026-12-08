@@ -220,10 +220,7 @@ const UsersPage = () => {
                     label="Active in 7 days"
                     value={summary?.active_7d}
                 />
-                <SummaryItem
-                    label="Joined in 7 days"
-                    value={summary?.new_7d}
-                />
+                <SummaryItem label="Joined in 7 days" value={summary?.new_7d} />
             </div>
 
             <div className="admin_users_toolbar">
@@ -322,9 +319,7 @@ const UsersPage = () => {
                                             )}
                                         </div>
                                         <p className="admin_users_item_registered">
-                                            {formatDateTime(
-                                                user.created_date,
-                                            )}
+                                            {formatDateTime(user.created_date)}
                                         </p>
                                         <div className="admin_users_item_actions">
                                             <Tooltip text="More actions">

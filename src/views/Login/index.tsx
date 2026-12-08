@@ -162,7 +162,8 @@ const Login = () => {
         } else {
             let message = 'Incorrect login or password';
             if (!result) {
-                message = 'Could not sign in. Check your connection and try again';
+                message =
+                    'Could not sign in. Check your connection and try again';
             } else if (result.statusCode === 429) {
                 message = 'Too many attempts. Try again in a few minutes';
             }

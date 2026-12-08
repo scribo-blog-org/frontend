@@ -148,7 +148,8 @@ const SearchPage = () => {
         }
     };
 
-    const removeRecent = (query: string) => setRecent(removeRecentSearch(query));
+    const removeRecent = (query: string) =>
+        setRecent(removeRecentSearch(query));
 
     return (
         <div className="search_page">
