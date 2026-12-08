@@ -149,6 +149,41 @@ const MessageContextMenu = ({
           placeTouchMenu(anchor, 188, estimateMenuHeight(items.length))
         : null;
 
+    // Entering select mode swaps the composer for the selection bar, which
+    // moves the list a few pixels. The copy therefore glides to where the
+    // original is right now (re-read every frame), not to where it was when
+    // the menu opened, so the hand-over doesn't drop.
+    const liftRef = useRef<HTMLDivElement | null>(null);
+    const liftTop = anchor ? anchor.top - (touchLayout?.lift || 0) : 0;
+    useLayoutEffect(() => {
+        const el = liftRef.current;
+
+        if (!closing || !selecting || !el || !messageId) {
+            return;
+        }
+
+        const startedAt = performance.now();
+        let frame = 0;
+        const tick = (now: number) => {
+            const bubble = document
+                .getElementById(`message_${messageId}`)
+                ?.querySelector('.messages_bubble');
+
+            if (bubble) {
+                const progress = Math.min(1, (now - startedAt) / 280);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.style.transform = `translateY(${
+                    (bubble.getBoundingClientRect().top - liftTop) * eased
+                }px)`;
+            }
+
+            frame = requestAnimationFrame(tick);
+        };
+        tick(startedAt);
+
+        return () => cancelAnimationFrame(frame);
+    }, [closing, selecting, messageId, liftTop]);
+
     useEffect(() => {
         const onKeyDown = (event: any) => {
             if (event.key === 'Escape') {
@@ -279,6 +314,7 @@ const MessageContextMenu = ({
                 />
                 {anchor && bubbleHtml ? (
                     <div
+                        ref={liftRef}
                         className={`messages_menu_lift messages_item${
                             anchor.own ? ' messages_item_own' : ''
                         }${

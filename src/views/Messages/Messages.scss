@@ -1162,6 +1162,14 @@
         transition: box-shadow 240ms ease;
     }
 
+    // In select mode the vertical glide is driven from script (it follows the
+    // original), so only the sideways slide and the hand-over are transitions.
+    &.messages_menu_lift_closing.messages_menu_lift_selecting {
+        transition:
+            translate 300ms ease,
+            opacity 60ms linear 280ms;
+    }
+
     // Select mode keeps the white ring on the chosen message, so the ring
     // stays through the hand-over to the original.
     &.messages_menu_lift_closing.messages_menu_lift_selecting .messages_bubble {
