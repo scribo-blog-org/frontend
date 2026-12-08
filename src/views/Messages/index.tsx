@@ -413,6 +413,35 @@ const DeleteChatModalActions = ({
     );
 };
 
+const getDeleteMessagesModalContent = ({
+    count,
+    requestCloseModal,
+    onConfirm,
+}: any) => (
+    <div className="messages_delete_modal messages_modal_body">
+        <Banner tone="danger">
+            {count === 1
+                ? 'This message will be deleted for everyone in the chat.'
+                : `These ${count} messages will be deleted for everyone in the chat.`}
+        </Banner>
+        <ModalFooter hint="This cannot be undone">
+            <ActionButton type="button" onClick={requestCloseModal}>
+                Cancel
+            </ActionButton>
+            <DangerButton
+                type="button"
+                isActive
+                onClick={() => {
+                    requestCloseModal();
+                    onConfirm();
+                }}
+            >
+                Delete
+            </DangerButton>
+        </ModalFooter>
+    </div>
+);
+
 const JUMP_MOTION_MS = 320;
 
 function JumpToLatestButton({ visible, onClick }: any) {
@@ -3262,10 +3291,40 @@ const MessagesPage = () => {
         }
     };
 
+    const confirmDeleteMessages = (count: number, onConfirm: () => void) => {
+        showModalWindow({
+            title: count === 1 ? 'Delete message?' : 'Delete messages?',
+            subtitle: count === 1 ? undefined : `${count} selected`,
+            icon: <DeleteIcon />,
+            size: 'small',
+            showCloseButton: false,
+            closeFunc: () => {},
+            content: getDeleteMessagesModalContent({
+                count,
+                requestCloseModal,
+                onConfirm,
+            }),
+        });
+    };
+
+    const confirmDeleteMessage = (messageId: any) =>
+        confirmDeleteMessages(1, () => void handleDelete(messageId));
+
+    const confirmDeleteSelection = () => {
+        if (!selectedMessages.length || isDeletingSelection) {
+            return;
+        }
+
+        confirmDeleteMessages(
+            selectedMessages.length,
+            () => void handleDeleteSelection(),
+        );
+    };
+
     const messageActionHandlers = {
         onReply: handleStartReply,
         onEdit: handleStartEdit,
-        onDelete: handleDelete,
+        onDelete: confirmDeleteMessage,
         onCopy: handleCopyMessage,
         onSelect: startSelection,
         icons: {
@@ -4368,7 +4427,7 @@ const MessagesPage = () => {
                                                             isDeletingSelection
                                                         }
                                                         onClick={
-                                                            handleDeleteSelection
+                                                            confirmDeleteSelection
                                                         }
                                                     >
                                                         <DeleteIcon />
