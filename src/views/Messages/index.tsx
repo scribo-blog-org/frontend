@@ -3186,7 +3186,8 @@ const MessagesPage = () => {
               .filter(
                   (item: any) =>
                       selectionIds.includes(String(item._id)) &&
-                      !item.deleted_at,
+                      !item.deleted_at &&
+                      !(String(item._id) in leavingHeights),
               )
               .sort(
                   (a: any, b: any) =>
@@ -3226,7 +3227,6 @@ const MessagesPage = () => {
         pendingIds.forEach((id: any) => beginMessageLeave(id));
 
         if (!ids.length) {
-            clearSelection();
             return;
         }
 
@@ -3234,8 +3234,9 @@ const MessagesPage = () => {
             ids.includes(String(item._id)),
         );
 
+        // The selection stays during the exit animation so the outline holds;
+        // finishMessageLeave drops each id as its message is removed.
         ids.forEach((id: any) => beginMessageLeave(id));
-        clearSelection();
 
         setIsDeletingSelection(true);
         let result;
