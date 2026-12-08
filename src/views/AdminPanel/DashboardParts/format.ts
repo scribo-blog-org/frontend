@@ -1,5 +1,56 @@
-export const formatNumber = (value: any) =>
-    new Intl.NumberFormat('ru-RU').format(value || 0);
+// The admin panel UI is English: every date/number is formatted with the
+// interface locale explicitly, never the browser default.
+export const UI_LOCALE = 'en';
+
+const numberFormat = new Intl.NumberFormat(UI_LOCALE);
+const dateTimeFormat = new Intl.DateTimeFormat(UI_LOCALE, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+});
+const momentFormat = new Intl.DateTimeFormat(UI_LOCALE, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+});
+const clockFormat = new Intl.DateTimeFormat(UI_LOCALE, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+});
+
+const validDate = (value: any) => {
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+};
+
+export const formatNumber = (value: any) => numberFormat.format(value || 0);
+
+/** "Dec 2, 2026, 14:05" */
+export const formatDateTime = (value: any) => {
+    const date = validDate(value);
+    return date ? dateTimeFormat.format(date) : '';
+};
+
+/** "December 2, 2026 at 14:05:09" */
+export const formatMoment = (value: any) => {
+    const date = validDate(value);
+    return date ? momentFormat.format(date) : '';
+};
+
+/** "14:05:09" */
+export const formatClock = (value: any) => {
+    const date = validDate(value);
+    return date ? clockFormat.format(date) : '';
+};
 
 export const formatMs = (value: any) => {
     const ms = Number(value || 0);
@@ -18,16 +69,17 @@ export const formatPercent = (share: any) => {
 };
 
 export const formatDay = (iso: any) =>
-    new Date(`${iso}T00:00:00Z`).toLocaleDateString('ru-RU', {
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString(UI_LOCALE, {
         day: 'numeric',
         month: 'short',
         timeZone: 'UTC',
     });
 
 export const formatHour = (iso: any) =>
-    new Date(`${iso}:00:00Z`).toLocaleTimeString('ru-RU', {
+    new Date(`${iso}:00:00Z`).toLocaleTimeString(UI_LOCALE, {
         hour: '2-digit',
         minute: '2-digit',
+        hourCycle: 'h23',
     });
 
 export const routeLabel = (route: string) => route.replace(' /api', ' ');

@@ -2,7 +2,8 @@
 
 import Tooltip from '../../components/Ui/Tooltip';
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
-import { format_back, format_date_time } from '../../utils/format';
+import { format_back } from '../../utils/format';
+import { formatDateTime } from './DashboardParts/format';
 
 import {
     Arrow,
@@ -396,7 +397,7 @@ const LogRow = ({
                     ) : null}
                 </div>
                 <Tooltip
-                    text={format_date_time(log.date_time)}
+                    text={formatDateTime(log.date_time)}
                     className="log_row_time"
                 >
                     <span>{format_back(log.date_time)}</span>

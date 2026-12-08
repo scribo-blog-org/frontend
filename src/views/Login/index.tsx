@@ -28,6 +28,7 @@ const Login = () => {
         userPassword: '',
     });
     const [errors, setErrors] = useState<any>({});
+    const [credentialsError, setCredentialsError] = useState(false);
     const { showToast } = useContext(AppContext);
 
     useEffect(() => {
@@ -84,6 +85,10 @@ const Login = () => {
     const handleFocus = (fieldName: any) => {
         const other = { ...errors };
         delete other[fieldName];
+        if (credentialsError) {
+            delete other.userPassword;
+            setCredentialsError(false);
+        }
         setErrors(other);
     };
 
@@ -140,24 +145,32 @@ const Login = () => {
             setPendingAuth(null);
         }
 
-        if (result.status === true) {
+        if (result?.status === true) {
             navigate('/');
             showToast({ message: 'You are signed in!', type: 'success' });
             return result;
-        } else {
-            showToast({ message: 'Incorrect!', type: 'error' });
-            if (result?.errors?.body) {
-                setErrors(
-                    Object.fromEntries(
-                        Object.entries(result.errors.body).map(
-                            ([field, obj]: any) => [field, obj.message],
-                        ),
-                    ),
-                );
-            }
-
-            return result;
         }
+
+        if (result?.errors?.body) {
+            setErrors(
+                Object.fromEntries(
+                    Object.entries(result.errors.body).map(
+                        ([field, obj]: any) => [field, obj.message],
+                    ),
+                ),
+            );
+        } else {
+            let message = 'Incorrect login or password';
+            if (!result) {
+                message = 'Could not sign in. Check your connection and try again';
+            } else if (result.statusCode === 429) {
+                message = 'Too many attempts. Try again in a few minutes';
+            }
+            setCredentialsError(true);
+            setErrors({ userPassword: message });
+        }
+
+        return result;
     };
 
     return (
@@ -185,7 +198,10 @@ const Login = () => {
                                 onFocus={() => handleFocus('userName')}
                                 placeholder="Username or email"
                                 value={fields.userName}
-                                error={errors?.userName ?? null}
+                                error={
+                                    errors?.userName ??
+                                    (credentialsError || null)
+                                }
                                 length={FIELD_LIMITS.login.max}
                                 disabled={locked}
                             />

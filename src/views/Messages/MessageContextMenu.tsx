@@ -63,6 +63,8 @@ const MessageContextMenu = ({
     messageId,
     anchor,
     visible = false,
+    closing = false,
+    dropped = false,
 }: any) => {
     const openedAtRef = useRef(Date.now());
     const [bubbleHtml, setBubbleHtml] = useState('');
@@ -280,8 +282,12 @@ const MessageContextMenu = ({
                             anchor.own ? ' messages_item_own' : ''
                         }${
                             isTouch ? '' : ' messages_item_menu_target'
-                        }${visible ? ' messages_menu_lift_visible' : ''}`}
+                        }${closing ? ' messages_menu_lift_closing' : ''}${
+                            dropped ? ' messages_menu_lift_dropped' : ''
+                        }`}
                         style={{
+                            // Closing slides the copy back down by the same
+                            // lift it rose by, then the original shows again.
                             top: anchor.top - (touchLayout?.lift || 0),
                             left: anchor.left,
                             width: anchor.width,
@@ -296,7 +302,11 @@ const MessageContextMenu = ({
     );
 };
 
-export default function MessageContextMenuSlot({ menu, onClose }: any) {
+export default function MessageContextMenuSlot({
+    menu,
+    onClose,
+    isLeaving,
+}: any) {
     const { mounted, visible } = useOverlayPresence(Boolean(menu));
     const retainedRef = useRef<any>(menu);
 
@@ -319,6 +329,10 @@ export default function MessageContextMenuSlot({ menu, onClose }: any) {
             messageId={current.messageId}
             anchor={current.anchor}
             visible={visible}
+            closing={!menu}
+            // Deleted from the menu: no glide back, the copy drops at once
+            // and the original plays its leave animation.
+            dropped={!menu && Boolean(isLeaving?.(current.messageId))}
             onClose={onClose}
         />
     );

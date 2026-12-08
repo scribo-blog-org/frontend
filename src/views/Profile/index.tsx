@@ -28,10 +28,13 @@ import MessageIcon from '../../assets/svg/message.svg';
 import { startConversationWithUser } from '../Messages/index';
 
 import PeoplesIcon from '../../assets/svg/peoples.svg';
-import { Panel, Banner } from '../../components/Ui';
+import { Panel } from '../../components/Ui';
+
+import AtIcon from '../../assets/svg/at.svg';
+import PlusIcon from '../../assets/svg/plus-icon.svg';
 
 import Posts from '../../components/Posts/index';
-import NoPosts from '../../components/NoPosts';
+import EmptyState from '../../components/Ui/EmptyState';
 import UserRow from '../../components/UserRow';
 import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
 import { imageSrc } from '../../utils/image';
@@ -192,6 +195,11 @@ const Profile = ({
         keepStale: false,
     });
 
+    const isOwnProfile = Boolean(profile?._id && profile._id === user?._id);
+    const canCreatePost = Boolean(
+        profile?.permissions?.includes('create_post'),
+    );
+
     const open_settings = () => {
         navigate('/settings');
     };
@@ -246,7 +254,7 @@ const Profile = ({
                     ))}
                 </Panel>
             ) : (
-                <Banner tone="neutral">No one yet</Banner>
+                <EmptyState size="sm" icon={PeoplesIcon} title="No one yet" />
             ),
         });
     };
@@ -323,13 +331,17 @@ const Profile = ({
                                 <UserActivityStatus
                                     user={user}
                                     viewerId={profile?._id}
+                                    variant="labeled"
                                 />
                             ) : null}
                         </div>
 
                         {user && !isProfileLoading && <RoleBadge user={user} />}
                         {user && user.email && (
-                            <p className="profile_info_email">{user?.email}</p>
+                            <div className="profile_info_email">
+                                <AtIcon aria-hidden="true" />
+                                <p>{user.email}</p>
+                            </div>
                         )}
                         {isProfileLoading || user?.description ? (
                             <p className="profile_info_description">
@@ -466,13 +478,42 @@ const Profile = ({
                         isLoading={isProfileLoading || postsFeed.loading}
                         showFilters={false}
                         empty={
-                            <NoPosts
-                                title={
-                                    activeTab === 1
-                                        ? 'No saved posts'
-                                        : 'No posts yet'
-                                }
-                            />
+                            activeTab === 1 ? (
+                                <EmptyState
+                                    icon={BookmarkOutline}
+                                    title="No saved posts"
+                                    hint={
+                                        isOwnProfile
+                                            ? 'Save a post with the bookmark button to find it here later.'
+                                            : undefined
+                                    }
+                                />
+                            ) : (
+                                <EmptyState
+                                    icon={PostIcon}
+                                    title="No posts yet"
+                                    hint={
+                                        isOwnProfile
+                                            ? canCreatePost
+                                                ? 'Your posts will show up here.'
+                                                : undefined
+                                            : `${user?.nick_name || 'This user'} hasn't published anything yet.`
+                                    }
+                                    action={
+                                        isOwnProfile && canCreatePost ? (
+                                            <ActionButton
+                                                className="profile_empty_action"
+                                                onClick={() =>
+                                                    navigate('/create-post')
+                                                }
+                                            >
+                                                <PlusIcon />
+                                                Create post
+                                            </ActionButton>
+                                        ) : null
+                                    }
+                                />
+                            )
                         }
                     />
                 </div>

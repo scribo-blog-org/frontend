@@ -1,6 +1,6 @@
 'use client';
 
-import { apiUrl } from '@/config';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from '@/navigation';
 
 import PrimaryButton from '../../components/Ui/PrimaryButton';
@@ -9,6 +9,13 @@ import './PageNotFound.scss';
 const PageNotFound = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    // The site's own origin, known only in the browser; the server render
+    // shows the bare path so hydration matches.
+    const [origin, setOrigin] = useState('');
+
+    useEffect(() => {
+        setOrigin(window.location.origin);
+    }, []);
 
     return (
         <div className="page_not_found">
@@ -26,7 +33,7 @@ const PageNotFound = () => {
                     4<span className="page_not_found_zero" />4
                 </p>
                 <p className="page_not_found_draft">
-                    {`${apiUrl()}${location.pathname}`}
+                    {`${origin}${location.pathname}`}
                     <span className="page_not_found_caret" />
                 </p>
             </div>

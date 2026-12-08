@@ -13,6 +13,8 @@ import NotificationMessage from '../../components/NotificationMessage/index';
 
 import Tooltip from '../../components/Ui/Tooltip/index';
 import Loading from '../../components/Ui/Loading';
+import EmptyState from '../../components/Ui/EmptyState';
+import NotificationIcon from '../../assets/svg/notification.svg';
 
 import './Notifications.scss';
 
@@ -208,9 +210,11 @@ const Notifications = () => {
                         );
                     })
                 ) : (
-                    <p className="notifications_page_empty">
-                        No notifications yet
-                    </p>
+                    <EmptyState
+                        icon={NotificationIcon}
+                        title="No notifications yet"
+                        hint="Likes, comments, follows and replies will show up here."
+                    />
                 )}
             </div>
         </div>

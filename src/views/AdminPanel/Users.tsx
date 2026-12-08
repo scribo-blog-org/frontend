@@ -5,7 +5,8 @@ import { useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
 import { getAdminUsers, setVerified, updateRole } from '../../api/users.api';
-import { format_back, format_date_time } from '../../utils/format';
+import { format_back } from '../../utils/format';
+import { formatDateTime, formatNumber } from './DashboardParts/format';
 
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import RedirectIcon from '../../assets/svg/redirect.svg';
@@ -36,9 +37,6 @@ const SORTS = [
     { value: 'activity', label: 'Last active' },
     { value: 'registered', label: 'Newest' },
 ];
-
-const formatNumber = (value: any) =>
-    new Intl.NumberFormat('ru-RU').format(value || 0);
 
 const SummaryItem = ({ label, value }: any) => (
     <div className="admin_users_summary_item">
@@ -315,7 +313,7 @@ const UsersPage = () => {
                                             )}
                                         </div>
                                         <p className="admin_users_item_registered">
-                                            {format_date_time(
+                                            {formatDateTime(
                                                 user.created_date,
                                             )}
                                         </p>

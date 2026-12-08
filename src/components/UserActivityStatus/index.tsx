@@ -18,7 +18,11 @@ const UserActivityStatus = ({
     isTyping = false,
     typingNames = '',
     className = '',
+    // 'compact' (default): lists/headers — green "Online" or clock + time.
+    // 'labeled': profile header — "Online" pill or "Last seen …" text.
+    variant = 'compact',
 }: any) => {
+    const isLabeled = variant === 'labeled';
     const userId = user?._id;
     const [isOnlineLocal, setIsOnlineLocal] = useState<any>(false);
     const [activityAtLocal, setActivityAtLocal] = useState<any>(
@@ -88,10 +92,12 @@ const UserActivityStatus = ({
         return null;
     }
 
+    const variantClass = isLabeled ? ' user_activity_status--labeled' : '';
+
     if (isOnline) {
         return (
             <div
-                className={`user_activity_status user_activity_status--online ${className}`.trim()}
+                className={`user_activity_status user_activity_status--online${variantClass} ${className}`.trim()}
             >
                 <span className="user_activity_status_dot" aria-hidden="true" />
                 <p>Online</p>
@@ -101,10 +107,13 @@ const UserActivityStatus = ({
 
     if (activityAt) {
         return (
-            <div className={`user_activity_status ${className}`.trim()}>
-                <Clock />
+            <div
+                className={`user_activity_status${variantClass} ${className}`.trim()}
+            >
+                {isLabeled ? null : <Clock />}
                 <Tooltip text={format_date_time(activityAt)}>
                     <p>
+                        {isLabeled ? 'Last seen ' : null}
                         <RelativeTime date={activityAt} />
                     </p>
                 </Tooltip>

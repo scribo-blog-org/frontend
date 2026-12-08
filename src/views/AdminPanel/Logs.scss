@@ -63,16 +63,18 @@
     --col-actor: 170px;
     --col-verb: 200px;
     --col-object: 260px;
-    --col-time: 104px;
 
+    // Only the time column is sized by its content and never shrinks; the
+    // text columns give way first (details, then actor / verb / object
+    // collapse with an ellipsis) so the row never overflows the list.
     display: grid;
     grid-template-columns:
         8px
-        var(--col-actor)
-        var(--col-verb)
+        minmax(0, var(--col-actor))
+        minmax(0, var(--col-verb))
         minmax(0, var(--col-object))
         minmax(0, 1fr)
-        var(--col-time)
+        max-content
         16px;
     align-items: center;
     column-gap: var(--space-3);
@@ -85,12 +87,6 @@
         background: var(--section-item-hover-background-color);
     }
 
-    // The global press effect (scale 0.97 on [role='button']) is meant for
-    // small controls; on a full-width row it shifts every column inward.
-    &[role='button']:not([aria-disabled='true']):active {
-        scale: none;
-    }
-
     &:focus-visible {
         outline: 2px solid var(--input-outline-active-color);
         outline-offset: -2px;
@@ -100,7 +96,6 @@
         --col-actor: 150px;
         --col-verb: 180px;
         --col-object: 210px;
-        --col-time: 96px;
     }
 
     @media (max-width: 1120px) {
@@ -203,7 +198,9 @@
     }
 
     .log_row_time {
+        justify-self: end;
         justify-content: flex-end;
+        min-width: max-content;
         font-size: 12px;
         color: var(--light-text-color);
         white-space: nowrap;

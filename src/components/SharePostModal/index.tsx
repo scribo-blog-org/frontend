@@ -8,7 +8,7 @@ import { getConversations, sendMessage } from '../../api/chat.api';
 import Loading from '../Ui/Loading';
 import {
     ActionButton,
-    Banner,
+    EmptyState,
     InputField,
     ModalFooter,
     Panel,
@@ -26,6 +26,7 @@ import {
 
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
 import LinkIcon from '../../assets/svg/link-icon.svg';
+import MessageIcon from '../../assets/svg/message.svg';
 import CheckIcon from '../../assets/svg/tick.svg';
 import ShareIcon from '../../assets/svg/share.svg';
 
@@ -292,13 +293,21 @@ const SharePostModal = ({
                         })}
                     </div>
                 ) : (
-                    <div className="share_post_modal_empty">
-                        <Banner tone="info">
-                            {conversations.length
-                                ? 'No other chats to send this to.'
-                                : 'No chats yet. Write to someone from their profile — the conversation will show up here.'}
-                        </Banner>
-                    </div>
+                    <EmptyState
+                        size="sm"
+                        className="share_post_modal_empty"
+                        icon={MessageIcon}
+                        title={
+                            conversations.length
+                                ? 'No other chats'
+                                : 'No chats yet'
+                        }
+                        hint={
+                            conversations.length
+                                ? 'There are no other chats to send this to.'
+                                : 'Write to someone from their profile and the conversation will show up here.'
+                        }
+                    />
                 )}
             </div>
 

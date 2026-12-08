@@ -1,7 +1,7 @@
 'use client';
 
 import { useNavigate } from '@/navigation';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { AppContext } from '@/providers/AppProviders';
 
 import { editProfile, changePassword } from '../../api/profile.api';
@@ -37,6 +37,16 @@ import './Settings.scss';
 
 import AvatarIcon from '../../assets/svg/avatar-icon.svg';
 import LogoutIcon from '../../assets/svg/logout.svg';
+import TickIcon from '../../assets/svg/tick.svg';
+
+const PRIVACY_KEYS = [
+    'isEmailPublic',
+    'isSavedPostsPublic',
+    'isLastActivityPublic',
+] as const;
+
+type PrivacyKey = (typeof PRIVACY_KEYS)[number];
+type PrivacyState = Record<PrivacyKey, boolean>;
 
 const Settings = () => {
     const {
@@ -156,35 +166,34 @@ const Settings = () => {
         newPasswordConfirm: '',
     });
 
+    // Account fields, saved together with the Save button of the Account card.
     const [fields, setFields] = useState<any>({
         userNickName: '',
         userDescription: '',
-        isEmailPublic: false,
-        isSavedPostsPublic: false,
-        isLastActivityPublic: true,
         userAvatar: null,
     });
 
-    const set_email_visibility = (visibility: any) => {
-        setFields((prev: any) => ({
-            ...prev,
-            isEmailPublic: visibility,
-        }));
-    };
+    // Privacy toggles, each one saved on its own as soon as it changes.
+    const [privacy, setPrivacy] = useState<PrivacyState>({
+        isEmailPublic: false,
+        isSavedPostsPublic: false,
+        isLastActivityPublic: true,
+    });
+    const [privacyBusy, setPrivacyBusy] = useState<
+        Partial<Record<PrivacyKey, boolean>>
+    >({});
+    const privacyBusyRef = useRef<Partial<Record<PrivacyKey, boolean>>>({});
 
-    const set_saved_posts_visibility = (visibility: any) => {
-        setFields((prev: any) => ({
-            ...prev,
-            isSavedPostsPublic: visibility,
-        }));
-    };
+    const [savedVisible, setSavedVisible] = useState<boolean>(false);
+    const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const set_last_activity_visibility = (visibility: any) => {
-        setFields((prev: any) => ({
-            ...prev,
-            isLastActivityPublic: visibility,
-        }));
-    };
+    useEffect(() => {
+        return () => {
+            if (savedTimerRef.current) {
+                clearTimeout(savedTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (!initialized) {
@@ -194,25 +203,117 @@ const Settings = () => {
 
         if (!profileLoading && !profile) {
             navigate('/');
+        }
+    }, [profileLoading, profile, initialized, navigate]);
+
+    const profileId = profile?._id;
+    const profileNickName = profile?.nick_name;
+    const profileDescription = profile?.description;
+    const profileAvatar = profile?.avatar;
+    const profileEmailPublic = profile?.is_email_public;
+    const profileSavedPostsPublic = profile?.is_saved_posts_public;
+    const profileLastActivityPublic = profile?.is_last_activity_public;
+    const hasProfile = Boolean(profile);
+
+    // Sync the account fields only when the account values themselves change,
+    // so a privacy toggle saving in the background never wipes unsaved edits.
+    useEffect(() => {
+        if (!hasProfile) return;
+
+        setFields((prev: any) => ({
+            ...prev,
+            userNickName: profileNickName ?? '',
+            userDescription: profileDescription ?? '',
+            userAvatar: profileAvatar,
+        }));
+    }, [
+        hasProfile,
+        profileId,
+        profileNickName,
+        profileDescription,
+        profileAvatar,
+    ]);
+
+    // Sync the toggles from the profile, but leave any toggle whose request
+    // is still in flight on its optimistic value.
+    useEffect(() => {
+        if (!hasProfile) return;
+
+        const fromProfile: PrivacyState = {
+            isEmailPublic: Boolean(profileEmailPublic),
+            isSavedPostsPublic: Boolean(profileSavedPostsPublic),
+            isLastActivityPublic: profileLastActivityPublic !== false,
+        };
+
+        setPrivacy((prev) => {
+            const next = { ...prev };
+            for (const key of PRIVACY_KEYS) {
+                if (!privacyBusyRef.current[key]) {
+                    next[key] = fromProfile[key];
+                }
+            }
+            return next;
+        });
+    }, [
+        hasProfile,
+        profileId,
+        profileEmailPublic,
+        profileSavedPostsPublic,
+        profileLastActivityPublic,
+    ]);
+
+    const save_privacy = async (key: PrivacyKey, value: boolean) => {
+        if (privacyBusyRef.current[key]) {
             return;
         }
 
-        const setProfileData = async () => {
-            if (!profile) return;
+        privacyBusyRef.current = { ...privacyBusyRef.current, [key]: true };
+        setPrivacyBusy((prev) => ({ ...prev, [key]: true }));
+        setPrivacy((prev) => ({ ...prev, [key]: value }));
 
-            setFields((prev: any) => ({
-                ...prev,
-                userNickName: profile.nick_name ?? '',
-                userDescription: profile.description ?? '',
-                userAvatar: profile.avatar,
-                isEmailPublic: profile.is_email_public,
-                isSavedPostsPublic: profile.is_saved_posts_public,
-                isLastActivityPublic: profile.is_last_activity_public !== false,
-            }));
-        };
+        const formData = new FormData();
+        formData.append(key, String(value));
 
-        setProfileData();
-    }, [profileLoading, profile, initialized, navigate]);
+        let saved = false;
+        try {
+            const result = await editProfile(formData);
+
+            if (result?.status === true) {
+                saved = true;
+                setProfile((prev: any) => ({
+                    ...prev,
+                    ...result.data,
+                }));
+            }
+        } catch (error: any) {
+            console.log(error);
+        } finally {
+            privacyBusyRef.current = {
+                ...privacyBusyRef.current,
+                [key]: false,
+            };
+            setPrivacyBusy((prev) => ({ ...prev, [key]: false }));
+        }
+
+        if (!saved) {
+            setPrivacy((prev) => ({ ...prev, [key]: !value }));
+            showToast({
+                message: 'Could not save the privacy setting',
+                type: 'error',
+            });
+        }
+    };
+
+    const showSaved = () => {
+        if (savedTimerRef.current) {
+            clearTimeout(savedTimerRef.current);
+        }
+        setSavedVisible(true);
+        savedTimerRef.current = setTimeout(() => {
+            setSavedVisible(false);
+            savedTimerRef.current = null;
+        }, 2000);
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -398,8 +499,16 @@ const Settings = () => {
         }
     };
 
+    const isProfileDirty = Boolean(
+        profile &&
+            (fields.userAvatar instanceof File ||
+                (fields.userAvatar ?? null) !== (profile.avatar ?? null) ||
+                fields.userNickName !== (profile.nick_name ?? '') ||
+                fields.userDescription !== (profile.description ?? '')),
+    );
+
     const save_settings = async () => {
-        if (isLoading) {
+        if (isLoading || !isProfileDirty) {
             return;
         }
         setIsLoading(true);
@@ -414,21 +523,11 @@ const Settings = () => {
             fields.userAvatar instanceof File ||
             fields.userAvatar !== (profile?.avatar ?? null);
 
-        const profileCompare: any = {
-            userNickName: profile.nick_name ?? '',
-            userDescription: profile.description ?? '',
-            isEmailPublic: profile.is_email_public,
-            isSavedPostsPublic: profile.is_saved_posts_public,
-            isLastActivityPublic: profile.is_last_activity_public !== false,
-        };
-
-        for (let field in fields) {
-            if (field === 'userAvatar') {
-                continue;
-            }
-
-            if (fields[field] === profileCompare[field]) continue;
-            formData.append(field, fields[field]);
+        if (fields.userNickName !== (profile.nick_name ?? '')) {
+            formData.append('userNickName', fields.userNickName);
+        }
+        if (fields.userDescription !== (profile.description ?? '')) {
+            formData.append('userDescription', fields.userDescription);
         }
 
         if (avatarChanged) {
@@ -439,16 +538,18 @@ const Settings = () => {
             const result = await editProfile(formData);
 
             if (result.status === true) {
+                const saved = { ...profile, ...result.data };
                 setProfile((prev: any) => ({
                     ...prev,
                     ...result.data,
                 }));
-                navigate(
-                    result.data.nick_name
-                        ? `/users/${result.data.nick_name}`
-                        : `/users/${profile.nick_name}`,
-                );
-                showToast({ message: 'Saved!', type: 'success' });
+                setFields((prev: any) => ({
+                    ...prev,
+                    userNickName: saved.nick_name ?? '',
+                    userDescription: saved.description ?? '',
+                    userAvatar: saved.avatar,
+                }));
+                showSaved();
             } else {
                 if (result?.errors?.body) {
                     setErrors(
@@ -600,15 +701,15 @@ const Settings = () => {
             hint: 'Avatar, name, privacy',
             key: 'profile',
             content: (
-                <form
-                    className="settings_panel settings_panel_profile"
-                    onSubmit={(event: any) => {
-                        event.preventDefault();
-                        save_settings();
-                    }}
-                >
+                <div className="settings_panel settings_panel_profile">
                     <div className="settings_stack">
-                        <div className="settings_group">
+                        <form
+                            className="settings_group settings_group_account"
+                            onSubmit={(event: any) => {
+                                event.preventDefault();
+                                save_settings();
+                            }}
+                        >
                             <p className="kicker">Account</p>
                             <div className="settings_avatar">
                                 <DropFile
@@ -691,7 +792,30 @@ const Settings = () => {
                                     disabled={isLoading}
                                 />
                             </Field>
-                        </div>
+                            <div className="settings_panel_actions settings_account_actions">
+                                <span
+                                    className={`settings_saved${savedVisible ? ' settings_saved_visible' : ''}`}
+                                    aria-hidden="true"
+                                >
+                                    <TickIcon />
+                                    Saved
+                                </span>
+                                <span
+                                    className="settings_visually_hidden"
+                                    role="status"
+                                    aria-live="polite"
+                                >
+                                    {savedVisible ? 'Profile saved' : ''}
+                                </span>
+                                <PrimaryButton
+                                    type="submit"
+                                    isLoading={isLoading}
+                                    disabled={!isProfileDirty}
+                                >
+                                    Save
+                                </PrimaryButton>
+                            </div>
+                        </form>
                         <div className="settings_group">
                             <p className="kicker">Privacy</p>
                             <div className="settings_switch">
@@ -705,9 +829,16 @@ const Settings = () => {
                                     </p>
                                 </div>
                                 <Toggle
-                                    checked={fields.isEmailPublic}
-                                    onChange={set_email_visibility}
-                                    disabled={isLoading}
+                                    checked={privacy.isEmailPublic}
+                                    onChange={(value: boolean) =>
+                                        void save_privacy(
+                                            'isEmailPublic',
+                                            value,
+                                        )
+                                    }
+                                    disabled={Boolean(
+                                        privacyBusy.isEmailPublic,
+                                    )}
                                 />
                             </div>
                             <div className="settings_switch">
@@ -721,9 +852,16 @@ const Settings = () => {
                                     </p>
                                 </div>
                                 <Toggle
-                                    checked={fields.isSavedPostsPublic}
-                                    onChange={set_saved_posts_visibility}
-                                    disabled={isLoading}
+                                    checked={privacy.isSavedPostsPublic}
+                                    onChange={(value: boolean) =>
+                                        void save_privacy(
+                                            'isSavedPostsPublic',
+                                            value,
+                                        )
+                                    }
+                                    disabled={Boolean(
+                                        privacyBusy.isSavedPostsPublic,
+                                    )}
                                 />
                             </div>
                             <div className="settings_switch">
@@ -737,19 +875,21 @@ const Settings = () => {
                                     </p>
                                 </div>
                                 <Toggle
-                                    checked={fields.isLastActivityPublic}
-                                    onChange={set_last_activity_visibility}
-                                    disabled={isLoading}
+                                    checked={privacy.isLastActivityPublic}
+                                    onChange={(value: boolean) =>
+                                        void save_privacy(
+                                            'isLastActivityPublic',
+                                            value,
+                                        )
+                                    }
+                                    disabled={Boolean(
+                                        privacyBusy.isLastActivityPublic,
+                                    )}
                                 />
                             </div>
                         </div>
-                        <div className="settings_panel_actions">
-                            <PrimaryButton type="submit" isLoading={isLoading}>
-                                Save
-                            </PrimaryButton>
-                        </div>
                     </div>
-                </form>
+                </div>
             ),
         },
         {

@@ -5,6 +5,7 @@ export { default as DangerButton } from './DangerButton';
 export { default as DateTimePicker } from './DateTimePicker';
 export { default as DropDown } from './DropDown';
 export { default as DropFile } from './DropFile';
+export { default as EmptyState } from './EmptyState';
 export { default as Field } from './Field';
 export { default as Flyout } from './Flyout';
 export { default as InfiniteScroll } from './InfiniteScroll';

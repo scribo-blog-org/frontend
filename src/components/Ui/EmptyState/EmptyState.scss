@@ -1,0 +1,84 @@
+@use '../../../styles/helpers' as *;
+
+.empty_state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+    animation: empty_state_enter 260ms ease backwards;
+
+    &_md {
+        gap: 6px;
+        padding: var(--space-6) var(--space-4);
+
+        @include screen() {
+            padding: var(--space-5) var(--space-4);
+        }
+    }
+
+    &_sm {
+        gap: 4px;
+        padding: var(--space-4) var(--space-3);
+    }
+
+    &_icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-bottom: 6px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle);
+        color: var(--light-text-color);
+        flex-shrink: 0;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    &_title {
+        font-size: var(--text-lg);
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-color);
+    }
+
+    &_hint {
+        max-width: 360px;
+        font-size: var(--text-md);
+        line-height: 1.5;
+        color: var(--light-text-color);
+    }
+
+    &_sm &_title {
+        font-size: 15px;
+    }
+
+    &_sm &_hint {
+        font-size: var(--text-sm);
+    }
+
+    &_action {
+        display: flex;
+        justify-content: center;
+        margin-top: var(--space-3);
+    }
+}
+
+@keyframes empty_state_enter {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .empty_state {
+        animation: none;
+    }
+}

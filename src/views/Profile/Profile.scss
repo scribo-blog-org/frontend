@@ -134,17 +134,13 @@
             }
         }
 
-        &_email,
         &_description {
             font-size: var(--text-md);
             min-height: 16px;
             overflow-wrap: anywhere;
         }
 
-        &_email {
-            color: var(--light-text-color);
-        }
-
+        &_email,
         &_date {
             display: flex;
             align-items: center;
@@ -152,8 +148,10 @@
             min-height: 16px;
 
             p {
+                min-width: 0;
                 color: var(--light-text-color);
                 font-size: var(--text-xs);
+                overflow-wrap: anywhere;
             }
 
             svg {
@@ -244,6 +242,15 @@
 
     &_posts {
         padding-top: var(--space-5);
+    }
+}
+
+.profile_empty_action {
+    gap: 6px;
+
+    svg {
+        width: 16px;
+        height: 16px;
     }
 }
 
