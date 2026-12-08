@@ -357,6 +357,16 @@ const PostActions = ({ className, article, setArticle }: any) => {
                         </span>
                     </button>
                 </Tooltip>
+                <Tooltip text="Views">
+                    <span
+                        className="post_actions_button post_actions_views"
+                        role="img"
+                        aria-label={viewsLabel}
+                    >
+                        <EyeIcon aria-hidden="true" />
+                        <p aria-hidden="true">{viewsCount}</p>
+                    </span>
+                </Tooltip>
                 <Tooltip text="Share" clickable={true}>
                     <button
                         type="button"
@@ -367,14 +377,6 @@ const PostActions = ({ className, article, setArticle }: any) => {
                         <ShareIcon />
                     </button>
                 </Tooltip>
-                <span
-                    className="post_actions_views"
-                    role="img"
-                    aria-label={viewsLabel}
-                >
-                    <EyeIcon aria-hidden="true" />
-                    <p aria-hidden="true">{viewsCount}</p>
-                </span>
             </div>
         </div>
     );
