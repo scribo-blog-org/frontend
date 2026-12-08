@@ -147,6 +147,14 @@ const normalizeIncomingMessage = (message: any, userId: any) => ({
         !message.system_event && String(message.sender?._id) === String(userId),
 });
 
+const sameMessageContent = (a: any, b: any) => {
+    try {
+        return JSON.stringify(a) === JSON.stringify(b);
+    } catch {
+        return false;
+    }
+};
+
 const mergeMessage = (list: any, message: any) => {
     const index = list.findIndex((item: any) => item._id === message._id);
 
@@ -154,12 +162,20 @@ const mergeMessage = (list: any, message: any) => {
         return [...list, message];
     }
 
-    const next = [...list];
-    next[index] = {
-        ...next[index],
+    const merged = {
+        ...list[index],
         ...message,
-        ...(next[index].status === 'read' ? { status: 'read' } : {}),
+        ...(list[index].status === 'read' ? { status: 'read' } : {}),
     };
+
+    // The HTTP reply and the socket echo of a send carry what is already on
+    // screen. Keeping the same list (and row) means they cost no re-render.
+    if (sameMessageContent(list[index], merged)) {
+        return list;
+    }
+
+    const next = [...list];
+    next[index] = merged;
     return next;
 };
 
@@ -961,6 +977,7 @@ const MessagesPage = () => {
     // list's scrollable overflow, so scrolling to scrollHeight would overshoot
     // and make the slide jump. The list is already at the bottom then.
     const enterSlideUntilRef = useRef(0);
+    const slideOverflowTimerRef = useRef<any>(undefined);
 
     const scrollMessagesToBottom = useCallback(() => {
         const el = listRef.current;
@@ -1877,8 +1894,14 @@ const MessagesPage = () => {
                     } as const;
                     // Land at the final bottom now, then hold further
                     // scroll-to-bottom calls until the slide has finished.
+                    // While an earlier slide is still running, scrollHeight
+                    // includes its transform overflow, so grow the scroll
+                    // position by this message's height instead.
+                    const sliding = Date.now() < enterSlideUntilRef.current;
                     ignoreScrollRef.current = true;
-                    list.scrollTop = list.scrollHeight;
+                    list.scrollTop = sliding
+                        ? list.scrollTop + shift
+                        : list.scrollHeight;
                     ignoreScrollRef.current = false;
                     enterSlideUntilRef.current =
                         Date.now() + timing.duration + 40;
@@ -1886,13 +1909,22 @@ const MessagesPage = () => {
                     // The shifted sections overflow the list's bottom while
                     // they slide in, which would flash a scrollbar (and
                     // jump the layout) in a chat that otherwise fits.
-                    if (list.scrollHeight <= list.clientHeight + 1) {
+                    if (
+                        list.style.overflowY === 'hidden' ||
+                        (!sliding && list.scrollHeight <= list.clientHeight + 1)
+                    ) {
                         list.style.overflowY = 'hidden';
-                        window.setTimeout(() => {
-                            list.style.overflowY = '';
-                        }, timing.duration + 40);
+                        window.clearTimeout(slideOverflowTimerRef.current);
+                        slideOverflowTimerRef.current = window.setTimeout(
+                            () => {
+                                list.style.overflowY = '';
+                            },
+                            timing.duration + 40,
+                        );
                     }
 
+                    // `add` stacks with a slide that is still in flight, so
+                    // a burst of messages keeps moving without a jump.
                     list.querySelectorAll<HTMLElement>(
                         '.messages_day_group',
                     ).forEach((section) => {
@@ -1901,7 +1933,7 @@ const MessagesPage = () => {
                                 { transform: `translateY(${shift}px)` },
                                 { transform: 'translateY(0)' },
                             ],
-                            timing,
+                            { ...timing, composite: 'add' },
                         );
                     });
                     newDaySections.forEach((section) => {
@@ -2886,16 +2918,26 @@ const MessagesPage = () => {
                 );
 
                 if (exists) {
+                    const existing = filtered.find(
+                        (item: any) => item._id === result.data._id,
+                    );
+                    const merged = {
+                        ...existing,
+                        ...result.data,
+                        status: existing.status === 'read' ? 'read' : 'sent',
+                        local_key: existing.local_key || pendingId,
+                    };
+
+                    // The socket echo already put this message on screen.
+                    if (
+                        filtered.length === current.length &&
+                        sameMessageContent(existing, merged)
+                    ) {
+                        return current;
+                    }
+
                     return filtered.map((item: any) =>
-                        item._id === result.data._id
-                            ? {
-                                  ...item,
-                                  ...result.data,
-                                  status:
-                                      item.status === 'read' ? 'read' : 'sent',
-                                  local_key: item.local_key || pendingId,
-                              }
-                            : item,
+                        item._id === result.data._id ? merged : item,
                     );
                 }
 
