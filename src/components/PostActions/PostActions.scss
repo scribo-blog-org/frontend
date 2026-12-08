@@ -67,6 +67,10 @@
             @include use-transition();
         }
 
+        &:active:not(.post_actions_views) {
+            scale: 0.92;
+        }
+
         @include hover {
             color: var(--text-color);
             background: transparent;
