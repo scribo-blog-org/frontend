@@ -5,119 +5,202 @@
     flex-direction: column;
     gap: var(--space-6);
     @include page-column(var(--page-width-medium));
+}
 
-    &_intro {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+.notifications_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
 
-        h1 {
-            font-size: var(--text-2xl);
-        }
-
-        p {
-            font-size: 14px;
-            color: var(--light-text-color);
-        }
-    }
-
-    &_list {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        padding: 0;
-
-        .loader {
-            margin: 24px auto;
-        }
-    }
-
-    &_item_wrapper {
-        animation: notifications_page_enter 260ms ease backwards;
-        border-bottom: 1px solid var(--line-color);
-        padding: 4px 0;
-
-        &:last-child {
-            border-bottom: none;
-        }
-    }
-
-    &_item {
-        display: flex;
-        align-items: start;
-        gap: 10px;
-        padding: 12px 0;
-        border-radius: 8px;
-
-        &_unread {
-            background: var(--section-item-hover-background-color);
-        }
-
-        &_dot {
-            width: 6px;
-            height: 6px;
-            margin-top: 14px;
-            border-radius: 50%;
-            background: transparent;
-            @include use-transition();
-
-            &_on {
-                background: var(--red-f5, #c62828);
-                margin-left: 10px;
-            }
-        }
-
-        .user_badge {
-            width: fit-content;
-        }
-
-        &_body {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 0;
-        }
-
-        &_message {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            font-size: 14px;
-            line-height: 1.4;
-            color: var(--light-text-color);
-            padding-left: 6px;
-
-            span {
-                min-width: 0;
-                overflow-wrap: anywhere;
-            }
-        }
-
-        &_time {
-            font-size: 12px;
-            color: var(--light-text-color);
-            padding-left: 6px;
-        }
-    }
-
-    &_empty {
-        animation: notifications_page_enter 260ms ease backwards;
-        @include empty-note;
-    }
-
-    .notification_link {
+    &_title {
+        margin: 0;
+        padding: 0 14px;
+        color: var(--light-text-color);
+        font-size: var(--text-sm);
         font-weight: 500;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-        @include use-transition();
-
-        @include hover() {
-            color: var(--text-color);
-        }
     }
 }
 
-@keyframes notifications_page_enter {
+// Entries are rounded plates divided by an inset hairline; the hairlines
+// next to a hovered plate fade out so the plate reads as one shape.
+.notifications_list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.notifications_entry {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: 18px 14px;
+    border-radius: var(--radius);
+    animation: notifications_entry_in 280ms ease backwards;
+
+    &::after {
+        content: '';
+        position: absolute;
+        right: 14px;
+        bottom: -1px;
+        left: 14px;
+        height: 1px;
+        background: var(--line-color);
+        transition: opacity 200ms ease;
+        pointer-events: none;
+    }
+
+    &:last-child::after {
+        display: none;
+    }
+
+    &_link {
+        cursor: pointer;
+
+        @include hover {
+            background: var(--bg-hover);
+
+            &::after {
+                opacity: 0;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--input-outline-active-color);
+            outline-offset: -2px;
+        }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        &:has(+ .notifications_entry_link:hover)::after {
+            opacity: 0;
+        }
+    }
+
+    &_avatar {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    &_icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--bg-active);
+        color: var(--text-color);
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        *[fill]:not([fill='none']) {
+            fill: currentColor;
+        }
+    }
+
+    &_body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        padding-top: 2px;
+    }
+
+    &_head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-3);
+    }
+
+    &_text {
+        margin: 0;
+        color: var(--light-text-color);
+        font-size: var(--text-md);
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    &_meta {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 8px;
+        padding-top: 2px;
+    }
+
+    &_time {
+        color: var(--light-text-color);
+        font-size: var(--text-xs);
+        white-space: nowrap;
+    }
+
+    &_dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-blue);
+    }
+
+    &_preview {
+        margin: 0;
+        overflow: hidden;
+        color: var(--light-text-color);
+        font-size: var(--text-md);
+        line-height: 1.45;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &_stack {
+        display: flex;
+        padding-left: 4px;
+
+        .user_badge_avatar.notifications_entry_stack_avatar {
+            width: 24px;
+            height: 24px;
+            margin-left: -6px;
+            box-shadow: 0 0 0 2px var(--bg);
+        }
+    }
+
+    &_actions {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: 4px;
+    }
+}
+
+.notifications_actor {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--text-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    @include hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    &_verified {
+        width: 13px;
+        height: 13px;
+    }
+}
+
+.notifications_others {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+@keyframes notifications_entry_in {
     from {
         opacity: 0;
         transform: translateY(6px);
@@ -125,7 +208,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .notifications_page_item_wrapper {
+    .notifications_entry {
         animation: none;
     }
 }

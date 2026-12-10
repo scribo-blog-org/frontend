@@ -1,9 +1,9 @@
 'use client';
 
 import { useContext, memo, useState } from 'react';
-import { useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
+import { useOpenPostComposer } from '../PostComposerModal';
 
 import './PostHeader.scss';
 
@@ -18,6 +18,7 @@ import { format_back, format_date_time } from '../../utils/format';
 
 import UserBadge from '../UserBadge';
 import Popup from '../Ui/Popup';
+import IconButton from '../Ui/IconButton';
 import { Panel, Banner, ModalFooter } from '../Ui';
 import PostPreview from '../PostPreview';
 import ActionButton from '../Ui/ActionButton';
@@ -78,7 +79,7 @@ const DeletePostContent = ({
 const PostHeader = memo(({ post, onDeletePost, className }: any) => {
     const { profile, showModalWindow, requestCloseModal, showToast } =
         useContext(AppContext);
-    const navigate = useNavigate();
+    const openComposer = useOpenPostComposer();
 
     const handleDeletePost = async () => {
         showModalWindow({
@@ -104,7 +105,7 @@ const PostHeader = memo(({ post, onDeletePost, className }: any) => {
             {
                 title: 'Edit',
                 icon: <EditIcon />,
-                onClick: () => navigate(`/posts/${post._id}/edit`),
+                onClick: () => openComposer({ postId: post._id }),
             },
         ],
         [
@@ -134,9 +135,9 @@ const PostHeader = memo(({ post, onDeletePost, className }: any) => {
                 profile?.permissions.includes('edit_any_post')) ||
             profile?._id === post?.author?._id ? (
                 <Popup body={popupBody}>
-                    <div className="post_header_right app-transition">
-                        <ThreeDotsIcon className="article_topic_three_dots" />
-                    </div>
+                    <IconButton label="Post actions">
+                        <ThreeDotsIcon />
+                    </IconButton>
                 </Popup>
             ) : (
                 <></>

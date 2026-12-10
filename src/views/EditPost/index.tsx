@@ -5,18 +5,22 @@ import { useContext, useEffect, useState } from 'react';
 import { AppContext } from '@/providers/AppProviders';
 
 import PostComposer from '../../components/PostComposer';
+import {
+    type ComposerSubmitValue,
+    useSubmitPost,
+} from '../../components/PostComposer/useSubmitPost';
+import { canEditPost } from '../../components/PostComposerModal';
 import Loading from '../../components/Ui/Loading';
-import { getPostById, editPost } from '../../api/posts.api';
+import { getPostById } from '../../api/posts.api';
 import { normalizePostMedia } from '../../utils/postMedia';
-import { postErrorMessage } from '../../utils/postErrors';
 
 const EditPost = () => {
     const navigate = useNavigate();
-    const { profile, profileLoading, showToast } = useContext(AppContext);
+    const { profile, profileLoading } = useContext(AppContext);
     const { id } = useParams();
 
     const [post, setPost] = useState<any>(null);
-    const [submitting, setSubmitting] = useState(false);
+    const { submitting, submit } = useSubmitPost(id);
 
     useEffect(() => {
         const loadPost = async () => {
@@ -36,41 +40,14 @@ const EditPost = () => {
             return;
         }
 
-        const authorId = post.author?._id ?? post.author;
-        const canEdit =
-            profile.permissions?.includes('edit_any_post') ||
-            profile._id.toString() === String(authorId);
-
-        if (!canEdit) {
+        if (!canEditPost(profile, post)) {
             navigate('/');
         }
     }, [profileLoading, profile, post, navigate]);
 
-    const handleSubmit = async ({ formData, onProgress, signal }: any) => {
-        if (submitting) {
-            return;
-        }
-
-        setSubmitting(true);
-        try {
-            const result = await editPost(id, formData, { onProgress, signal });
-
-            if (result?.status === true) {
-                navigate(`/posts/${id}`);
-                showToast({ message: 'Post updated!', type: 'success' });
-                return;
-            }
-
-            if (result?.aborted) {
-                return;
-            }
-
-            showToast({
-                message: postErrorMessage(result, 'Could not update the post!'),
-                type: 'error',
-            });
-        } finally {
-            setSubmitting(false);
+    const handleSubmit = async (value: ComposerSubmitValue) => {
+        if (await submit(value)) {
+            navigate(`/posts/${id}`);
         }
     };
 
@@ -82,6 +59,7 @@ const EditPost = () => {
         <PostComposer
             key={post._id}
             mode="edit"
+            variant="page"
             initialHtml={post.content_text ?? ''}
             initialMedia={normalizePostMedia(post)}
             submitting={submitting}

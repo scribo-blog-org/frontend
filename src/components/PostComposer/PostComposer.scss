@@ -1,22 +1,68 @@
 @use '../../styles/helpers' as *;
 
+// One look for the composer page and the composer modal: header, avatar +
+// editor, and a full-width bottom bar with the tools and Publish.
 .composer {
+    --composer-pad: 20px;
+    --composer-indent: 48px;
+
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    @include page-column(var(--page-width-medium));
+
+    @include screen() {
+        --composer-pad: 10px;
+    }
+
+    &_page {
+        @include page-column(var(--page-width-medium));
+    }
 
     &_card {
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
-        transition: opacity 160ms ease;
+    }
+
+    &_page &_card {
+        overflow: hidden;
+        border: 1px solid var(--line-color);
+        border-radius: 16px;
+        background: var(--modal-window-body-background-color);
+        box-shadow: var(--modal-window-shadow);
+    }
+
+    &_head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 16px var(--composer-pad) 4px;
+    }
+
+    &_title {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        color: var(--modal-window-title-text-color);
+        font-size: var(--text-xl);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+    }
+
+    &_body {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    &_page &_body {
+        padding: var(--space-4) var(--composer-pad) var(--composer-pad);
     }
 
     &_drop {
         position: absolute;
-        inset: -12px;
+        inset: -8px;
         z-index: 5;
         display: flex;
         align-items: center;
@@ -28,23 +74,15 @@
         font-size: var(--text-md);
         font-weight: 500;
         pointer-events: none;
+        animation: composer_fade_in 160ms ease both;
     }
 
-    &_row {
-        display: flex;
-        gap: var(--space-3);
-        min-width: 0;
+    &_page &_drop {
+        inset: 8px;
     }
 
-    &_side {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--space-2);
+    &_avatar.user_badge_avatar {
         flex: 0 0 36px;
-    }
-
-    &_avatar {
         width: 36px;
         height: 36px;
         border-radius: 50%;
@@ -55,14 +93,6 @@
             height: 100%;
             object-fit: cover;
         }
-    }
-
-    &_line {
-        flex: 1;
-        width: 1.5px;
-        min-height: 24px;
-        border-radius: 2px;
-        background: var(--border);
     }
 
     &_main {
@@ -80,8 +110,71 @@
     &_nick {
         font-size: var(--text-md);
         font-weight: 600;
-        line-height: 36px;
-        margin-top: -6px;
+        line-height: 1.4;
+    }
+
+    .text_editor_compose .text_editor_body_input {
+        min-height: 120px;
+    }
+
+    &_modal .text_editor_compose .text_editor_body_input {
+        min-height: 140px;
+    }
+
+    // The tools come from the editor, which sits next to the avatar: pull
+    // the bar out to the card edges so it reads as the card's footer.
+    .text_editor_compose .text_editor_compose_toolbar {
+        margin: var(--space-4) calc(-1 * var(--composer-pad))
+            calc(-1 * var(--composer-pad))
+            calc(-1 * (var(--composer-indent) + var(--composer-pad)));
+        padding: 10px var(--composer-pad);
+        border-top: 1px solid var(--line-color);
+        background: var(--modal-window-body-background-color);
+    }
+
+    &_modal .text_editor_compose .text_editor_compose_toolbar {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+
+    &_actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-left: auto;
+    }
+
+    // Beats the editor's toolbar button rules (icon-sized, muted colour).
+    .composer_actions .composer_publish.primary_button {
+        width: auto;
+        min-width: 84px;
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 999px;
+        color: var(--submit-button-secondary-color);
+        font-size: var(--text-sm);
+        font-weight: 600;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        @include hover {
+            color: var(--submit-button-secondary-color);
+            background-color: var(--submit-button-primary-hover-color);
+        }
+
+        &.primary_button_disabled {
+            color: var(--submit-button-disabled-color);
+            background-color: var(--submit-button-disabled-background-color);
+        }
+
+        &.primary_button_loading {
+            color: transparent;
+            background-color: var(--submit-button-loading-background-color);
+        }
     }
 
     &_tiles {
@@ -221,19 +314,13 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--bg-subtle);
+        animation: composer_pop_in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
         &_title {
             margin: 0;
             font-size: var(--text-sm);
             font-weight: 600;
             color: var(--text-color);
-        }
-
-        &_error {
-            margin: 0;
-            font-size: var(--text-xs);
-            line-height: 1.4;
-            color: var(--danger);
         }
 
         &_row {
@@ -264,15 +351,6 @@
             }
         }
 
-        &_cancel.cancel_button {
-            color: var(--danger);
-
-            @include hover {
-                color: var(--danger);
-                background: rgb(from var(--danger) r g b / 0.1);
-            }
-        }
-
         &_hint {
             font-size: var(--text-xs);
             color: var(--fg-subtle);
@@ -295,8 +373,7 @@
     }
 
     &_counter {
-        margin-left: auto;
-        padding: 0 var(--space-2);
+        padding: 0 var(--space-1);
         font-size: var(--text-xs);
         color: var(--fg-subtle);
         white-space: nowrap;
@@ -307,35 +384,14 @@
         }
     }
 
-    &_footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-3);
-        padding-top: var(--space-4);
-    }
-
-    &_confirm_content {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-    }
-
-    &_confirm_media {
-        margin: 0;
-        padding-top: var(--space-2);
-        font-size: var(--text-sm);
-        color: var(--fg-muted);
-    }
-
     &_hint {
-        flex: 1;
-        min-width: 0;
+        margin: var(--space-2) 0 0;
         font-size: var(--text-sm);
         color: var(--fg-subtle);
+        animation: composer_fade_in 200ms ease both;
     }
 
-    &_cancel.cancel_button {
+    &_link_cancel.cancel_button {
         color: var(--danger);
 
         @include hover {
@@ -344,9 +400,77 @@
         }
     }
 
-    &_publish {
-        min-width: 96px;
-        border-radius: 999px;
+    // In the feed: one line until it gets the focus or some content.
+    &_inline {
+        padding-bottom: var(--space-5);
+        border-bottom: 1px solid var(--line-color);
+        cursor: text;
+    }
+
+    &_inline &_main {
+        padding-top: 6px;
+    }
+
+    &_inline &_drop {
+        inset: 0;
+    }
+
+    &_inline .text_editor_compose .text_editor_body_input {
+        min-height: 24px;
+        transition: min-height 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &_inline .text_editor_compose .text_editor_compose_toolbar {
+        display: grid;
+        grid-template-rows: 0fr;
+        // The first icon lines up with the text.
+        margin: 0 0 0 -8px;
+        padding: 0;
+        border-top: 0;
+        background: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1),
+            margin-top 280ms cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 220ms ease,
+            visibility 280ms;
+
+        > * {
+            min-height: 0;
+            overflow: hidden;
+        }
+    }
+
+    &_inline &_actions {
+        transition:
+            opacity 200ms ease,
+            visibility 200ms;
+
+        &_idle {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    &_inline#{&}_expanded {
+        .text_editor_compose .text_editor_body_input {
+            min-height: 72px;
+        }
+
+        .text_editor_compose .text_editor_compose_toolbar {
+            grid-template-rows: 1fr;
+            margin-top: var(--space-2);
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+
+@keyframes composer_pop_in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.97);
     }
 }
 
@@ -373,10 +497,24 @@
     }
 }
 
+@keyframes composer_fade_in {
+    from {
+        opacity: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .composer_tile,
     .composer_tile_leaving,
-    .composer_ring {
-        animation: none;
+    .composer_ring,
+    .composer_drop,
+    .composer_link,
+    .composer_hint {
+        animation: none !important;
+    }
+
+    .composer_inline .text_editor_body_input,
+    .composer_inline .text_editor_compose_toolbar {
+        transition: none !important;
     }
 }

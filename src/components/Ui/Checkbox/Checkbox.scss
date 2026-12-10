@@ -1,0 +1,61 @@
+@use '../../../styles/helpers' as *;
+
+.checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-color);
+    cursor: pointer;
+    user-select: none;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &_box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        box-sizing: border-box;
+        color: transparent;
+        border: 1px solid var(--input-outline-color);
+        border-radius: 4px;
+        background: var(--input-background-color);
+        @include use-transition();
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    @include hover {
+        .checkbox_box {
+            border-color: var(--light-text-color);
+        }
+    }
+
+    &_checked &_box,
+    &_checked:hover &_box {
+        color: var(--input-background-color);
+        background: var(--text-color);
+        border-color: var(--text-color);
+    }
+
+    input:focus-visible + &_box {
+        outline: 2px solid var(--input-outline-active-color);
+        outline-offset: 2px;
+    }
+
+    &_disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+}

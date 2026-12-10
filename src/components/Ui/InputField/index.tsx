@@ -25,6 +25,7 @@ const InputField = forwardRef(
             isMultiline = false,
             multilineRows = 1,
             length = 120,
+            icon = null,
             ...props
         }: any,
         ref: any,
@@ -36,8 +37,13 @@ const InputField = forwardRef(
             <div
                 className={`input_field_wrapper${
                     isBlocked ? ' input_field_wrapper_blocked' : ''
-                }`}
+                }${icon ? ' input_field_wrapper_with_icon' : ''}`}
             >
+                {icon ? (
+                    <span className="input_field_icon" aria-hidden="true">
+                        {icon}
+                    </span>
+                ) : null}
                 <InputComponent
                     ref={ref}
                     className={`input_field ${error ? 'incorrect_field' : ''} app-transition ${className ?? ''} ${confirmed ? 'confirmed' : ''}${isBlocked ? ' input_field_blocked' : ''}`}

@@ -100,7 +100,15 @@ export const addDays = (key: string, days: number) => {
     return toDayKey(date);
 };
 
-export const deltaLabel = (current: any, previous: any) => {
+/**
+ * "+15% to the previous 7 days". Small counts read better as a plain
+ * difference ("+9 to …"), so `absolute` switches to it.
+ */
+export const deltaLabel = (
+    current: any,
+    previous: any,
+    { against = 'period', absolute = false } = {},
+) => {
     if (previous === null || previous === undefined) {
         return null;
     }
@@ -113,19 +121,21 @@ export const deltaLabel = (current: any, previous: any) => {
     }
 
     if (!prev) {
-        return { text: 'Nothing in the previous period', tone: 'up' };
+        return { text: `Nothing in the previous ${against}`, tone: 'up' };
     }
 
     const abs = curr - prev;
     if (abs === 0) {
-        return { text: 'Same as the previous period', tone: 'flat' };
+        return { text: `Same as the previous ${against}`, tone: 'flat' };
     }
 
-    const percent = Math.round((Math.abs(abs) / prev) * 100);
     const sign = abs > 0 ? '+' : '−';
+    const amount = absolute
+        ? formatNumber(Math.abs(abs))
+        : `${Math.round((Math.abs(abs) / prev) * 100)}%`;
 
     return {
-        text: `${sign}${formatNumber(Math.abs(abs))} (${percent}%) vs previous period`,
+        text: `${sign}${amount} to the previous ${against}`,
         tone: abs > 0 ? 'up' : 'down',
     };
 };

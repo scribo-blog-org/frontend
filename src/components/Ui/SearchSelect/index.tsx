@@ -11,6 +11,7 @@ import {
 
 import './SearchSelect.scss';
 import { useOverlayPresence } from '../useOverlayEnter';
+import { useLayer } from '../layers';
 
 import InputField from '../InputField';
 
@@ -176,6 +177,8 @@ const SearchSelect = ({
         resetValue();
     }, [resetValue]);
 
+    useLayer(isOpen, closeSelect);
+
     const optionsRef = useRef(options);
     optionsRef.current = options;
 
@@ -329,10 +332,6 @@ const SearchSelect = ({
                     closeSelect();
                 }
 
-                break;
-
-            case 'Escape':
-                closeSelect();
                 break;
 
             default:

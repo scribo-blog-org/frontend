@@ -335,7 +335,7 @@ const VerifyGmailCode = ({ email }: any) => {
         try {
             const result = await veriticationEmailConfirm(email, fullCode);
 
-            if (result.statusCode === 200) {
+            if (result?.status === true) {
                 setRedigrectToForm(true);
                 return;
             }
@@ -501,7 +501,7 @@ const Register = () => {
             setPendingAuth(null);
         }
 
-        if (result.statusCode === 200) {
+        if (result?.status === true) {
             setGmailCodeSedned(true);
             return;
         }

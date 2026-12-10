@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useContext } from 'react';
 import { AppContext } from '@/providers/AppProviders';
-import { useNavigate } from '@/navigation';
+import { Link, useNavigate } from '@/navigation';
 
 import './PostComments.scss';
 
@@ -15,7 +15,7 @@ import {
 } from '../../api/comments.api';
 import { hasId, sameId, setIdPresent } from '../../utils/ids';
 
-import { format_back, format_date_time } from '../../utils/format';
+import { format_date_time } from '../../utils/format';
 import { scrollTo } from '../../utils/navigation';
 
 import ReplyIcon from '../../assets/svg/reply.svg';
@@ -23,13 +23,15 @@ import DeleteIcon from '../../assets/svg/delete.svg';
 import EditIcon from '../../assets/svg/edit.svg';
 import LikeFilledIcon from '../../assets/svg/like-filled.svg';
 import LikeOutlineIcon from '../../assets/svg/like-outline.svg';
-import ThreeDotsVeritcalIcon from '../../assets/svg/three-dots-vertical.svg';
+import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
+import Verified from '../../assets/svg/verified.svg';
 import RedirectIcon from '../../assets/svg/redirect.svg';
 import CommentIcon from '../../assets/svg/comment.svg';
 import InfoIcon from '../../assets/svg/info.svg';
 
 import CurrentUserBadge from '../CurrentUserBadge/index';
-import UserBadge from '../UserBadge/index';
+import UserAvatar from '../UserBadge/UserAvatar';
+import UserHoverCard from '../UserHoverCard';
 import RichInputField from '../RichInputField';
 import PrimaryButton from '../Ui/PrimaryButton/index';
 import CancelButton from '../../components/Ui/CancelButton/index';
@@ -37,6 +39,40 @@ import Tooltip from '../Ui/Tooltip/index';
 import Popup from '../Ui/Popup/index';
 import RichText from '../RichText';
 import { Banner } from '../Ui';
+
+// Compact age for the comment header: "now", "5m", "3h", "2d", "Dec 4".
+const shortAgo = (value: any) => {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(value);
+    const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+
+    if (Number.isNaN(minutes)) {
+        return '';
+    }
+    if (minutes < 1) {
+        return 'now';
+    }
+    if (minutes < 60) {
+        return `${minutes}m`;
+    }
+    if (minutes < 60 * 24) {
+        return `${Math.floor(minutes / 60)}h`;
+    }
+    if (minutes < 60 * 24 * 7) {
+        return `${Math.floor(minutes / (60 * 24))}d`;
+    }
+
+    return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        ...(date.getFullYear() === new Date().getFullYear()
+            ? {}
+            : { year: 'numeric' }),
+    });
+};
 
 const CommentForm = ({
     value,
@@ -49,6 +85,8 @@ const CommentForm = ({
     title,
     placeholder = 'Write a comment...',
     isLoading = false,
+    compact = false,
+    autoFocus = false,
 }: any) => {
     const { requestCloseModal } = useContext(AppContext);
 
@@ -107,15 +145,21 @@ const CommentForm = ({
     };
 
     return (
-        <form className="comment_form" onSubmit={onSubmit}>
+        <form
+            className={`comment_form${compact ? ' comment_form_compact' : ''}`}
+            onSubmit={onSubmit}
+        >
             {title}
 
             <div className="comment_form_content">
-                <CurrentUserBadge asLink={false} />
+                {compact ? null : (
+                    <CurrentUserBadge asLink={false} avatarOnly size={36} />
+                )}
 
                 <RichInputField
                     preset="social"
-                    multilineRows={3}
+                    multilineRows={compact ? 2 : 3}
+                    autoFocus={autoFocus}
                     length={FIELD_LIMITS.comment.max}
                     value={value}
                     onMouseDown={handleInputMouseDown}
@@ -177,7 +221,6 @@ const removeFromTree = (comments: any, commentId: any): any =>
 const Comment = ({
     comment,
     level = 0,
-    isFirstRoot = false,
     replyCommentText,
     setReplyCommentText,
     profile,
@@ -284,10 +327,6 @@ const Comment = ({
                         ...item,
                         likes: result.data.likes,
                     }));
-                    showToast({
-                        type: 'success',
-                        message: wantLiked ? 'Liked' : 'Like removed',
-                    });
                 } else if (result.statusCode === 409) {
                     patchComment(comment._id, (item: any) => ({
                         ...item,
@@ -394,11 +433,36 @@ const Comment = ({
         ]);
     }
 
+    const author = comment.author;
+    const liked = hasId(comment.likes, profile?._id);
+    const likesCount = comment.likes?.length || 0;
+    const authorHref = author?.nick_name ? `/users/${author.nick_name}` : null;
+
+    const openReply = () => setShowForm(true);
+
     return (
         <div
-            className={`comment app-transition${isLeaving ? ' comment_leaving' : ''}${level === 0 ? ' comment_root' : ''}${level === 0 && !isFirstRoot ? ' comment_root_line' : ''}`}
+            className={`comment${level > 0 ? ' comment_reply' : ''}${isLeaving ? ' comment_leaving' : ''}`}
         >
-            <div className="comment_body app-transition">
+            {authorHref ? (
+                <UserHoverCard user={author}>
+                    <Link
+                        href={authorHref}
+                        className="comment_avatar_link"
+                        aria-label={author.nick_name}
+                    >
+                        <UserAvatar
+                            data={author}
+                            className="comment_avatar"
+                            live
+                        />
+                    </Link>
+                </UserHoverCard>
+            ) : (
+                <UserAvatar data={author} className="comment_avatar" live />
+            )}
+
+            <div className="comment_main">
                 {editMode ? (
                     <CommentForm
                         value={editText}
@@ -409,105 +473,112 @@ const Comment = ({
                         onSubmit={doEditComment}
                         isLoading={isLoading}
                         onCancel={() => setEditMode(false)}
+                        compact
                     />
                 ) : (
                     <>
-                        <div className="comment_body_top_side">
-                            <UserBadge
-                                data={comment.author}
-                                className="comment_author"
-                            />
+                        <div className="comment_head">
+                            {authorHref ? (
+                                <UserHoverCard user={author}>
+                                    <Link
+                                        href={authorHref}
+                                        className="comment_name app-transition"
+                                    >
+                                        {author.nick_name}
+                                    </Link>
+                                </UserHoverCard>
+                            ) : (
+                                <span className="comment_name">
+                                    Deleted user
+                                </span>
+                            )}
+                            {author?.is_verified ? (
+                                <Tooltip text="Verified user" position="bottom">
+                                    <Verified className="comment_verified verified-icon" />
+                                </Tooltip>
+                            ) : null}
                             <Tooltip
                                 text={format_date_time(comment.created_date)}
                             >
-                                <p className="comment_body_top_side_date">
-                                    {format_back(comment.created_date)}
-                                </p>
+                                <time
+                                    className="comment_time"
+                                    dateTime={comment.created_date}
+                                >
+                                    {shortAgo(comment.created_date)}
+                                </time>
                             </Tooltip>
-                            {actionsBody.length > 0 ? (
-                                <div className="comment_body_top_side_more">
-                                    <Popup body={actionsBody}>
-                                        <ThreeDotsVeritcalIcon className="app-transition" />
-                                    </Popup>
-                                </div>
-                            ) : (
-                                <></>
-                            )}
                         </div>
-                        <div className="comment_body_middle_side">
-                            <RichText
-                                className="comment_body_middle_side_text"
-                                id={`comment_${comment._id}`}
-                                text={comment.comment_text}
-                            />
-                        </div>
-                        <div className="comment_body_bottom_side">
-                            <Tooltip
-                                text={
-                                    hasId(comment.likes, profile?._id)
-                                        ? 'Unlike'
-                                        : 'Like'
-                                }
+                        <RichText
+                            className="comment_text"
+                            id={`comment_${comment._id}`}
+                            text={comment.comment_text}
+                        />
+                        <div className="comment_actions">
+                            <button
+                                type="button"
+                                className={`comment_action comment_action_like app-transition${liked ? ' comment_action_liked' : ''}`}
+                                aria-pressed={liked}
+                                aria-label={liked ? 'Unlike' : 'Like'}
+                                onClick={doLike}
                             >
-                                <button
-                                    type="button"
-                                    className="comment_body_bottom_side_button app-transition"
-                                    onClick={doLike}
-                                >
-                                    {hasId(comment.likes, profile?._id) ? (
-                                        <LikeFilledIcon className="comment_like_icon app-transition" />
-                                    ) : (
-                                        <LikeOutlineIcon className="comment_like_icon app-transition" />
-                                    )}
-                                    <p>
-                                        {comment.likes?.length > 0
-                                            ? comment.likes.length
-                                            : ''}
-                                    </p>
-                                </button>
-                            </Tooltip>
-                            <Tooltip text="Reply">
-                                <div
-                                    className="comment_body_bottom_side_button app-transition"
-                                    onClick={() => {
-                                        setShowForm(true);
-                                    }}
-                                >
-                                    <ReplyIcon className="app-transition" />
-                                    <p>
-                                        {comment.replies?.length > 0
-                                            ? comment.replies.length
-                                            : ''}
-                                    </p>
-                                </div>
-                            </Tooltip>
+                                {liked ? (
+                                    <LikeFilledIcon className="comment_like_icon" />
+                                ) : (
+                                    <LikeOutlineIcon className="comment_like_icon" />
+                                )}
+                                {likesCount > 0 ? (
+                                    <span
+                                        key={likesCount}
+                                        className="comment_action_count"
+                                    >
+                                        {likesCount}
+                                    </span>
+                                ) : null}
+                            </button>
+                            <button
+                                type="button"
+                                className="comment_action app-transition"
+                                onClick={openReply}
+                            >
+                                <ReplyIcon />
+                                <span>Reply</span>
+                            </button>
+                            {actionsBody.length > 0 ? (
+                                <Popup body={actionsBody}>
+                                    <span
+                                        className="comment_action comment_action_more app-transition"
+                                        role="button"
+                                        aria-label="More actions"
+                                    >
+                                        <ThreeDotsIcon />
+                                    </span>
+                                </Popup>
+                            ) : null}
                         </div>
                     </>
                 )}
-            </div>
-            {showForm ? (
-                <CommentForm
-                    value={replyText}
-                    onChange={setReplyText}
-                    onSubmit={doReply}
-                    onCancel={() => setShowForm(false)}
-                    isLoading={isLoading}
-                    showModalWindow={showModalWindow}
-                    navigate={navigate}
-                    profile={profile}
-                    title={
-                        <div className="comment_form_reply_info">
-                            <p>Reply to the user</p>
-                            <UserBadge data={comment.author} />
-                        </div>
-                    }
-                />
-            ) : (
-                <></>
-            )}
-            {comment.replies?.length > 0 && (
-                <div className="comment_replies">
-                    <div className="comment_replies_list">
+
+                {showForm ? (
+                    <CommentForm
+                        value={replyText}
+                        onChange={setReplyText}
+                        onSubmit={doReply}
+                        onCancel={() => {
+                            setShowForm(false);
+                            setReplyText('');
+                        }}
+                        isLoading={isLoading}
+                        showModalWindow={showModalWindow}
+                        navigate={navigate}
+                        profile={profile}
+                        placeholder={`Reply to ${author?.nick_name || 'comment'}...`}
+                        compact
+                        autoFocus
+                    />
+                ) : null}
+
+                {comment.replies?.length > 0 && (
+                    <div className="comment_replies">
                         {comment.replies.map((reply: any) => (
                             <Comment
                                 key={reply._id}
@@ -524,8 +595,8 @@ const Comment = ({
                             />
                         ))}
                     </div>
-                </div>
-            )}
+                )}
+            </div>
         </div>
     );
 };
@@ -623,10 +694,18 @@ const PostComments = ({ postId, navigateTo, onCommentsChange }: any) => {
         }
     }, [postId]);
 
+    // Scroll to the linked comment once it has loaded, not again on every
+    // later change to the list (a like, an edit).
+    const scrolledToRef = useRef<any>(null);
     useEffect(() => {
-        if (comments.length > 0 && navigateTo) {
+        if (
+            comments.length > 0 &&
+            navigateTo &&
+            scrolledToRef.current !== navigateTo
+        ) {
             const element = document.getElementById(`comment_${navigateTo}`);
             if (element) {
+                scrolledToRef.current = navigateTo;
                 scrollTo(`comment_${navigateTo}`);
                 element.classList.add('comment_highlight');
                 setTimeout(() => {
@@ -663,11 +742,10 @@ const PostComments = ({ postId, navigateTo, onCommentsChange }: any) => {
                 </div>
             )}
             <div className="post_comments_list">
-                {comments?.map((comment: any, index: any) => (
+                {comments?.map((comment: any) => (
                     <Comment
                         key={comment._id}
                         comment={comment}
-                        isFirstRoot={index === 0}
                         fetchComments={fetchComments}
                         patchComment={patchComment}
                         removeComment={removeComment}

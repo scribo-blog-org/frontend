@@ -73,6 +73,7 @@ const PostPreview = ({
                 {post.author ? (
                     <UserBadge
                         data={post.author}
+                        size={24}
                         asLink={asLinkAuthor && Boolean(href)}
                         className="post_preview_author"
                     />

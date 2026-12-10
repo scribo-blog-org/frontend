@@ -1,27 +1,26 @@
 'use client';
 
 import {
-    type ReactNode,
+    type FocusEvent,
+    type KeyboardEvent as ReactKeyboardEvent,
+    type MutableRefObject,
     useCallback,
     useContext,
     useEffect,
-    useMemo,
     useRef,
     useState,
 } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 
-import PageHeader from '../PageHeader';
 import UserAvatar from '../UserBadge/UserAvatar';
 import TextEditorField from '../Ui/TextEditorField';
 import PrimaryButton from '../Ui/PrimaryButton';
-import ActionButton from '../Ui/ActionButton';
 import CancelButton from '../Ui/CancelButton';
-import DangerButton from '../Ui/DangerButton';
-import { ModalFooter, Panel } from '../Ui';
-import PostPreview from '../PostPreview';
+import ConfirmDialog from '../Ui/ConfirmDialog';
+import IconButton from '../Ui/IconButton';
 import Tooltip from '../Ui/Tooltip';
+import { hasOpenLayers, useLayer } from '../Ui/layers';
 import MediaTile from './MediaTile';
 import MediaViewer, { type MediaViewerItem } from '../MediaViewer';
 
@@ -53,72 +52,21 @@ import {
 
 import MediaInsertIcon from '../../assets/svg/media-insert.svg';
 import LinkIcon from '../../assets/svg/link-icon.svg';
-import WarningIcon from '../../assets/svg/warning-icon.svg';
+import CrossIcon from '../../assets/svg/cross-icon.svg';
 
 import './PostComposer.scss';
 
-const DraftPreview = ({
-    html,
-    author,
-    mediaCount,
-}: {
-    html: string;
-    author: unknown;
-    mediaCount: number;
-}) => {
-    const hasText = html.trim() !== '';
-
-    return (
-        <Panel>
-            {!hasText && !mediaCount ? (
-                <p className="composer_confirm_media">The post is empty</p>
-            ) : null}
-            {hasText ? (
-                <PostPreview
-                    post={{ content_text: html, author }}
-                    media="none"
-                    asLinkAuthor={false}
-                />
-            ) : null}
-            {mediaCount ? (
-                <p className="composer_confirm_media">
-                    {mediaCount === 1
-                        ? '1 media file attached'
-                        : `${mediaCount} media files attached`}
-                </p>
-            ) : null}
-        </Panel>
-    );
-};
-
-const ConfirmContent = ({
-    hint,
-    keepLabel,
-    confirmLabel,
-    preview,
-    onKeep,
-    onConfirm,
-}: {
-    hint: string;
-    keepLabel: string;
-    confirmLabel: string;
-    preview?: ReactNode;
-    onKeep: () => void;
-    onConfirm: () => void;
-}) => (
-    <div className="composer_confirm_content">
-        {preview}
-        <ModalFooter hint={hint}>
-            <ActionButton onClick={onKeep}>{keepLabel}</ActionButton>
-            <DangerButton onClick={onConfirm} isActive={true}>
-                {confirmLabel}
-            </DangerButton>
-        </ModalFooter>
-    </div>
-);
+export type ComposerCloseGuard = MutableRefObject<(() => boolean) | null>;
 
 type PostComposerProps = {
     mode: 'create' | 'edit';
+    /**
+     * `page` draws its own header with a close button; `modal` relies on the
+     * global modal header and exposes its close check through `closeGuardRef`;
+     * `inline` sits in the feed as one line and unfolds on focus.
+     */
+    variant?: 'page' | 'modal' | 'inline';
+    closeGuardRef?: ComposerCloseGuard;
     initialHtml?: string;
     initialMedia?: PostMediaItem[];
     submitting?: boolean;
@@ -126,8 +74,34 @@ type PostComposerProps = {
         formData: FormData;
         onProgress: (percent: number) => void;
         signal: AbortSignal;
-    }) => Promise<void> | void;
+    }) => Promise<unknown> | void;
     onCancel: () => void;
+};
+
+type ConfirmKind = 'discard' | 'upload';
+
+const CONFIRM_COPY: Record<
+    ConfirmKind,
+    {
+        title: string;
+        subtitle: string;
+        keep: string;
+        confirm: string;
+    }
+> = {
+    discard: {
+        title: 'Discard this post?',
+        subtitle: 'Your changes will be lost. This cannot be undone.',
+        keep: 'Keep editing',
+        confirm: 'Discard',
+    },
+    upload: {
+        title: 'Cancel the upload?',
+        subtitle:
+            'The post will not be published. Uploaded files are discarded.',
+        keep: 'Keep uploading',
+        confirm: 'Cancel upload',
+    },
 };
 
 let tileCounter = 0;
@@ -201,23 +175,23 @@ function previewFromInfo(info: LinkInfo): UrlPreview | null {
             return null;
     }
 }
+
 const PostComposer = ({
     mode,
+    variant = 'page',
+    closeGuardRef,
     initialHtml = '',
     initialMedia = [],
     submitting = false,
     onSubmit,
     onCancel,
 }: PostComposerProps) => {
-    const {
-        profile,
-        showToast,
-        modalWindow,
-        showModalWindow,
-        requestCloseModal,
-    } = useContext(AppContext);
+    const { profile, showToast } = useContext(AppContext);
 
     const [html, setHtml] = useState(initialHtml);
+    // The editor writes the same text with its own markup, so edits are told
+    // apart by comparing with its version, not only with the stored one.
+    const [loadedHtml, setLoadedHtml] = useState(initialHtml);
     const [tiles, setTiles] = useState<ComposerTile[]>(() =>
         tilesFromMedia(initialMedia),
     );
@@ -233,7 +207,13 @@ const PostComposer = ({
     const editorApi = useRef<any>(null);
     const [linkPreview, setLinkPreview] = useState<UrlPreview | null>(null);
     const [progress, setProgress] = useState(0);
+    // The kind stays set while the dialog fades out, so its text does too.
+    const [confirm, setConfirm] = useState<ConfirmKind>('discard');
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
+    const [focused, setFocused] = useState(false);
+
+    const rootRef = useRef<HTMLDivElement>(null);
     const fileInput = useRef<HTMLInputElement>(null);
     const controller = useRef<AbortController | null>(null);
     const [leaving, setLeaving] = useState<Set<string>>(() => new Set());
@@ -247,7 +227,8 @@ const PostComposer = ({
         .map((tile) => tile.payload?.id || tile.payload?.url || tile.key)
         .join('|');
     const dirty =
-        html.trim() !== initialHtml.trim() ||
+        (html.trim() !== initialHtml.trim() &&
+            html.trim() !== loadedHtml.trim()) ||
         signature !== initialSignature.current;
 
     const addFiles = useCallback(
@@ -356,97 +337,82 @@ const PostComposer = ({
             });
         };
     }, []);
+
     const abortUpload = useCallback(() => {
         controller.current?.abort();
     }, []);
 
-    const requestCancel = useCallback(() => {
+    const showConfirm = useCallback((kind: ConfirmKind) => {
+        setConfirm(kind);
+        setConfirmOpen(true);
+    }, []);
+
+    const closeConfirm = useCallback(() => setConfirmOpen(false), []);
+
+    const keepEditing = useCallback(() => {
+        closeConfirm();
+        editorApi.current?.focus?.();
+    }, [closeConfirm]);
+
+    // The confirmation is a layer above the composer, so the draft (text,
+    // files, upload) survives "Keep editing" in the single-slot global modal.
+    // Returns true when nothing would be lost and the composer may close.
+    const askToClose = useCallback(() => {
         if (submitting) {
-            showModalWindow({
-                title: 'Cancel the upload?',
-                subtitle: 'The post will not be published',
-                icon: <WarningIcon />,
-                size: 'small',
-                content: (
-                    <ConfirmContent
-                        preview={
-                            <DraftPreview
-                                html={html}
-                                author={profile}
-                                mediaCount={tilesRef.current.length}
-                            />
-                        }
-                        hint="Uploaded files will be discarded"
-                        keepLabel="Keep uploading"
-                        confirmLabel="Cancel upload"
-                        onKeep={requestCloseModal}
-                        onConfirm={() => {
-                            abortUpload();
-                            requestCloseModal();
-                        }}
-                    />
-                ),
-                showCloseButton: false,
-                closeFunc: () => {},
-            });
-            return;
+            showConfirm('upload');
+            return false;
         }
         if (dirty) {
-            showModalWindow({
-                title: 'Discard this post?',
-                subtitle: 'Your changes will be lost',
-                icon: <WarningIcon />,
-                size: 'small',
-                content: (
-                    <ConfirmContent
-                        preview={
-                            <DraftPreview
-                                html={html}
-                                author={profile}
-                                mediaCount={tilesRef.current.length}
-                            />
-                        }
-                        hint="This cannot be undone"
-                        keepLabel="Keep editing"
-                        confirmLabel="Discard"
-                        onKeep={requestCloseModal}
-                        onConfirm={() => {
-                            requestCloseModal();
-                            onCancel();
-                        }}
-                    />
-                ),
-                showCloseButton: false,
-                closeFunc: () => {},
-            });
-            return;
+            showConfirm('discard');
+            return false;
         }
-        onCancel();
-    }, [
-        submitting,
-        dirty,
-        html,
-        profile,
-        onCancel,
-        abortUpload,
-        showModalWindow,
-        requestCloseModal,
-    ]);
+        return true;
+    }, [submitting, dirty, showConfirm]);
 
     useEffect(() => {
+        if (!closeGuardRef) {
+            return;
+        }
+        closeGuardRef.current = askToClose;
+        return () => {
+            closeGuardRef.current = null;
+        };
+    }, [closeGuardRef, askToClose]);
+
+    const requestCancel = useCallback(() => {
+        if (askToClose()) {
+            onCancel();
+        }
+    }, [askToClose, onCancel]);
+
+    const confirmAction = () => {
+        if (confirm === 'upload') {
+            abortUpload();
+            closeConfirm();
+            return;
+        }
+        closeConfirm();
+        onCancel();
+    };
+
+    useEffect(() => {
+        if (confirm === 'upload' && !submitting) {
+            closeConfirm();
+        }
+    }, [confirm, submitting, closeConfirm]);
+
+    useEffect(() => {
+        if (variant !== 'page') {
+            return;
+        }
         const onKey = (event: KeyboardEvent) => {
-            if (
-                event.key === 'Escape' &&
-                !linkOpen &&
-                !modalWindow &&
-                !viewer
-            ) {
+            if (event.key === 'Escape' && !hasOpenLayers()) {
                 requestCancel();
             }
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [requestCancel, linkOpen, modalWindow, viewer]);
+    }, [variant, requestCancel]);
 
     useEffect(() => {
         if (!dirty) {
@@ -529,11 +495,17 @@ const PostComposer = ({
             window.clearTimeout(timer);
         };
     }, [linkValue, linkOpen, linkSelection]);
+
     const closeLink = () => {
         setLinkValue('');
         setLinkPreview(null);
         setLinkOpen(false);
     };
+
+    useLayer(linkOpen, () => {
+        closeLink();
+        editorApi.current?.focus?.();
+    });
 
     const toggleLink = () => {
         if (linkOpen) {
@@ -630,6 +602,7 @@ const PostComposer = ({
 
         closeLink();
     };
+
     const openViewer = (key: string) => {
         const viewable = tilesRef.current.filter(
             (tile) => tile.kind !== 'embed',
@@ -677,6 +650,46 @@ const PostComposer = ({
     const hasText = html.trim() !== '';
     const ready = verdict.ok;
 
+    const inline = variant === 'inline';
+    const hasContent = hasText || tiles.length > 0;
+    const expanded = focused || hasContent || linkOpen;
+
+    useEffect(() => {
+        if (!inline || !focused) {
+            return;
+        }
+        const onPointerDown = (event: PointerEvent) => {
+            if (!rootRef.current?.contains(event.target as Node)) {
+                setFocused(false);
+            }
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, [inline, focused]);
+
+    const inlineHandlers = inline
+        ? {
+              onFocus: () => setFocused(true),
+              onBlur: (event: FocusEvent<HTMLDivElement>) => {
+                  const next = event.relatedTarget as Node | null;
+                  if (next && !event.currentTarget.contains(next)) {
+                      setFocused(false);
+                  }
+              },
+              onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+                  if (event.key === 'Escape' && !hasContent && !linkOpen) {
+                      (document.activeElement as HTMLElement | null)?.blur();
+                      setFocused(false);
+                  }
+              },
+              onClick: () => {
+                  if (!expanded) {
+                      editorApi.current?.focus?.();
+                  }
+              },
+          }
+        : undefined;
+
     const publish = () => {
         if (!ready || submitting) {
             return;
@@ -695,21 +708,15 @@ const PostComposer = ({
         Array.from(event.dataTransfer?.types || []).includes('Files');
 
     const title = mode === 'create' ? 'New post' : 'Edit post';
+    const hint = !verdict.ok && (hasText || tiles.length) ? verdict.reason : '';
+    const copy = CONFIRM_COPY[confirm];
 
     return (
-        <div className="composer">
-            <PageHeader
-                title={title}
-                actions={
-                    <CancelButton
-                        className="composer_cancel"
-                        onClick={requestCancel}
-                    >
-                        Cancel
-                    </CancelButton>
-                }
-            />
-
+        <div
+            ref={rootRef}
+            className={`composer composer_${variant}${inline && expanded ? ' composer_expanded' : ''}`}
+            {...inlineHandlers}
+        >
             <div
                 className={`composer_card${dragging ? ' composer_card_dragging' : ''}`}
                 onDragEnter={(event) => {
@@ -743,28 +750,34 @@ const PostComposer = ({
                     }
                 }}
             >
-                {dragging ? (
-                    <div className="composer_drop">Drop to add media</div>
+                {variant === 'page' ? (
+                    <div className="composer_head">
+                        <h1 className="composer_title">{title}</h1>
+                        <IconButton label="Close" onClick={requestCancel}>
+                            <CrossIcon />
+                        </IconButton>
+                    </div>
                 ) : null}
 
-                <div className="composer_row">
-                    <div className="composer_side" aria-hidden="true">
-                        <UserAvatar
-                            data={profile}
-                            className="composer_avatar"
-                        />
-                        <span className="composer_line" />
-                    </div>
+                <div className="composer_body">
+                    {dragging ? (
+                        <div className="composer_drop">Drop to add media</div>
+                    ) : null}
+
+                    <UserAvatar data={profile} className="composer_avatar" />
 
                     <div className="composer_main">
-                        <span className="composer_nick">
-                            {profile?.nick_name}
-                        </span>
+                        {inline ? null : (
+                            <span className="composer_nick">
+                                {profile?.nick_name}
+                            </span>
+                        )}
 
                         <TextEditorField
                             variant="compose"
                             placeholder="What's new?"
                             initialHtml={initialHtml}
+                            onLoad={setLoadedHtml}
                             disabled={submitting}
                             onChange={(value: string) => setHtml(value)}
                             editorApiRef={editorApi}
@@ -796,13 +809,6 @@ const PostComposer = ({
                                                         ) {
                                                             event.preventDefault();
                                                             addLink();
-                                                        } else if (
-                                                            event.key ===
-                                                            'Escape'
-                                                        ) {
-                                                            event.stopPropagation();
-                                                            closeLink();
-                                                            editorApi.current?.focus();
                                                         }
                                                     }}
                                                 />
@@ -832,7 +838,7 @@ const PostComposer = ({
                                             ) : linkPreview?.status ===
                                               'loading' ? (
                                                 <p className="composer_link_hint">
-                                                    Checking the linkвЂ¦
+                                                    Checking the link…
                                                 </p>
                                             ) : linkPreview?.status === 'ok' ? (
                                                 <>
@@ -896,6 +902,9 @@ const PostComposer = ({
                                             ))}
                                         </div>
                                     ) : null}
+                                    {hint ? (
+                                        <p className="composer_hint">{hint}</p>
+                                    ) : null}
                                 </>
                             }
                             toolbarLeading={
@@ -934,14 +943,27 @@ const PostComposer = ({
                                 </>
                             }
                             toolbarTrailing={
-                                total >= MAX_MEDIA_BYTES * 0.8 ? (
-                                    <span
-                                        className={`composer_counter${overLimit ? ' composer_counter_over' : ''}`}
+                                <div
+                                    className={`composer_actions${hasContent ? '' : ' composer_actions_idle'}`}
+                                >
+                                    {total >= MAX_MEDIA_BYTES * 0.8 ? (
+                                        <span
+                                            className={`composer_counter${overLimit ? ' composer_counter_over' : ''}`}
+                                        >
+                                            {formatBytes(total)} /{' '}
+                                            {formatBytes(MAX_MEDIA_BYTES)}
+                                        </span>
+                                    ) : null}
+                                    <PrimaryButton
+                                        className="composer_publish"
+                                        size="sm"
+                                        onClick={publish}
+                                        disabled={!ready}
+                                        isLoading={submitting}
                                     >
-                                        {formatBytes(total)} /{' '}
-                                        {formatBytes(MAX_MEDIA_BYTES)}
-                                    </span>
-                                ) : null
+                                        {mode === 'create' ? 'Publish' : 'Save'}
+                                    </PrimaryButton>
+                                </div>
                             }
                         />
 
@@ -958,23 +980,16 @@ const PostComposer = ({
                         />
                     </div>
                 </div>
-
-                <div className="composer_footer">
-                    <PrimaryButton
-                        className="composer_publish"
-                        onClick={publish}
-                        disabled={!ready}
-                        isLoading={submitting}
-                    >
-                        {mode === 'create' ? 'Publish' : 'Save'}
-                    </PrimaryButton>
-                    <span className="composer_hint">
-                        {!verdict.ok && (hasText || tiles.length)
-                            ? verdict.reason
-                            : ''}
-                    </span>
-                </div>
             </div>
+            <ConfirmDialog
+                open={confirmOpen}
+                title={copy.title}
+                text={copy.subtitle}
+                cancelLabel={copy.keep}
+                confirmLabel={copy.confirm}
+                onCancel={keepEditing}
+                onConfirm={confirmAction}
+            />
             {viewer ? (
                 <MediaViewer
                     items={viewer.items}

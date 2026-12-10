@@ -23,6 +23,7 @@ import './Popup.scss';
 import ChevronRightIcon from '../../../assets/svg/chevron-right.svg';
 import ChevronLeftIcon from '../../../assets/svg/chevron-left.svg';
 import { useOverlayPresence } from '../useOverlayEnter';
+import { useLayer } from '../layers';
 
 const MENU_ROOT_DEFAULT = 'app-layout';
 
@@ -252,7 +253,9 @@ function MenuStack({ sections, onItemSelect }: any) {
                         }}
                         className="popup_menu_panel"
                         style={{
-                            transform: `translateX(${(index - depth) * 100}%)`,
+                            // Panels differ in width: move each by at least the
+                            // widest one, so a hidden level never peeks in.
+                            transform: `translateX(calc(${index - depth} * max(100%, 288px)))`,
                         }}
                         aria-hidden={index !== depth}
                         inert={index !== depth}
@@ -304,6 +307,7 @@ function PopupMenu({
     open,
 }: any) {
     const { mounted, visible } = useOverlayPresence(open);
+    const zIndex = useLayer(Boolean(open), onClose);
     const [lockedPlacement, setLockedPlacement] = useState<any>(null);
     const { refs, x, y, placement, isPositioned } = useFloating({
         elements: {
@@ -368,6 +372,7 @@ function PopupMenu({
                     setPopupPosition(node, x, y);
                 }}
                 {...popupMenuShellProps({ layer, placement })}
+                style={{ zIndex }}
             >
                 <PopupMenuSurface visible={visible}>
                     {children}

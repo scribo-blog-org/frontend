@@ -13,6 +13,7 @@ const PostsFilters = ({ filters, onSelect }: any) => {
     return (
         <div className="posts_filters">
             <Tabs
+                variant="pill"
                 label="Feed"
                 items={filters.map((filter: any) => ({
                     key: filter._id,

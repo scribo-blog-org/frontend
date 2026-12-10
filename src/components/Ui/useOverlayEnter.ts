@@ -16,36 +16,39 @@ export function useOverlayPresence(active: any = true) {
     const [visible, setVisible] = useState<any>(false);
 
     useEffect(() => {
-        let innerFrame = 0;
-        let timer = 0;
-
-        if (active) {
-            setMounted(true);
+        if (!active) {
             setVisible(false);
 
-            const outerFrame = requestAnimationFrame(() => {
-                innerFrame = requestAnimationFrame(() => {
-                    setVisible(true);
-                });
-            });
+            if (!mounted) {
+                return;
+            }
 
-            return () => {
-                cancelAnimationFrame(outerFrame);
-                cancelAnimationFrame(innerFrame);
-            };
+            const timer = window.setTimeout(
+                () => setMounted(false),
+                prefersReducedMotion() ? 0 : OVERLAY_MS,
+            );
+
+            return () => window.clearTimeout(timer);
         }
 
-        setVisible(false);
-        timer = window.setTimeout(
-            () => setMounted(false),
-            prefersReducedMotion() ? 0 : OVERLAY_MS,
-        );
+        // Count the frames only once the closed overlay is in the DOM. Started
+        // earlier, they could outrun a slow render: the overlay was then
+        // inserted already open, with nothing to animate from.
+        if (!mounted) {
+            setMounted(true);
+            return;
+        }
+
+        let innerFrame = 0;
+        const outerFrame = requestAnimationFrame(() => {
+            innerFrame = requestAnimationFrame(() => setVisible(true));
+        });
 
         return () => {
-            window.clearTimeout(timer);
+            cancelAnimationFrame(outerFrame);
             cancelAnimationFrame(innerFrame);
         };
-    }, [active]);
+    }, [active, mounted]);
 
     return { mounted, visible };
 }

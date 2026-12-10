@@ -2,43 +2,22 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-    addGroupMember,
-    createGroup,
-    removeGroupMember,
-    updateGroup,
-    updateGroupMemberRole,
-} from '../../api/chat.api';
+import { createGroup } from '../../api/chat.api';
 import { searchUsers } from '../../api/search.api';
 import UserBadge from '../../components/UserBadge';
 import UserRow from '../../components/UserRow';
 import ActionButton from '../../components/Ui/ActionButton';
-import CancelButton from '../../components/Ui/CancelButton';
-import DangerButton from '../../components/Ui/DangerButton';
-import {
-    MetaGrid,
-    ModalFooter,
-    Panel,
-    PanelRow,
-    Pill,
-} from '../../components/Ui';
+import { MetaGrid, ModalFooter, Panel, PanelRow } from '../../components/Ui';
 import DropFile from '../../components/Ui/DropFile';
 import InputField from '../../components/Ui/InputField';
 import SharePostModal from '../../components/SharePostModal';
-import Popup from '../../components/Ui/Popup';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import SearchSelect from '../../components/Ui/SearchSelect';
-import ShareIcon from '../../assets/svg/share.svg';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
 import InfoIcon from '../../assets/svg/info.svg';
-import LogoutIcon from '../../assets/svg/logout.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
-import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import { imageSrc } from '../../utils/image';
-
-const roleLabel = (role: any) =>
-    role === 'admin' ? 'Administrator' : 'Participant';
 
 export const isGroupChat = (item: any) => item?.kind === 'group';
 
@@ -65,36 +44,6 @@ export const TypingDots = () => (
         <span />
     </span>
 );
-
-export function GroupFace({ item, stats, typing }: any) {
-    return (
-        <div className="user_badge messages_group_face">
-            <div className="user_badge_avatar">
-                <img src={imageSrc(item?.photo, DefaultProfileAvatar)} alt="" />
-            </div>
-            <div className="user_badge_info">
-                <div className="messages_group_title_row">
-                    <p className="user_badge_info_name">
-                        {item?.title || 'Group'}
-                    </p>
-                    {typing ? (
-                        <p className="messages_group_typing">
-                            <span className="messages_group_typing_names">
-                                {typing}
-                            </span>
-                            <span className="messages_group_typing_label">
-                                Typing
-                            </span>
-                            <TypingDots />
-                        </p>
-                    ) : stats ? (
-                        <p className="messages_group_subtitle">{stats}</p>
-                    ) : null}
-                </div>
-            </div>
-        </div>
-    );
-}
 
 export function UserSearchSelect({
     excludeIds = [],
@@ -160,7 +109,13 @@ export function UserSearchSelect({
                     value: String(user._id),
                     name: user.nick_name || 'User',
                     user,
-                    render: () => <UserBadge data={user} asLink={false} />,
+                    render: () => (
+                        <UserBadge
+                            data={user}
+                            asLink={false}
+                            hoverCard={false}
+                        />
+                    ),
                 }));
 
             setOptions(next);
@@ -434,368 +389,4 @@ export function openGroupShareModal({
             />
         ),
     });
-}
-
-export function GroupSettings({
-    conversation,
-    profileId,
-    showToast,
-    showModalWindow,
-    onClose,
-    onUpdated,
-    onLeft,
-    onBackToInfo,
-}: any) {
-    const [group, setGroup] = useState(conversation);
-    const [name, setName] = useState(conversation?.title || '');
-    const [description, setDescription] = useState(
-        conversation?.description || '',
-    );
-    const [photo, setPhoto] = useState<any>(null);
-    const [removePhoto, setRemovePhoto] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
-    const [isAdding, setIsAdding] = useState(false);
-    const [isLeaving, setIsLeaving] = useState(false);
-    const isLocked = isSaving || isAdding;
-    const isAdmin = group?.my_role === 'admin';
-
-    const apply = (data: any) => {
-        if (data?.left || data?.kind !== 'group') {
-            onLeft(group._id);
-            onClose();
-            return;
-        }
-        setGroup(data);
-        setName(data.title || '');
-        setDescription(data.description || '');
-        setPhoto(null);
-        setRemovePhoto(false);
-        onUpdated(data);
-    };
-
-    const fail = (result: any, fallback: string) => {
-        showToast?.({
-            type: 'error',
-            message: result?.message || fallback,
-        });
-    };
-
-    const handleSave = async () => {
-        if (isLocked) {
-            return;
-        }
-        setIsSaving(true);
-        let result;
-        try {
-            result = await updateGroup(
-                group._id,
-                {
-                    name: name.trim(),
-                    description: description.trim(),
-                    removePhoto: removePhoto && !(photo instanceof File),
-                },
-                photo instanceof File ? photo : null,
-            );
-        } finally {
-            setIsSaving(false);
-        }
-        if (!result?.status) {
-            fail(result, 'Could not update the group');
-            return;
-        }
-        apply(result.data);
-        showToast?.({ type: 'success', message: 'Group updated' });
-        onClose();
-    };
-
-    const handleAdd = async (user: any) => {
-        if (isLocked) {
-            return;
-        }
-        setIsAdding(true);
-        let result;
-        try {
-            result = await addGroupMember(group._id, user._id);
-        } finally {
-            setIsAdding(false);
-        }
-        if (!result?.status) {
-            fail(result, 'Could not add this person');
-            return;
-        }
-        apply(result.data);
-    };
-
-    const handleRemove = async (userId: any) => {
-        const list = Array.isArray(group?.members) ? group.members : [];
-        const index = list.findIndex(
-            (item: any) => String(item._id) === String(userId),
-        );
-        const member = list[index];
-
-        setGroup((current: any) => ({
-            ...current,
-            members: (current?.members || []).filter(
-                (item: any) => String(item._id) !== String(userId),
-            ),
-        }));
-
-        const result = await removeGroupMember(group._id, userId);
-        if (!result?.status) {
-            if (member) {
-                setGroup((current: any) => {
-                    const next = [...(current?.members || [])];
-                    if (
-                        next.some(
-                            (item: any) => String(item._id) === String(userId),
-                        )
-                    ) {
-                        return current;
-                    }
-                    next.splice(Math.min(index, next.length), 0, member);
-                    return { ...current, members: next };
-                });
-            }
-            fail(result, 'Could not remove this person');
-            return;
-        }
-        apply(result.data);
-    };
-
-    const handleRole = async (userId: any, role: string) => {
-        const previous = (group?.members || []).find(
-            (item: any) => String(item._id) === String(userId),
-        )?.role;
-        const setRole = (value: any) =>
-            setGroup((current: any) => ({
-                ...current,
-                members: (current?.members || []).map((item: any) =>
-                    String(item._id) === String(userId)
-                        ? { ...item, role: value }
-                        : item,
-                ),
-            }));
-
-        setRole(role);
-        const result = await updateGroupMemberRole(group._id, userId, role);
-        if (!result?.status) {
-            setRole(previous);
-            fail(result, 'Could not change the role');
-            return;
-        }
-        apply(result.data);
-    };
-
-    const members = Array.isArray(group?.members) ? group.members : [];
-    const excludeIds = [profileId, ...members.map((member: any) => member._id)];
-
-    const openShare = () =>
-        openGroupShareModal({
-            group,
-            showModalWindow,
-            showToast,
-            onClose,
-            onBackToInfo,
-        });
-
-    const leaveGroup = async () => {
-        setIsLeaving(true);
-        let result;
-        try {
-            result = await removeGroupMember(group._id, profileId);
-        } finally {
-            setIsLeaving(false);
-        }
-        if (!result?.status) {
-            fail(result, 'Could not leave the group');
-            return;
-        }
-        apply({ left: true });
-    };
-
-    const handleLeave = () => {
-        if (isLocked || isLeaving) {
-            return;
-        }
-        showModalWindow?.({
-            title: 'Leave this group?',
-            subtitle: group.title || 'Group',
-            icon: <LogoutIcon />,
-            size: 'small',
-            showCloseButton: false,
-            closeFunc: () => {},
-            content: (
-                <p className="messages_modal_text">
-                    You will stop receiving messages from it.
-                </p>
-            ),
-            footer: (
-                <>
-                    <span />
-                    <div className="modal_window_body_footer_actions">
-                        <CancelButton onClick={onBackToInfo}>
-                            Cancel
-                        </CancelButton>
-                        <DangerButton onClick={() => void leaveGroup()}>
-                            Leave
-                        </DangerButton>
-                    </div>
-                </>
-            ),
-        });
-    };
-
-    return (
-        <div className="messages_group_form messages_modal_body">
-            <Panel title="About">
-                <div className="messages_panel_fields">
-                    <DropFile
-                        value={
-                            photo instanceof File
-                                ? photo
-                                : removePhoto
-                                  ? null
-                                  : group?.photo
-                        }
-                        previewUrl={removePhoto ? null : group?.photo}
-                        setValue={(file: any) => {
-                            setPhoto(file instanceof File ? file : null);
-                            setRemovePhoto(!(file instanceof File));
-                        }}
-                        onRemove={() => {
-                            setPhoto(null);
-                            setRemovePhoto(true);
-                        }}
-                        disabled={isLocked}
-                        {...imageDropProps}
-                    />
-                    <InputField
-                        value={name}
-                        placeholder="Group name"
-                        disabled={isLocked}
-                        length={FIELD_LIMITS.groupName.max}
-                        onChange={(event: any) => setName(event.target.value)}
-                    />
-                    <InputField
-                        value={description}
-                        placeholder="Description (optional)"
-                        isMultiline
-                        multilineRows={3}
-                        disabled={isLocked}
-                        length={FIELD_LIMITS.groupDescription.max}
-                        onChange={(event: any) =>
-                            setDescription(event.target.value)
-                        }
-                    />
-                    <ActionButton
-                        className="messages_group_share"
-                        disabled={isLocked}
-                        onClick={openShare}
-                    >
-                        <ShareIcon />
-                        Share
-                    </ActionButton>
-                </div>
-            </Panel>
-            <Panel title={`Participants · ${members.length}`}>
-                <div className="messages_panel_fields">
-                    <UserSearchSelect
-                        excludeIds={excludeIds}
-                        placeholder="Add people"
-                        disabled={isLocked}
-                        onPick={handleAdd}
-                    />
-                </div>
-                {members.map((member: any) => {
-                    const isSelf = String(member._id) === String(profileId);
-                    return (
-                        <UserRow
-                            key={member._id}
-                            className="messages_group_member"
-                            user={member}
-                            viewerId={profileId}
-                            trailing={
-                                <>
-                                    <Pill
-                                        tone={
-                                            member.role === 'admin'
-                                                ? 'info'
-                                                : 'neutral'
-                                        }
-                                    >
-                                        {roleLabel(member.role)}
-                                    </Pill>
-                                    {isAdmin && !isSelf ? (
-                                        <Popup
-                                            body={
-                                                isLocked
-                                                    ? []
-                                                    : [
-                                                          [
-                                                              {
-                                                                  title:
-                                                                      member.role ===
-                                                                      'admin'
-                                                                          ? 'Make participant'
-                                                                          : 'Make administrator',
-                                                                  onClick: () =>
-                                                                      handleRole(
-                                                                          member._id,
-                                                                          member.role ===
-                                                                              'admin'
-                                                                              ? 'member'
-                                                                              : 'admin',
-                                                                      ),
-                                                              },
-                                                              {
-                                                                  title: 'Remove',
-                                                                  type: 'danger',
-                                                                  onClick: () =>
-                                                                      handleRemove(
-                                                                          member._id,
-                                                                      ),
-                                                              },
-                                                          ],
-                                                      ]
-                                            }
-                                        >
-                                            <button
-                                                type="button"
-                                                disabled={isLocked}
-                                                className="messages_group_member_menu app-transition"
-                                                aria-label="Member actions"
-                                            >
-                                                <ThreeDotsIcon />
-                                            </button>
-                                        </Popup>
-                                    ) : null}
-                                </>
-                            }
-                        />
-                    );
-                })}
-            </Panel>
-            <ModalFooter>
-                <DangerButton
-                    isLoading={isLeaving}
-                    disabled={isLocked}
-                    onClick={handleLeave}
-                >
-                    <LogoutIcon />
-                    Leave group
-                </DangerButton>
-                <PrimaryButton
-                    isLoading={isSaving}
-                    disabled={
-                        isAdding ||
-                        isLeaving ||
-                        name.trim().length < FIELD_LIMITS.groupName.min
-                    }
-                    onClick={handleSave}
-                >
-                    Save
-                </PrimaryButton>
-            </ModalFooter>
-        </div>
-    );
 }

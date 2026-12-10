@@ -21,6 +21,7 @@ import Footer from '../components/Footer';
 import Toast from '../components/Ui/Toast';
 import MobileNavigationBar from '../components/MobileNavigationBar';
 import ScrollToTop from '../components/ScrollToTop';
+import AppViewport from '../components/AppViewport';
 
 import { publicEnv } from '../config/publicEnv';
 import {
@@ -30,6 +31,7 @@ import {
 } from '../api/http';
 import SessionBootstrap from '../session/SessionBootstrap';
 import PushNotifications from '../components/PushNotifications';
+import CommandPalette from '../components/CommandPalette';
 import {
     SYSTEM_DARK_FALLBACK,
     getSystemDarkQuery,
@@ -131,6 +133,7 @@ function AppChrome({
                         <PushNotifications />
                     </AppShell>
                 </SessionBootstrap>
+                <CommandPalette />
                 <Toast toast={toast} showToast={showToast} />
             </AppLayout>
         </div>
@@ -206,7 +209,7 @@ export default function AppProviders({
 
         document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', isDarkTheme ? '#161616' : '#ffffff');
+            ?.setAttribute('content', isDarkTheme ? '#1a1a1a' : '#ffffff');
     }, [isDarkTheme, themeReady]);
 
     return (
@@ -233,6 +236,7 @@ export default function AppProviders({
             >
                 <Suspense fallback={null}>
                     <ScrollToTop />
+                    <AppViewport />
                     <AppChrome
                         hasSession={hasSession}
                         modalWindow={modalWindow}

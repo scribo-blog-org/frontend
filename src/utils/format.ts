@@ -129,7 +129,58 @@ const format_back = (date_time: any) => {
     return ago(diffInYears, 'year', 'years');
 };
 
+const pluralize = (count: number, one: string, many: string) =>
+    count === 1 ? one : many;
+
+/** Compact count: 1,204 / 12.4K / 3.1M. */
+const formatCount = (value: number) => {
+    const n = Number(value) || 0;
+
+    if (n < 10_000) {
+        return n.toLocaleString('en-US');
+    }
+
+    if (n < 1_000_000) {
+        return `${(n / 1000).toFixed(n < 100_000 ? 1 : 0).replace(/\.0$/, '')}K`;
+    }
+
+    return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+};
+
+/** Short relative time for dense lists: "now", "12 min", "2 h", "Mon", "Dec 4". */
+const format_short_ago = (date_time: any) => {
+    if (!date_time) return '';
+
+    const past = new Date(date_time);
+    const diffMs = Date.now() - past.getTime();
+    const minutes = Math.floor(diffMs / 60_000);
+
+    if (minutes < 1) return 'now';
+    if (minutes < 60) return `${minutes} min`;
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) return `${hours} h`;
+
+    const days = Math.floor(hours / 24);
+
+    if (days < 7) {
+        return past.toLocaleDateString('en-US', { weekday: 'short' });
+    }
+
+    return past.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        ...(past.getFullYear() === new Date().getFullYear()
+            ? {}
+            : { year: 'numeric' }),
+    });
+};
+
 export {
+    pluralize,
+    formatCount,
+    format_short_ago,
     format_date_time,
     format_time,
     format_list_date,

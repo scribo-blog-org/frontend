@@ -8,6 +8,11 @@
     padding-bottom: var(--space-4);
     border-bottom: 1px solid var(--line-color);
 
+    &_untitled {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
     &_copy {
         display: flex;
         flex-direction: column;

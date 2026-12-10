@@ -3,37 +3,6 @@
 .article {
     animation: article_enter 260ms ease backwards;
 
-    &_back {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: -4px;
-        padding: 4px;
-        border: none;
-        border-radius: 6px;
-        background: transparent;
-        font-family: inherit;
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 1;
-        color: var(--light-text-color);
-        cursor: pointer;
-        @include use-transition();
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        @include hover {
-            color: var(--text-color);
-        }
-
-        &:focus-visible {
-            color: var(--text-color);
-        }
-    }
-
     .article_topic {
         display: flex;
         flex-direction: column;
@@ -42,12 +11,6 @@
 
         @include screen() {
             margin-top: 16px;
-        }
-
-        &_header_1 {
-            .post_header_right {
-                display: none;
-            }
         }
 
         .post_actions {

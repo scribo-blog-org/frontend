@@ -1,3 +1,6 @@
+// Kept in step with CHAT_REACTIONS on the backend.
+export const CHAT_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '👎'];
+
 export function getMessageActions({
     message,
     isOwn,

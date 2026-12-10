@@ -1,12 +1,15 @@
 @use '../../styles/helpers' as *;
 
 .navigation_bar {
+    --nav-gap: 16px;
+    --nav-bar-height: calc(var(--mobile-nav-height) - var(--nav-gap));
+
     display: none;
     flex-shrink: 0;
     box-sizing: border-box;
     width: 100%;
     height: var(--mobile-nav-height);
-    padding: 0 10px 16px;
+    padding: 0 10px var(--nav-gap);
     z-index: 100;
     position: absolute;
     bottom: 0;
@@ -20,8 +23,14 @@
         padding: 4px;
         border-radius: 999px;
         background: var(--float-section-background-color);
-        border-color: var(--float-section-line-color);
+        border: 1px solid var(--float-section-line-color);
         pointer-events: auto;
+    }
+
+    .switcher_bar_indicator {
+        top: 4px;
+        height: calc(100% - 8px);
+        border-radius: 999px;
     }
 
     .switcher_bar_item {
@@ -52,30 +61,12 @@
                 color: inherit;
             }
         }
-
-        .user_badge {
-            padding: 0;
-
-            @include hover {
-                background: transparent;
-            }
-        }
-
-        .user_badge_avatar {
-            width: 24px;
-            height: 24px;
-
-            @include screen() {
-                width: 24px;
-                height: 24px;
-            }
-        }
     }
 
     &_floating {
         position: absolute;
-        right: 14px;
-        bottom: calc(100% + 4px);
+        right: 10px;
+        bottom: calc(100% + 10px);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -87,8 +78,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
+        // As tall as the bar, so both have the same corner radius.
+        width: var(--nav-bar-height);
+        height: var(--nav-bar-height);
         padding: 0;
         border-radius: 999px;
         color: var(--text-color);
@@ -98,8 +90,8 @@
         cursor: pointer;
 
         svg {
-            width: 20px;
-            height: 20px;
+            width: 24px;
+            height: 24px;
         }
 
         &_active {
@@ -107,8 +99,8 @@
         }
 
         .navigation_bar_badge {
-            top: 12px;
-            right: 14px;
+            top: 19px;
+            right: 21px;
         }
     }
 
@@ -136,21 +128,22 @@
         }
     }
 
+    // Same blue counter as the sidebar, pinned to the icon's top-right
+    // corner rather than to the edge of the (wide) slot.
     &_count_badge {
+        @include count-badge;
         position: absolute;
-        top: 4px;
-        right: 8px;
+        top: 6px;
+        left: calc(50% + 4px);
         z-index: 2;
-        min-width: 16px;
-        height: 16px;
+        min-width: 18px;
+        height: 18px;
         padding: 0 4px;
         border-radius: 999px;
-        background: var(--inverse-bg);
-        color: var(--inverse-fg);
+        // Solid: it sits over the icon, which must not show through.
+        background: var(--accent-blue);
+        color: #fff;
         font-size: 10px;
-        font-weight: 600;
-        line-height: 16px;
-        text-align: center;
         pointer-events: none;
     }
 
@@ -161,10 +154,6 @@
 
         .navigation_bar_badge {
             right: 8px;
-        }
-
-        .navigation_bar_count_badge {
-            right: 4px;
         }
     }
 }

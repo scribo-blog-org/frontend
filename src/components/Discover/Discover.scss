@@ -1,0 +1,64 @@
+@use '../../styles/helpers' as *;
+
+.discover_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    &_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+    }
+
+    &_title {
+        margin: 0;
+        color: var(--text-color);
+        font-size: var(--text-sm);
+        font-weight: 600;
+    }
+}
+
+.discover_people {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discover_person {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 48px;
+
+    &_follow {
+        flex-shrink: 0;
+    }
+}
+
+.discover_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discover_tag {
+    color: var(--hashtag-color);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+
+    @include hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+}
