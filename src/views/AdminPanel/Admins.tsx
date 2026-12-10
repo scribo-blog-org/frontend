@@ -10,13 +10,15 @@ import {
 } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
-import { getAdminUsers, updateRole } from '../../api/users.api';
+import { getAdminUsers } from '../../api/users.api';
 
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
+import EditIcon from '../../assets/svg/edit.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 import AdminsIcon from '../../assets/svg/protected-icon.svg';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
-import Popup from '../../components/Ui/Popup';
+import DangerButton from '../../components/Ui/DangerButton';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
 import Loading from '../../components/Ui/Loading';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
@@ -32,11 +34,10 @@ import {
     roleLabel,
 } from './adminRoles';
 import {
-    PersonAvatar,
-    PersonName,
+    PersonCell,
     RoleRadioGroup,
     assignRole,
-    lastSeenLine,
+    lastSeenLabel,
     roleResultToast,
     usePresence,
 } from './adminPeople';
@@ -47,15 +48,42 @@ import './Admins.scss';
 const STAFF_LIMIT = 50;
 const STAFF_ROLES = ROLE_ORDER.filter((role) => role !== 'user');
 
-const AddAdminsForm = ({ profile, onGranted, onClose }: any) => {
+const userOption = (user: any) => ({
+    value: String(user._id),
+    label: user.nick_name,
+    description:
+        user.role === 'user'
+            ? user.email
+            : `${user.email} · ${roleLabel(user.role)}`,
+    icon: <UserAvatar data={user} />,
+});
+
+/**
+ * Pick people and a staff role. Opened empty from "Add administrator", or
+ * with a person and their current role already filled in to edit it.
+ */
+const AddAdminsForm = ({
+    profile,
+    initialUsers = [],
+    onGranted,
+    onRemoved,
+    onClose,
+}: any) => {
     const { showToast } = useContext(AppContext);
+    const editing = initialUsers.length > 0;
     const [found, setFound] = useState<any[]>([]);
     const [query, setQuery] = useState('');
     const [searching, setSearching] = useState(false);
-    const [picked, setPicked] = useState<string[]>([]);
+    const [picked, setPicked] = useState<string[]>(() =>
+        initialUsers.map((user: any) => String(user._id)),
+    );
     const [saving, setSaving] = useState(false);
     // Picked people stay known even when a later search no longer lists them.
-    const known = useRef<Record<string, any>>({});
+    const known = useRef<Record<string, any>>(
+        Object.fromEntries(
+            initialUsers.map((user: any) => [String(user._id), user]),
+        ),
+    );
     const requestId = useRef(0);
 
     const grantable = useMemo(
@@ -65,9 +93,19 @@ const AddAdminsForm = ({ profile, onGranted, onClose }: any) => {
             ),
         [profile],
     );
-    const [role, setRole] = useState<string>(
-        grantable[grantable.length - 1] ?? '',
-    );
+    const [role, setRole] = useState<string>(() => {
+        const current = initialUsers[0]?.role;
+        return editing && grantable.includes(current)
+            ? current
+            : (grantable[grantable.length - 1] ?? '');
+    });
+    const unchanged =
+        editing &&
+        picked.length === initialUsers.length &&
+        initialUsers.every(
+            (user: any) =>
+                picked.includes(String(user._id)) && user.role === role,
+        );
 
     const search = useCallback(async (text: string) => {
         const value = text.trim();
@@ -95,17 +133,32 @@ const AddAdminsForm = ({ profile, onGranted, onClose }: any) => {
         setSearching(false);
     }, []);
 
-    const options = found
+    // Before the first search, the people being edited are the options, so
+    // their chips have names and avatars.
+    const options = (query.length < 2 ? initialUsers : found)
         .filter((user: any) => roleChoices(profile, user).length > 0)
-        .map((user: any) => ({
-            value: String(user._id),
-            label: user.nick_name,
-            description:
-                user.role === 'user'
-                    ? user.email
-                    : `${user.email} · ${roleLabel(user.role)}`,
-            icon: <UserAvatar data={user} />,
-        }));
+        .map(userOption);
+
+    const removeRole = async () => {
+        const users = picked.map((id) => known.current[id]).filter(Boolean);
+        if (!users.length || saving) {
+            return;
+        }
+        setSaving(true);
+        let result;
+        try {
+            result = await assignRole(users, 'user');
+        } finally {
+            setSaving(false);
+        }
+        showToast(roleResultToast(result, 'user'));
+        if (result.done.length) {
+            onRemoved?.(result.done);
+        }
+        if (!result.failed.length) {
+            onClose();
+        }
+    };
 
     const grant = async () => {
         if (!picked.length || !role || saving) {
@@ -136,8 +189,7 @@ const AddAdminsForm = ({ profile, onGranted, onClose }: any) => {
     return (
         <div className="admin_staff_add">
             <MultiSelect
-                inline
-                autoFocus
+                autoFocus={!editing}
                 external
                 options={options}
                 value={picked}
@@ -162,53 +214,34 @@ const AddAdminsForm = ({ profile, onGranted, onClose }: any) => {
                     name="add_admin_role"
                 />
             </div>
-            <ModalFooter>
+            <ModalFooter
+                hint={
+                    editing ? (
+                        <DangerButton
+                            onClick={() => void removeRole()}
+                            disabled={saving || !picked.length}
+                        >
+                            Remove role
+                        </DangerButton>
+                    ) : null
+                }
+            >
                 <ActionButton onClick={onClose} disabled={saving}>
                     Cancel
                 </ActionButton>
                 <PrimaryButton
                     onClick={grant}
                     isLoading={saving}
-                    disabled={!picked.length || !role}
+                    disabled={!picked.length || !role || unchanged}
                 >
-                    {picked.length > 1 ? `Add ${picked.length}` : 'Add'}
+                    {editing
+                        ? 'Save'
+                        : picked.length > 1
+                          ? `Add ${picked.length}`
+                          : 'Add'}
                 </PrimaryButton>
             </ModalFooter>
         </div>
-    );
-};
-
-const RoleSelect = ({ user, choices, onChange }: any) => {
-    const grants = choices.filter((role: string) => role !== 'user');
-    const sections: any[] = [
-        grants.map((role: string) => ({
-            title: roleLabel(role),
-            icon: roleIcon(role),
-            isActive: role === user.role,
-            onClick: () => onChange(user, role),
-        })),
-    ];
-    if (choices.includes('user')) {
-        sections.push([
-            {
-                title: 'Remove role',
-                type: 'danger',
-                onClick: () => onChange(user, 'user'),
-            },
-        ]);
-    }
-
-    return (
-        <Popup body={sections}>
-            <button
-                type="button"
-                className="admin_select_trigger"
-                aria-label={`Role of ${user.nick_name}`}
-            >
-                {roleLabel(user.role)}
-                <ChevronDownIcon />
-            </button>
-        </Popup>
     );
 };
 
@@ -252,49 +285,6 @@ const AdminsPage = () => {
         [staff],
     );
 
-    const changeRole = async (user: any, role: string) => {
-        if (role === user.role) {
-            return;
-        }
-        const index = staff.findIndex((item: any) => item._id === user._id);
-        setStaff((previous: any[]) =>
-            role === 'user'
-                ? previous.filter((item: any) => item._id !== user._id)
-                : previous.map((item: any) =>
-                      item._id === user._id ? { ...item, role } : item,
-                  ),
-        );
-        const result = await updateRole(user._id, role);
-        if (!result?.status) {
-            setStaff((previous: any[]) => {
-                if (previous.some((item: any) => item._id === user._id)) {
-                    return previous.map((item: any) =>
-                        item._id === user._id ? user : item,
-                    );
-                }
-                const next = [...previous];
-                next.splice(
-                    index < 0 ? next.length : Math.min(index, next.length),
-                    0,
-                    user,
-                );
-                return next;
-            });
-            showToast({
-                type: 'error',
-                message: result?.message || 'Could not change the role',
-            });
-            return;
-        }
-        showToast({
-            type: 'success',
-            message:
-                role === 'user'
-                    ? `${user.nick_name} is a regular user again`
-                    : `${user.nick_name} is now ${roleLabel(role).toLowerCase()}`,
-        });
-    };
-
     const handleGranted = (users: any[]) =>
         setStaff((previous: any[]) => {
             const ids = new Set(users.map((user: any) => user._id));
@@ -302,6 +292,12 @@ const AdminsPage = () => {
                 ...users,
                 ...previous.filter((item: any) => !ids.has(item._id)),
             ];
+        });
+
+    const handleRemoved = (users: any[]) =>
+        setStaff((previous: any[]) => {
+            const ids = new Set(users.map((user: any) => user._id));
+            return previous.filter((item: any) => !ids.has(item._id));
         });
 
     const canGrant = STAFF_ROLES.some((role) =>
@@ -326,6 +322,86 @@ const AdminsPage = () => {
         });
 
     const manageable = canManageRoles(profile);
+    const canEdit = (user: any) =>
+        manageable && roleChoices(profile, user).length > 0;
+
+    const openEditModal = (user: any) =>
+        showModalWindow({
+            title: 'Edit role',
+            subtitle: user.nick_name,
+            icon: <AdminsIcon />,
+            size: 'medium',
+            showCloseButton: true,
+            closeFunc: () => {},
+            content: (
+                <AddAdminsForm
+                    profile={profile}
+                    initialUsers={[user]}
+                    onGranted={handleGranted}
+                    onRemoved={handleRemoved}
+                    onClose={requestCloseModal}
+                />
+            ),
+        });
+
+    const columns: DataTableColumn<any>[] = [
+        {
+            key: 'name',
+            header: 'Person',
+            sortable: true,
+            width: 'minmax(0, 1.6fr)',
+            sortValue: (user) => user.nick_name,
+            className: 'admin_staff_cell_user',
+            render: (user) => (
+                <PersonCell
+                    user={user}
+                    online={Boolean(presence[user._id]?.online)}
+                    size="sm"
+                />
+            ),
+        },
+        {
+            key: 'email',
+            header: 'Email',
+            sortable: true,
+            width: 'minmax(0, 1.4fr)',
+            mobileWidth: null,
+            sortValue: (user) => user.email,
+            render: (user) => user.email || '—',
+        },
+        {
+            key: 'activity',
+            header: 'Last seen',
+            sortable: true,
+            defaultOrder: 'desc',
+            width: 'minmax(0, 1fr)',
+            mobileWidth: 'auto',
+            className: 'admin_staff_cell_strong',
+            sortValue: (user) =>
+                presence[user._id]?.online
+                    ? Number.MAX_SAFE_INTEGER
+                    : new Date(
+                          presence[user._id]?.at ?? user.last_activity_at ?? 0,
+                      ).getTime(),
+            render: (user) =>
+                lastSeenLabel(
+                    presence[user._id]?.at ?? user.last_activity_at,
+                    Boolean(presence[user._id]?.online),
+                ),
+        },
+        {
+            key: 'edit',
+            ariaLabel: 'Edit role',
+            width: '28px',
+            align: 'end',
+            render: (user) =>
+                canEdit(user) ? (
+                    <span className="admin_staff_edit" aria-hidden="true">
+                        <EditIcon />
+                    </span>
+                ) : null,
+        },
+    ];
 
     return (
         <div className="admin_staff">
@@ -352,54 +428,34 @@ const AdminsPage = () => {
                 <div className="admin_staff_groups">
                     {groups.map((group) => (
                         <section key={group.role} className="admin_staff_group">
-                            <div className="admin_staff_group_role">
-                                <h3>{roleLabel(group.role)}</h3>
-                                <p>{roleDescription(group.role)}</p>
+                            <div className="admin_staff_group_head">
+                                <span className="admin_staff_group_icon">
+                                    {roleIcon(group.role)}
+                                </span>
+                                <div className="admin_staff_group_copy">
+                                    <h3>
+                                        {roleLabel(group.role)}
+                                        <span className="admin_staff_group_count">
+                                            {group.people.length}
+                                        </span>
+                                    </h3>
+                                    <p>{roleDescription(group.role)}</p>
+                                </div>
                             </div>
-                            <div className="admin_staff_group_people">
-                                {group.people.map((user: any) => {
-                                    const online = Boolean(
-                                        presence[user._id]?.online,
-                                    );
-                                    const choices = roleChoices(profile, user);
-                                    return (
-                                        <div
-                                            key={user._id}
-                                            className="admin_staff_person"
-                                        >
-                                            <PersonAvatar
-                                                user={user}
-                                                online={online}
-                                            />
-                                            <div className="admin_staff_person_copy">
-                                                <PersonName user={user} />
-                                                <span className="admin_staff_person_seen">
-                                                    {lastSeenLine(
-                                                        presence[user._id]
-                                                            ?.at ??
-                                                            user.last_activity_at,
-                                                        online,
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="admin_staff_person_role">
-                                                {manageable &&
-                                                choices.length ? (
-                                                    <RoleSelect
-                                                        user={user}
-                                                        choices={choices}
-                                                        onChange={changeRole}
-                                                    />
-                                                ) : (
-                                                    <span className="admin_staff_person_role_static">
-                                                        {roleLabel(user.role)}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            <DataTable
+                                ariaLabel={roleLabel(group.role)}
+                                columns={columns}
+                                rows={group.people}
+                                rowKey={(user: any) => String(user._id)}
+                                defaultSort={{ key: 'activity', order: 'desc' }}
+                                onRowClick={
+                                    manageable
+                                        ? (user: any) =>
+                                              canEdit(user) &&
+                                              openEditModal(user)
+                                        : undefined
+                                }
+                            />
                         </section>
                     ))}
                 </div>

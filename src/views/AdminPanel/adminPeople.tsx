@@ -10,6 +10,7 @@ import {
 
 import VerifiedIcon from '../../assets/svg/verified.svg';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
+import UserHoverCard from '../../components/UserHoverCard';
 
 import { UI_LOCALE } from './DashboardParts/format';
 import { roleDescription, roleIcon, roleLabel } from './adminRoles';
@@ -157,6 +158,16 @@ export const PersonName = ({ user }: any) => (
             />
         ) : null}
     </span>
+);
+
+/** Avatar + name with the profile card (mini info, Follow, Message) on hover. */
+export const PersonCell = ({ user, online = false, size = 'md' }: any) => (
+    <UserHoverCard user={user}>
+        <span className="admin_person_cell">
+            <PersonAvatar user={user} online={online} size={size} />
+            <PersonName user={user} />
+        </span>
+    </UserHoverCard>
 );
 
 /** Radio list of roles with what each one can do. */

@@ -133,11 +133,7 @@
             transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 
         &_floating {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 0;
-            right: 0;
-            z-index: 10;
+            box-sizing: border-box;
             @include menu-surface;
         }
 

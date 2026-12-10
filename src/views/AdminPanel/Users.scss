@@ -22,19 +22,13 @@
                 overflow-y: auto;
             }
         }
-
-        .admin_users_head {
-            position: sticky;
-            top: 0;
-            z-index: 1;
-            background: var(--main-background);
-        }
     }
 
     &_found {
         color: var(--text-color);
     }
 
+    // Same control height as every other field (date pickers, selects).
     &_toolbar {
         display: flex;
         align-items: center;
@@ -43,51 +37,31 @@
     }
 
     &_search {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex: 0 1 280px;
-        min-width: 180px;
-        height: 32px;
-        padding: 0 10px;
-        border: 1px solid var(--line-color);
-        border-radius: var(--radius-sm, 8px);
-        background: var(--input-background-color);
-        cursor: text;
-
-        &:focus-within {
-            border-color: var(--light-text-color);
-        }
-
-        svg {
-            flex-shrink: 0;
-            width: 14px;
-            height: 14px;
-            color: var(--light-text-color);
-        }
-
-        input {
-            flex: 1;
-            min-width: 0;
-            height: 100%;
-            padding: 0;
-            border: 0;
-            outline: none;
-            background: transparent;
-            font-size: 13px;
-            color: var(--text-color);
-
-            &::placeholder {
-                color: var(--light-text-color);
-            }
-
-            &::-webkit-search-cancel-button {
-                cursor: pointer;
-            }
-        }
+        flex: 0 1 300px;
+        min-width: 200px;
 
         @include screen() {
             flex: 1 1 100%;
+        }
+    }
+
+    &_roles.search_select {
+        flex: 0 1 240px;
+        min-width: 180px;
+
+        @include screen() {
+            flex: 1 1 100%;
+        }
+    }
+
+    &_role_option_icon {
+        display: flex;
+        flex-shrink: 0;
+        color: var(--light-text-color);
+
+        svg {
+            width: 14px;
+            height: 14px;
         }
     }
 
@@ -123,175 +97,24 @@
         }
     }
 
-    &_table {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        transition: opacity 300ms ease;
-
-        &_loading {
-            opacity: 0.5;
-        }
-    }
-
-    &_row {
-        display: grid;
-        grid-template-columns:
-            20px minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.9fr)
-            minmax(0, 1.2fr) minmax(0, 0.9fr) 28px;
-        align-items: center;
-        column-gap: clamp(8px, 1.6vw, 20px);
-        min-height: 48px;
-        padding: 0 8px;
-        border-bottom: 1px solid var(--line-color);
-        box-sizing: border-box;
-        width: 100%;
-        font-size: 13px;
-        color: var(--light-text-color);
-
-        @include screen() {
-            grid-template-columns: 20px minmax(0, 1fr) auto 28px;
-
-            .admin_users_cell_role,
-            .admin_users_cell_action,
-            .admin_users_cell_registered {
-                display: none;
-            }
-        }
-    }
-
-    &_head {
-        min-height: 40px;
-        font-size: var(--text-xs, 12px);
-        font-weight: 500;
-    }
-
-    &_item {
-        cursor: pointer;
-        animation: admin_users_enter 260ms ease backwards;
-        outline: none;
-
-        @include hover {
-            background: var(--bg-hover);
-        }
-
-        &:focus-visible {
-            background: var(--bg-hover);
-            box-shadow: inset 0 0 0 1px var(--light-text-color);
-        }
-
-        &_selected {
-            background: var(--bg-active);
-
-            @include hover {
-                background: var(--bg-active);
-            }
-        }
-    }
-
-    &_sort {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        color: inherit;
-        cursor: pointer;
-
-        svg {
-            width: 10px;
-            height: 10px;
-            opacity: 0;
-            transition:
-                opacity 200ms ease,
-                transform 200ms ease;
-        }
-
-        @include hover {
-            color: var(--text-color);
-
-            svg {
-                opacity: 0.6;
-            }
-        }
-
-        &_active {
-            color: var(--text-color);
-
-            svg {
-                opacity: 1;
-            }
-
-            @include hover {
-                svg {
-                    opacity: 1;
-                }
-            }
-        }
-
-        &_asc svg {
-            transform: rotate(180deg);
-        }
-    }
-
-    &_checkbox {
-        width: 14px;
-        height: 14px;
-        margin: 0;
-        accent-color: var(--text-color);
-        cursor: pointer;
-    }
-
-    &_cell_check {
-        display: flex;
-        align-items: center;
-    }
-
-    &_cell_user {
-        display: flex;
-        align-items: center;
+    .admin_users_cell_user {
         gap: 10px;
-        min-width: 0;
         font-size: 14px;
     }
 
-    &_cell_role {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-
-        svg {
-            flex-shrink: 0;
-            width: 14px;
-            height: 14px;
-        }
-
-        span {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
+    .admin_users_cell_role svg {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
     }
 
-    &_item &_cell_seen,
-    &_item &_cell_action {
-        color: var(--text-color);
-    }
-
-    &_cell_seen,
-    &_cell_action,
-    &_cell_registered {
+    .admin_users_cell_role span {
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
-    &_cell_more {
-        display: flex;
-        justify-content: flex-end;
+    .data_table_item .admin_users_cell_strong {
+        color: var(--text-color);
     }
 
     &_more {
@@ -316,12 +139,6 @@
             background: var(--bg-active);
             color: var(--text-color);
         }
-    }
-
-    &_empty {
-        min-height: 48px;
-        animation: admin_users_enter 260ms ease backwards;
-        @include empty-note;
     }
 }
 
@@ -492,8 +309,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .admin_users_item,
-    .admin_users_empty,
     .admin_user_drawer_log {
         animation: none;
     }

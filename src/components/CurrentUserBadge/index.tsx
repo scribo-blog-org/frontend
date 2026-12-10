@@ -33,6 +33,7 @@ const CurrentUserBadge = ({
                 asLink={asLink}
                 interactive={interactive}
                 avatarOnly={avatarOnly}
+                hoverCard={false}
             />
         );
     }

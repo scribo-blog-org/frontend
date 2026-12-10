@@ -18,6 +18,9 @@
         gap: 8px;
         min-height: 24px;
         min-width: 160px;
+        // Buttons have padded hover plates; pull the row back so the first
+        // icon lines up with the text above.
+        margin-left: -6px;
 
         @include screen() {
             width: 100%;
@@ -41,13 +44,16 @@
         }
     }
 
+    // Same hit area and hover plate as the comment Like / Reply buttons.
     &_button {
         display: flex;
         align-items: center;
         cursor: pointer;
-        gap: 4px;
-        padding: 6px;
-        border-radius: 6px;
+        gap: 6px;
+        height: 28px;
+        padding: 0 6px;
+        border-radius: 8px;
+        box-sizing: border-box;
 
         color: var(--light-text-color);
 
@@ -73,7 +79,7 @@
 
         @include hover {
             color: var(--text-color);
-            background: transparent;
+            background: var(--bg-hover);
 
             p {
                 color: var(--text-color);

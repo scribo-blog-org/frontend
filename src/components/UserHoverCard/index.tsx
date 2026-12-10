@@ -77,8 +77,13 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
         navigate(`/messages/${result.data._id}`);
     };
 
+    // The card is portalled, but React still bubbles its clicks to the
+    // trigger's parents (a clickable table row, a list item); keep them here.
     return (
-        <div className="user_hover_card">
+        <div
+            className="user_hover_card"
+            onClick={(event) => event.stopPropagation()}
+        >
             <Link
                 href={`/users/${user.nick_name}`}
                 className="user_hover_card_head"

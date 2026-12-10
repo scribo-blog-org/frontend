@@ -18,13 +18,17 @@ import { formatNumber } from './DashboardParts/format';
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import RedirectIcon from '../../assets/svg/redirect.svg';
 import SearchIcon from '../../assets/svg/search.svg';
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
 
 import Loading from '../../components/Ui/Loading';
 import Pagination from '../../components/Ui/Pagination';
 import Popup from '../../components/Ui/Popup';
 import ActionButton from '../../components/Ui/ActionButton';
+import Checkbox from '../../components/Ui/Checkbox';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
+import InputField from '../../components/Ui/InputField';
+import SearchSelect from '../../components/Ui/SearchSelect';
 
 import AssignRoleForm from './AssignRoleForm';
 import UserDrawer from './UserDrawer';
@@ -36,8 +40,7 @@ import {
     roleLabel,
 } from './adminRoles';
 import {
-    PersonAvatar,
-    PersonName,
+    PersonCell,
     assignRole,
     formatDate,
     lastSeenLabel,
@@ -57,36 +60,6 @@ const DEFAULT_ORDER: Record<string, 'asc' | 'desc'> = {
     registered: 'desc',
 };
 
-const SortHeader = ({ label, sortKey, sort, onSort, className = '' }: any) => {
-    const active = sort.key === sortKey;
-    return (
-        <span
-            role="columnheader"
-            className={className}
-            aria-sort={
-                active
-                    ? sort.order === 'asc'
-                        ? 'ascending'
-                        : 'descending'
-                    : 'none'
-            }
-        >
-            <button
-                type="button"
-                className={`admin_users_sort app-transition${active ? ' admin_users_sort_active' : ''}${
-                    active && sort.order === 'asc'
-                        ? ' admin_users_sort_asc'
-                        : ''
-                }`}
-                onClick={() => onSort(sortKey)}
-            >
-                {label}
-                <ChevronDownIcon />
-            </button>
-        </span>
-    );
-};
-
 const UsersPage = () => {
     const navigate = useNavigate();
     const { profile, showToast, showModalWindow, requestCloseModal } =
@@ -101,7 +74,7 @@ const UsersPage = () => {
         key: 'activity',
         order: 'desc',
     });
-    const [role, setRole] = useState<string>('');
+    const [roles, setRoles] = useState<string[]>([]);
     const [searchText, setSearchText] = useState<string>('');
     const [search, setSearch] = useState<string>('');
     const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -129,7 +102,7 @@ const UsersPage = () => {
             sort: sort.key,
             order: sort.order,
             search,
-            roles: role,
+            roles: roles.join(','),
         });
         if (current !== requestId.current) {
             return;
@@ -146,7 +119,7 @@ const UsersPage = () => {
             });
         }
         setIsLoading(false);
-    }, [page, sort, search, role, showToast]);
+    }, [page, sort, search, roles, showToast]);
 
     useEffect(() => {
         load();
@@ -221,20 +194,13 @@ const UsersPage = () => {
             ),
         });
 
-    const sortBy = (key: string) => {
-        setSort((current) =>
-            current.key === key
-                ? {
-                      key,
-                      order: current.order === 'asc' ? 'desc' : 'asc',
-                  }
-                : { key, order: DEFAULT_ORDER[key] },
-        );
+    const sortBy = (next: { key: string; order: 'asc' | 'desc' }) => {
+        setSort(next);
         setPage(1);
     };
 
-    const pickRole = (next: string) => {
-        setRole(next);
+    const pickRoles = (next: string[]) => {
+        setRoles(next);
         setPage(1);
     };
 
@@ -302,23 +268,121 @@ const UsersPage = () => {
         return sections;
     };
 
-    const roleFilterBody = [
-        [
-            {
-                title: 'Any',
-                isActive: role === '',
-                onClick: () => pickRole(''),
-            },
-        ],
-        ROLE_ORDER.map((item: string) => ({
-            title: roleLabel(item),
-            icon: roleIcon(item),
-            isActive: role === item,
-            onClick: () => pickRole(item),
-        })),
-    ];
+    const roleOptions = ROLE_ORDER.map((item: string) => ({
+        value: item,
+        label: roleLabel(item),
+        render: () => (
+            <>
+                <span className="admin_users_role_option_icon">
+                    {roleIcon(item)}
+                </span>
+                <p>{roleLabel(item)}</p>
+            </>
+        ),
+    }));
 
-    const filtered = Boolean(search || role);
+    const filtered = Boolean(search || roles.length);
+
+    const columns: DataTableColumn<any>[] = [
+        {
+            key: 'select',
+            width: '20px',
+            interactive: true,
+            header: (
+                <Checkbox
+                    checked={allSelected}
+                    disabled={!users.length}
+                    aria-label="Select all on this page"
+                    onChange={toggleAll}
+                />
+            ),
+            render: (user) => (
+                <Checkbox
+                    checked={Boolean(selected[user._id])}
+                    aria-label={`Select ${user.nick_name}`}
+                    onChange={() => toggleSelected(user)}
+                />
+            ),
+        },
+        {
+            key: 'name',
+            header: 'User',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.name,
+            width: 'minmax(0, 1.4fr)',
+            className: 'admin_users_cell_user',
+            render: (user) => (
+                <PersonCell
+                    user={user}
+                    online={Boolean(presence[user._id]?.online)}
+                    size="sm"
+                />
+            ),
+        },
+        {
+            key: 'role',
+            header: 'Role',
+            width: 'minmax(0, 1.4fr)',
+            mobileWidth: null,
+            className: 'admin_users_cell_role',
+            render: (user) => (
+                <>
+                    {roleIcon(user.role)}
+                    <span>{roleLabel(user.role)}</span>
+                </>
+            ),
+        },
+        {
+            key: 'activity',
+            header: 'Last seen',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.activity,
+            width: 'minmax(0, 0.9fr)',
+            mobileWidth: 'auto',
+            className: 'admin_users_cell_strong',
+            render: (user) =>
+                lastSeenLabel(
+                    presence[user._id]?.at ?? user.last_activity_at,
+                    Boolean(presence[user._id]?.online),
+                ),
+        },
+        {
+            key: 'action',
+            header: 'Last action',
+            width: 'minmax(0, 1.2fr)',
+            mobileWidth: null,
+            className: 'admin_users_cell_strong',
+            render: (user) =>
+                user.last_action ? typeOf(user.last_action).title : '—',
+        },
+        {
+            key: 'registered',
+            header: 'Registered',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.registered,
+            width: 'minmax(0, 0.9fr)',
+            mobileWidth: null,
+            render: (user) => formatDate(user.created_date),
+        },
+        {
+            key: 'more',
+            ariaLabel: 'Actions',
+            width: '28px',
+            align: 'end',
+            interactive: true,
+            render: (user) => (
+                <Popup body={getPopupBody(user)}>
+                    <button
+                        type="button"
+                        className="admin_users_more app-transition"
+                        aria-label={`Actions for ${user.nick_name}`}
+                    >
+                        <ThreeDotsIcon />
+                    </button>
+                </Popup>
+            ),
+        },
+    ];
 
     return (
         <div className="admin_users">
@@ -348,28 +412,27 @@ const UsersPage = () => {
             </header>
 
             <div className="admin_users_toolbar">
-                <label className="admin_users_search app-transition">
-                    <SearchIcon />
-                    <input
+                <div className="admin_users_search">
+                    <InputField
                         type="search"
+                        icon={<SearchIcon />}
                         value={searchText}
                         placeholder="Nickname or email"
-                        maxLength={100}
+                        length={100}
                         aria-label="Search by nickname or email"
                         onChange={(event: any) =>
                             setSearchText(event.target.value)
                         }
                     />
-                </label>
-                <Popup body={roleFilterBody}>
-                    <button type="button" className="admin_select_trigger">
-                        <span className="admin_select_trigger_prefix">
-                            Role
-                        </span>
-                        {role ? roleLabel(role) : 'Any'}
-                        <ChevronDownIcon />
-                    </button>
-                </Popup>
+                </div>
+                <SearchSelect
+                    className="admin_users_roles"
+                    multiple="pinned"
+                    options={roleOptions}
+                    value={roles}
+                    placeholder="Any role"
+                    onChange={pickRoles}
+                />
             </div>
 
             <div
@@ -405,183 +468,21 @@ const UsersPage = () => {
                     onPageChange={(index: any) => setPage(index + 1)}
                 >
                     {(visible: any) => (
-                        <div
-                            className={`admin_users_table${isLoading ? ' admin_users_table_loading' : ''}`}
-                            role="table"
-                            aria-label="Users"
-                        >
-                            <div
-                                className="admin_users_row admin_users_head"
-                                role="row"
-                            >
-                                <span
-                                    role="columnheader"
-                                    className="admin_users_cell_check"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        className="admin_users_checkbox"
-                                        checked={allSelected}
-                                        disabled={!users.length}
-                                        aria-label="Select all on this page"
-                                        onChange={toggleAll}
-                                    />
-                                </span>
-                                <SortHeader
-                                    label="User"
-                                    sortKey="name"
-                                    sort={sort}
-                                    onSort={sortBy}
-                                />
-                                <span
-                                    role="columnheader"
-                                    className="admin_users_cell_role"
-                                >
-                                    Role
-                                </span>
-                                <SortHeader
-                                    label="Last seen"
-                                    sortKey="activity"
-                                    sort={sort}
-                                    onSort={sortBy}
-                                />
-                                <span
-                                    role="columnheader"
-                                    className="admin_users_cell_action"
-                                >
-                                    Last action
-                                </span>
-                                <SortHeader
-                                    label="Registered"
-                                    sortKey="registered"
-                                    sort={sort}
-                                    onSort={sortBy}
-                                    className="admin_users_cell_registered"
-                                />
-                                <span
-                                    role="columnheader"
-                                    aria-label="Actions"
-                                />
-                            </div>
-                            {visible.length ? (
-                                visible.map((user: any) => {
-                                    const online = Boolean(
-                                        presence[user._id]?.online,
-                                    );
-                                    const seenAt =
-                                        presence[user._id]?.at ??
-                                        user.last_activity_at;
-                                    return (
-                                        <div
-                                            key={user._id}
-                                            role="row"
-                                            tabIndex={0}
-                                            className={`admin_users_row admin_users_item app-transition${
-                                                selected[user._id]
-                                                    ? ' admin_users_item_selected'
-                                                    : ''
-                                            }`}
-                                            onClick={() => openUser(user)}
-                                            onKeyDown={(event: any) => {
-                                                if (
-                                                    event.target ===
-                                                        event.currentTarget &&
-                                                    (event.key === 'Enter' ||
-                                                        event.key === ' ')
-                                                ) {
-                                                    event.preventDefault();
-                                                    openUser(user);
-                                                }
-                                            }}
-                                        >
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_check"
-                                                onClick={(event: any) =>
-                                                    event.stopPropagation()
-                                                }
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    className="admin_users_checkbox"
-                                                    checked={Boolean(
-                                                        selected[user._id],
-                                                    )}
-                                                    aria-label={`Select ${user.nick_name}`}
-                                                    onChange={() =>
-                                                        toggleSelected(user)
-                                                    }
-                                                />
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_user"
-                                            >
-                                                <PersonAvatar
-                                                    user={user}
-                                                    online={online}
-                                                    size="sm"
-                                                />
-                                                <PersonName user={user} />
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_role"
-                                            >
-                                                {roleIcon(user.role)}
-                                                <span>
-                                                    {roleLabel(user.role)}
-                                                </span>
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_seen"
-                                            >
-                                                {lastSeenLabel(seenAt, online)}
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_action"
-                                            >
-                                                {user.last_action
-                                                    ? typeOf(user.last_action)
-                                                          .title
-                                                    : '—'}
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_registered"
-                                            >
-                                                {formatDate(user.created_date)}
-                                            </span>
-                                            <span
-                                                role="cell"
-                                                className="admin_users_cell_more"
-                                                onClick={(event: any) =>
-                                                    event.stopPropagation()
-                                                }
-                                            >
-                                                <Popup
-                                                    body={getPopupBody(user)}
-                                                >
-                                                    <button
-                                                        type="button"
-                                                        className="admin_users_more app-transition"
-                                                        aria-label={`Actions for ${user.nick_name}`}
-                                                    >
-                                                        <ThreeDotsIcon />
-                                                    </button>
-                                                </Popup>
-                                            </span>
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <p className="admin_users_empty">
-                                    {isLoading ? '' : 'No users found'}
-                                </p>
-                            )}
-                        </div>
+                        <DataTable
+                            ariaLabel="Users"
+                            columns={columns}
+                            rows={visible}
+                            rowKey={(user: any) => String(user._id)}
+                            sort={sort}
+                            onSort={sortBy}
+                            manualSort
+                            loading={isLoading}
+                            empty="No users found"
+                            onRowClick={openUser}
+                            isRowSelected={(user: any) =>
+                                Boolean(selected[user._id])
+                            }
+                        />
                     )}
                 </Pagination>
             )}

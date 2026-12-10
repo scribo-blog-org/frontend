@@ -119,7 +119,6 @@ export function NewChatForm({
     return (
         <div className="messages_modal_body messages_new_chat">
             <MultiSelect
-                inline
                 external
                 autoFocus
                 multiple={false}

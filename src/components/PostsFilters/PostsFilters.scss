@@ -1,9 +1,13 @@
 @use '../../styles/helpers' as *;
 
+// Sticky feed tabs. The page's top padding is pulled inside the bar, so at
+// rest nothing moves, and once stuck the tabs keep the same gap from the top.
 .posts_filters {
     position: sticky;
     top: 0;
     z-index: 5;
+    margin-top: calc(-1 * var(--page-padding-top, 0px));
+    padding-top: var(--page-padding-top, 0px);
     padding-bottom: var(--space-3);
     background: var(--bg);
 }

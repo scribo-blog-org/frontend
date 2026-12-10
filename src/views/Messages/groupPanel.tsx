@@ -481,7 +481,6 @@ export function GroupPanel({
                         {addPresence.mounted ? (
                             <div className="messages_group_panel_add_body">
                                 <MultiSelect
-                                    inline
                                     external
                                     autoFocus
                                     placeholder="Add people"

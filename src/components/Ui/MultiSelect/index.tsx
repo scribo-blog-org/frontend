@@ -8,6 +8,14 @@ import {
     useRef,
     useState,
 } from 'react';
+import {
+    autoUpdate,
+    flip,
+    FloatingPortal,
+    offset,
+    size,
+    useFloating,
+} from '@floating-ui/react';
 
 import { useOverlayPresence } from '../useOverlayEnter';
 import { useLayer } from '../layers';
@@ -41,7 +49,7 @@ type MultiSelectProps = {
     multiple?: boolean;
     disabled?: boolean;
     autoFocus?: boolean;
-    /** Keeps the match list open below the field instead of floating. */
+    /** @deprecated The match list always floats below the field now. */
     inline?: boolean;
     className?: string;
 };
@@ -65,7 +73,6 @@ const MultiSelect = ({
     multiple = true,
     disabled = false,
     autoFocus = false,
-    inline = false,
     className = '',
 }: MultiSelectProps) => {
     const listId = useId();
@@ -113,7 +120,10 @@ const MultiSelect = ({
         );
     }, [options, query, external]);
 
-    const open = !disabled && (inline || (focused && query.trim() !== ''));
+    // Floats under the field like SearchSelect: opens on focus when there is
+    // something to show (suggestions or a typed query).
+    const open =
+        !disabled && focused && (query.trim() !== '' || matches.length > 0);
     const { mounted, visible } = useOverlayPresence(open);
 
     const close = useCallback(() => {
@@ -121,7 +131,29 @@ const MultiSelect = ({
         inputRef.current?.blur();
     }, []);
 
-    useLayer(open && !inline, close);
+    const zIndex = useLayer(open, close);
+    const listRef = useRef<HTMLDivElement | null>(null);
+
+    const { refs, floatingStyles } = useFloating({
+        open: mounted,
+        placement: 'bottom-start',
+        strategy: 'fixed',
+        transform: false,
+        middleware: [
+            offset(6),
+            flip({ padding: 8 }),
+            size({
+                padding: 8,
+                apply({ rects, availableHeight, elements }) {
+                    Object.assign(elements.floating.style, {
+                        width: `${rects.reference.width}px`,
+                        maxHeight: `${Math.max(160, Math.min(320, availableHeight))}px`,
+                    });
+                },
+            }),
+        ],
+        whileElementsMounted: autoUpdate,
+    });
 
     useEffect(() => {
         setActive(matches.length ? 0 : -1);
@@ -145,7 +177,12 @@ const MultiSelect = ({
         }
 
         const onPointerDown = (event: PointerEvent) => {
-            if (!rootRef.current?.contains(event.target as Node)) {
+            const target = event.target as Node;
+
+            if (
+                !rootRef.current?.contains(target) &&
+                !listRef.current?.contains(target)
+            ) {
                 setFocused(false);
             }
         };
@@ -222,11 +259,12 @@ const MultiSelect = ({
     return (
         <div
             ref={rootRef}
-            className={`multi_select${inline ? ' multi_select_inline' : ''}${
+            className={`multi_select${
                 disabled ? ' multi_select_disabled' : ''
             } ${className}`.trim()}
         >
             <div
+                ref={refs.setReference}
                 className={`multi_select_field app-transition${
                     focused ? ' multi_select_field_focused' : ''
                 }`}
@@ -286,66 +324,77 @@ const MultiSelect = ({
             </div>
 
             {mounted ? (
-                <div
-                    id={listId}
-                    role="listbox"
-                    aria-multiselectable={multiple}
-                    className={`multi_select_list${
-                        inline ? '' : ' multi_select_list_floating'
-                    }${visible ? ' multi_select_list_visible' : ''}`}
-                >
-                    {matches.length ? (
-                        matches.map((option, index) => {
-                            const selected = value.includes(option.value);
+                <FloatingPortal>
+                    <div
+                        ref={(node) => {
+                            listRef.current = node;
+                            refs.setFloating(node);
+                        }}
+                        style={{ ...floatingStyles, zIndex }}
+                        id={listId}
+                        role="listbox"
+                        aria-multiselectable={multiple}
+                        className={`multi_select_list multi_select_list_floating${
+                            visible ? ' multi_select_list_visible' : ''
+                        }`}
+                    >
+                        {matches.length ? (
+                            matches.map((option, index) => {
+                                const selected = value.includes(option.value);
 
-                            return (
-                                <button
-                                    key={option.value}
-                                    ref={(node) => {
-                                        optionRefs.current[index] = node;
-                                    }}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={selected}
-                                    disabled={option.disabled}
-                                    className={`multi_select_option app-transition${
-                                        index === active
-                                            ? ' multi_select_option_active'
-                                            : ''
-                                    }${selected ? ' multi_select_option_selected' : ''}`}
-                                    onMouseDown={(event) =>
-                                        event.preventDefault()
-                                    }
-                                    onMouseEnter={() => setActive(index)}
-                                    onClick={() => pick(option)}
-                                >
-                                    {option.icon ? (
-                                        <span className="multi_select_option_icon">
-                                            {option.icon}
-                                        </span>
-                                    ) : null}
-                                    <span className="multi_select_option_copy">
-                                        <span className="multi_select_option_label">
-                                            {option.label}
-                                        </span>
-                                        {option.description ? (
-                                            <span className="multi_select_option_description">
-                                                {option.description}
+                                return (
+                                    <button
+                                        key={option.value}
+                                        ref={(node) => {
+                                            optionRefs.current[index] = node;
+                                        }}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={selected}
+                                        disabled={option.disabled}
+                                        className={`multi_select_option app-transition${
+                                            index === active
+                                                ? ' multi_select_option_active'
+                                                : ''
+                                        }${selected ? ' multi_select_option_selected' : ''}`}
+                                        onMouseDown={(event) =>
+                                            event.preventDefault()
+                                        }
+                                        onMouseEnter={() => setActive(index)}
+                                        onClick={() => pick(option)}
+                                    >
+                                        {option.icon ? (
+                                            <span className="multi_select_option_icon">
+                                                {option.icon}
                                             </span>
                                         ) : null}
-                                    </span>
-                                    <span className="multi_select_option_mark">
-                                        {selected ? <TickIcon /> : <PlusIcon />}
-                                    </span>
-                                </button>
-                            );
-                        })
-                    ) : (
-                        <p className="multi_select_empty">
-                            {loading ? 'Searching…' : emptyLabel}
-                        </p>
-                    )}
-                </div>
+                                        <span className="multi_select_option_copy">
+                                            <span className="multi_select_option_label">
+                                                {option.label}
+                                            </span>
+                                            {option.description ? (
+                                                <span className="multi_select_option_description">
+                                                    {option.description}
+                                                </span>
+                                            ) : null}
+                                        </span>
+                                        <span className="multi_select_option_mark">
+                                            {selected ? (
+                                                <TickIcon />
+                                            ) : (
+                                                <PlusIcon />
+                                            )}
+                                        </span>
+                                    </button>
+                                );
+                            })
+                        ) : (
+                            <p className="multi_select_empty">
+                                {loading ? 'Searching…' : emptyLabel}
+                            </p>
+                        )}
+                    </div>
+                </FloatingPortal>
             ) : null}
         </div>
     );

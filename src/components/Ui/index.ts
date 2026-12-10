@@ -1,5 +1,8 @@
 export { default as ActionButton } from './ActionButton';
 export { default as CancelButton } from './CancelButton';
+export { default as Checkbox } from './Checkbox';
+export { default as DataTable } from './DataTable';
+export type { DataTableColumn, DataTableSort } from './DataTable';
 export { default as ChipButton } from './ChipButton';
 export { default as DangerButton } from './DangerButton';
 export { default as DateTimePicker } from './DateTimePicker';

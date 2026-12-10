@@ -42,15 +42,17 @@ const UserBadge = ({
         </>
     );
 
-    if (!asLink) {
-        return <div className={classes}>{content}</div>;
-    }
-
+    // Every badge gets the profile card on hover (mini info, Follow,
+    // Message), whether or not the badge itself is a link.
     return (
         <UserHoverCard user={data} disabled={!hoverCard}>
-            <Link className={classes} href={`/users/${data.nick_name}`}>
-                {content}
-            </Link>
+            {asLink ? (
+                <Link className={classes} href={`/users/${data.nick_name}`}>
+                    {content}
+                </Link>
+            ) : (
+                <div className={classes}>{content}</div>
+            )}
         </UserHoverCard>
     );
 };

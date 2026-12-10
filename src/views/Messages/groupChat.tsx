@@ -109,7 +109,13 @@ export function UserSearchSelect({
                     value: String(user._id),
                     name: user.nick_name || 'User',
                     user,
-                    render: () => <UserBadge data={user} asLink={false} />,
+                    render: () => (
+                        <UserBadge
+                            data={user}
+                            asLink={false}
+                            hoverCard={false}
+                        />
+                    ),
                 }));
 
             setOptions(next);

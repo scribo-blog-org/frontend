@@ -1,0 +1,163 @@
+@use '../../../styles/helpers' as *;
+
+// Framed, rounded table — same surface as the logs list.
+.data_table {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    // clip (not hidden) keeps the sticky header working in a scrolling parent.
+    overflow: clip;
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius);
+    background: var(--section-background-color);
+    transition: opacity 300ms ease;
+
+    &_loading {
+        opacity: 0.5;
+    }
+
+    &_row {
+        display: grid;
+        grid-template-columns: var(--data-table-columns);
+        align-items: center;
+        column-gap: clamp(8px, 1.6vw, 20px);
+        min-height: 48px;
+        padding: 0 14px;
+        box-sizing: border-box;
+        width: 100%;
+        font-size: 13px;
+        color: var(--light-text-color);
+
+        @include screen() {
+            grid-template-columns: var(--data-table-columns-mobile);
+            padding: 0 12px;
+        }
+    }
+
+    &_head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        min-height: 38px;
+        background: var(--panel-frame-color);
+        border-bottom: 1px solid var(--line-color);
+        font-size: var(--text-xs, 12px);
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+
+    &_item {
+        border-bottom: 1px solid var(--line-color);
+        animation: data_table_enter 260ms ease backwards;
+        outline: none;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        &_clickable {
+            cursor: pointer;
+
+            @include hover {
+                background: var(--section-item-hover-background-color);
+            }
+
+            &:focus-visible {
+                background: var(--section-item-hover-background-color);
+                box-shadow: inset 0 0 0 2px var(--input-outline-active-color);
+            }
+        }
+
+        &_selected,
+        &_selected:hover {
+            background: var(--bg-active);
+        }
+    }
+
+    &_th,
+    &_td {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    &_td {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &_cell_end {
+        justify-content: flex-end;
+    }
+
+    &_cell_desktop {
+        @include screen() {
+            display: none;
+        }
+    }
+
+    &_sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        cursor: pointer;
+
+        svg {
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            transition:
+                opacity 200ms ease,
+                transform 200ms ease;
+        }
+
+        @include hover {
+            color: var(--text-color);
+
+            svg {
+                opacity: 0.6;
+            }
+        }
+
+        &_active {
+            color: var(--text-color);
+
+            svg,
+            &:hover svg {
+                opacity: 1;
+            }
+        }
+
+        &_asc svg {
+            transform: rotate(180deg);
+        }
+    }
+
+    &_empty {
+        animation: data_table_enter 260ms ease backwards;
+        @include empty-note;
+    }
+}
+
+@keyframes data_table_enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .data_table_item,
+    .data_table_empty {
+        animation: none;
+    }
+}

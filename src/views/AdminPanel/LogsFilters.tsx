@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import ActionButton from '../../components/Ui/ActionButton';
+import Checkbox from '../../components/Ui/Checkbox';
 import Tabs from '../../components/Ui/Tabs';
 
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 import PlayIcon from '../../assets/svg/play.svg';
 import PauseIcon from '../../assets/svg/pause.svg';
 import RefreshIcon from '../../assets/svg/refresh.svg';
-import TickIcon from '../../assets/svg/tick.svg';
 
 import { RUNTIME_SERVICES, useLogsToolbar } from './logsToolbar';
 
@@ -129,32 +129,23 @@ export const ServiceChecks = ({
             const checked = value.includes(service);
 
             return (
-                <label
+                <Checkbox
                     key={service}
-                    className={`logs_check${checked ? ' logs_check_checked' : ''}`}
-                >
-                    <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => {
-                            onChange(
-                                checked
-                                    ? value.filter((item) => item !== service)
-                                    : RUNTIME_SERVICES.filter(
-                                          (item) =>
-                                              item === service ||
-                                              value.includes(item),
-                                      ),
-                            );
-                        }}
-                    />
-                    <span className="logs_check_box" aria-hidden="true">
-                        <TickIcon />
-                    </span>
-                    <span className="logs_check_label">
-                        {SERVICE_LABELS[service]}
-                    </span>
-                </label>
+                    className="logs_check"
+                    checked={checked}
+                    label={SERVICE_LABELS[service]}
+                    onChange={() => {
+                        onChange(
+                            checked
+                                ? value.filter((item) => item !== service)
+                                : RUNTIME_SERVICES.filter(
+                                      (item) =>
+                                          item === service ||
+                                          value.includes(item),
+                                  ),
+                        );
+                    }}
+                />
             );
         })}
     </div>

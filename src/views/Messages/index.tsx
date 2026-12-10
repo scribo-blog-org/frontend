@@ -4309,7 +4309,8 @@ const MessagesPage = () => {
                     </div>
                     <InputField
                         className="messages_sidebar_search"
-                        type="text"
+                        type="search"
+                        icon={<SearchIcon />}
                         placeholder="Search"
                         value={conversationFilter}
                         onChange={(event: any) =>
