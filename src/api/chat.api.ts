@@ -213,7 +213,28 @@ const editMessage = async (messageId: any, payload: any) => {
     return parse(response);
 };
 
+const reactToMessage = async (messageId: any, emoji: string | null) => {
+    const response = await apiFetch(
+        `${apiUrl()}/api/chat/messages/${messageId}/reaction`,
+        {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emoji }),
+        },
+    );
+    return parse(response);
+};
+
+const getMessageReceipts = async (messageId: any) => {
+    const response = await apiFetch(
+        `${apiUrl()}/api/chat/messages/${messageId}/receipts`,
+    );
+    return parse(response);
+};
+
 export {
+    reactToMessage,
+    getMessageReceipts,
     getUnreadCount,
     getConversations,
     createConversation,

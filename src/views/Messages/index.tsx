@@ -26,6 +26,7 @@ import {
     getMessages,
     joinGroup,
     markConversationRead,
+    reactToMessage,
     sendMessage,
 } from '../../api/chat.api';
 import { getUsersByIds } from '../../api/users.api';
@@ -236,6 +237,58 @@ const sameRunSender = (a: any, b: any) =>
         !b.system_event &&
         String(a.sender?._id) === String(b.sender?._id),
     );
+
+const groupReactions = (reactions: any[] = [], profileId: any) => {
+    const groups: any[] = [];
+    for (const reaction of reactions) {
+        let group = groups.find((item) => item.emoji === reaction.emoji);
+        if (!group) {
+            group = { emoji: reaction.emoji, count: 0, mine: false };
+            groups.push(group);
+        }
+        group.count += 1;
+        group.mine ||= String(reaction.user_id) === String(profileId);
+    }
+    return groups;
+};
+
+const MessageReactions = ({ message, ui }: any) => {
+    const groups = groupReactions(message.reactions, ui.current.profileId);
+
+    if (!groups.length || message.deleted_at) {
+        return null;
+    }
+
+    return (
+        <div className="messages_reactions">
+            {groups.map((group: any) => (
+                <button
+                    key={group.emoji}
+                    type="button"
+                    className={`messages_reaction app-transition${
+                        group.mine ? ' messages_reaction_mine' : ''
+                    }`}
+                    onClick={(event: any) => {
+                        if (ui.current.isSelecting) {
+                            return;
+                        }
+                        event.stopPropagation();
+                        ui.current.reactToMessage(message, group.emoji);
+                    }}
+                >
+                    <span className="messages_reaction_emoji">
+                        {group.emoji}
+                    </span>
+                    {group.count > 1 ? (
+                        <span className="messages_reaction_count">
+                            {group.count}
+                        </span>
+                    ) : null}
+                </button>
+            ))}
+        </div>
+    );
+};
 
 const SENDER_COLORS = [
     '#e36a6a',
@@ -881,6 +934,7 @@ const MessageItem = memo(
                                         ) : null}
                                     </div>
                                 </div>
+                                <MessageReactions message={message} ui={ui} />
                             </div>
                         </div>
                     </div>
@@ -1749,6 +1803,15 @@ const MessagesPage = () => {
                     markChatAsRead(conversationId);
                 }
             },
+            onReactions: (payload: any) => {
+                setMessages((current: any) =>
+                    current.map((item: any) =>
+                        String(item._id) === String(payload.message_id)
+                            ? { ...item, reactions: payload.reactions || [] }
+                            : item,
+                    ),
+                );
+            },
             onMessagesDeleted: (ids: any) => {
                 ids.forEach((id: any) => beginMessageLeaveRef.current(id));
             },
@@ -2463,6 +2526,7 @@ const MessagesPage = () => {
             x: event.clientX,
             y: event.clientY,
             items,
+            message,
             messageId: message._id,
             source: touch && anchor ? 'touch' : 'mouse',
             anchor,
@@ -3414,6 +3478,56 @@ const MessagesPage = () => {
             ? profile?.nick_name || 'You'
             : message?.sender?.nick_name || 'User';
 
+    // One reaction per person: tapping the one you have removes it, any other
+    // replaces it. Shown at once, put right by the server's answer.
+    const handleReactMessage = async (message: any, emoji: string) => {
+        if (
+            !message ||
+            message.deleted_at ||
+            String(message._id).startsWith('pending-')
+        ) {
+            return;
+        }
+
+        const me = String(profile?._id);
+        const before = message.reactions || [];
+        const rest = before.filter((item: any) => String(item.user_id) !== me);
+        const mine = before.find((item: any) => String(item.user_id) === me);
+        const next = mine?.emoji === emoji ? null : emoji;
+        const apply = (reactions: any) =>
+            setMessages((current: any) =>
+                current.map((item: any) =>
+                    String(item._id) === String(message._id)
+                        ? { ...item, reactions }
+                        : item,
+                ),
+            );
+
+        apply(
+            next
+                ? [
+                      ...rest,
+                      {
+                          user_id: me,
+                          emoji: next,
+                          created_at: new Date().toISOString(),
+                      },
+                  ]
+                : rest,
+        );
+
+        const result = await reactToMessage(message._id, next);
+        if (result?.status) {
+            apply(result.data?.reactions || []);
+        } else {
+            apply(before);
+            showToast?.({
+                type: 'error',
+                message: result?.message || 'Could not react',
+            });
+        }
+    };
+
     const handleCopyMessage = (message: any) => {
         if (!message || message.deleted_at) {
             return;
@@ -4279,6 +4393,8 @@ const MessagesPage = () => {
         handleReplyPreviewClick,
         finishMessageEnter,
         finishMessageLeave,
+        profileId: profile?._id,
+        reactToMessage: handleReactMessage,
         getActions: (message: any) =>
             getMessageActions({
                 message,
@@ -5103,6 +5219,9 @@ const MessagesPage = () => {
                 menu={messageMenu}
                 isLeaving={(id: any) => leavingIdsRef.current.has(String(id))}
                 selecting={isSelecting}
+                groupChat={Boolean(groupChat)}
+                profileId={profile?._id}
+                onReact={handleReactMessage}
                 onClose={() => setMessageMenu(null)}
             />
         </div>

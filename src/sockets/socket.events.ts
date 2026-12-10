@@ -137,6 +137,20 @@ class SocketEvents {
             );
         }
 
+        if (handlers.onReactions) {
+            socketClient.subscribe(
+                roomName,
+                'chat:reactions',
+                (message: any) => {
+                    if (!message.payload?.message_id) {
+                        return;
+                    }
+                    handlers.onReactions(message.payload);
+                },
+                { private: true },
+            );
+        }
+
         if (handlers.onRead) {
             socketClient.subscribe(
                 roomName,

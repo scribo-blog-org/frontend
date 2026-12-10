@@ -2257,3 +2257,161 @@
         animation: none;
     }
 }
+
+// Reactions under a message's text: one chip per emoji, yours in blue.
+.messages_reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: -2px;
+}
+
+.messages_reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-color) 8%, transparent);
+    color: var(--text-color);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+
+    @include hover {
+        background: color-mix(in srgb, var(--text-color) 14%, transparent);
+    }
+
+    &_emoji {
+        font-size: 14px;
+    }
+
+    &_mine {
+        border-color: var(--accent-blue);
+        background: color-mix(in srgb, var(--accent-blue) 18%, transparent);
+        color: var(--accent-blue);
+    }
+}
+
+// The context menu's quick reactions and receipts.
+.popup_menu_surface {
+    .messages_menu_reactions {
+        display: flex;
+        justify-content: space-between;
+        gap: 2px;
+        padding: 2px;
+    }
+
+    .messages_menu_reaction {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 19px;
+        line-height: 1;
+        cursor: pointer;
+        transition:
+            background-color 200ms ease,
+            transform 200ms ease;
+
+        @include hover {
+            background-color: var(--section-item-hover-background-color);
+            transform: scale(1.12);
+        }
+
+        &:active {
+            transform: scale(0.92);
+        }
+
+        &_mine {
+            background-color: color-mix(
+                in srgb,
+                var(--accent-blue) 18%,
+                transparent
+            );
+        }
+    }
+
+    .messages_menu_receipt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        padding: 4px 10px;
+        color: var(--light-text-color);
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .messages_menu_receipt svg,
+    .messages_menu_receipt_button svg:not(.popup_menu_item_chevron) {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    .messages_menu_receipt_button {
+        color: var(--light-text-color);
+        font-size: 12px;
+    }
+
+    .messages_menu_people {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-height: 280px;
+        overflow-y: auto;
+    }
+
+    .messages_menu_person {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 220px;
+        padding: 6px 10px;
+
+        &_text {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &_name {
+            overflow: hidden;
+            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &_when {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--light-text-color);
+            font-size: 11px;
+            white-space: nowrap;
+
+            svg {
+                width: 12px;
+                height: 12px;
+                flex-shrink: 0;
+            }
+        }
+
+        &_emoji {
+            flex-shrink: 0;
+            font-size: 18px;
+            line-height: 1;
+        }
+    }
+}

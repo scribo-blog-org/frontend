@@ -194,12 +194,11 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        transition:
-            transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-            opacity 300ms ease;
+        // Levels only slide, like a drawer; the stack clips the one that
+        // is off to the side, so no fade is needed.
+        transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
 
         &[aria-hidden='true'] {
-            opacity: 0;
             pointer-events: none;
         }
     }
