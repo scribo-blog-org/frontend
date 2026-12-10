@@ -257,10 +257,18 @@ const REACTIONS_MOTION_MS = 280;
 // The row of chips grows open when the first reaction lands and folds shut
 // when the last one goes; single chips pop in and shrink away. Reactions a
 // message already had when it appeared just show, without motion.
-const MessageReactions = ({ message, ui }: any) => {
-    const groups = message.deleted_at
+const MessageReactions = ({ message, ui, hold = false }: any) => {
+    const live = message.deleted_at
         ? []
         : groupReactions(message.reactions, ui.current.profileId);
+    // While the context menu's lifted copy covers the bubble (a reaction
+    // picked in the menu), keep showing the old reactions: the change plays
+    // once the copy has landed back and the bubble is on screen again.
+    const heldRef = useRef<any[]>(live);
+    if (!hold) {
+        heldRef.current = live;
+    }
+    const groups = hold ? heldRef.current : live;
     const has = groups.length > 0;
     const [present, setPresent] = useState(has);
     const [open, setOpen] = useState(has);
@@ -1044,7 +1052,11 @@ const MessageItem = memo(
                                         ) : null}
                                     </div>
                                 </div>
-                                <MessageReactions message={message} ui={ui} />
+                                <MessageReactions
+                                    message={message}
+                                    ui={ui}
+                                    hold={isMenuSource}
+                                />
                             </div>
                         </div>
                     </div>
