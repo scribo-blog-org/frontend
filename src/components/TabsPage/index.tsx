@@ -2,6 +2,8 @@
 
 import './TabsPage.scss';
 
+import { useState } from 'react';
+
 import { useSearchParams } from '@/navigation';
 
 import Tabs from '../Ui/Tabs';
@@ -15,7 +17,20 @@ const TabsPage = ({
 }: any) => {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const requested = searchParams.get('tab') ?? pages[0]?.key;
+    const urlTab = searchParams.get('tab') ?? pages[0]?.key;
+
+    // The router updates the URL at low priority, so a page that animates
+    // every frame would hold the switch back. Show the clicked tab at once;
+    // when the URL changes, it takes over again.
+    const [picked, setPicked] = useState<string | null>(null);
+    const [seenUrlTab, setSeenUrlTab] = useState(urlTab);
+
+    if (urlTab !== seenUrlTab) {
+        setSeenUrlTab(urlTab);
+        setPicked(null);
+    }
+
+    const requested = picked ?? urlTab;
     const found = pages.findIndex(
         (page: any) =>
             page.key === requested || (page.aliases || []).includes(requested),
@@ -34,9 +49,10 @@ const TabsPage = ({
                     label={label}
                     items={pages}
                     activeKey={active.key}
-                    onChange={(key: string) =>
-                        setSearchParams({ tab: key }, { replace: true })
-                    }
+                    onChange={(key: string) => {
+                        setPicked(key);
+                        setSearchParams({ tab: key }, { replace: true });
+                    }}
                 />
                 {aside ? <div className="tabs_page_aside">{aside}</div> : null}
             </div>

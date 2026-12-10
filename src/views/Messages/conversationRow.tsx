@@ -57,7 +57,7 @@ function ConversationRow({
         >
             <UserAvatar
                 data={group ? { avatar: item.photo } : participant}
-                size={44}
+                size={40}
                 online={!group && online && canShowPresence(participant)}
             />
             <span className="messages_conversation_copy">

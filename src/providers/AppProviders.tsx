@@ -208,7 +208,7 @@ export default function AppProviders({
 
         document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', isDarkTheme ? '#161616' : '#ffffff');
+            ?.setAttribute('content', isDarkTheme ? '#1a1a1a' : '#ffffff');
     }, [isDarkTheme, themeReady]);
 
     return (

@@ -1,4 +1,6 @@
 body {
+    // Behind the rounded main panel; --bg is the panel itself.
+    --bg-shell: var(--gray-15);
     --bg: var(--gray-18);
     --bg-subtle: var(--gray-17);
     --bg-raised: var(--gray-18);
@@ -128,7 +130,7 @@ body {
 
     --modal-window-body-background-color: var(--bg);
     --modal-window-background-color: var(--overlay);
-    --modal-window-backdrop-filter: blur(12px);
+    --modal-window-backdrop-filter: blur(8px);
     --modal-window-button-color: var(--fg-muted);
     --modal-window-button-hover-color: var(--fg);
     --modal-window-title-text-color: var(--fg);
@@ -232,16 +234,18 @@ body.dark-theme {
     --tooltip-text-color: #b5b5b5;
     --tooltip-border-color: #252525;
     --accent-blue: #5b9bff;
-    --bg: #161616;
-    --bg-subtle: #1b1b1b;
-    --bg-raised: #212121;
+    --verified-icon-color: var(--accent-blue);
+    --bg-shell: #111111;
+    --bg: #1a1a1a;
+    --bg-subtle: #242424;
+    --bg-raised: #2a2a2a;
     --bg-hover: rgba(255, 255, 255, 0.06);
     --bg-active: rgba(255, 255, 255, 0.1);
-    --border: #2a2a2a;
-    --border-strong: #3a3a3a;
-    --fg: #d6d6d6;
-    --fg-muted: #9b9b9b;
-    --fg-subtle: #707070;
+    --border: #292929;
+    --border-strong: #363636;
+    --fg: #ededed;
+    --fg-muted: #a0a0a0;
+    --fg-subtle: #808080;
     --inverse-bg: #e2e2e2;
     --inverse-fg: #161616;
     --inverse-bg-hover: #cfcfcf;
@@ -258,12 +262,14 @@ body.dark-theme {
 
     --background-text-color: #2a2a2a;
 
-    --submit-button-loading-background-color: #2a2a2a;
-    --submit-button-disabled-background-color: #212121;
+    --input-background-color: #1f1f1f;
 
-    --float-section-background-color: rgba(22, 22, 22, 0.8);
-    --menu-surface-background: rgba(27, 27, 27, 0.78);
-    --sticky-button-background-color: rgba(22, 22, 22, 0.8);
+    --submit-button-loading-background-color: #333333;
+    --submit-button-disabled-background-color: #2a2a2a;
+
+    --float-section-background-color: rgba(26, 26, 26, 0.8);
+    --menu-surface-background: rgba(31, 31, 31, 0.78);
+    --sticky-button-background-color: rgba(26, 26, 26, 0.8);
 
     --red-button-hover-color: var(--red-c4);
     --red-button-disabled-background-color: color-mix(
@@ -277,14 +283,14 @@ body.dark-theme {
         var(--gray-8)
     );
 
-    --header-background: rgba(22, 22, 22, 0.8);
+    --header-background: rgba(26, 26, 26, 0.8);
 
     --banner-haze: 0;
 
-    --modal-window-body-background-color: var(--bg-subtle);
+    --modal-window-body-background-color: #1f1f1f;
 
     --panel-row-color: var(--bg-raised);
-    --panel-row-hover-color: #262626;
+    --panel-row-hover-color: #303030;
 
     --swagger-patch-color: var(--swagger-patch-color-dark);
     --swagger-post-color: var(--swagger-post-color-dark);
@@ -304,5 +310,5 @@ body.dark-theme {
     --toggle-thumb-background: #161616;
     --toggle-active-thumb-background: #161616;
 
-    --popup-background-color: rgba(27, 27, 27, 0.85);
+    --popup-background-color: rgba(31, 31, 31, 0.85);
 }

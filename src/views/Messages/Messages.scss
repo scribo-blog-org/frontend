@@ -11,11 +11,19 @@
 }
 
 .messages_layout {
-    --split-aside-width: 300px;
+    --split-aside-width: 320px;
+    // Shared by the list title and the chat header, so they sit on one line.
+    --messages-head-height: 76px;
+    --messages-inline: 32px;
     overflow: hidden;
 
     @media screen and (max-width: 1100px) {
-        --split-aside-width: 264px;
+        --split-aside-width: 272px;
+        --messages-inline: 20px;
+    }
+
+    @include screen() {
+        --messages-inline: 16px;
     }
 }
 
@@ -37,7 +45,15 @@
     justify-content: space-between;
     gap: var(--space-2);
     width: 100%;
+    height: var(--messages-head-height);
+    padding: 0 2px 0 var(--space-3);
+    box-sizing: border-box;
     flex-shrink: 0;
+
+    @include screen() {
+        height: auto;
+        padding: 0;
+    }
 }
 
 .messages_sidebar_search {
@@ -46,11 +62,16 @@
 }
 
 .input_field_wrapper:has(> .messages_sidebar_search) {
-    margin: var(--space-2) 0 var(--space-3);
+    margin: var(--space-1) 0 var(--space-3);
+
+    @include screen() {
+        margin-top: var(--space-2);
+    }
 }
 
 .messages_sidebar {
-    padding: 0 var(--space-5) 0 0;
+    padding: 0 var(--space-3);
+    border-right: 1px solid var(--line-color);
     overflow: hidden;
     @include use-transition();
 
@@ -67,9 +88,9 @@
 }
 
 .messages_title {
-    font-size: var(--text-2xl);
+    font-size: 20px;
     font-weight: 600;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     color: var(--text-color);
     flex-shrink: 0;
@@ -99,7 +120,8 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-    padding: 8px 10px;
+    min-height: 70px;
+    padding: 12px;
     border-radius: var(--radius-sm);
     text-decoration: none;
     color: var(--section-light-color);
@@ -110,8 +132,9 @@
         color: var(--section-light-hover-color);
     }
 
-    &_active {
-        background: var(--section-item-hover-background-color);
+    &_active,
+    &_active:hover {
+        background: var(--bg-active);
         color: var(--section-light-hover-color);
     }
 }
@@ -136,8 +159,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--text-sm);
-    font-weight: 600;
+    font-size: var(--text-md);
+    font-weight: 500;
     line-height: 1.25;
     color: var(--text-color);
 }
@@ -152,7 +175,7 @@
     flex-shrink: 0;
     margin-left: auto;
     padding-left: 6px;
-    font-size: 11px;
+    font-size: var(--text-xs);
     line-height: 1.25;
     color: var(--light-text-color);
     white-space: nowrap;
@@ -172,7 +195,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: var(--text-sm);
     line-height: 1.35;
     color: var(--light-text-color);
 }
@@ -279,7 +302,11 @@
     gap: var(--space-2);
     flex: 0 0 auto;
     width: 100%;
-    padding-bottom: var(--space-3);
+    height: var(--messages-head-height);
+    // The peer link and the icon buttons carry their own inner padding.
+    padding: 0 calc(var(--messages-inline) - 8px) 0
+        calc(var(--messages-inline) - 4px);
+    box-sizing: border-box;
     border-bottom: 1px solid var(--line-color);
     background: var(--main-background);
     position: relative;
@@ -293,6 +320,18 @@
         min-width: 0;
         flex: 1;
     }
+
+    @include screen() {
+        height: auto;
+        padding: 0 0 var(--space-3);
+    }
+
+    // Both columns are visible on desktop, so there is nothing to go back to.
+    @media screen and (min-width: 769px) {
+        .messages_chat_back {
+            display: none;
+        }
+    }
 }
 
 .messages_date_divider .messages_date_label {
@@ -300,7 +339,6 @@
 }
 
 .messages_thread {
-    --messages-inline: 16px;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -354,9 +392,29 @@
 }
 
 .messages_day_group {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
+
+    // The day's rule scrolls with the messages; only its label is sticky.
+    &::before {
+        content: '';
+        position: absolute;
+        top: 21px;
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: var(--line-color);
+        transition: opacity 300ms ease;
+    }
+
+    // The day's last message is leaving: the rule goes with its label.
+    &:has(.messages_item_leaving):not(
+            :has(.messages_item:not(.messages_item_leaving), .messages_system)
+        )::before {
+        opacity: 0;
+    }
 }
 
 // Fade the history in once, when a chat has just loaded.
@@ -399,7 +457,7 @@
     align-items: center;
     width: 100%;
     min-height: 36px;
-    padding: 6px 0 10px;
+    padding: 14px 0;
     margin-top: -4px;
     pointer-events: none;
 }
@@ -424,17 +482,13 @@
 .messages_date_label {
     flex-shrink: 0;
     margin: 0;
-    padding: 4px 12px;
+    padding: 4px 16px;
     border: 0;
     border-radius: 999px;
-    background: color-mix(
-        in srgb,
-        var(--main-background) 94%,
-        var(--text-color) 6%
-    );
+    background: var(--main-background);
     font-size: 12px;
     line-height: 1.2;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--light-text-color);
     white-space: nowrap;
     pointer-events: auto;
@@ -771,25 +825,14 @@
 }
 
 .messages_bubble {
-    --message-quote-bg: color-mix(
-        in srgb,
-        var(--text-color) 5%,
-        var(--section-background-color)
-    );
-    --message-quote-bg-hover: color-mix(
-        in srgb,
-        var(--text-color) 11%,
-        var(--section-background-color)
-    );
-
     display: flex;
     flex-direction: column;
     gap: 8px;
     box-sizing: border-box;
     width: 100%;
-    padding: 12px 14px;
+    padding: 10px 14px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     background: var(--section-background-color);
     color: var(--text-color);
     min-width: 0;
@@ -800,20 +843,9 @@
 }
 
 .messages_item_own .messages_bubble {
-    --message-quote-bg: color-mix(
-        in srgb,
-        var(--accent-color) 10%,
-        var(--main-background)
-    );
-    --message-quote-bg-hover: color-mix(
-        in srgb,
-        var(--accent-color) 16%,
-        var(--main-background)
-    );
-
     background: color-mix(
         in srgb,
-        var(--accent-color) 12%,
+        var(--accent-color) 10%,
         var(--section-background-color)
     );
 }
@@ -823,27 +855,22 @@
     flex-direction: column;
     gap: 2px;
     width: 100%;
-    padding: 8px 10px 8px 12px;
+    padding: 0 0 0 10px;
     border: 0;
-    border-left: 2px solid var(--accent-color);
-    border-radius: var(--radius-sm);
-    background: var(
-        --message-quote-bg,
-        var(--section-item-hover-background-color)
-    );
+    border-left: 2px solid
+        color-mix(in srgb, var(--text-color) 22%, transparent);
+    border-radius: 0;
+    background: transparent;
     text-align: left;
     box-sizing: border-box;
     cursor: pointer;
 
     @include hover {
-        background: var(
-            --message-quote-bg-hover,
-            var(--section-item-hover-background-color)
-        );
+        border-left-color: var(--text-color);
     }
 
     &_author {
-        font-size: 12px;
+        font-size: var(--text-sm);
         font-weight: 500;
         color: var(--accent-color);
         overflow: hidden;
@@ -852,9 +879,9 @@
     }
 
     &_text {
-        font-size: 12px;
+        font-size: var(--text-sm);
         line-height: 1.4;
-        color: var(--text-color);
+        color: var(--light-text-color);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -864,14 +891,11 @@
         cursor: default;
 
         @include hover {
-            background: var(
-                --message-quote-bg,
-                var(--section-item-hover-background-color)
+            border-left-color: color-mix(
+                in srgb,
+                var(--text-color) 22%,
+                transparent
             );
-        }
-
-        .messages_quote_text {
-            color: var(--light-text-color);
         }
     }
 }
@@ -1773,7 +1797,7 @@
 .messages_chat_peer {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
     flex: 0 1 auto;
     padding: 4px 8px 4px 4px;
@@ -1808,8 +1832,8 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
-    font-size: var(--text-sm);
-    font-weight: 600;
+    font-size: var(--text-md);
+    font-weight: 500;
     line-height: 1.25;
     color: var(--text-color);
 
@@ -1848,11 +1872,18 @@
 // In-chat search: slides over the header, so the thread never moves.
 .messages_search {
     position: absolute;
-    inset: 0 0 var(--space-3);
+    inset: 0;
     z-index: 2;
     display: flex;
     align-items: center;
     gap: 2px;
+    padding: 0 calc(var(--messages-inline) - 8px) 0 var(--messages-inline);
+
+    @include screen() {
+        bottom: var(--space-3);
+        padding: 0;
+    }
+
     background: var(--main-background);
     opacity: 0;
     transform: translateY(-6px);
@@ -1968,7 +1999,7 @@
         height: 100%;
         overflow-y: auto;
         box-sizing: border-box;
-        padding: 0 var(--space-4) var(--space-4);
+        padding: var(--space-4);
         opacity: 0;
         transition: opacity 200ms ease;
     }

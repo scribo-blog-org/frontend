@@ -4420,6 +4420,7 @@ const MessagesPage = () => {
                                     className="messages_chat_head_main"
                                 >
                                     <IconButton
+                                        className="messages_chat_back"
                                         label="Back"
                                         onClick={closeChat}
                                     >
@@ -4436,7 +4437,7 @@ const MessagesPage = () => {
                                                 data={{
                                                     avatar: groupItem?.photo,
                                                 }}
-                                                size={36}
+                                                size={40}
                                             />
                                             <span className="messages_chat_peer_copy">
                                                 <span className="messages_chat_peer_name">
@@ -4479,7 +4480,7 @@ const MessagesPage = () => {
                                         >
                                             <UserAvatar
                                                 data={participant}
-                                                size={36}
+                                                size={40}
                                                 online={participantOnline}
                                             />
                                             <span className="messages_chat_peer_copy">
