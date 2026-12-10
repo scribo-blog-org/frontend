@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { searchUsers } from '../../api/search.api';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 import { ModalFooter, MultiSelect } from '../../components/Ui';
 import ActionButton from '../../components/Ui/ActionButton';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
-
-import { PresenceAvatar } from './chatPresence';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -15,7 +14,7 @@ export const userOption = (user: any, description?: string) => ({
     value: String(user._id),
     label: user.nick_name || 'User',
     description,
-    icon: <PresenceAvatar size="sm" src={user.avatar} />,
+    icon: <UserAvatar data={user} size={24} />,
 });
 
 /**

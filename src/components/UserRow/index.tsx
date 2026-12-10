@@ -4,8 +4,6 @@ import { PanelRow } from '../Ui';
 import UserBadge from '../UserBadge';
 import UserActivityStatus from '../UserActivityStatus';
 
-import './UserRow.scss';
-
 type UserRowProps = {
     user: any;
     viewerId?: string;
@@ -30,18 +28,17 @@ const UserRow = ({
     <PanelRow
         className={`user_row ${className}`.trim()}
         title={
-            <span className="user_row_line">
-                <UserBadge data={user} asLink={asLink && !onClick} />
-                {description ??
+            <UserBadge
+                data={user}
+                size={36}
+                asLink={asLink && !onClick}
+                meta={
+                    description ??
                     (status ? (
-                        <UserActivityStatus
-                            user={user}
-                            viewerId={viewerId}
-                            variant="labeled"
-                            className="user_row_status"
-                        />
-                    ) : null)}
-            </span>
+                        <UserActivityStatus user={user} viewerId={viewerId} />
+                    ) : null)
+                }
+            />
         }
         trailing={trailing}
         onClick={onClick}

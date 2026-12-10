@@ -155,10 +155,7 @@ function AppSidebar() {
                                 )
                             }
                         >
-                            <UserAvatar
-                                data={profile}
-                                className="app-sidebar_profile_avatar"
-                            />
+                            <UserAvatar data={profile} size={36} />
                             <span className="app-sidebar_profile_copy">
                                 <span className="app-sidebar_profile_name">
                                     {profile.nick_name}

@@ -102,7 +102,7 @@
             height: 18px;
         }
 
-        *[fill] {
+        *[fill]:not([fill='none']) {
             fill: currentColor;
         }
     }

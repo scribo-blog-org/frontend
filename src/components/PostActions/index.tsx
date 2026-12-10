@@ -44,7 +44,7 @@ const PostActions = ({ className, article, setArticle }: any) => {
     const savedWanted = useRef<any>(null);
 
     useEffect(() => {
-        if (savedWanted.current === null) {
+        if (savedWanted.current === null && !savedBusy.current) {
             setIsSaved(hasId(profile?.saved_posts, article?._id));
         }
     }, [profile, article?._id]);
@@ -241,8 +241,6 @@ const PostActions = ({ className, article, setArticle }: any) => {
 
         showModalWindow({
             title: 'Share',
-            subtitle: postDisplayTitle(article),
-            icon: <ShareIcon />,
             size: 'small',
             content: (
                 <SharePostModal
@@ -286,23 +284,21 @@ const PostActions = ({ className, article, setArticle }: any) => {
 
     return (
         <div className={`post_actions ${className ?? ''}`}>
-            <div className="post_actions_left_side">
-                <Tooltip text={likeLabel} clickable={true}>
-                    <button
-                        type="button"
-                        className="post_actions_button app-transition"
-                        onClick={doLike}
-                        aria-label={likeLabel}
-                        aria-pressed={isLiked}
+            <Tooltip text={likeLabel} clickable={true}>
+                <button
+                    type="button"
+                    className="post_actions_button app-transition"
+                    onClick={doLike}
+                    aria-label={likeLabel}
+                    aria-pressed={isLiked}
+                >
+                    <span
+                        key={isLiked ? 'on' : 'off'}
+                        className={`post_actions_icon${popped.like ? ' post_actions_pop' : ''}`}
                     >
-                        <span
-                            key={isLiked ? 'on' : 'off'}
-                            className={
-                                popped.like ? 'post_actions_pop' : undefined
-                            }
-                        >
-                            {isLiked ? <FilledLikeIcon /> : <LikeIcon />}
-                        </span>
+                        {isLiked ? <FilledLikeIcon /> : <LikeIcon />}
+                    </span>
+                    {likesCount > 0 ? (
                         <p
                             key={likesCount}
                             className={
@@ -311,73 +307,67 @@ const PostActions = ({ className, article, setArticle }: any) => {
                                     : undefined
                             }
                         >
-                            {likesCount > 0 ? likesCount : ''}
+                            {likesCount}
                         </p>
-                    </button>
-                </Tooltip>
-                <Tooltip
-                    text="Comments"
-                    className="post_actions_comment"
-                    clickable={true}
+                    ) : null}
+                </button>
+            </Tooltip>
+            <Tooltip
+                text="Comments"
+                className="post_actions_comment"
+                clickable={true}
+            >
+                <Link
+                    className="post_actions_button post_actions_comment app-transition"
+                    href={`/posts/${article._id}${firstCommentId ? `?comment=${firstCommentId}` : ''}`}
+                    aria-label={
+                        commentsCount > 0
+                            ? `Comments (${commentsCount})`
+                            : 'Comments'
+                    }
                 >
-                    <Link
-                        className="post_actions_button post_actions_comment app-transition"
-                        href={`/posts/${article._id}${firstCommentId ? `?comment=${firstCommentId}` : ''}`}
-                        aria-label={
-                            commentsCount > 0
-                                ? `Comments (${commentsCount})`
-                                : 'Comments'
-                        }
-                    >
-                        <CommentIcon />
-                        <Presence
-                            as="p"
-                            value={commentsCount}
-                            animateEnter={false}
-                        >
-                            {(count) => count}
-                        </Presence>
-                    </Link>
-                </Tooltip>
-                <Tooltip text={saveLabel} clickable={true}>
-                    <button
-                        type="button"
-                        className="post_actions_button app-transition"
-                        onClick={doSave}
-                        aria-label={saveLabel}
-                        aria-pressed={!!isSaved}
-                    >
-                        <span
-                            key={isSaved ? 'on' : 'off'}
-                            className={
-                                popped.save ? 'post_actions_pop' : undefined
-                            }
-                        >
-                            {isSaved ? <BookMarkFilled /> : <BookMarkBorder />}
-                        </span>
-                    </button>
-                </Tooltip>
-                <Tooltip text="Views">
+                    <CommentIcon />
+                    <Presence as="p" value={commentsCount} animateEnter={false}>
+                        {(count) => count}
+                    </Presence>
+                </Link>
+            </Tooltip>
+            <Tooltip text={saveLabel} clickable={true}>
+                <button
+                    type="button"
+                    className="post_actions_button app-transition"
+                    onClick={doSave}
+                    aria-label={saveLabel}
+                    aria-pressed={!!isSaved}
+                >
                     <span
-                        className="post_actions_button post_actions_views"
-                        role="img"
-                        aria-label={viewsLabel}
+                        key={isSaved ? 'on' : 'off'}
+                        className={`post_actions_icon${popped.save ? ' post_actions_pop' : ''}`}
                     >
-                        <EyeIcon aria-hidden="true" />
-                        <p aria-hidden="true">{viewsCount}</p>
+                        {isSaved ? <BookMarkFilled /> : <BookMarkBorder />}
                     </span>
-                </Tooltip>
-                <Tooltip text="Share" clickable={true}>
-                    <button
-                        type="button"
-                        className="post_actions_button app-transition"
-                        onClick={openShareModal}
-                        aria-label="Share"
-                    >
-                        <ShareIcon />
-                    </button>
-                </Tooltip>
-            </div>
+                </button>
+            </Tooltip>
+            <Tooltip text="Views">
+                <span
+                    className="post_actions_button post_actions_views"
+                    role="img"
+                    aria-label={viewsLabel}
+                >
+                    <EyeIcon aria-hidden="true" />
+                    <p aria-hidden="true">{viewsCount}</p>
+                </span>
+            </Tooltip>
+            <Tooltip text="Share" clickable={true}>
+                <button
+                    type="button"
+                    className="post_actions_button app-transition"
+                    onClick={openShareModal}
+                    aria-label="Share"
+                >
+                    <ShareIcon />
+                </button>
+            </Tooltip>
         </div>
     );
 };

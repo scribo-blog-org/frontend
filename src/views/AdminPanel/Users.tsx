@@ -20,6 +20,8 @@ import RedirectIcon from '../../assets/svg/redirect.svg';
 import SearchIcon from '../../assets/svg/search.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
 
+import UserBadge from '../../components/UserBadge';
+import IconButton from '../../components/Ui/IconButton';
 import Loading from '../../components/Ui/Loading';
 import Pagination from '../../components/Ui/Pagination';
 import Popup from '../../components/Ui/Popup';
@@ -40,7 +42,6 @@ import {
     roleLabel,
 } from './adminRoles';
 import {
-    PersonCell,
     assignRole,
     formatDate,
     lastSeenLabel,
@@ -310,12 +311,11 @@ const UsersPage = () => {
             sortable: true,
             defaultOrder: DEFAULT_ORDER.name,
             width: 'minmax(0, 1.4fr)',
-            className: 'admin_users_cell_user',
             render: (user) => (
-                <PersonCell
-                    user={user}
+                <UserBadge
+                    data={user}
+                    asLink={false}
                     online={Boolean(presence[user._id]?.online)}
-                    size="sm"
                 />
             ),
         },
@@ -372,13 +372,12 @@ const UsersPage = () => {
             interactive: true,
             render: (user) => (
                 <Popup body={getPopupBody(user)}>
-                    <button
-                        type="button"
-                        className="admin_users_more app-transition"
-                        aria-label={`Actions for ${user.nick_name}`}
+                    <IconButton
+                        size="sm"
+                        label={`Actions for ${user.nick_name}`}
                     >
                         <ThreeDotsIcon />
-                    </button>
+                    </IconButton>
                 </Popup>
             ),
         },

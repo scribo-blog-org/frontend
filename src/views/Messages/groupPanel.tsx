@@ -10,7 +10,8 @@ import {
     updateGroup,
     updateGroupMemberRole,
 } from '../../api/chat.api';
-import { ModalFooter, MultiSelect } from '../../components/Ui';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
+import { IconButton, ModalFooter, MultiSelect } from '../../components/Ui';
 import ActionButton from '../../components/Ui/ActionButton';
 import DangerButton from '../../components/Ui/DangerButton';
 import DropFile from '../../components/Ui/DropFile';
@@ -31,12 +32,7 @@ import NewUserIcon from '../../assets/svg/new-user.svg';
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
 import VerifiedIcon from '../../assets/svg/verified.svg';
 
-import {
-    PresenceAvatar,
-    canShowPresence,
-    lastSeenLabel,
-    useMinuteTick,
-} from './chatPresence';
+import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import { useUserSearchOptions } from './newChat';
 
 export function useMediaQuery(query: string) {
@@ -407,29 +403,19 @@ export function GroupPanel({
         <div className="messages_group_panel">
             <div className="messages_group_panel_tools">
                 <Tooltip text="Edit group">
-                    <button
-                        type="button"
-                        className="messages_icon_button app-transition"
-                        aria-label="Edit group"
-                        onClick={openEditor}
-                    >
+                    <IconButton label="Edit group" onClick={openEditor}>
                         <EditIcon />
-                    </button>
+                    </IconButton>
                 </Tooltip>
                 {onClose ? (
-                    <button
-                        type="button"
-                        className="messages_icon_button app-transition"
-                        aria-label="Close group info"
-                        onClick={onClose}
-                    >
+                    <IconButton label="Close group info" onClick={onClose}>
                         <CrossIcon />
-                    </button>
+                    </IconButton>
                 ) : null}
             </div>
 
             <div className="messages_group_panel_hero">
-                <PresenceAvatar size="xl" src={group.photo} />
+                <UserAvatar data={{ avatar: group.photo }} size={80} />
                 <p className="messages_group_panel_title">
                     {group.title || 'Group'}
                 </p>
@@ -454,12 +440,9 @@ export function GroupPanel({
                         {pluralize(members.length, 'member', 'members')}
                     </p>
                     <Tooltip text={isAdding ? 'Close' : 'Add members'}>
-                        <button
-                            type="button"
-                            className={`messages_icon_button app-transition${
-                                isAdding ? ' messages_icon_button_active' : ''
-                            }`}
-                            aria-label="Add members"
+                        <IconButton
+                            label="Add members"
+                            active={isAdding}
                             aria-expanded={isAdding}
                             onClick={() => {
                                 setIsAdding((current) => !current);
@@ -467,7 +450,7 @@ export function GroupPanel({
                             }}
                         >
                             <NewUserIcon />
-                        </button>
+                        </IconButton>
                     </Tooltip>
                 </div>
 
@@ -547,8 +530,9 @@ export function GroupPanel({
                                     href={`/users/${member.nick_name}`}
                                     className="messages_group_panel_member_link app-transition"
                                 >
-                                    <PresenceAvatar
-                                        src={member.avatar}
+                                    <UserAvatar
+                                        data={member}
+                                        size={36}
                                         online={online}
                                     />
                                     <span className="messages_group_panel_member_copy">
@@ -604,14 +588,13 @@ export function GroupPanel({
                                                   ]
                                         }
                                     >
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            size="sm"
                                             disabled={busy}
-                                            className="messages_group_member_menu app-transition"
-                                            aria-label="Member actions"
+                                            label="Member actions"
                                         >
                                             <ThreeDotsIcon />
-                                        </button>
+                                        </IconButton>
                                     </Popup>
                                 ) : null}
                             </li>

@@ -16,27 +16,10 @@
         position: relative;
         display: flex;
         align-items: center;
-
-        &_icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            z-index: 1;
-            width: 18px;
-            height: 18px;
-            transform: translateY(-50%);
-            color: var(--light-text-color);
-            pointer-events: none;
-
-            *[fill] {
-                fill: currentColor;
-            }
-        }
     }
 
     .input_field.search_page_input {
-        padding: 12px 64px 12px 42px;
-        font-size: var(--text-md);
+        padding-right: 64px;
     }
 
     &_kbd {
@@ -52,28 +35,9 @@
 
     &_clear {
         position: absolute;
-        right: 8px;
         top: 50%;
+        right: 6px;
         transform: translateY(-50%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        border-radius: 6px;
-        color: var(--light-text-color);
-        @include use-transition();
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        @include hover {
-            color: var(--text-color);
-            background: var(--section-item-hover-background-color);
-        }
     }
 
     &_idle {
@@ -113,17 +77,6 @@
         margin: 0;
         padding: 0;
         list-style: none;
-
-        &_clear {
-            padding: 2px 4px;
-            border-radius: 6px;
-            font-size: var(--text-sm);
-            color: var(--light-text-color);
-
-            @include hover {
-                color: var(--text-color);
-            }
-        }
 
         &_item {
             display: flex;
@@ -174,28 +127,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-
-        &_remove {
-            display: flex;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border-radius: 6px;
-            color: var(--light-text-color);
-
-            svg {
-                width: 11px;
-                height: 11px;
-            }
-
-            @include hover {
-                color: var(--text-color);
-                background: var(--section-item-hover-background-color);
-            }
         }
     }
 
@@ -329,11 +260,6 @@
         *[fill] {
             fill: currentColor;
         }
-    }
-
-    .user_badge_avatar.search_suggest_avatar {
-        width: 22px;
-        height: 22px;
     }
 
     &_tag {

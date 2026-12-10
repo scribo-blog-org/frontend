@@ -32,7 +32,7 @@
         margin-right: 2px;
         color: var(--input-placeholder-color);
 
-        *[fill] {
+        *[fill]:not([fill='none']) {
             fill: currentColor;
         }
     }
@@ -209,7 +209,7 @@
                 height: 16px;
             }
 
-            *[fill] {
+            *[fill]:not([fill='none']) {
                 fill: currentColor;
             }
         }

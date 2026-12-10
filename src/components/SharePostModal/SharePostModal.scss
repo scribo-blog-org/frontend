@@ -12,7 +12,6 @@
     }
 
     &_label {
-        padding: 0 4px;
         font-size: var(--text-sm);
         font-weight: 500;
         color: var(--light-text-color);
@@ -35,19 +34,7 @@
     }
 
     &_link {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: var(--text-sm);
         text-overflow: ellipsis;
-    }
-
-    &_copy {
-        flex-shrink: 0;
-        min-width: 104px;
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
     }
 
     // Loader, chat grid and empty state share one fixed box, so the modal
@@ -63,18 +50,16 @@
         align-content: start;
         gap: var(--space-2);
         overflow-y: auto;
-        // Gutter on both sides keeps the grid centred under the label row.
-        scrollbar-gutter: stable both-edges;
-        padding: 2px;
+        scrollbar-width: thin;
     }
 
     &_chat {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 10px;
         min-width: 0;
-        padding: 8px 4px;
+        padding: 10px 4px 8px;
         border-radius: var(--radius-sm);
         cursor: pointer;
 
@@ -93,8 +78,10 @@
             width: 56px;
             height: 56px;
             border-radius: 50%;
-            box-shadow: 0 0 0 2px transparent;
-            @include use-transition();
+            // Selected: a ring with a gap, so it reads on light avatars too.
+            outline: 2px solid transparent;
+            outline-offset: 3px;
+            transition: outline-color 200ms ease;
 
             img {
                 display: block;
@@ -107,8 +94,8 @@
 
         &_check {
             position: absolute;
-            right: -3px;
-            bottom: -3px;
+            right: -4px;
+            bottom: -4px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -116,6 +103,7 @@
             height: 20px;
             border-radius: 50%;
             background: var(--text-color);
+            box-shadow: 0 0 0 3px var(--modal-window-body-background-color);
             color: var(--modal-window-body-background-color);
             opacity: 0;
             transform: scale(0.6);
@@ -141,7 +129,7 @@
         }
 
         &_active &_avatar {
-            box-shadow: 0 0 0 2px var(--text-color);
+            outline-color: var(--text-color);
         }
 
         &_active &_check {

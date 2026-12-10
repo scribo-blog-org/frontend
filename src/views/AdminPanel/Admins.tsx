@@ -15,6 +15,7 @@ import { getAdminUsers } from '../../api/users.api';
 import EditIcon from '../../assets/svg/edit.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 import AdminsIcon from '../../assets/svg/protected-icon.svg';
+import UserBadge from '../../components/UserBadge';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
 import DangerButton from '../../components/Ui/DangerButton';
 import DataTable from '../../components/Ui/DataTable';
@@ -34,7 +35,6 @@ import {
     roleLabel,
 } from './adminRoles';
 import {
-    PersonCell,
     RoleRadioGroup,
     assignRole,
     lastSeenLabel,
@@ -351,12 +351,11 @@ const AdminsPage = () => {
             sortable: true,
             width: 'minmax(0, 1.6fr)',
             sortValue: (user) => user.nick_name,
-            className: 'admin_staff_cell_user',
             render: (user) => (
-                <PersonCell
-                    user={user}
+                <UserBadge
+                    data={user}
+                    asLink={false}
                     online={Boolean(presence[user._id]?.online)}
-                    size="sm"
                 />
             ),
         },

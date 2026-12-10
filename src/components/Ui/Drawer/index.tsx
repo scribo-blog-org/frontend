@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import CrossIcon from '../../../assets/svg/cross-icon.svg';
+import IconButton from '../IconButton';
 import { useLayer } from '../layers';
 import { useOverlayPresence } from '../useOverlayEnter';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
@@ -94,14 +95,9 @@ const Drawer = ({
                             <p className="drawer_subtitle">{subtitle}</p>
                         ) : null}
                     </div>
-                    <button
-                        type="button"
-                        className="drawer_close app-transition"
-                        aria-label="Close"
-                        onClick={onClose}
-                    >
+                    <IconButton label="Close" onClick={onClose}>
                         <CrossIcon />
-                    </button>
+                    </IconButton>
                 </header>
                 <div className="drawer_body">{children}</div>
                 {footer ? (

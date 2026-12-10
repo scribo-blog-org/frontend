@@ -8,11 +8,9 @@ import { useDiscover } from '../../hooks/useDiscover';
 import { formatCount, pluralize } from '../../utils/format';
 
 import FollowButton from '../FollowButton';
-import UserAvatar from '../UserBadge/UserAvatar';
-import UserHoverCard from '../UserHoverCard';
+import UserBadge from '../UserBadge';
 import { Skeleton } from '../Ui/Skeleton';
 import { PageAside } from '../../layouts/PageAside';
-import Verified from '../../assets/svg/verified.svg';
 
 import './Discover.scss';
 
@@ -36,7 +34,7 @@ export function DiscoverSection({
 }
 
 /** Row: avatar, name, a short line under it and a Follow button. */
-export function DiscoverPerson({ user, meta = 'bio', size = 'md' }: any) {
+export function DiscoverPerson({ user, meta = 'bio' }: any) {
     const followers = Number(user.followers_count) || 0;
     const line =
         meta === 'followers'
@@ -44,29 +42,8 @@ export function DiscoverPerson({ user, meta = 'bio', size = 'md' }: any) {
             : user.description || '';
 
     return (
-        <li className={`discover_person discover_person_${size}`}>
-            <UserHoverCard user={user}>
-                <Link
-                    href={`/users/${user.nick_name}`}
-                    className="discover_person_link"
-                >
-                    <UserAvatar
-                        data={user}
-                        className="discover_person_avatar"
-                    />
-                    <span className="discover_person_copy">
-                        <span className="discover_person_name">
-                            {user.nick_name}
-                            {user.is_verified ? (
-                                <Verified className="discover_person_verified verified-icon" />
-                            ) : null}
-                        </span>
-                        {line ? (
-                            <span className="discover_person_meta">{line}</span>
-                        ) : null}
-                    </span>
-                </Link>
-            </UserHoverCard>
+        <li className="discover_person">
+            <UserBadge data={user} meta={line} size={36} />
             <FollowButton
                 authorId={user._id}
                 size="sm"
@@ -93,14 +70,14 @@ export function PopularTags({ tags }: { tags: any[] }) {
     );
 }
 
-function PeopleSkeleton({ rows = 3 }: { rows?: number }) {
+export function PeopleSkeleton({ rows = 3 }: { rows?: number }) {
     return (
         <ul className="discover_people">
             {Array.from({ length: rows }, (_, index) => (
                 <li key={index} className="discover_person">
-                    <span className="discover_person_link">
-                        <Skeleton width={32} height={32} circle />
-                        <span className="discover_person_copy">
+                    <span className="user_badge user_badge_static">
+                        <Skeleton width={36} height={36} circle />
+                        <span className="user_badge_info">
                             <Skeleton width={96} height={12} />
                             <Skeleton width={64} height={10} />
                         </span>
@@ -131,11 +108,7 @@ export default function FeedAside() {
                     ) : (
                         <ul className="discover_people">
                             {people.map((user: any) => (
-                                <DiscoverPerson
-                                    key={user._id}
-                                    user={user}
-                                    size="sm"
-                                />
+                                <DiscoverPerson key={user._id} user={user} />
                             ))}
                         </ul>
                     )}

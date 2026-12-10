@@ -8,6 +8,7 @@ import { getUserLogs } from '../../api/logs.api';
 import { setVerified } from '../../api/users.api';
 import { format_time } from '../../utils/format';
 
+import UserBadge from '../../components/UserBadge';
 import Drawer from '../../components/Ui/Drawer';
 import ActionButton from '../../components/Ui/ActionButton';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
@@ -21,12 +22,7 @@ import {
 } from './adminRoles';
 import { formatNumber } from './DashboardParts/format';
 import { typeOf } from './logTypes';
-import {
-    PersonAvatar,
-    PersonName,
-    formatDate,
-    lastSeenLabel,
-} from './adminPeople';
+import { formatDate, lastSeenLabel } from './adminPeople';
 
 const LOG_PREVIEW = 5;
 
@@ -148,15 +144,14 @@ const UserDrawer = ({
                 </>
             }
         >
-            <div className="admin_user_drawer_head">
-                <PersonAvatar user={user} online={online} size="lg" />
-                <div className="admin_user_drawer_head_copy">
-                    <PersonName user={user} />
-                    <span className="admin_user_drawer_email">
-                        {user.email}
-                    </span>
-                </div>
-            </div>
+            <UserBadge
+                data={user}
+                meta={user.email}
+                size={56}
+                online={online}
+                asLink={false}
+                hoverCard={false}
+            />
 
             <div className="admin_user_drawer_details">
                 <Detail label="Role">

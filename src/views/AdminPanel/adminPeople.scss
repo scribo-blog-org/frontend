@@ -1,95 +1,5 @@
 @use '../../styles/helpers' as *;
 
-.admin_person_avatar {
-    position: relative;
-    display: inline-flex;
-    flex-shrink: 0;
-
-    .user_badge_avatar {
-        width: 100%;
-        height: 100%;
-    }
-
-    &_sm {
-        width: 28px;
-        height: 28px;
-    }
-
-    &_md {
-        width: 32px;
-        height: 32px;
-    }
-
-    &_lg {
-        width: 56px;
-        height: 56px;
-    }
-
-    &_dot {
-        position: absolute;
-        right: -1px;
-        bottom: -1px;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--success);
-        box-shadow: 0 0 0 2px var(--section-background-color);
-        opacity: 0;
-        transform: scale(0.4);
-        transition:
-            opacity 200ms ease,
-            transform 200ms ease,
-            box-shadow 300ms ease;
-
-        &_on {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    &_lg &_dot {
-        right: 2px;
-        bottom: 2px;
-        width: 12px;
-        height: 12px;
-    }
-}
-
-.admin_person_cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    max-width: 100%;
-}
-
-// The hover-card trigger must be allowed to shrink inside table cells.
-.flyout_trigger:has(> .admin_person_cell) {
-    min-width: 0;
-    max-width: 100%;
-}
-
-.admin_person_name {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-
-    &_text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: 500;
-        color: var(--text-color);
-    }
-
-    &_verified {
-        flex-shrink: 0;
-        width: 14px;
-        height: 14px;
-    }
-}
-
 .admin_role_radio {
     display: flex;
     flex-direction: column;
@@ -221,7 +131,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .admin_person_avatar_dot,
     .admin_role_radio_mark,
     .admin_role_radio_mark::after {
         transition: none;

@@ -14,9 +14,9 @@ import { AppContext } from '@/providers/AppProviders';
 import UserAvatar from '../UserBadge/UserAvatar';
 import TextEditorField from '../Ui/TextEditorField';
 import PrimaryButton from '../Ui/PrimaryButton';
-import ActionButton from '../Ui/ActionButton';
 import CancelButton from '../Ui/CancelButton';
-import DangerButton from '../Ui/DangerButton';
+import ConfirmDialog from '../Ui/ConfirmDialog';
+import IconButton from '../Ui/IconButton';
 import Tooltip from '../Ui/Tooltip';
 import { hasOpenLayers, useLayer } from '../Ui/layers';
 import MediaTile from './MediaTile';
@@ -50,7 +50,6 @@ import {
 
 import MediaInsertIcon from '../../assets/svg/media-insert.svg';
 import LinkIcon from '../../assets/svg/link-icon.svg';
-import WarningIcon from '../../assets/svg/warning-icon.svg';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
 
 import './PostComposer.scss';
@@ -101,8 +100,6 @@ const CONFIRM_COPY: Record<
         confirm: 'Cancel upload',
     },
 };
-
-const CONFIRM_LEAVE_MS = 180;
 
 let tileCounter = 0;
 const nextKey = () => `m${Date.now().toString(36)}${(tileCounter += 1)}`;
@@ -204,8 +201,9 @@ const PostComposer = ({
     const editorApi = useRef<any>(null);
     const [linkPreview, setLinkPreview] = useState<UrlPreview | null>(null);
     const [progress, setProgress] = useState(0);
-    const [confirm, setConfirm] = useState<ConfirmKind | null>(null);
-    const [confirmLeaving, setConfirmLeaving] = useState(false);
+    // The kind stays set while the dialog fades out, so its text does too.
+    const [confirm, setConfirm] = useState<ConfirmKind>('discard');
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     const fileInput = useRef<HTMLInputElement>(null);
     const controller = useRef<AbortController | null>(null);
@@ -334,36 +332,20 @@ const PostComposer = ({
         controller.current?.abort();
     }, []);
 
-    const confirmTimer = useRef<number | undefined>(undefined);
-
     const showConfirm = useCallback((kind: ConfirmKind) => {
-        window.clearTimeout(confirmTimer.current);
-        setConfirmLeaving(false);
         setConfirm(kind);
+        setConfirmOpen(true);
     }, []);
 
-    const closeConfirm = useCallback(() => {
-        window.clearTimeout(confirmTimer.current);
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setConfirm(null);
-            return;
-        }
-        setConfirmLeaving(true);
-        confirmTimer.current = window.setTimeout(() => {
-            setConfirm(null);
-            setConfirmLeaving(false);
-        }, CONFIRM_LEAVE_MS);
-    }, []);
-
-    useEffect(() => () => window.clearTimeout(confirmTimer.current), []);
+    const closeConfirm = useCallback(() => setConfirmOpen(false), []);
 
     const keepEditing = useCallback(() => {
         closeConfirm();
         editorApi.current?.focus?.();
     }, [closeConfirm]);
 
-    // The confirmation lives inside the composer, so the draft (text, files,
-    // upload) survives "Keep editing" in the single-slot global modal too.
+    // The confirmation is a layer above the composer, so the draft (text,
+    // files, upload) survives "Keep editing" in the single-slot global modal.
     // Returns true when nothing would be lost and the composer may close.
     const askToClose = useCallback(() => {
         if (submitting) {
@@ -399,18 +381,15 @@ const PostComposer = ({
             closeConfirm();
             return;
         }
-        window.clearTimeout(confirmTimer.current);
-        setConfirm(null);
+        closeConfirm();
         onCancel();
     };
 
     useEffect(() => {
-        if (confirm === 'upload' && !submitting && !confirmLeaving) {
+        if (confirm === 'upload' && !submitting) {
             closeConfirm();
         }
-    }, [confirm, submitting, confirmLeaving, closeConfirm]);
-
-    useLayer(Boolean(confirm), keepEditing);
+    }, [confirm, submitting, closeConfirm]);
 
     useEffect(() => {
         if (variant !== 'page') {
@@ -680,7 +659,7 @@ const PostComposer = ({
 
     const title = mode === 'create' ? 'New post' : 'Edit post';
     const hint = !verdict.ok && (hasText || tiles.length) ? verdict.reason : '';
-    const copy = confirm ? CONFIRM_COPY[confirm] : null;
+    const copy = CONFIRM_COPY[confirm];
 
     return (
         <div className={`composer composer_${variant}`}>
@@ -720,14 +699,9 @@ const PostComposer = ({
                 {variant === 'page' ? (
                     <div className="composer_head">
                         <h1 className="composer_title">{title}</h1>
-                        <button
-                            type="button"
-                            className="composer_close app-transition"
-                            aria-label="Close"
-                            onClick={requestCancel}
-                        >
+                        <IconButton label="Close" onClick={requestCancel}>
                             <CrossIcon />
-                        </button>
+                        </IconButton>
                     </div>
                 ) : null}
 
@@ -947,46 +921,16 @@ const PostComposer = ({
                         />
                     </div>
                 </div>
-
-                {copy ? (
-                    <div
-                        className={`composer_confirm${confirmLeaving ? ' composer_confirm_leaving' : ''}`}
-                        role="alertdialog"
-                        aria-modal="true"
-                        aria-labelledby="composer_confirm_title"
-                    >
-                        <div className="composer_confirm_box">
-                            <span
-                                className="composer_confirm_icon"
-                                aria-hidden="true"
-                            >
-                                <WarningIcon />
-                            </span>
-                            <p
-                                id="composer_confirm_title"
-                                className="composer_confirm_title"
-                            >
-                                {copy.title}
-                            </p>
-                            <p className="composer_confirm_subtitle">
-                                {copy.subtitle}
-                            </p>
-                            <div className="composer_confirm_actions">
-                                <ActionButton size="sm" onClick={keepEditing}>
-                                    {copy.keep}
-                                </ActionButton>
-                                <DangerButton
-                                    size="sm"
-                                    isActive={true}
-                                    onClick={confirmAction}
-                                >
-                                    {copy.confirm}
-                                </DangerButton>
-                            </div>
-                        </div>
-                    </div>
-                ) : null}
             </div>
+            <ConfirmDialog
+                open={confirmOpen}
+                title={copy.title}
+                text={copy.subtitle}
+                cancelLabel={copy.keep}
+                confirmLabel={copy.confirm}
+                onCancel={keepEditing}
+                onConfirm={confirmAction}
+            />
             {viewer ? (
                 <MediaViewer
                     items={viewer.items}

@@ -87,12 +87,6 @@
         background: var(--section-item-hover-background-color);
     }
 
-    // The global press effect (scale 0.97 on [role='button']) is meant for
-    // small controls; on a full-width row it shifts every column inward.
-    &[role='button']:not([aria-disabled='true']):active {
-        scale: none;
-    }
-
     &:focus-visible {
         outline: 2px solid var(--input-outline-active-color);
         outline-offset: -2px;

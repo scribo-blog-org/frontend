@@ -88,10 +88,7 @@ export default function SearchSuggestions({
                 ) : (
                     <>
                         <span className="search_suggest_lead">
-                            <UserAvatar
-                                data={item.user}
-                                className="search_suggest_avatar"
-                            />
+                            <UserAvatar data={item.user} size={22} />
                         </span>
                         <span className="search_suggest_name">
                             {item.user.nick_name}

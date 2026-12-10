@@ -3,13 +3,10 @@
 import { Link } from '@/navigation';
 
 import MessageStatus from '../../components/MessageStatus';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 import VerifiedIcon from '../../assets/svg/verified.svg';
 
-import {
-    PresenceAvatar,
-    canShowPresence,
-    conversationStamp,
-} from './chatPresence';
+import { canShowPresence, conversationStamp } from './chatPresence';
 import { TypingDots, isGroupChat } from './groupChat';
 
 const conversationPreview = (item: any) => {
@@ -58,9 +55,9 @@ function ConversationRow({
                 active ? ' messages_conversation_item_active' : ''
             }`}
         >
-            <PresenceAvatar
-                size="lg"
-                src={group ? item.photo : participant?.avatar}
+            <UserAvatar
+                data={group ? { avatar: item.photo } : participant}
+                size={44}
                 online={!group && online && canShowPresence(participant)}
             />
             <span className="messages_conversation_copy">

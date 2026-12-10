@@ -8,10 +8,6 @@ import {
     subscribePresenceChanges,
 } from '../../sockets/presence';
 
-import VerifiedIcon from '../../assets/svg/verified.svg';
-import UserAvatar from '../../components/UserBadge/UserAvatar';
-import UserHoverCard from '../../components/UserHoverCard';
-
 import { UI_LOCALE } from './DashboardParts/format';
 import { roleDescription, roleIcon, roleLabel } from './adminRoles';
 
@@ -137,38 +133,6 @@ export const lastSeenLine = (value: any, online = false) => {
     }
     return `Last seen ${label === 'Yesterday' ? 'yesterday' : label}`;
 };
-
-export const PersonAvatar = ({ user, online = false, size = 'md' }: any) => (
-    <span className={`admin_person_avatar admin_person_avatar_${size}`}>
-        <UserAvatar data={user} />
-        <i
-            className={`admin_person_avatar_dot${online ? ' admin_person_avatar_dot_on' : ''}`}
-            aria-label={online ? 'Online' : undefined}
-        />
-    </span>
-);
-
-export const PersonName = ({ user }: any) => (
-    <span className="admin_person_name">
-        <span className="admin_person_name_text">{user.nick_name}</span>
-        {user.is_verified ? (
-            <VerifiedIcon
-                className="admin_person_name_verified verified-icon"
-                aria-label="Verified"
-            />
-        ) : null}
-    </span>
-);
-
-/** Avatar + name with the profile card (mini info, Follow, Message) on hover. */
-export const PersonCell = ({ user, online = false, size = 'md' }: any) => (
-    <UserHoverCard user={user}>
-        <span className="admin_person_cell">
-            <PersonAvatar user={user} online={online} size={size} />
-            <PersonName user={user} />
-        </span>
-    </UserHoverCard>
-);
 
 /** Radio list of roles with what each one can do. */
 export const RoleRadioGroup = ({

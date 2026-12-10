@@ -2,9 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-import FadeImage from '../../components/Ui/FadeImage';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
-import { imageSrc } from '../../utils/image';
 import { format_list_date, is_same_calendar_day } from '../../utils/format';
 
 const MINUTE = 60_000;
@@ -98,32 +95,3 @@ export const conversationStamp = (value: any) => {
 /** Whether a user lets others see their online state and last activity. */
 export const canShowPresence = (user: any) =>
     Boolean(user?._id) && user?.is_last_activity_public !== false;
-
-type PresenceAvatarProps = {
-    src?: string | null;
-    online?: boolean;
-    size?: 'sm' | 'md' | 'lg' | 'xl';
-    className?: string;
-};
-
-/** Round avatar with an online dot on its corner. */
-export function PresenceAvatar({
-    src,
-    online = false,
-    size = 'md',
-    className = '',
-}: PresenceAvatarProps) {
-    return (
-        <span
-            className={`messages_avatar messages_avatar_${size} ${className}`.trim()}
-        >
-            <FadeImage src={imageSrc(src, DefaultProfileAvatar)} alt="" />
-            <span
-                className={`messages_avatar_dot${
-                    online ? ' messages_avatar_dot_on' : ''
-                }`}
-                aria-hidden="true"
-            />
-        </span>
-    );
-}

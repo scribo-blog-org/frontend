@@ -63,7 +63,9 @@ const MobileNavigationBar = () => {
                 <>
                     {unreadNotifications > 0 ? (
                         <span className="navigation_bar_count_badge">
-                            {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                            {unreadNotifications > 99
+                                ? '99+'
+                                : unreadNotifications}
                         </span>
                     ) : null}
                     <NotificationsIcon />
@@ -129,7 +131,9 @@ const MobileNavigationBar = () => {
                   id: 'profile',
                   path: `/users/${profile.nick_name}`,
                   extraPaths: ['/settings', '/support/mine'],
-                  node: <CurrentUserBadge asLink={false} avatarOnly />,
+                  node: (
+                      <CurrentUserBadge asLink={false} avatarOnly size={24} />
+                  ),
                   onClick: () =>
                       navigateOrScrollTop(
                           navigate,
@@ -142,7 +146,12 @@ const MobileNavigationBar = () => {
                   path: '/auth/login',
                   extraPaths: ['/auth/register'],
                   node: (
-                      <CurrentUserBadge asLink={false} avatarOnly guestAsIcon />
+                      <CurrentUserBadge
+                          asLink={false}
+                          avatarOnly
+                          guestAsIcon
+                          size={24}
+                      />
                   ),
                   onClick: () => navigate('/auth/login'),
               };

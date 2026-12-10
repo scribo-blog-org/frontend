@@ -97,11 +97,6 @@
         }
     }
 
-    .admin_users_cell_user {
-        gap: 10px;
-        font-size: 14px;
-    }
-
     .admin_users_cell_role svg {
         flex-shrink: 0;
         width: 14px;
@@ -116,54 +111,9 @@
     .data_table_item .admin_users_cell_strong {
         color: var(--text-color);
     }
-
-    &_more {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        padding: 0;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        color: var(--light-text-color);
-        cursor: pointer;
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        @include hover {
-            background: var(--bg-active);
-            color: var(--text-color);
-        }
-    }
 }
 
 .admin_user_drawer {
-    &_head {
-        display: flex;
-        align-items: center;
-        gap: var(--space-4);
-
-        &_copy {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-            font-size: 15px;
-        }
-    }
-
-    &_email {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 13px;
-        color: var(--light-text-color);
-    }
-
     &_details {
         display: flex;
         flex-direction: column;

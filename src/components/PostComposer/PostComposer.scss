@@ -49,28 +49,6 @@
         line-height: 1.25;
     }
 
-    &_close {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border: 1px solid var(--line-color);
-        border-radius: 10px;
-        color: var(--modal-window-button-color);
-        cursor: pointer;
-
-        @include hover {
-            background: var(--section-item-hover-background-color);
-        }
-
-        svg {
-            width: 14px;
-            height: 14px;
-        }
-    }
-
     &_body {
         position: relative;
         display: flex;
@@ -413,92 +391,6 @@
         animation: composer_fade_in 200ms ease both;
     }
 
-    // Unsaved-changes / cancel-upload confirmation, drawn over the composer
-    // so the draft stays mounted (the global modal has a single slot).
-    &_confirm {
-        position: absolute;
-        inset: 0;
-        z-index: 6;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-4);
-        background: color-mix(
-            in srgb,
-            var(--modal-window-body-background-color) 70%,
-            transparent
-        );
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
-        animation: composer_fade_in 200ms ease both;
-
-        &_box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            width: min(360px, 100%);
-            padding: 20px;
-            border: 1px solid var(--line-color);
-            border-radius: 14px;
-            background: var(--modal-window-body-background-color);
-            box-shadow: var(--modal-window-shadow);
-            text-align: center;
-            animation: composer_pop_in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        &_leaving {
-            animation: composer_fade_out 180ms ease forwards;
-
-            .composer_confirm_box {
-                animation: composer_pop_out 180ms ease forwards;
-            }
-        }
-
-        &_icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            margin-bottom: 6px;
-            border-radius: 12px;
-            background: var(--panel-frame-color);
-            color: var(--text-color);
-
-            svg {
-                width: 20px;
-                height: 20px;
-            }
-        }
-
-        &_title {
-            margin: 0;
-            font-size: var(--text-lg);
-            font-weight: 600;
-            color: var(--text-color);
-        }
-
-        &_subtitle {
-            margin: 0;
-            font-size: var(--text-sm);
-            line-height: 1.45;
-            color: var(--light-text-color);
-        }
-
-        &_actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: var(--space-2);
-            margin-top: var(--space-3);
-        }
-    }
-
-    &_modal &_confirm {
-        inset: calc(-1 * var(--composer-pad));
-    }
-
     &_link_cancel.cancel_button {
         color: var(--danger);
 
@@ -538,35 +430,13 @@
     }
 }
 
-@keyframes composer_fade_out {
-    to {
-        opacity: 0;
-    }
-}
-
-@keyframes composer_pop_in {
-    from {
-        opacity: 0;
-        transform: translateY(6px) scale(0.97);
-    }
-}
-
-@keyframes composer_pop_out {
-    to {
-        opacity: 0;
-        transform: translateY(4px) scale(0.98);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .composer_tile,
     .composer_tile_leaving,
     .composer_ring,
     .composer_drop,
     .composer_link,
-    .composer_hint,
-    .composer_confirm,
-    .composer_confirm_box {
+    .composer_hint {
         animation: none !important;
     }
 }

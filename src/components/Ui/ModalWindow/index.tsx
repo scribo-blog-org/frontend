@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import CrossIcon from '../../../assets/svg/cross-icon.svg';
+import IconButton from '../IconButton';
 import { useLayer } from '../layers';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
@@ -233,14 +234,13 @@ const ModalWindow = ({
             >
                 {activeModal?.hideHeader ? (
                     activeModal?.showCloseButton === false ? null : (
-                        <button
-                            type="button"
+                        <IconButton
+                            label="Close"
+                            className="modal_window_body_floating_close"
                             onClick={requestUserClose}
-                            aria-label="Close"
-                            className="modal_window_body_title_close_button modal_window_body_floating_close app-transition"
                         >
                             <CrossIcon />
-                        </button>
+                        </IconButton>
                     )
                 ) : (
                     <div className="modal_window_body_title">
@@ -262,14 +262,12 @@ const ModalWindow = ({
                         </div>
 
                         {activeModal?.showCloseButton === false ? null : (
-                            <button
-                                type="button"
+                            <IconButton
+                                label="Close"
                                 onClick={requestUserClose}
-                                aria-label="Close"
-                                className="modal_window_body_title_close_button app-transition"
                             >
                                 <CrossIcon />
-                            </button>
+                            </IconButton>
                         )}
                     </div>
                 )}

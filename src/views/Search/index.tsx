@@ -8,11 +8,11 @@ import { searchSite } from '../../api/search.api';
 import { useDiscover } from '../../hooks/useDiscover';
 import InputField from '../../components/Ui/InputField';
 import Tabs from '../../components/Ui/Tabs';
-import { Panel } from '../../components/Ui';
-import { Skeleton } from '../../components/Ui/Skeleton';
+import { ActionButton, IconButton, Panel } from '../../components/Ui';
 import {
     DiscoverPerson,
     DiscoverSection,
+    PeopleSkeleton,
     PopularTags,
 } from '../../components/Discover';
 import ShortcutHint from '../../components/CommandPalette/ShortcutHint';
@@ -48,22 +48,6 @@ const TabTitle = ({ title, count }: { title: string; count: number }) => (
         {title}
         <span className="search_page_tab_count">{count}</span>
     </>
-);
-
-const PeopleSkeleton = () => (
-    <ul className="discover_people">
-        {Array.from({ length: 3 }, (_, index) => (
-            <li key={index} className="discover_person">
-                <span className="discover_person_link">
-                    <Skeleton width={36} height={36} circle />
-                    <span className="discover_person_copy">
-                        <Skeleton width={110} height={12} />
-                        <Skeleton width={70} height={10} />
-                    </span>
-                </span>
-            </li>
-        ))}
-    </ul>
 );
 
 const SearchPage = () => {
@@ -287,14 +271,11 @@ const SearchPage = () => {
     return (
         <div className="search_page">
             <div className="search_page_field">
-                <SearchIcon
-                    className="search_page_field_icon"
-                    aria-hidden="true"
-                />
                 <InputField
                     ref={inputRef}
                     type="search"
                     className="search_page_input"
+                    icon={<SearchIcon />}
                     value={value}
                     placeholder="What are you looking for?"
                     length={80}
@@ -319,10 +300,10 @@ const SearchPage = () => {
                     autoComplete="off"
                 />
                 {value ? (
-                    <button
-                        type="button"
-                        className="search_page_clear app-transition"
-                        aria-label="Clear"
+                    <IconButton
+                        size="sm"
+                        className="search_page_clear"
+                        label="Clear"
                         onClick={() => {
                             setValue('');
                             setSearchParams({}, { replace: true });
@@ -330,7 +311,7 @@ const SearchPage = () => {
                         }}
                     >
                         <CrossIcon />
-                    </button>
+                    </IconButton>
                 ) : (
                     <ShortcutHint
                         keyName="K"
@@ -365,15 +346,14 @@ const SearchPage = () => {
                                 title="Recent searches"
                                 className="search_page_section"
                                 action={
-                                    <button
-                                        type="button"
-                                        className="search_page_recent_clear app-transition"
+                                    <ActionButton
+                                        size="sm"
                                         onClick={() =>
                                             leaveThen(recentItems, recent.clear)
                                         }
                                     >
                                         Clear
-                                    </button>
+                                    </ActionButton>
                                 }
                             >
                                 <ul className="search_page_recent">
@@ -399,10 +379,9 @@ const SearchPage = () => {
                                                     {query}
                                                 </span>
                                             </button>
-                                            <button
-                                                type="button"
-                                                className="search_page_recent_remove app-transition"
-                                                aria-label={`Remove "${query}" from recent searches`}
+                                            <IconButton
+                                                size="sm"
+                                                label={`Remove "${query}" from recent searches`}
                                                 onClick={() =>
                                                     leaveThen([query], () =>
                                                         recent.remove(query),
@@ -410,7 +389,7 @@ const SearchPage = () => {
                                                 }
                                             >
                                                 <CrossIcon aria-hidden="true" />
-                                            </button>
+                                            </IconButton>
                                         </li>
                                     ))}
                                 </ul>

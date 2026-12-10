@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import IconButton from '../../components/Ui/IconButton';
 import { useLayer } from '../../components/Ui/layers';
 import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
 
@@ -213,32 +214,24 @@ export function ChatSearchBar({
                     {status}
                 </span>
             </label>
-            <button
-                type="button"
-                className="messages_icon_button messages_search_older app-transition"
-                aria-label="Older match"
+            <IconButton
+                className="messages_search_older"
+                label="Older match"
                 disabled={!hasQuery || (!total && !hasMore)}
                 onClick={onOlder}
             >
                 <ChevronDownIcon />
-            </button>
-            <button
-                type="button"
-                className="messages_icon_button app-transition"
-                aria-label="Newer match"
+            </IconButton>
+            <IconButton
+                label="Newer match"
                 disabled={!hasQuery || position <= 1}
                 onClick={onNewer}
             >
                 <ChevronDownIcon />
-            </button>
-            <button
-                type="button"
-                className="messages_icon_button app-transition"
-                aria-label="Close search"
-                onClick={onClose}
-            >
+            </IconButton>
+            <IconButton label="Close search" onClick={onClose}>
                 <CrossIcon />
-            </button>
+            </IconButton>
         </div>
     );
 }

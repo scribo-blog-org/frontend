@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Link } from '@/navigation';
 
 import './UserBadge.scss';
@@ -9,49 +10,83 @@ import Tooltip from '../Ui/Tooltip/index';
 import UserAvatar from './UserAvatar';
 import UserHoverCard from '../UserHoverCard';
 
+type UserBadgeProps = {
+    data: any;
+    /** Second line under the name; switches the badge to its two-line look. */
+    meta?: ReactNode;
+    /** Avatar diameter in px. 28 for one line, 36 for two. */
+    size?: number;
+    /** Shows the online dot on the avatar. */
+    online?: boolean;
+    asLink?: boolean;
+    interactive?: boolean;
+    avatarOnly?: boolean;
+    hoverCard?: boolean;
+    className?: string;
+};
+
+/**
+ * The one way to show a person: avatar, name, verified mark and, on hover, the
+ * profile card (mini info, Follow, Message). Used by post authors, the feed
+ * side panel, admin tables, people lists and modals.
+ */
 const UserBadge = ({
     data,
-    className,
+    meta,
+    size,
+    online = false,
+    className = '',
     asLink = true,
     interactive = asLink,
     avatarOnly = false,
     hoverCard = true,
-}: any) => {
-    if (!data) return <></>;
+}: UserBadgeProps) => {
+    if (!data) {
+        return null;
+    }
 
-    const classes = `user_badge app-transition${avatarOnly ? ' user_badge_avatar_only' : ''}${interactive ? '' : ' user_badge_static'} ${className ?? ''}`;
+    const classes =
+        `user_badge${interactive ? '' : ' user_badge_static'} ${className}`.trim();
 
     const content = (
         <>
-            <UserAvatar data={data} />
+            <UserAvatar
+                data={data}
+                size={size ?? (meta ? 36 : 28)}
+                online={online}
+            />
             {avatarOnly ? null : (
-                <div className="user_badge_info">
-                    <p className="user_badge_info_name">{data.nick_name}</p>
-                    {data?.is_verified ? (
-                        <Tooltip text="Verified user" position="bottom">
-                            <Verified
-                                key={`verified-${data._id}`}
-                                className="user_badge_info_verified verified-icon"
-                            />
-                        </Tooltip>
-                    ) : (
-                        <></>
-                    )}
-                </div>
+                <span className="user_badge_info">
+                    <span className="user_badge_info_line">
+                        <span className="user_badge_info_name">
+                            {data.nick_name}
+                        </span>
+                        {data.is_verified ? (
+                            <Tooltip text="Verified user">
+                                <Verified className="user_badge_info_verified verified-icon" />
+                            </Tooltip>
+                        ) : null}
+                    </span>
+                    {meta ? (
+                        <span className="user_badge_info_meta">{meta}</span>
+                    ) : null}
+                </span>
             )}
         </>
     );
 
-    // Every badge gets the profile card on hover (mini info, Follow,
-    // Message), whether or not the badge itself is a link.
     return (
         <UserHoverCard user={data} disabled={!hoverCard}>
             {asLink ? (
-                <Link className={classes} href={`/users/${data.nick_name}`}>
+                <Link
+                    className={classes}
+                    href={`/users/${data.nick_name}`}
+                    aria-label={avatarOnly ? data.nick_name : undefined}
+                >
                     {content}
                 </Link>
             ) : (
-                <div className={classes}>{content}</div>
+                <span className={classes}>{content}</span>
             )}
         </UserHoverCard>
     );

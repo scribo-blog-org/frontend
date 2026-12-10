@@ -90,7 +90,8 @@ textarea.input_field[rows='1'] {
         height: 100%;
     }
 
-    *[fill] {
+    // Outline icons carry fill="none" on the svg itself: leave it alone.
+    *[fill]:not([fill='none']) {
         fill: currentColor;
     }
 }

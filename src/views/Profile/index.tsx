@@ -1,7 +1,14 @@
 'use client';
 
 import { useParams, useNavigate } from '@/navigation';
-import { useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import {
+    useState,
+    useEffect,
+    useContext,
+    useMemo,
+    useCallback,
+    useRef,
+} from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 
@@ -155,9 +162,18 @@ const Profile = ({
         return (ids || []).map((item: any) => String(item._id || item));
     }, [user?._id, user?.saved_posts, profile?._id, profile?.saved_posts]);
 
+    // The Saved tab pages through the ids it was opened with: saving or
+    // removing a post updates its button in place, and the list neither
+    // reloads nor shifts its pages until the tab is opened again.
+    const savedSnapshot = useRef<string[]>([]);
+
     const fetchProfilePosts = useCallback(
         async (page: number) => {
-            if (activeTab === 1 && savedPostsIds.length === 0) {
+            if (page === 1) {
+                savedSnapshot.current = savedPostsIds;
+            }
+
+            if (activeTab === 1 && savedSnapshot.current.length === 0) {
                 return { items: [], pages: 0, total: 0 };
             }
 
@@ -170,7 +186,7 @@ const Profile = ({
             if (activeTab === 0) {
                 query.author = user?._id;
             } else {
-                query._id = savedPostsIds;
+                query._id = savedSnapshot.current;
             }
 
             const response = await getPosts(query);
@@ -192,7 +208,11 @@ const Profile = ({
 
     const postsFeed = usePagedList({
         fetchPage: fetchProfilePosts,
-        resetKey: JSON.stringify([user?._id, activeTab, savedPostsIds]),
+        resetKey: JSON.stringify([
+            user?._id,
+            activeTab,
+            activeTab === 1 ? profile?._id : null,
+        ]),
         enabled: Boolean(user?._id),
         keepStale: false,
     });

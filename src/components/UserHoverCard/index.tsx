@@ -88,7 +88,7 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
                 href={`/users/${user.nick_name}`}
                 className="user_hover_card_head"
             >
-                <UserAvatar data={user} className="user_hover_card_avatar" />
+                <UserAvatar data={user} size={56} />
                 <span className="user_hover_card_copy">
                     <span className="user_hover_card_name">
                         {user.nick_name}

@@ -37,6 +37,8 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        container-type: inline-size;
+        outline: none;
         max-height: min(84vh, 760px);
         width: 560px;
         max-width: calc(100vw - 32px);
@@ -91,28 +93,6 @@
                 min-width: 0;
             }
 
-            &_close_button {
-                display: flex;
-                flex-shrink: 0;
-                color: var(--modal-window-button-color);
-                width: 32px;
-                height: 32px;
-                cursor: pointer;
-                align-items: center;
-                justify-content: center;
-                border: 1px solid var(--line-color);
-                border-radius: 10px;
-
-                @include hover() {
-                    background: var(--section-item-hover-background-color);
-                }
-
-                svg {
-                    width: 14px;
-                    height: 14px;
-                }
-            }
-
             &_text {
                 margin: 0;
                 color: var(--modal-window-title-text-color);
@@ -151,6 +131,11 @@
             font-size: var(--text-sm);
             color: var(--light-text-color);
 
+            // Right under the header, which already draws the line.
+            &_only {
+                border-top: 0;
+            }
+
             &_actions {
                 display: flex;
                 align-items: center;
@@ -164,11 +149,9 @@
             flex-direction: column;
             flex-grow: 1;
             min-height: 0;
+            overflow-x: hidden;
             overflow-y: auto;
-            // Toggling overflow while resizing must not change the inner
-            // width, otherwise text rewraps, the height changes again and the
-            // resize never settles (the modal flickers on long content).
-            scrollbar-gutter: stable;
+            scrollbar-width: thin;
 
             // Only a swap between two modals animates the height; content
             // loading inside an open modal resizes it at once.
@@ -180,7 +163,12 @@
             &_inner {
                 display: flex;
                 flex-direction: column;
+                flex-shrink: 0;
                 gap: 20px;
+                // Always as wide as the window: the scrollbar lies over the
+                // right padding, so content lines up with the header and its
+                // width (and height) never changes when the bar appears.
+                width: 100cqw;
                 padding: 20px;
                 transition: opacity 300ms ease;
 

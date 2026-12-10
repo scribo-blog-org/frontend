@@ -152,7 +152,9 @@ const CommentForm = ({
             {title}
 
             <div className="comment_form_content">
-                {compact ? null : <CurrentUserBadge asLink={false} />}
+                {compact ? null : (
+                    <CurrentUserBadge asLink={false} avatarOnly size={36} />
+                )}
 
                 <RichInputField
                     preset="social"

@@ -1,0 +1,61 @@
+.user_badge_avatar {
+    --avatar-dot: clamp(8px, calc(var(--avatar-size, 28px) * 0.28), 14px);
+    // Centres the dot on the circle's edge without leaving the avatar's box,
+    // so a parent with hidden overflow never cuts it.
+    --avatar-dot-inset: max(
+        0px,
+        calc(var(--avatar-size, 28px) * 0.146 - var(--avatar-dot) / 2)
+    );
+
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: var(--avatar-size, 28px);
+    height: var(--avatar-size, 28px);
+    border-radius: 50%;
+    user-select: none;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    // The gap around the dot is cut out of the picture instead of painted, so
+    // it matches any background, hovered rows included.
+    &_online img {
+        --cut: calc(var(--avatar-dot-inset) + var(--avatar-dot) / 2);
+
+        mask-image: radial-gradient(
+            circle at calc(100% - var(--cut)) calc(100% - var(--cut)),
+            transparent calc(var(--avatar-dot) / 2 + 1.5px),
+            #000 calc(var(--avatar-dot) / 2 + 2px)
+        );
+    }
+
+    &_dot {
+        position: absolute;
+        right: var(--avatar-dot-inset);
+        bottom: var(--avatar-dot-inset);
+        width: var(--avatar-dot);
+        height: var(--avatar-dot);
+        border-radius: 50%;
+        background: var(--success);
+        animation: user_avatar_dot_in 200ms ease;
+    }
+}
+
+@keyframes user_avatar_dot_in {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .user_badge_avatar_dot {
+        animation: none;
+    }
+}

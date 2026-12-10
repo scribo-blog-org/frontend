@@ -3,111 +3,30 @@
 .post_actions {
     position: relative;
     z-index: 1;
-    display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    width: 100%;
+    @include action-row;
 
-    @include screen() {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    &_left_side {
-        display: flex;
-        gap: 8px;
-        min-height: 24px;
-        min-width: 160px;
-        // Buttons have padded hover plates; pull the row back so the first
-        // icon lines up with the text above.
-        margin-left: -6px;
-
-        @include screen() {
-            width: 100%;
-            align-items: center;
-            order: 2;
-        }
-    }
-
-    &_right_side {
-        display: flex;
-        gap: 0 16px;
-        align-items: center;
-        margin-left: auto;
-        min-height: 24px;
-        min-width: 70px;
-
-        @include screen() {
-            margin-left: 0;
-            align-self: flex-start;
-            order: 1;
-        }
-    }
-
-    // Same hit area and hover plate as the comment Like / Reply buttons.
     &_button {
+        @include action-button;
+    }
+
+    &_icon {
         display: flex;
-        align-items: center;
-        cursor: pointer;
-        gap: 6px;
-        height: 28px;
-        padding: 0 6px;
-        border-radius: 8px;
-        box-sizing: border-box;
-
-        color: var(--light-text-color);
-
-        p {
-            align-items: center;
-            line-height: 1;
-            font-size: 14px;
-            color: var(--light-text-color);
-        }
-
-        svg {
-            height: 16px;
-            width: 16px;
-        }
-
-        p {
-            @include use-transition();
-        }
-
-        &:active:not(.post_actions_views) {
-            scale: 0.92;
-        }
-
-        @include hover {
-            color: var(--text-color);
-            background: var(--bg-hover);
-
-            p {
-                color: var(--text-color);
-            }
-        }
     }
 
     &_views {
         cursor: default;
         user-select: none;
-
-        p {
-            font-variant-numeric: tabular-nums;
-        }
+        font-variant-numeric: tabular-nums;
 
         @include hover {
             color: var(--light-text-color);
             background: transparent;
-
-            p {
-                color: var(--light-text-color);
-            }
         }
     }
 }
 
 .post_actions_pop {
-    display: flex;
     animation: post_actions_pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

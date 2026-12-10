@@ -41,6 +41,8 @@ import SplitLayout from '../../layouts/SplitLayout';
 import { Drawer, EmptyState, ModalFooter, Tabs } from '../../components/Ui';
 import Tooltip from '../../components/Ui/Tooltip';
 import UserBadge from '../../components/UserBadge';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
+import IconButton from '../../components/Ui/IconButton';
 import {
     loadOnlineStatusForUsers,
     subscribePresenceChanges,
@@ -95,12 +97,7 @@ import {
     groupListPatch,
     isGroupChat,
 } from './groupChat';
-import {
-    PresenceAvatar,
-    canShowPresence,
-    lastSeenLabel,
-    useMinuteTick,
-} from './chatPresence';
+import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import ConversationRow from './conversationRow';
 import { NewChatForm } from './newChat';
 import { GroupPanel, confirmLeaveGroup, useMediaQuery } from './groupPanel';
@@ -785,6 +782,7 @@ const MessageItem = memo(
                                 data={message.sender}
                                 avatarOnly
                                 asLink={false}
+                                size={32}
                                 className="messages_group_avatar"
                             />
                         ) : null}
@@ -4298,13 +4296,9 @@ const MessagesPage = () => {
                                 ],
                             ]}
                         >
-                            <button
-                                type="button"
-                                className="messages_new_group app-transition"
-                                aria-label="New chat or group"
-                            >
+                            <IconButton label="New chat or group">
                                 <PlusIcon />
-                            </button>
+                            </IconButton>
                         </Popup>
                     </div>
                     <InputField
@@ -4426,14 +4420,12 @@ const MessagesPage = () => {
                                     key={conversationId}
                                     className="messages_chat_head_main"
                                 >
-                                    <button
-                                        type="button"
-                                        className="messages_back app-transition"
+                                    <IconButton
+                                        label="Back"
                                         onClick={closeChat}
-                                        aria-label="Back"
                                     >
                                         <ArrowLeftIcon />
-                                    </button>
+                                    </IconButton>
                                     {groupChat ? (
                                         <button
                                             type="button"
@@ -4441,8 +4433,11 @@ const MessagesPage = () => {
                                             onClick={toggleGroupPanel}
                                             aria-label="Group info"
                                         >
-                                            <PresenceAvatar
-                                                src={groupItem?.photo}
+                                            <UserAvatar
+                                                data={{
+                                                    avatar: groupItem?.photo,
+                                                }}
+                                                size={36}
                                             />
                                             <span className="messages_chat_peer_copy">
                                                 <span className="messages_chat_peer_name">
@@ -4483,8 +4478,9 @@ const MessagesPage = () => {
                                             href={`/users/${participant.nick_name}`}
                                             className="messages_chat_peer app-transition"
                                         >
-                                            <PresenceAvatar
-                                                src={participant.avatar}
+                                            <UserAvatar
+                                                data={participant}
+                                                size={36}
                                                 online={participantOnline}
                                             />
                                             <span className="messages_chat_peer_copy">
@@ -4529,31 +4525,24 @@ const MessagesPage = () => {
                                 </div>
                                 <div className="messages_chat_head_actions">
                                     <Tooltip text="Search in chat">
-                                        <button
-                                            type="button"
-                                            className="messages_icon_button app-transition"
-                                            aria-label="Search in chat"
+                                        <IconButton
+                                            label="Search in chat"
                                             disabled={isChatLoading}
                                             onClick={() => setSearchOpen(true)}
                                         >
                                             <SearchIcon />
-                                        </button>
+                                        </IconButton>
                                     </Tooltip>
                                     {groupChat ? (
                                         <Tooltip text="Group info">
-                                            <button
-                                                type="button"
-                                                className={`messages_icon_button app-transition${
-                                                    groupPanelShown
-                                                        ? ' messages_icon_button_active'
-                                                        : ''
-                                                }`}
-                                                aria-label="Group info"
+                                            <IconButton
+                                                label="Group info"
+                                                active={groupPanelShown}
                                                 aria-pressed={groupPanelShown}
                                                 onClick={toggleGroupPanel}
                                             >
                                                 <InfoIcon />
-                                            </button>
+                                            </IconButton>
                                         </Tooltip>
                                     ) : null}
                                     <Popup
@@ -4620,21 +4609,12 @@ const MessagesPage = () => {
                                                   ]
                                         }
                                     >
-                                        <div
-                                            className={`messages_chat_menu app-transition${
-                                                isChatLoading
-                                                    ? ' messages_chat_menu_disabled'
-                                                    : ''
-                                            }`}
-                                            aria-label="Chat actions"
-                                            onClick={(event: any) => {
-                                                if (isChatLoading) {
-                                                    event.stopPropagation();
-                                                }
-                                            }}
+                                        <IconButton
+                                            label="Chat actions"
+                                            disabled={isChatLoading}
                                         >
                                             <ThreeDotsIcon />
-                                        </div>
+                                        </IconButton>
                                     </Popup>
                                 </div>
                                 <ChatSearchBar

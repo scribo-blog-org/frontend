@@ -54,13 +54,7 @@
         background: rgba(20, 20, 20, 0.55);
         color: #fff;
         cursor: pointer;
-        transition:
-            background 160ms ease,
-            transform 100ms ease;
-
-        &:active {
-            transform: scale(0.94);
-        }
+        transition: background 160ms ease;
 
         &:hover {
             background: rgba(60, 60, 60, 0.7);

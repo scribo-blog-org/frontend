@@ -197,33 +197,25 @@ const SharePostModal = ({
                 </button>
             ) : null}
 
-            <div className="share_post_modal_group">
-                <label
-                    className="share_post_modal_label"
-                    htmlFor="share_post_modal_link"
+            <div className="share_post_modal_link_row">
+                <InputField
+                    className="share_post_modal_link"
+                    type="text"
+                    readOnly
+                    length={1000}
+                    value={shareUrl}
+                    aria-label={linkLabel}
+                    onClick={(event: any) => event.target.select()}
+                />
+                <ActionButton
+                    size="lg"
+                    disabled={isSending}
+                    isLoading={isCopying}
+                    onClick={handleCopy}
                 >
-                    {linkLabel}
-                </label>
-                <div className="share_post_modal_link_row">
-                    <InputField
-                        id="share_post_modal_link"
-                        className="share_post_modal_link"
-                        type="text"
-                        readOnly
-                        length={1000}
-                        value={shareUrl}
-                        onClick={(event: any) => event.target.select()}
-                    />
-                    <PrimaryButton
-                        className="share_post_modal_copy"
-                        disabled={isSending}
-                        isLoading={isCopying}
-                        onClick={handleCopy}
-                    >
-                        <LinkIcon />
-                        Copy
-                    </PrimaryButton>
-                </div>
+                    <LinkIcon />
+                    Copy
+                </ActionButton>
             </div>
 
             <div className="share_post_modal_group">
@@ -315,13 +307,7 @@ const SharePostModal = ({
             </div>
 
             {canSend || nativeShareAvailable ? (
-                <ModalFooter
-                    hint={
-                        nativeShareAvailable
-                            ? 'Use the share menu of your device'
-                            : undefined
-                    }
-                >
+                <ModalFooter>
                     {nativeShareAvailable ? (
                         <ActionButton
                             isLoading={isSharing}

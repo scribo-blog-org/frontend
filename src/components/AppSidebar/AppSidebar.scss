@@ -39,12 +39,6 @@
         color: var(--text-color);
         text-decoration: none;
 
-        &_avatar.user_badge_avatar {
-            flex-shrink: 0;
-            width: 36px;
-            height: 36px;
-        }
-
         &_copy {
             display: flex;
             flex-direction: column;
