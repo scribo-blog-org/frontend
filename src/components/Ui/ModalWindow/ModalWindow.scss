@@ -7,7 +7,9 @@
     align-items: center;
     top: 0;
     left: 0;
+    // dvh: on phones 100vh also counts the area under the browser bars.
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     // The real value comes from the layer stack (inline style).
     z-index: 2000;
@@ -40,6 +42,7 @@
         container-type: inline-size;
         outline: none;
         max-height: min(84vh, 760px);
+        max-height: min(84dvh, 760px);
         width: 560px;
         max-width: calc(100vw - 32px);
         border-radius: 16px;

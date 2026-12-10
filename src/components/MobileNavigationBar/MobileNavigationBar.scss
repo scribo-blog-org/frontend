@@ -1,12 +1,15 @@
 @use '../../styles/helpers' as *;
 
 .navigation_bar {
+    --nav-gap: 16px;
+    --nav-bar-height: calc(var(--mobile-nav-height) - var(--nav-gap));
+
     display: none;
     flex-shrink: 0;
     box-sizing: border-box;
     width: 100%;
     height: var(--mobile-nav-height);
-    padding: 0 10px 16px;
+    padding: 0 10px var(--nav-gap);
     z-index: 100;
     position: absolute;
     bottom: 0;
@@ -62,8 +65,8 @@
 
     &_floating {
         position: absolute;
-        right: 14px;
-        bottom: calc(100% + 4px);
+        right: 10px;
+        bottom: calc(100% + 10px);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -75,8 +78,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
+        // As tall as the bar, so both have the same corner radius.
+        width: var(--nav-bar-height);
+        height: var(--nav-bar-height);
         padding: 0;
         border-radius: 999px;
         color: var(--text-color);
@@ -86,8 +90,8 @@
         cursor: pointer;
 
         svg {
-            width: 20px;
-            height: 20px;
+            width: 24px;
+            height: 24px;
         }
 
         &_active {
@@ -95,8 +99,8 @@
         }
 
         .navigation_bar_badge {
-            top: 12px;
-            right: 14px;
+            top: 19px;
+            right: 21px;
         }
     }
 

@@ -36,6 +36,8 @@ $aside-breakpoint: 1280px;
         &_with-aside &_aside {
             position: sticky;
             top: var(--page-padding-top, 24px);
+            // Above the full-width bar of the feed tabs.
+            z-index: 6;
             display: block;
             min-width: 0;
         }

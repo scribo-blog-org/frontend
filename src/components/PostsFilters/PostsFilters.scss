@@ -9,5 +9,14 @@
     margin-top: calc(-1 * var(--page-padding-top, 0px));
     padding-top: var(--page-padding-top, 0px);
     padding-bottom: var(--space-3);
-    @include glass-bar;
+
+    // The glass spans the whole panel, not just the feed column; the feed
+    // layout clips what sticks out.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 -100vw;
+        z-index: -1;
+        @include glass-bar;
+    }
 }

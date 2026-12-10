@@ -189,6 +189,9 @@ const PostComposer = ({
     const { profile, showToast } = useContext(AppContext);
 
     const [html, setHtml] = useState(initialHtml);
+    // The editor writes the same text with its own markup, so edits are told
+    // apart by comparing with its version, not only with the stored one.
+    const [loadedHtml, setLoadedHtml] = useState(initialHtml);
     const [tiles, setTiles] = useState<ComposerTile[]>(() =>
         tilesFromMedia(initialMedia),
     );
@@ -224,7 +227,8 @@ const PostComposer = ({
         .map((tile) => tile.payload?.id || tile.payload?.url || tile.key)
         .join('|');
     const dirty =
-        html.trim() !== initialHtml.trim() ||
+        (html.trim() !== initialHtml.trim() &&
+            html.trim() !== loadedHtml.trim()) ||
         signature !== initialSignature.current;
 
     const addFiles = useCallback(
@@ -773,6 +777,7 @@ const PostComposer = ({
                             variant="compose"
                             placeholder="What's new?"
                             initialHtml={initialHtml}
+                            onLoad={setLoadedHtml}
                             disabled={submitting}
                             onChange={(value: string) => setHtml(value)}
                             editorApiRef={editorApi}

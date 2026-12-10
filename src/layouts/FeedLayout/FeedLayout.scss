@@ -30,20 +30,11 @@
             padding: 0 var(--container-padding, 16px);
             @include glass-bar;
             border-bottom: 1px solid transparent;
-            transform: translateY(0);
-            transition:
-                transform 220ms ease,
-                border-color 220ms ease;
-            will-change: transform;
+            transition: border-color 220ms ease;
         }
 
         &_scrolled {
             border-bottom-color: var(--line-color);
-        }
-
-        &_hidden {
-            transform: translateY(-100%);
-            border-bottom-color: transparent;
         }
     }
 
@@ -80,9 +71,10 @@
             align-items: center;
             margin: 0;
             padding: 0;
-            background: none;
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
+
+            &::before {
+                content: none;
+            }
         }
 
         .tabs_tab {
@@ -109,6 +101,11 @@
             }
         }
     }
+}
+
+// Clips the full-width glass of the feed tabs without becoming a scroller.
+.page-layout:has(.feed-layout) {
+    overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
