@@ -387,7 +387,6 @@ const UsersPage = () => {
         <div className="admin_users">
             <header className="admin_section_head">
                 <div className="admin_section_head_copy">
-                    <h2 className="admin_section_title">Users</h2>
                     {/* Keeps its line while the numbers load, so nothing jumps. */}
                     <p className="admin_section_subtitle">
                         {summary ? (

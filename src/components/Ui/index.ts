@@ -5,6 +5,7 @@ export { default as DataTable } from './DataTable';
 export type { DataTableColumn, DataTableSort } from './DataTable';
 export { default as ChipButton } from './ChipButton';
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as CopyButton } from './CopyButton';
 export { default as DangerButton } from './DangerButton';
 export { default as DateTimePicker } from './DateTimePicker';
 export { default as DropDown } from './DropDown';

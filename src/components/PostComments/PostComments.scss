@@ -94,9 +94,7 @@
         }
 
         &_avatar.user_badge_avatar {
-            flex-shrink: 0;
-            width: var(--comment-avatar);
-            height: var(--comment-avatar);
+            --avatar-size: var(--comment-avatar);
         }
 
         &_main {

@@ -1,6 +1,8 @@
 'use client';
 
 import {
+    type FocusEvent,
+    type KeyboardEvent as ReactKeyboardEvent,
     type MutableRefObject,
     useCallback,
     useContext,
@@ -60,9 +62,10 @@ type PostComposerProps = {
     mode: 'create' | 'edit';
     /**
      * `page` draws its own header with a close button; `modal` relies on the
-     * global modal header and exposes its close check through `closeGuardRef`.
+     * global modal header and exposes its close check through `closeGuardRef`;
+     * `inline` sits in the feed as one line and unfolds on focus.
      */
-    variant?: 'page' | 'modal';
+    variant?: 'page' | 'modal' | 'inline';
     closeGuardRef?: ComposerCloseGuard;
     initialHtml?: string;
     initialMedia?: PostMediaItem[];
@@ -205,6 +208,9 @@ const PostComposer = ({
     const [confirm, setConfirm] = useState<ConfirmKind>('discard');
     const [confirmOpen, setConfirmOpen] = useState(false);
 
+    const [focused, setFocused] = useState(false);
+
+    const rootRef = useRef<HTMLDivElement>(null);
     const fileInput = useRef<HTMLInputElement>(null);
     const controller = useRef<AbortController | null>(null);
     const [leaving, setLeaving] = useState<Set<string>>(() => new Set());
@@ -640,6 +646,46 @@ const PostComposer = ({
     const hasText = html.trim() !== '';
     const ready = verdict.ok;
 
+    const inline = variant === 'inline';
+    const hasContent = hasText || tiles.length > 0;
+    const expanded = focused || hasContent || linkOpen;
+
+    useEffect(() => {
+        if (!inline || !focused) {
+            return;
+        }
+        const onPointerDown = (event: PointerEvent) => {
+            if (!rootRef.current?.contains(event.target as Node)) {
+                setFocused(false);
+            }
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => document.removeEventListener('pointerdown', onPointerDown);
+    }, [inline, focused]);
+
+    const inlineHandlers = inline
+        ? {
+              onFocus: () => setFocused(true),
+              onBlur: (event: FocusEvent<HTMLDivElement>) => {
+                  const next = event.relatedTarget as Node | null;
+                  if (next && !event.currentTarget.contains(next)) {
+                      setFocused(false);
+                  }
+              },
+              onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+                  if (event.key === 'Escape' && !hasContent && !linkOpen) {
+                      (document.activeElement as HTMLElement | null)?.blur();
+                      setFocused(false);
+                  }
+              },
+              onClick: () => {
+                  if (!expanded) {
+                      editorApi.current?.focus?.();
+                  }
+              },
+          }
+        : undefined;
+
     const publish = () => {
         if (!ready || submitting) {
             return;
@@ -662,7 +708,11 @@ const PostComposer = ({
     const copy = CONFIRM_COPY[confirm];
 
     return (
-        <div className={`composer composer_${variant}`}>
+        <div
+            ref={rootRef}
+            className={`composer composer_${variant}${inline && expanded ? ' composer_expanded' : ''}`}
+            {...inlineHandlers}
+        >
             <div
                 className={`composer_card${dragging ? ' composer_card_dragging' : ''}`}
                 onDragEnter={(event) => {
@@ -713,9 +763,11 @@ const PostComposer = ({
                     <UserAvatar data={profile} className="composer_avatar" />
 
                     <div className="composer_main">
-                        <span className="composer_nick">
-                            {profile?.nick_name}
-                        </span>
+                        {inline ? null : (
+                            <span className="composer_nick">
+                                {profile?.nick_name}
+                            </span>
+                        )}
 
                         <TextEditorField
                             variant="compose"
@@ -886,7 +938,9 @@ const PostComposer = ({
                                 </>
                             }
                             toolbarTrailing={
-                                <div className="composer_actions">
+                                <div
+                                    className={`composer_actions${hasContent ? '' : ' composer_actions_idle'}`}
+                                >
                                     {total >= MAX_MEDIA_BYTES * 0.8 ? (
                                         <span
                                             className={`composer_counter${overLimit ? ' composer_counter_over' : ''}`}

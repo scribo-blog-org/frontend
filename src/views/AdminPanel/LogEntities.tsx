@@ -16,12 +16,10 @@ import MessageIcon from '../../assets/svg/message.svg';
 import ArrowIcon from '../../assets/svg/arrow-left.svg';
 import PostIcon from '../../assets/svg/post.svg';
 import TagIcon from '../../assets/svg/tag.svg';
-import Verified from '../../assets/svg/verified.svg';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
 
 import Popup from '../../components/Ui/Popup';
 import RoleBadge from '../../components/RoleBadge/index';
-import { imageSrc } from '../../utils/image';
+import UserBadge from '../../components/UserBadge';
 import { kindLabel, statusLabel } from '../Support/constants';
 
 import './Requests.scss';
@@ -36,14 +34,7 @@ const GLYPHS: any = {
     conversation: MessageIcon,
 };
 
-export const EntityView = ({
-    kind,
-    name,
-    avatar,
-    verified,
-    deleted = false,
-    title,
-}: any) => {
+export const EntityView = ({ kind, name, deleted = false, title }: any) => {
     const Glyph = GLYPHS[kind];
 
     return (
@@ -51,19 +42,8 @@ export const EntityView = ({
             className={`log_chip${deleted ? ' log_chip_deleted' : ''}`}
             title={title ?? (typeof name === 'string' ? name : undefined)}
         >
-            {kind === 'user' ? (
-                <img
-                    className="log_chip_avatar"
-                    src={imageSrc(avatar, DefaultProfileAvatar)}
-                    alt=""
-                />
-            ) : Glyph ? (
-                <Glyph className="log_chip_glyph" />
-            ) : null}
+            {Glyph ? <Glyph className="log_chip_glyph" /> : null}
             <span className="log_chip_label">{name}</span>
-            {verified ? (
-                <Verified className="log_chip_verified verified-icon" />
-            ) : null}
             {deleted ? <span className="log_chip_tag">deleted</span> : null}
         </span>
     );
@@ -100,14 +80,22 @@ export const UserEntity = ({
                 },
             ]}
         >
-            <span className="log_entity">
-                <EntityView
-                    kind="user"
-                    name={data?.nick_name ?? (fallbackNick || '—')}
-                    avatar={data?.avatar ?? fallbackAvatar}
-                    verified={data?.is_verified}
-                    deleted={!data}
+            <span
+                className={`log_entity log_entity_user${data ? '' : ' log_entity_deleted'}`}
+            >
+                <UserBadge
+                    data={
+                        data ?? {
+                            nick_name: fallbackNick || '—',
+                            avatar: fallbackAvatar,
+                        }
+                    }
+                    size={22}
+                    asLink={false}
+                    hoverCard={false}
+                    interactive={Boolean(data)}
                 />
+                {data ? null : <span className="log_chip_tag">deleted</span>}
             </span>
         </Popup>
     );

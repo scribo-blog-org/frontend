@@ -12,7 +12,9 @@ import UserBadge from '../../components/UserBadge';
 import Drawer from '../../components/Ui/Drawer';
 import ActionButton from '../../components/Ui/ActionButton';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
-import Toggle from '../../components/Ui/Toggle';
+import ConfirmDialog from '../../components/Ui/ConfirmDialog';
+import Detail from './Detail';
+import VerifiedIcon from '../../assets/svg/verified.svg';
 
 import {
     canGiveVerification,
@@ -47,13 +49,6 @@ const logTime = (value: any) => {
         : formatDate(value);
 };
 
-const Detail = ({ label, children }: any) => (
-    <div className="admin_user_drawer_detail">
-        <span className="admin_user_drawer_detail_label">{label}</span>
-        <span className="admin_user_drawer_detail_value">{children}</span>
-    </div>
-);
-
 const UserDrawer = ({
     user,
     open,
@@ -69,6 +64,8 @@ const UserDrawer = ({
         userId: '',
         items: [],
     });
+    // `give` stays set while the dialog fades out, so its text does not change.
+    const [verify, setVerify] = useState({ open: false, give: true });
     const userId = user?._id;
 
     useEffect(() => {
@@ -98,7 +95,9 @@ const UserDrawer = ({
     const choices = roleChoices(profile, user);
     const lastAction = user.last_action;
 
-    const toggleVerified = async (next: boolean) => {
+    const applyVerified = async () => {
+        const next = verify.give;
+        setVerify({ open: false, give: next });
         onPatch(user._id, { is_verified: next });
         const result = await setVerified(user._id, next);
         if (result?.status) {
@@ -153,7 +152,7 @@ const UserDrawer = ({
                 hoverCard={false}
             />
 
-            <div className="admin_user_drawer_details">
+            <div className="admin_details">
                 <Detail label="Role">
                     <span className="admin_user_drawer_role">
                         {roleIcon(user.role)}
@@ -178,10 +177,22 @@ const UserDrawer = ({
                 </Detail>
                 {canGiveVerification(profile) ? (
                     <Detail label="Verified">
-                        <Toggle
-                            checked={Boolean(user.is_verified)}
-                            onChange={toggleVerified}
-                        />
+                        <span className="admin_user_drawer_verified">
+                            {user.is_verified ? 'Yes' : 'No'}
+                            <ActionButton
+                                size="sm"
+                                onClick={() =>
+                                    setVerify({
+                                        open: true,
+                                        give: !user.is_verified,
+                                    })
+                                }
+                            >
+                                {user.is_verified
+                                    ? 'Remove verification'
+                                    : 'Verify'}
+                            </ActionButton>
+                        </span>
                     </Detail>
                 ) : null}
             </div>
@@ -239,6 +250,32 @@ const UserDrawer = ({
                     <p className="admin_user_drawer_empty">No events yet</p>
                 )}
             </section>
+
+            <ConfirmDialog
+                open={verify.open}
+                tone={verify.give ? 'primary' : 'danger'}
+                icon={
+                    verify.give ? (
+                        <VerifiedIcon className="verified-icon" />
+                    ) : undefined
+                }
+                title={
+                    verify.give
+                        ? `Verify ${user.nick_name}?`
+                        : `Remove verification from ${user.nick_name}?`
+                }
+                text={
+                    verify.give
+                        ? 'The verified mark will show next to the name everywhere.'
+                        : 'The verified mark will disappear everywhere.'
+                }
+                cancelLabel="Cancel"
+                confirmLabel={verify.give ? 'Verify' : 'Remove'}
+                onCancel={() =>
+                    setVerify((current) => ({ ...current, open: false }))
+                }
+                onConfirm={applyVerified}
+            />
         </Drawer>
     );
 };

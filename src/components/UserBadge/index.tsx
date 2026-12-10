@@ -16,11 +16,12 @@ type UserBadgeProps = {
     meta?: ReactNode;
     /** Avatar diameter in px. 28 for one line, 36 for two. */
     size?: number;
-    /** Shows the online dot on the avatar. */
+    /** Online dot. Live by default; pass a value to set it yourself. */
     online?: boolean;
     asLink?: boolean;
     interactive?: boolean;
     avatarOnly?: boolean;
+    /** Profile card on hover. */
     hoverCard?: boolean;
     className?: string;
 };
@@ -34,12 +35,12 @@ const UserBadge = ({
     data,
     meta,
     size,
-    online = false,
+    online,
     className = '',
     asLink = true,
-    interactive = asLink,
-    avatarOnly = false,
     hoverCard = true,
+    interactive = asLink || hoverCard,
+    avatarOnly = false,
 }: UserBadgeProps) => {
     if (!data) {
         return null;
@@ -54,6 +55,7 @@ const UserBadge = ({
                 data={data}
                 size={size ?? (meta ? 36 : 28)}
                 online={online}
+                live={online === undefined}
             />
             {avatarOnly ? null : (
                 <span className="user_badge_info">

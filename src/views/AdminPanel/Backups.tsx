@@ -11,7 +11,7 @@ import {
     uploadBackup,
 } from '../../api/backups.api';
 import { format_back } from '../../utils/format';
-import { formatDateTime } from './DashboardParts/format';
+import { formatDateTime, formatNumber } from './DashboardParts/format';
 
 import {
     Banner,
@@ -23,6 +23,9 @@ import {
 import Pagination from '../../components/Ui/Pagination';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
+import IconButton from '../../components/Ui/IconButton';
 import BackupIcon from '../../assets/svg/backup.svg';
 import DownloadIcon from '../../assets/svg/document-download.svg';
 import UploadIcon from '../../assets/svg/document-upload.svg';
@@ -33,11 +36,13 @@ import WarningIcon from '../../assets/svg/warning-icon.svg';
 import LoginIcon from '../../assets/svg/login.svg';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
+import Drawer from '../../components/Ui/Drawer';
 import ModalFooter from '../../components/Ui/ModalFooter';
 import DangerButton from '../../components/Ui/DangerButton/index';
 import InputField from '../../components/Ui/InputField/index';
 
 import { formatSize } from './logFormat';
+import Detail from './Detail';
 
 import './Backups.scss';
 
@@ -92,30 +97,47 @@ const SOURCE_TRIGGER_LABELS: Record<string, string> = {
     restore: 'safety snapshot before restore',
 };
 
-const BackupDetails = ({ item, info }: any) => {
-    const source = item.source;
-    const contents = item.contents;
-    const current = info?.db_version;
-    const archiveDb = source?.db_name ?? contents?.db_name;
-    const dbVersion = contents?.db_version ?? source?.db_version;
-    const appVersion = contents?.app_version ?? source?.app_version;
+const appVersionOf = (item: any) =>
+    item.contents?.app_version ?? item.source?.app_version;
 
-    const versionPill = (archive: any, now: any) =>
-        archive && now ? (
+const dbVersionOf = (item: any) =>
+    item.contents?.db_version ?? item.source?.db_version;
+
+/** Database of the archive, and where it goes when the names differ. */
+const databaseLabel = (item: any, info: any) => {
+    const name = item.source?.db_name ?? item.contents?.db_name;
+    return name && info?.db_name && name !== info.db_name
+        ? `${name} → will be restored into ${info.db_name}`
+        : name;
+};
+
+/** A version of the archive next to the one running now. */
+const Version = ({ archive, now }: any) => (
+    <span className="backup_details_value">
+        {archive ?? 'unknown'}
+        {archive && now ? (
             <Pill tone={archive === now ? 'success' : 'warning'}>
                 {archive === now ? 'Matches current' : 'Differs'}
             </Pill>
-        ) : null;
+        ) : null}
+        {archive && now && archive !== now ? (
+            <span className="backup_details_muted">current {now}</span>
+        ) : null}
+    </span>
+);
 
-    const versionValue = (archive: any, now: any) => (
-        <span className="backup_details_value">
-            {archive ?? 'unknown'}
-            {versionPill(archive, now)}
-            {archive && now && archive !== now ? (
-                <span className="backup_details_muted">current {now}</span>
-            ) : null}
-        </span>
-    );
+const TypePills = ({ item, current }: any) => (
+    <span className="backup_details_value">
+        <Pill tone={item.kind === 'pre_restore' ? 'warning' : 'neutral'}>
+            {kindLabel(item)}
+        </Pill>
+        {current ? <Pill tone="info">Current</Pill> : null}
+    </span>
+);
+
+const BackupDetails = ({ item, info }: any) => {
+    const source = item.source;
+    const contents = item.contents;
 
     return (
         <MetaGrid
@@ -137,18 +159,25 @@ const BackupDetails = ({ item, info }: any) => {
                 },
                 {
                     label: 'App version',
-                    value: versionValue(appVersion, info?.app_version),
+                    value: (
+                        <Version
+                            archive={appVersionOf(item)}
+                            now={info?.app_version}
+                        />
+                    ),
                 },
                 {
                     label: 'Data version',
-                    value: versionValue(dbVersion, current),
+                    value: (
+                        <Version
+                            archive={dbVersionOf(item)}
+                            now={info?.db_version}
+                        />
+                    ),
                 },
                 {
                     label: 'Database',
-                    value:
-                        archiveDb && info?.db_name && archiveDb !== info.db_name
-                            ? `${archiveDb} → will be restored into ${info.db_name}`
-                            : archiveDb,
+                    value: databaseLabel(item, info),
                 },
                 {
                     label: 'Archive size',
@@ -162,6 +191,119 @@ const BackupDetails = ({ item, info }: any) => {
                 },
             ]}
         />
+    );
+};
+
+/** Everything about one backup, with its actions in the footer. */
+const BackupDrawer = ({
+    item,
+    info,
+    open,
+    current,
+    busy,
+    downloading,
+    onClose,
+    onDownload,
+    onRestore,
+}: any) => {
+    if (!item) {
+        return null;
+    }
+
+    const { source, contents } = item;
+    const canRestore = Boolean(info?.restore_enabled);
+
+    return (
+        <Drawer
+            open={open}
+            onClose={onClose}
+            title="Backup"
+            subtitle={formatDateTime(item.started_at)}
+            footer={
+                item.can_download || canRestore ? (
+                    <>
+                        {item.can_download ? (
+                            <ActionButton
+                                isLoading={downloading}
+                                onClick={() => onDownload(item)}
+                            >
+                                <DownloadIcon />
+                                Download
+                            </ActionButton>
+                        ) : null}
+                        {canRestore ? (
+                            <DangerButton
+                                isActive={true}
+                                disabled={!item.can_restore || busy}
+                                onClick={() => onRestore(item)}
+                            >
+                                <RestoreIcon />
+                                Restore…
+                            </DangerButton>
+                        ) : null}
+                    </>
+                ) : null
+            }
+        >
+            {canRestore && !item.can_restore ? (
+                <Banner tone="warning" icon={<WarningIcon />}>
+                    {item.restore_blocked || 'This backup cannot be restored'}
+                </Banner>
+            ) : null}
+
+            <div className="admin_details">
+                <Detail label="Type">
+                    <TypePills item={item} current={current} />
+                </Detail>
+                {source ? (
+                    <Detail label="Taken">
+                        {formatDateTime(source.created_at)},{' '}
+                        {SOURCE_TRIGGER_LABELS[source.trigger] ||
+                            source.trigger}
+                    </Detail>
+                ) : (
+                    <Detail label="Took">{formatDuration(item)}</Detail>
+                )}
+                <Detail label="App version">
+                    <Version
+                        archive={appVersionOf(item)}
+                        now={info?.app_version}
+                    />
+                </Detail>
+                <Detail label="Data version">
+                    <Version
+                        archive={dbVersionOf(item)}
+                        now={info?.db_version}
+                    />
+                </Detail>
+            </div>
+
+            <div className="admin_details backup_drawer_contents">
+                <Detail label="Archive size">
+                    {formatSize(item.size_bytes)}
+                </Detail>
+                {contents ? (
+                    <>
+                        <Detail label="Database">
+                            {formatSize(contents.db_bytes)}
+                            {contents.collections
+                                ? `, ${contents.collections} collections`
+                                : ''}
+                        </Detail>
+                        <Detail label="Files">
+                            {formatNumber(contents.uploads_files)} (
+                            {formatSize(contents.uploads_bytes)})
+                        </Detail>
+                    </>
+                ) : null}
+                <Detail label="Database name">
+                    {databaseLabel(item, info)}
+                </Detail>
+                <Detail label="File name">
+                    {source?.original_name ?? item.file_name}
+                </Detail>
+            </div>
+        </Drawer>
     );
 };
 
@@ -262,6 +404,11 @@ const BackupsPage = () => {
     const [starting, setStarting] = useState<any>(false);
     const [downloadingId, setDownloadingId] = useState<any>(null);
     const [uploading, setUploading] = useState<any>(false);
+    // The item stays while the drawer slides away.
+    const [drawer, setDrawer] = useState<{ item: any; open: boolean }>({
+        item: null,
+        open: false,
+    });
     const fileInput = useRef<any>(null);
     const wasRestoring = useRef<any>(false);
 
@@ -425,6 +572,9 @@ const BackupsPage = () => {
         }
     };
 
+    const closeDrawer = () =>
+        setDrawer((current) => ({ ...current, open: false }));
+
     const askRestore = (item: any) => {
         showModalWindow({
             title: 'Restore this backup?',
@@ -437,6 +587,7 @@ const BackupsPage = () => {
                     onCancel={requestCloseModal}
                     onStarted={() => {
                         requestCloseModal();
+                        closeDrawer();
                         wasRestoring.current = true;
                         load();
                     }}
@@ -465,15 +616,120 @@ const BackupsPage = () => {
     const job = info?.restore_job;
     const busy = running || restoring || starting || uploading;
 
+    const columns: DataTableColumn<any>[] = [
+        {
+            key: 'created',
+            header: 'Created',
+            width: 'minmax(0, 1fr)',
+            className: 'admin_backups_cell_strong',
+            render: (item) => (
+                <Tooltip text={formatDateTime(item.started_at)}>
+                    <span>{format_back(item.started_at)}</span>
+                </Tooltip>
+            ),
+        },
+        {
+            key: 'type',
+            header: 'Type',
+            width: 'minmax(0, 1.5fr)',
+            mobileWidth: 'minmax(0, 1.2fr)',
+            render: (item) => (
+                <TypePills item={item} current={item._id === newestId} />
+            ),
+        },
+        {
+            key: 'version',
+            header: 'App version',
+            width: 'minmax(0, 0.8fr)',
+            mobileWidth: null,
+            render: (item) => appVersionOf(item) ?? '—',
+        },
+        {
+            key: 'size',
+            header: 'Size',
+            width: 'minmax(0, 0.7fr)',
+            mobileWidth: null,
+            className: 'admin_backups_cell_strong',
+            render: (item) => formatSize(item.size_bytes),
+        },
+        {
+            key: 'duration',
+            header: 'Took',
+            width: 'minmax(0, 0.7fr)',
+            mobileWidth: null,
+            render: (item) =>
+                item.source ? (
+                    <Tooltip
+                        text={`Uploaded. Taken ${formatDateTime(item.source.created_at)}`}
+                    >
+                        <span>—</span>
+                    </Tooltip>
+                ) : (
+                    formatDuration(item)
+                ),
+        },
+        {
+            key: 'actions',
+            ariaLabel: 'Actions',
+            width: '60px',
+            align: 'end',
+            className: 'admin_backups_cell_actions',
+            interactive: true,
+            render: (item) => (
+                <>
+                    {item.can_download ? (
+                        <Tooltip text="Download">
+                            <IconButton
+                                size="sm"
+                                label="Download"
+                                disabled={downloadingId === item._id}
+                                onClick={() => download(item)}
+                            >
+                                {downloadingId === item._id ? (
+                                    <Loading size={14} />
+                                ) : (
+                                    <DownloadIcon />
+                                )}
+                            </IconButton>
+                        </Tooltip>
+                    ) : null}
+                    {info?.restore_enabled ? (
+                        <Tooltip
+                            text={
+                                item.can_restore
+                                    ? 'Restore'
+                                    : item.restore_blocked ||
+                                      'This backup cannot be restored'
+                            }
+                        >
+                            <span className="admin_backups_restore">
+                                <IconButton
+                                    size="sm"
+                                    label="Restore"
+                                    disabled={!item.can_restore || busy}
+                                    onClick={() => askRestore(item)}
+                                >
+                                    <RestoreIcon />
+                                </IconButton>
+                            </span>
+                        </Tooltip>
+                    ) : null}
+                </>
+            ),
+        },
+    ];
+
     return (
-        <div className="admin_panel_content_backups_page">
-            <div className="admin_panel_content_backups_page_header">
-                {info && !info.enabled ? (
-                    <p className="admin_panel_content_backups_page_hint">
-                        Backups are disabled in this environment.
+        <div className="admin_backups">
+            <header className="admin_section_head">
+                <div className="admin_section_head_copy">
+                    <p className="admin_section_subtitle">
+                        {info && !info.enabled
+                            ? 'Backups are disabled in this environment.'
+                            : 'Archives of the database and uploaded files.'}
                     </p>
-                ) : null}
-                <div className="admin_panel_content_backups_page_header_actions">
+                </div>
+                <div className="admin_backups_actions">
                     {info?.upload_enabled ? (
                         <>
                             <input
@@ -483,6 +739,7 @@ const BackupsPage = () => {
                                 onChange={upload}
                             />
                             <ActionButton
+                                size="sm"
                                 onClick={() => fileInput.current?.click()}
                                 isLoading={uploading}
                                 disabled={busy}
@@ -495,6 +752,7 @@ const BackupsPage = () => {
                         </>
                     ) : null}
                     <PrimaryButton
+                        size="sm"
                         onClick={start}
                         isLoading={starting}
                         disabled={!info?.enabled || busy}
@@ -503,7 +761,7 @@ const BackupsPage = () => {
                         {running ? 'Backup in progress…' : 'Run a backup'}
                     </PrimaryButton>
                 </div>
-            </div>
+            </header>
 
             {restoring ? (
                 <Banner tone="warning" icon={<WarningIcon />}>
@@ -542,97 +800,36 @@ const BackupsPage = () => {
                 pagesCount={pagesCount}
                 onPageChange={(index: any) => setPage(index + 1)}
             >
-                {(visibleContent: any) =>
-                    visibleContent.length ? (
-                        visibleContent.map((item: any) => (
-                            <div
-                                key={item._id}
-                                className="admin_panel_content_backups_page_item"
-                            >
-                                <Tooltip text={formatDateTime(item.started_at)}>
-                                    <p className="admin_panel_content_backups_page_item_time">
-                                        {format_back(item.started_at)}
-                                    </p>
-                                </Tooltip>
-                                <p className="admin_panel_content_backups_page_item_version">
-                                    {item.contents?.app_version ??
-                                        item.source?.app_version ??
-                                        '—'}
-                                </p>
-                                <p className="admin_panel_content_backups_page_item_trigger">
-                                    <Pill
-                                        tone={
-                                            item.kind === 'pre_restore'
-                                                ? 'warning'
-                                                : 'neutral'
-                                        }
-                                    >
-                                        {kindLabel(item)}
-                                    </Pill>
-                                    {item._id === newestId ? (
-                                        <Pill tone="info">Current</Pill>
-                                    ) : null}
-                                </p>
-                                <p className="admin_panel_content_backups_page_item_size">
-                                    <span className="admin_panel_content_backups_page_item_meta">
-                                        {formatSize(item.size_bytes)}
-                                        {item.source
-                                            ? ` · taken ${formatDateTime(item.source.created_at)}`
-                                            : ` · ${formatDuration(item)}`}
-                                    </span>
-                                    {item.contents ? (
-                                        <span className="admin_panel_content_backups_page_item_contents">
-                                            {describeContents(item.contents)}
-                                        </span>
-                                    ) : null}
-                                </p>
-                                <div className="admin_panel_content_backups_page_item_action">
-                                    {item.can_download ? (
-                                        <ActionButton
-                                            onClick={() => download(item)}
-                                            isLoading={
-                                                downloadingId === item._id
-                                            }
-                                        >
-                                            <DownloadIcon />
-                                            Download
-                                        </ActionButton>
-                                    ) : null}
-                                    {info?.restore_enabled ? (
-                                        item.can_restore ? (
-                                            <DangerButton
-                                                onClick={() => askRestore(item)}
-                                                disabled={busy}
-                                            >
-                                                <RestoreIcon />
-                                                Restore
-                                            </DangerButton>
-                                        ) : (
-                                            <Tooltip
-                                                text={
-                                                    item.restore_blocked ||
-                                                    'This backup cannot be restored'
-                                                }
-                                            >
-                                                <span className="admin_panel_content_backups_page_item_restore">
-                                                    <DangerButton disabled>
-                                                        <RestoreIcon />
-                                                        Restore
-                                                    </DangerButton>
-                                                </span>
-                                            </Tooltip>
-                                        )
-                                    ) : null}
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <p className="admin_panel_content_backups_page_empty">
-                            No backups yet
-                        </p>
-                    )
-                }
+                {(visible: any) => (
+                    <DataTable
+                        ariaLabel="Backups"
+                        columns={columns}
+                        rows={visible}
+                        rowKey={(item: any) => String(item._id)}
+                        empty="No backups yet"
+                        onRowClick={(item: any) =>
+                            setDrawer({ item, open: true })
+                        }
+                    />
+                )}
             </Pagination>
+
+            <BackupDrawer
+                item={
+                    items.find((item) => item._id === drawer.item?._id) ??
+                    drawer.item
+                }
+                info={info}
+                open={drawer.open}
+                current={drawer.item?._id === newestId}
+                busy={busy}
+                downloading={
+                    Boolean(drawer.item) && downloadingId === drawer.item._id
+                }
+                onClose={closeDrawer}
+                onDownload={download}
+                onRestore={askRestore}
+            />
         </div>
     );
 };

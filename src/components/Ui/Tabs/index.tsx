@@ -2,12 +2,18 @@
 
 import './Tabs.scss';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 /**
- * Tab row. `variant="underline"` (default) draws a line under the active tab;
- * `variant="pill"` puts the tabs on a shared tinted track and fills the active
- * one.
+ * Tab row with a floating indicator. `variant="underline"` (default) draws a
+ * line under the active tab; `variant="pill"` puts the tabs on a shared tinted
+ * track with a filled indicator that glides to the selected tab.
  */
 const Tabs = ({
     items,
@@ -19,14 +25,28 @@ const Tabs = ({
 }: any) => {
     const barRef = useRef<any>(null);
     const tabsRef = useRef<any[]>([]);
+    const [indicator, setIndicator] = useState<any>({ left: 0, width: 0 });
 
     const activeIndex = Math.max(
         0,
         items.findIndex((item: any) => item.key === activeKey),
     );
 
-    // Keeps the active tab in view when the row scrolls sideways.
-    useLayoutEffect(() => {
+    const updateIndicator = useCallback(() => {
+        const button = tabsRef.current[activeIndex];
+
+        if (!button) {
+            setIndicator({ left: 0, width: 0 });
+            return;
+        }
+
+        setIndicator({
+            left: button.offsetLeft,
+            width: button.offsetWidth,
+        });
+    }, [activeIndex]);
+
+    const revealActiveTab = useCallback(() => {
         const bar = barRef.current;
         const button = tabsRef.current[activeIndex];
 
@@ -41,10 +61,26 @@ const Tabs = ({
             left: Math.max(0, target),
             top: 0,
         });
-    }, [activeIndex, items]);
+    }, [activeIndex]);
+
+    useLayoutEffect(() => {
+        updateIndicator();
+        revealActiveTab();
+    }, [updateIndicator, revealActiveTab, items]);
 
     useEffect(() => {
+        window.addEventListener('resize', updateIndicator);
+
         const bar = barRef.current;
+        const observer = bar
+            ? new ResizeObserver(() => {
+                  updateIndicator();
+              })
+            : null;
+
+        if (bar && observer) {
+            observer.observe(bar);
+        }
 
         const lockVertical = () => {
             if (bar && bar.scrollTop !== 0) {
@@ -84,10 +120,12 @@ const Tabs = ({
         bar?.addEventListener('wheel', onWheel, { passive: false });
 
         return () => {
+            window.removeEventListener('resize', updateIndicator);
+            observer?.disconnect();
             bar?.removeEventListener('scroll', lockVertical);
             bar?.removeEventListener('wheel', onWheel);
         };
-    }, []);
+    }, [updateIndicator]);
 
     return (
         <div
@@ -96,6 +134,14 @@ const Tabs = ({
             role="tablist"
             aria-label={label}
         >
+            <div
+                className="tabs_indicator"
+                style={{
+                    width: indicator.width,
+                    transform: `translateX(${indicator.left}px)`,
+                    opacity: indicator.width > 0 ? 1 : 0,
+                }}
+            />
             {items.map((item: any, index: number) => (
                 <button
                     key={item.key}
@@ -112,6 +158,11 @@ const Tabs = ({
                 >
                     {item.icon}
                     <span>{item.title}</span>
+                    {item.badge > 0 ? (
+                        <i className="tabs_tab_badge">
+                            {item.badge > 99 ? '99+' : item.badge}
+                        </i>
+                    ) : null}
                     {item.dot ? (
                         <i className="tabs_tab_dot" aria-hidden="true" />
                     ) : null}

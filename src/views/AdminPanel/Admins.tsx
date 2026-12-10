@@ -406,7 +406,6 @@ const AdminsPage = () => {
         <div className="admin_staff">
             <header className="admin_section_head">
                 <div className="admin_section_head_copy">
-                    <h2 className="admin_section_title">Administrators</h2>
                     <p className="admin_section_subtitle">
                         {isLoading
                             ? null

@@ -240,7 +240,7 @@ function NotificationEntry({
                         <SupportIcon />
                     </span>
                 ) : (
-                    <UserAvatar data={firstActor} />
+                    <UserAvatar data={firstActor} size={40} live />
                 )}
             </span>
 

@@ -451,11 +451,15 @@ const Comment = ({
                         className="comment_avatar_link"
                         aria-label={author.nick_name}
                     >
-                        <UserAvatar data={author} className="comment_avatar" />
+                        <UserAvatar
+                            data={author}
+                            className="comment_avatar"
+                            live
+                        />
                     </Link>
                 </UserHoverCard>
             ) : (
-                <UserAvatar data={author} className="comment_avatar" />
+                <UserAvatar data={author} className="comment_avatar" live />
             )}
 
             <div className="comment_main">

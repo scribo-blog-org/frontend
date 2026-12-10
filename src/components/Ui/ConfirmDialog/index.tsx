@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import WarningIcon from '../../../assets/svg/warning-icon.svg';
 import ActionButton from '../ActionButton';
 import DangerButton from '../DangerButton';
+import PrimaryButton from '../PrimaryButton';
 import { useLayer } from '../layers';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 import { useOverlayPresence } from '../useOverlayEnter';
@@ -19,6 +20,9 @@ type ConfirmDialogProps = {
     text: ReactNode;
     cancelLabel: string;
     confirmLabel: string;
+    /** `danger` (default) for anything that removes or discards. */
+    tone?: 'danger' | 'primary';
+    icon?: ReactNode;
     onCancel: () => void;
     onConfirm: () => void;
 };
@@ -34,6 +38,8 @@ const ConfirmDialog = ({
     text,
     cancelLabel,
     confirmLabel,
+    tone = 'danger',
+    icon = <WarningIcon />,
     onCancel,
     onConfirm,
 }: ConfirmDialogProps) => {
@@ -83,9 +89,7 @@ const ConfirmDialog = ({
                 className="modal_window_body modal_window_body_small"
             >
                 <div className="modal_window_body_title">
-                    <span className="modal_window_body_title_icon">
-                        <WarningIcon />
-                    </span>
+                    <span className="modal_window_body_title_icon">{icon}</span>
                     <div className="modal_window_body_title_copy">
                         <p
                             id={titleId}
@@ -106,9 +110,15 @@ const ConfirmDialog = ({
                         <ActionButton onClick={onCancel}>
                             {cancelLabel}
                         </ActionButton>
-                        <DangerButton isActive={true} onClick={onConfirm}>
-                            {confirmLabel}
-                        </DangerButton>
+                        {tone === 'primary' ? (
+                            <PrimaryButton onClick={onConfirm}>
+                                {confirmLabel}
+                            </PrimaryButton>
+                        ) : (
+                            <DangerButton isActive={true} onClick={onConfirm}>
+                                {confirmLabel}
+                            </DangerButton>
+                        )}
                     </div>
                 </div>
             </div>

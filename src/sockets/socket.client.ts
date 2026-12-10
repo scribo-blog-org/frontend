@@ -22,6 +22,7 @@ class SocketClient {
     rooms: any;
     statusListeners: any;
     presenceListeners: any;
+    readyListeners: any;
     presenceQueries: any;
     typingQueries: any;
     pingTimer: any;
@@ -37,6 +38,7 @@ class SocketClient {
         this.rooms = new Map();
         this.statusListeners = new Map();
         this.presenceListeners = new Set();
+        this.readyListeners = new Set();
         this.presenceQueries = new Map();
         this.typingQueries = new Map();
         this.pingTimer = null;
@@ -206,6 +208,7 @@ class SocketClient {
         this.authedToken = null;
         this._stopHeartbeat();
         this._rejectAuth(new Error('disconnected'));
+        this._emitReady(false);
         if (this.socket) {
             this.socket.close();
             this.socket = null;
@@ -218,6 +221,24 @@ class SocketClient {
         return () => {
             this.presenceListeners.delete(callback);
         };
+    }
+
+    isReady() {
+        return Boolean(this.authedToken);
+    }
+
+    /** `true` after every sign-in or reconnect, `false` after signing out. */
+    onReadyChange(callback: any) {
+        this.readyListeners.add(callback);
+        return () => {
+            this.readyListeners.delete(callback);
+        };
+    }
+
+    _emitReady(ready: any) {
+        for (const listener of this.readyListeners) {
+            listener(ready);
+        }
     }
 
     typing(conversationId: any, active: any) {
@@ -431,6 +452,7 @@ class SocketClient {
             if (this.authWait) {
                 this.authWait.resolve();
             }
+            this._emitReady(true);
             return;
         }
 

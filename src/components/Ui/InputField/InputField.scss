@@ -84,6 +84,7 @@ textarea.input_field[rows='1'] {
     color: var(--input-placeholder-color);
     transform: translateY(-50%);
     pointer-events: none;
+    transition: color 300ms ease;
 
     svg {
         width: 100%;

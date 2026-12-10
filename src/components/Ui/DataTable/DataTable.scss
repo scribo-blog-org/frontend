@@ -52,8 +52,10 @@
         animation: data_table_enter 260ms ease backwards;
         outline: none;
 
+        // Width only: resetting the colour would make it flash (through the
+        // colour transition) when the row stops being the last one.
         &:last-child {
-            border-bottom: 0;
+            border-bottom-width: 0;
         }
 
         &_clickable {

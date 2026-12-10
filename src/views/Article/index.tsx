@@ -21,6 +21,7 @@ import { plainTextExcerpt } from '../../seo/excerpt';
 import PostMedia from '../../components/PostMedia';
 import { postDisplayTitle } from '../../utils/postText';
 import { firstMediaThumbnail, normalizePostMedia } from '../../utils/postMedia';
+import ActionButton from '../../components/Ui/ActionButton';
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
 
 // True when the history entry before this one belongs to the app: either the
@@ -166,14 +167,10 @@ const Article = ({
             />
             {article._id ? (
                 <div className="article">
-                    <button
-                        type="button"
-                        className="article_back app-transition"
-                        onClick={goBack}
-                    >
+                    <ActionButton size="sm" onClick={goBack}>
                         <ArrowLeftIcon aria-hidden="true" />
                         Back
-                    </button>
+                    </ActionButton>
                     <div className="article_topic">
                         <PostHeader
                             post={article}

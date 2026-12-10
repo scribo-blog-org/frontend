@@ -1,3 +1,11 @@
+// 0 = offline, 1 = online. Registered, so it can be animated: the dot and the
+// cut around it in the picture grow and shrink together.
+@property --avatar-online {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
 .user_badge_avatar {
     --avatar-dot: clamp(8px, calc(var(--avatar-size, 28px) * 0.28), 14px);
     // Centres the dot on the circle's edge without leaving the avatar's box,
@@ -6,6 +14,7 @@
         0px,
         calc(var(--avatar-size, 28px) * 0.146 - var(--avatar-dot) / 2)
     );
+    --avatar-online: 0;
 
     position: relative;
     display: block;
@@ -14,24 +23,35 @@
     height: var(--avatar-size, 28px);
     border-radius: 50%;
     user-select: none;
+    transition: --avatar-online 220ms ease-in;
 
+    &_online {
+        --avatar-online: 1;
+
+        transition: --avatar-online 420ms 120ms
+            cubic-bezier(0.34, 1.56, 0.64, 1);
+
+        // Also when the avatar itself has just appeared.
+        @starting-style {
+            --avatar-online: 0;
+        }
+    }
+
+    // The gap around the dot is cut out of the picture instead of painted, so
+    // it matches any background, hovered rows included.
     img {
+        --cut: calc(var(--avatar-dot-inset) + var(--avatar-dot) / 2);
+
         display: block;
         width: 100%;
         height: 100%;
         border-radius: 50%;
         object-fit: cover;
-    }
-
-    // The gap around the dot is cut out of the picture instead of painted, so
-    // it matches any background, hovered rows included.
-    &_online img {
-        --cut: calc(var(--avatar-dot-inset) + var(--avatar-dot) / 2);
-
         mask-image: radial-gradient(
             circle at calc(100% - var(--cut)) calc(100% - var(--cut)),
-            transparent calc(var(--avatar-dot) / 2 + 1.5px),
-            #000 calc(var(--avatar-dot) / 2 + 2px)
+            transparent
+                calc((var(--avatar-dot) / 2 + 1.5px) * var(--avatar-online)),
+            #000 calc((var(--avatar-dot) / 2 + 2px) * var(--avatar-online))
         );
     }
 
@@ -43,19 +63,12 @@
         height: var(--avatar-dot);
         border-radius: 50%;
         background: var(--success);
-        animation: user_avatar_dot_in 200ms ease;
-    }
-}
-
-@keyframes user_avatar_dot_in {
-    from {
-        opacity: 0;
-        transform: scale(0.4);
+        transform: scale(var(--avatar-online));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .user_badge_avatar_dot {
-        animation: none;
+    .user_badge_avatar {
+        transition: none;
     }
 }

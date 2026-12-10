@@ -1,9 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/navigation';
 
+import { useTween, useTweenedNumber } from '../../../hooks/useTween';
+import {
+    flatShape,
+    heightAt,
+    mixShapes,
+    positionOf,
+    shapeOf,
+} from './chartShape';
 import { deltaLabel, formatDay, formatHour, formatNumber } from './format';
+
+/** Counts to the new value. Whole numbers stay whole on the way. */
+const AnimatedNumber = ({ value, format = formatNumber }: any) => {
+    const target = Number(value || 0);
+    const shown = useTweenedNumber(target);
+
+    return format(Number.isInteger(target) ? Math.round(shown) : shown);
+};
 
 export const TrendChart = ({
     series,
@@ -39,12 +55,16 @@ export const TrendChart = ({
     const innerWidth = width - pad.left - pad.right;
     const innerHeight = height - pad.top - pad.bottom;
 
-    const maxValue = Math.max(
-        1,
-        ...series.flatMap((point: any) =>
-            keys.map((item: any) => Number(point[item.key] || 0)),
-        ),
+    const target = useMemo(
+        () =>
+            shapeOf(
+                series,
+                keys.map((item: any) => item.key),
+            ),
+        [series, keys],
     );
+    const [start] = useState(() => flatShape(target));
+    const shape = useTween(target, start, mixShapes);
 
     const moveCursor = (event: any) => {
         const rect = event.currentTarget.getBoundingClientRect();
@@ -56,22 +76,18 @@ export const TrendChart = ({
         });
     };
 
-    const toX = (index: any) => {
-        if (series.length <= 1) {
-            return pad.left;
-        }
-        return pad.left + (index / (series.length - 1)) * innerWidth;
-    };
-
-    const toY = (value: any) =>
-        pad.top + innerHeight - (value / maxValue) * innerHeight;
+    const atX = (position: number) => pad.left + position * innerWidth;
+    const atY = (share: number) => pad.top + innerHeight - share * innerHeight;
+    const toX = (index: any) => atX(positionOf(index, series.length));
+    const lineY = (key: string, index: number) =>
+        atY(heightAt(shape, key, positionOf(index, series.length)));
 
     const polylines = keys.map((item: any) => ({
         ...item,
-        points: series
+        points: shape.at
             .map(
-                (point: any, index: any) =>
-                    `${toX(index)},${toY(Number(point[item.key] || 0))}`,
+                (position, index) =>
+                    `${atX(position)},${atY(shape.lines[item.key][index])}`,
             )
             .join(' '),
     }));
@@ -81,9 +97,9 @@ export const TrendChart = ({
             return '';
         }
         const first = polylines[0];
-        const start = `${toX(0)},${toY(0)}`;
-        const end = `${toX(series.length - 1)},${toY(0)}`;
-        return `M ${start} L ${first.points} L ${end} Z`;
+        const left = `${toX(0)},${atY(0)}`;
+        const right = `${toX(series.length - 1)},${atY(0)}`;
+        return `M ${left} L ${first.points} L ${right} Z`;
     })();
 
     const maxTicks = Math.max(2, Math.floor(innerWidth / 72));
@@ -92,9 +108,7 @@ export const TrendChart = ({
         (_: any, index: any) => (series.length - 1 - index) % tickStep === 0,
     );
 
-    const yTicks = [0, 0.5, 1].map((ratio: any) =>
-        Math.round(maxValue * ratio),
-    );
+    const ticksKey = `${series[0]?.date}-${series.length}`;
     const hitWidth = series.length ? innerWidth / series.length : innerWidth;
     const active = hover != null ? series[hover] : null;
 
@@ -146,22 +160,22 @@ export const TrendChart = ({
                 viewBox={`0 0 ${width} ${height}`}
                 role="img"
             >
-                {yTicks.map((value: any) => (
-                    <g key={value}>
+                {[0, 0.5, 1].map((share) => (
+                    <g key={share}>
                         <line
                             className="analytics_chart_grid"
                             x1={pad.left}
-                            y1={toY(value)}
+                            y1={atY(share)}
                             x2={pad.left + innerWidth}
-                            y2={toY(value)}
+                            y2={atY(share)}
                         />
                         <text
                             className="analytics_chart_ytick"
                             x={pad.left - 8}
-                            y={toY(value) + 3}
+                            y={atY(share) + 3}
                             textAnchor="end"
                         >
-                            {format(value)}
+                            {format(Math.round(shape.max * share))}
                         </text>
                     </g>
                 ))}
@@ -187,11 +201,7 @@ export const TrendChart = ({
                               key={`end-${item.key}`}
                               className="analytics_chart_end"
                               cx={toX(series.length - 1)}
-                              cy={toY(
-                                  Number(
-                                      series[series.length - 1][item.key] || 0,
-                                  ),
-                              )}
+                              cy={lineY(item.key, series.length - 1)}
                               r={3}
                               fill={item.color}
                           />
@@ -211,7 +221,7 @@ export const TrendChart = ({
                                 key={item.key}
                                 className="analytics_chart_dot"
                                 cx={toX(hover)}
-                                cy={toY(Number(active[item.key] || 0))}
+                                cy={lineY(item.key, hover)}
                                 r={4}
                                 fill={item.color}
                             />
@@ -230,26 +240,28 @@ export const TrendChart = ({
                         onMouseEnter={() => setHover(index)}
                     />
                 ))}
-                {ticks.map((point: any) => {
-                    const index = series.indexOf(point);
-                    return (
-                        <text
-                            key={point.date}
-                            className="analytics_chart_tick"
-                            x={toX(index)}
-                            y={height - 8}
-                            textAnchor={
-                                index === series.length - 1
-                                    ? 'end'
-                                    : index === 0
-                                      ? 'start'
-                                      : 'middle'
-                            }
-                        >
-                            {formatTick(point.date)}
-                        </text>
-                    );
-                })}
+                <g key={ticksKey} className="analytics_chart_ticks">
+                    {ticks.map((point: any) => {
+                        const index = series.indexOf(point);
+                        return (
+                            <text
+                                key={point.date}
+                                className="analytics_chart_tick"
+                                x={toX(index)}
+                                y={height - 8}
+                                textAnchor={
+                                    index === series.length - 1
+                                        ? 'end'
+                                        : index === 0
+                                          ? 'start'
+                                          : 'middle'
+                                }
+                            >
+                                {formatTick(point.date)}
+                            </text>
+                        );
+                    })}
+                </g>
             </svg>
             {active && cursor ? (
                 <div className="analytics_chart_tooltip" style={tooltipStyle}>
@@ -283,7 +295,8 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
         <div
             className={`analytics_bars${wideLabel ? ' analytics_bars_wide' : ''}`}
         >
-            {items.map((item: any) => {
+            {/* Keyed by place: a bar glides to the value now ranked there. */}
+            {items.map((item: any, index: number) => {
                 const label =
                     item.label ||
                     item.type ||
@@ -296,9 +309,10 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
                 const note = item.note || null;
 
                 return (
-                    <div className="analytics_bars_row" key={item.key || label}>
+                    <div className="analytics_bars_row" key={index}>
                         {item.href ? (
                             <Link
+                                key={item.key || label}
                                 className={`analytics_bars_label${item.hashtag ? ' hashtag' : ''}`}
                                 href={item.href}
                                 title={label}
@@ -306,20 +320,27 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
                                 {label}
                             </Link>
                         ) : (
-                            <p className="analytics_bars_label" title={label}>
+                            <p
+                                key={item.key || label}
+                                className="analytics_bars_label"
+                                title={label}
+                            >
                                 {label}
                             </p>
                         )}
                         <div className="analytics_bars_track">
                             <div
-                                className="analytics_bars_fill app-transition"
+                                className="analytics_bars_fill"
                                 style={{
                                     width: `${Math.max(6, (value / maxValue) * 100)}%`,
                                 }}
                             />
                         </div>
                         <p className="analytics_bars_value">
-                            {item.valueLabel || formatNumber(value)}
+                            <AnimatedNumber
+                                value={value}
+                                format={item.format}
+                            />
                             {note ? <span> · {note}</span> : null}
                         </p>
                     </div>
@@ -328,6 +349,22 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
         </div>
     );
 };
+
+/** Big part of the dashboard; `aside` holds the controls that rule it. */
+export const Section = ({ title, hint, aside, sticky, children }: any) => (
+    <section className="analytics_section">
+        <header
+            className={`analytics_section_head${sticky ? ' analytics_section_head_sticky' : ''}`}
+        >
+            <div className="analytics_section_copy">
+                <h2 className="analytics_section_title">{title}</h2>
+                {hint ? <p className="analytics_section_hint">{hint}</p> : null}
+            </div>
+            {aside}
+        </header>
+        {children}
+    </section>
+);
 
 export const Group = ({ title, hint, children }: any) => (
     <section className="analytics_group">
@@ -352,7 +389,7 @@ export const Block = ({ title, hint, chart = false, children }: any) => (
 export const StatCard = ({
     label,
     value,
-    display,
+    format,
     previous,
     against,
     absolute = false,
@@ -367,17 +404,20 @@ export const StatCard = ({
         <div className="analytics_stat app-transition">
             <p className="analytics_stat_label">{label}</p>
             <p className="analytics_stat_value">
-                {display ?? formatNumber(value)}
+                <AnimatedNumber value={value} format={format} />
             </p>
             {/* One line under the number: the change when known, else the hint. */}
             {delta ? (
                 <p
+                    key={delta.text}
                     className={`analytics_stat_delta analytics_stat_delta_${delta.tone}`}
                 >
                     {delta.text}
                 </p>
             ) : hint ? (
-                <p className="analytics_stat_hint">{hint}</p>
+                <p key={hint} className="analytics_stat_hint">
+                    {hint}
+                </p>
             ) : null}
         </div>
     );

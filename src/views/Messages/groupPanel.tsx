@@ -11,7 +11,12 @@ import {
     updateGroupMemberRole,
 } from '../../api/chat.api';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
-import { IconButton, ModalFooter, MultiSelect } from '../../components/Ui';
+import {
+    CopyButton,
+    IconButton,
+    ModalFooter,
+    MultiSelect,
+} from '../../components/Ui';
 import ActionButton from '../../components/Ui/ActionButton';
 import DangerButton from '../../components/Ui/DangerButton';
 import DropFile from '../../components/Ui/DropFile';
@@ -26,7 +31,6 @@ import { pluralize } from '../../utils/format';
 
 import CrossIcon from '../../assets/svg/cross-icon.svg';
 import EditIcon from '../../assets/svg/edit.svg';
-import LinkIcon from '../../assets/svg/link-icon.svg';
 import LogoutIcon from '../../assets/svg/logout.svg';
 import NewUserIcon from '../../assets/svg/new-user.svg';
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
@@ -307,17 +311,6 @@ export function GroupPanel({
             busy ? [...current, userId] : current.filter((id) => id !== userId),
         );
 
-    const copyInvite = async () => {
-        try {
-            await navigator.clipboard.writeText(
-                absoluteUrl(`/messages/${group._id}`),
-            );
-            showToast?.({ type: 'success', message: 'Invite link copied' });
-        } catch {
-            showToast?.({ type: 'error', message: 'Could not copy the link' });
-        }
-    };
-
     const openEditor = () =>
         showModalWindow?.({
             title: 'Edit group',
@@ -424,13 +417,19 @@ export function GroupPanel({
                         {group.description}
                     </p>
                 ) : null}
-                <ActionButton
+                <CopyButton
                     className="messages_group_panel_invite"
-                    onClick={() => void copyInvite()}
+                    text={absoluteUrl(`/messages/${group._id}`)}
+                    copiedLabel="Link copied"
+                    onError={() =>
+                        showToast?.({
+                            type: 'error',
+                            message: 'Could not copy the link',
+                        })
+                    }
                 >
-                    <LinkIcon />
                     Copy invite link
-                </ActionButton>
+                </CopyButton>
             </div>
 
             <div className="messages_group_panel_members">

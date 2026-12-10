@@ -3,12 +3,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { searchUsers } from '../../api/search.api';
+import { getUsersByIds } from '../../api/users.api';
+import UserBadge from '../../components/UserBadge';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
-import { ModalFooter, MultiSelect } from '../../components/Ui';
-import ActionButton from '../../components/Ui/ActionButton';
-import PrimaryButton from '../../components/Ui/PrimaryButton';
+import { EmptyState, InputField, Loading } from '../../components/Ui';
+import MessageIcon from '../../assets/svg/message.svg';
+import PeoplesIcon from '../../assets/svg/peoples.svg';
+import SearchIcon from '../../assets/svg/search.svg';
 
 const SEARCH_DELAY_MS = 300;
+const MIN_QUERY = 2;
+const FOLLOWS_LIMIT = 50;
 
 export const userOption = (user: any, description?: string) => ({
     value: String(user._id),
@@ -17,17 +22,8 @@ export const userOption = (user: any, description?: string) => ({
     icon: <UserAvatar data={user} size={24} />,
 });
 
-/**
- * Debounced people search for MultiSelect. With an empty query it offers
- * `suggestions` (people the viewer already talks to).
- */
-export function useUserSearchOptions({
-    excludeIds = [],
-    suggestions = [],
-}: {
-    excludeIds?: string[];
-    suggestions?: any[];
-}) {
+/** Debounced people search. `active` is false until the query is long enough. */
+function useUserSearch() {
     const [query, setQuery] = useState('');
     const [found, setFound] = useState<{ needle: string; users: any[] }>({
         needle: '',
@@ -35,10 +31,10 @@ export function useUserSearchOptions({
     });
     const requestRef = useRef(0);
     const needle = query.trim().replace(/^@/, '');
-    const excludeKey = excludeIds.map(String).join(',');
+    const active = needle.length >= MIN_QUERY;
 
     useEffect(() => {
-        if (needle.length < 2) {
+        if (!active) {
             requestRef.current += 1;
             return;
         }
@@ -55,93 +51,192 @@ export function useUserSearchOptions({
         }, SEARCH_DELAY_MS);
 
         return () => window.clearTimeout(timer);
-    }, [needle]);
+    }, [active, needle]);
+
+    return {
+        query,
+        setQuery,
+        active,
+        users: found.users,
+        loading: active && found.needle !== needle,
+    };
+}
+
+/**
+ * People search for MultiSelect. With an empty query it offers `suggestions`
+ * (people the viewer already talks to).
+ */
+export function useUserSearchOptions({
+    excludeIds = [],
+    suggestions = [],
+}: {
+    excludeIds?: string[];
+    suggestions?: any[];
+}) {
+    const { setQuery, active, users, loading } = useUserSearch();
+    const excludeKey = excludeIds.map(String).join(',');
 
     const options = useMemo(() => {
         const excluded = new Set(excludeKey.split(',').filter(Boolean));
-        const source =
-            needle.length < 2
-                ? suggestions
-                : found.needle === needle
-                  ? found.users
-                  : [];
+        const source = !active ? suggestions : loading ? [] : users;
 
         return source
             .filter((user: any) => user?._id && !excluded.has(String(user._id)))
             .map((user: any) => userOption(user));
-    }, [needle, found, suggestions, excludeKey]);
+    }, [active, loading, users, suggestions, excludeKey]);
 
     return {
         options,
-        loading: needle.length >= 2 && found.needle !== needle,
+        loading,
         onSearch: setQuery,
-        emptyLabel:
-            needle.length < 2 ? 'Type at least 2 characters' : 'Nothing found',
+        emptyLabel: active ? 'Nothing found' : 'Type at least 2 characters',
     };
 }
 
 type NewChatFormProps = {
     profileId: string;
-    suggestions: any[];
-    onStart: (userId: string) => Promise<void> | void;
-    onClose: () => void;
+    /** Accounts the viewer follows; suggested until something is typed. */
+    followIds: string[];
+    /** People the viewer already has a direct chat with. */
+    chatUserIds: string[];
+    onPick: (userId: string) => Promise<void> | void;
 };
 
-/** "New chat": pick one person and open the conversation with them. */
+/**
+ * "New chat": a plain list of people, one click opens the conversation.
+ * Suggestions skip people with a chat; the search finds them too and says so.
+ */
 export function NewChatForm({
     profileId,
-    suggestions,
-    onStart,
-    onClose,
+    followIds,
+    chatUserIds,
+    onPick,
 }: NewChatFormProps) {
-    const [picked, setPicked] = useState<string[]>([]);
-    const [isStarting, setIsStarting] = useState(false);
-    const search = useUserSearchOptions({
-        excludeIds: [profileId],
-        suggestions,
-    });
+    const search = useUserSearch();
+    const [follows, setFollows] = useState<any[] | null>(null);
+    const [openingId, setOpeningId] = useState<string | null>(null);
 
-    const start = async () => {
-        const userId = picked[0];
-        if (!userId || isStarting) {
+    const withChat = useMemo(() => new Set(chatUserIds), [chatUserIds]);
+    const suggestedKey = followIds
+        .filter((id) => id !== String(profileId) && !withChat.has(id))
+        .slice(0, FOLLOWS_LIMIT)
+        .join(',');
+
+    useEffect(() => {
+        if (!suggestedKey) {
             return;
         }
 
-        setIsStarting(true);
+        let cancelled = false;
+        getUsersByIds(suggestedKey.split(',')).then((users: any[]) => {
+            if (!cancelled) {
+                setFollows(users);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [suggestedKey]);
+
+    const loading = search.active
+        ? search.loading
+        : Boolean(suggestedKey) && follows === null;
+    const people = (search.active ? search.users : (follows ?? [])).filter(
+        (user: any) => user?._id && String(user._id) !== String(profileId),
+    );
+
+    const pick = async (userId: string) => {
+        if (openingId) {
+            return;
+        }
+
+        setOpeningId(userId);
         try {
-            await onStart(userId);
+            await onPick(userId);
         } finally {
-            setIsStarting(false);
+            setOpeningId(null);
         }
     };
 
     return (
-        <div className="messages_modal_body messages_new_chat">
-            <MultiSelect
-                external
+        <div className="messages_new_chat">
+            <InputField
                 autoFocus
-                multiple={false}
+                type="search"
+                icon={<SearchIcon />}
                 placeholder="Search by nickname"
-                options={search.options}
-                value={picked}
-                loading={search.loading}
-                emptyLabel={search.emptyLabel}
-                disabled={isStarting}
-                onSearch={search.onSearch}
-                onChange={(next) => setPicked(next)}
+                aria-label="Search by nickname"
+                value={search.query}
+                onChange={(event: any) => search.setQuery(event.target.value)}
+                onKeyDown={(event: any) => {
+                    if (event.key === 'Enter' && !loading && people.length) {
+                        event.preventDefault();
+                        void pick(String(people[0]._id));
+                    }
+                }}
             />
-            <ModalFooter>
-                <ActionButton onClick={onClose} disabled={isStarting}>
-                    Cancel
-                </ActionButton>
-                <PrimaryButton
-                    isLoading={isStarting}
-                    disabled={!picked.length}
-                    onClick={() => void start()}
-                >
-                    Start chat
-                </PrimaryButton>
-            </ModalFooter>
+
+            <div className="messages_new_chat_area" aria-busy={loading}>
+                {loading ? (
+                    <Loading size={24} />
+                ) : people.length ? (
+                    <>
+                        {search.active ? null : (
+                            <p className="messages_new_chat_label">
+                                People you follow
+                            </p>
+                        )}
+                        {people.map((user: any) => {
+                            const id = String(user._id);
+                            const hasChat = withChat.has(id);
+
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    className="messages_new_chat_person app-transition"
+                                    disabled={Boolean(openingId)}
+                                    onClick={() => void pick(id)}
+                                >
+                                    <UserBadge
+                                        data={user}
+                                        size={36}
+                                        asLink={false}
+                                        hoverCard={false}
+                                        meta={
+                                            hasChat
+                                                ? 'You already have a chat'
+                                                : user.description
+                                        }
+                                    />
+                                    <span className="messages_new_chat_action">
+                                        {openingId === id ? (
+                                            <Loading size={14} />
+                                        ) : (
+                                            <>
+                                                <MessageIcon />
+                                                {hasChat ? 'Open' : 'Write'}
+                                            </>
+                                        )}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </>
+                ) : (
+                    <EmptyState
+                        size="sm"
+                        icon={search.active ? SearchIcon : PeoplesIcon}
+                        title={search.active ? 'Nothing found' : 'Find someone'}
+                        hint={
+                            search.active
+                                ? 'Check the nickname and try again.'
+                                : 'Type at least 2 characters of a nickname.'
+                        }
+                    />
+                )}
+            </div>
         </div>
     );
 }

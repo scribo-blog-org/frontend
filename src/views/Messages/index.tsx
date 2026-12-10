@@ -781,7 +781,6 @@ const MessageItem = memo(
                             <UserBadge
                                 data={message.sender}
                                 avatarOnly
-                                asLink={false}
                                 size={32}
                                 className="messages_group_avatar"
                             />
@@ -3553,12 +3552,10 @@ const MessagesPage = () => {
           )
         : '';
     const tabUnread = useMemo(() => {
-        const unread = { all: false, direct: false, groups: false };
+        const unread: Record<string, number> = { direct: 0, groups: 0 };
         conversations.forEach((item: any) => {
-            if (item.unread > 0) {
-                unread.all = true;
-                unread[isGroupChat(item) ? 'groups' : 'direct'] = true;
-            }
+            unread[isGroupChat(item) ? 'groups' : 'direct'] +=
+                Number(item.unread) || 0;
         });
         return unread;
     }, [conversations]);
@@ -3567,12 +3564,9 @@ const MessagesPage = () => {
         () =>
             LIST_TABS.map((tab) => ({
                 ...tab,
-                dot:
-                    tab.key !== 'all' &&
-                    listTab !== tab.key &&
-                    tabUnread[tab.key as 'direct' | 'groups'],
+                badge: tabUnread[tab.key],
             })),
-        [listTab, tabUnread],
+        [tabUnread],
     );
 
     const visibleConversations = useMemo(() => {
@@ -3983,7 +3977,7 @@ const MessagesPage = () => {
     const openNewChat = useCallback(() => {
         showModalWindow({
             title: 'New chat',
-            subtitle: 'Pick a person to write to',
+            subtitle: 'Who do you want to write to?',
             icon: <MessageIcon />,
             size: 'small',
             showCloseButton: true,
@@ -3991,9 +3985,13 @@ const MessagesPage = () => {
             content: (
                 <NewChatForm
                     profileId={profile?._id}
-                    suggestions={directPeople}
-                    onClose={requestCloseModal}
-                    onStart={async (userId: string) => {
+                    followIds={(profile?.follows || []).map((item: any) =>
+                        String(item?._id ?? item),
+                    )}
+                    chatUserIds={directPeople.map((user: any) =>
+                        String(user._id),
+                    )}
+                    onPick={async (userId: string) => {
                         const existing = conversations.find(
                             (item: any) =>
                                 !isGroupChat(item) &&
@@ -4016,6 +4014,7 @@ const MessagesPage = () => {
     }, [
         showModalWindow,
         profile?._id,
+        profile?.follows,
         directPeople,
         conversations,
         requestCloseModal,
@@ -4360,7 +4359,7 @@ const MessagesPage = () => {
                                     key={`person-${user._id}`}
                                     className="messages_people_item"
                                 >
-                                    <UserBadge data={user} asLink={false} />
+                                    <UserBadge data={user} />
                                     <button
                                         type="button"
                                         className="messages_people_start app-transition"

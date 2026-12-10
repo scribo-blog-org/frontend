@@ -36,6 +36,7 @@ const CurrentUserBadge = ({
                 avatarOnly={avatarOnly}
                 size={size}
                 hoverCard={false}
+                online={false}
             />
         );
     }

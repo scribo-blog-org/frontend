@@ -1,7 +1,7 @@
 @use '../../../styles/helpers' as *;
 
-// Segmented control: one shared tinted track, the selected item is filled.
-// No outlines — tints are softer on the eyes.
+// Segmented control: one shared tinted track and a floating indicator that
+// glides to the selected item. No outlines — tints are softer on the eyes.
 .switcher_bar {
     position: relative;
     display: flex;
@@ -10,6 +10,24 @@
     border-radius: 10px;
     background: var(--switcher-bar-track-color);
     overflow: hidden;
+}
+
+.switcher_bar_indicator {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: calc(100% - 6px);
+    border-radius: 8px;
+    background: var(--switcher-bar-active-item-background-color);
+    box-shadow: var(--switcher-bar-indicator-shadow);
+    transition:
+        transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 200ms ease,
+        background-color 300ms ease;
+    z-index: 0;
+    pointer-events: none;
+    will-change: transform, width;
 }
 
 .switcher_bar_item {
@@ -29,7 +47,7 @@
     font-weight: 500;
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
-    @include use-transition();
+    transition: color 250ms ease;
 
     svg {
         height: 16px;
@@ -42,7 +60,11 @@
 }
 
 .switcher_bar_item_active {
-    background: var(--switcher-bar-active-item-background-color);
-    box-shadow: var(--switcher-bar-indicator-shadow);
     color: var(--switcher-bar-active-item-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switcher_bar_indicator {
+        transition: opacity 150ms ease;
+    }
 }

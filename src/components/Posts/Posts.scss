@@ -40,54 +40,6 @@
         min-height: 0;
         overflow: hidden;
     }
-
-    &_row {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        padding-bottom: var(--space-5);
-        border-bottom: 1px solid var(--line-color);
-    }
-
-    &_field {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        gap: var(--space-3);
-        min-width: 0;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        text-align: left;
-        cursor: text;
-
-        @include hover {
-            .posts_prompt_placeholder {
-                color: var(--text-color);
-            }
-        }
-    }
-
-    &_avatar.user_badge_avatar {
-        flex: 0 0 36px;
-        width: 36px;
-        height: 36px;
-    }
-
-    &_placeholder {
-        overflow: hidden;
-        font-size: var(--text-md);
-        color: var(--light-text-color);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        @include use-transition();
-    }
-
-    &_button.primary_button {
-        flex-shrink: 0;
-        min-width: 64px;
-        border-radius: 999px;
-    }
 }
 
 @keyframes posts_prompt_open {

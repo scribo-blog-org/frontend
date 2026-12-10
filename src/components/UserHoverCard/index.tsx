@@ -77,21 +77,29 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
         navigate(`/messages/${result.data._id}`);
     };
 
+    // A click anywhere but the buttons opens the profile.
     // The card is portalled, but React still bubbles its clicks to the
     // trigger's parents (a clickable table row, a list item); keep them here.
     return (
         <div
             className="user_hover_card"
-            onClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+                event.stopPropagation();
+                if (!(event.target as Element).closest('a, button')) {
+                    navigate(`/users/${user.nick_name}`);
+                }
+            }}
         >
             <Link
                 href={`/users/${user.nick_name}`}
                 className="user_hover_card_head"
             >
-                <UserAvatar data={user} size={56} />
+                <UserAvatar data={user} size={56} live />
                 <span className="user_hover_card_copy">
                     <span className="user_hover_card_name">
-                        {user.nick_name}
+                        <span className="user_hover_card_name_text">
+                            {user.nick_name}
+                        </span>
                         {user.is_verified ? (
                             <Verified className="user_hover_card_verified verified-icon" />
                         ) : null}

@@ -8,6 +8,7 @@ import { getConversations, sendMessage } from '../../api/chat.api';
 import Loading from '../Ui/Loading';
 import {
     ActionButton,
+    CopyButton,
     EmptyState,
     InputField,
     ModalFooter,
@@ -18,14 +19,9 @@ import {
 import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
 import { absoluteUrl } from '../../seo/site';
 import { imageSrc } from '../../utils/image';
-import {
-    canUseNativeShare,
-    copyText,
-    sharePostNative,
-} from '../../utils/share';
+import { canUseNativeShare, sharePostNative } from '../../utils/share';
 
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
-import LinkIcon from '../../assets/svg/link-icon.svg';
 import MessageIcon from '../../assets/svg/message.svg';
 import CheckIcon from '../../assets/svg/tick.svg';
 import ShareIcon from '../../assets/svg/share.svg';
@@ -56,7 +52,6 @@ const SharePostModal = ({
     const [isLoadingChats, setIsLoadingChats] = useState<any>(Boolean(profile));
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [isSending, setIsSending] = useState<boolean>(false);
-    const [isCopying, setIsCopying] = useState<any>(false);
     const [isSharing, setIsSharing] = useState<any>(false);
     const shareUrl = absoluteUrl(sharePath || `/posts/${postId}`);
     const chats = conversations.filter(
@@ -85,23 +80,6 @@ const SharePostModal = ({
             cancelled = true;
         };
     }, [profile]);
-
-    const handleCopy = async () => {
-        if (isCopying) return;
-        setIsCopying(true);
-        try {
-            await copyText(shareUrl);
-            showToast?.({ message: 'Link copied', type: 'success' });
-        } catch (error: any) {
-            console.error(error);
-            showToast?.({
-                message: 'Could not copy the link',
-                type: 'error',
-            });
-        } finally {
-            setIsCopying(false);
-        }
-    };
 
     const handleNativeShare = async () => {
         if (isSharing) return;
@@ -207,15 +185,17 @@ const SharePostModal = ({
                     aria-label={linkLabel}
                     onClick={(event: any) => event.target.select()}
                 />
-                <ActionButton
+                <CopyButton
                     size="lg"
+                    text={shareUrl}
                     disabled={isSending}
-                    isLoading={isCopying}
-                    onClick={handleCopy}
-                >
-                    <LinkIcon />
-                    Copy
-                </ActionButton>
+                    onError={() =>
+                        showToast?.({
+                            message: 'Could not copy the link',
+                            type: 'error',
+                        })
+                    }
+                />
             </div>
 
             <div className="share_post_modal_group">
