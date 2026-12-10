@@ -646,6 +646,16 @@
 }
 
 // A click on the avatar picks the message instead of opening the profile.
+// Never squeezed by a long bubble; the blank one keeps a run aligned.
+.messages_group_avatar {
+    flex-shrink: 0;
+
+    &_space {
+        width: 32px;
+        height: 32px;
+    }
+}
+
 .messages_list_selecting .messages_group_avatar {
     pointer-events: none;
 }

@@ -226,6 +226,17 @@ const mergeIncomingMessage = (list: any, message: any, profileId: any) => {
     return mergeMessage(list, message);
 };
 
+// Consecutive messages from one person form a run: the name sits on the
+// first, the avatar on the last (as in Telegram).
+const sameRunSender = (a: any, b: any) =>
+    Boolean(
+        a &&
+        b &&
+        !a.system_event &&
+        !b.system_event &&
+        String(a.sender?._id) === String(b.sender?._id),
+    );
+
 const SENDER_COLORS = [
     '#e36a6a',
     '#6aa6e3',
@@ -636,6 +647,8 @@ const MessageItem = memo(
         message,
         motionKey,
         groupChat,
+        runFirst = true,
+        runLast = true,
         leaveHeight,
         isSelected,
         motion,
@@ -778,15 +791,22 @@ const MessageItem = memo(
                         }`}
                     >
                         {groupChat && !isOwn && !isDeleted ? (
-                            <UserBadge
-                                data={message.sender}
-                                avatarOnly
-                                size={32}
-                                className="messages_group_avatar"
-                            />
+                            runLast ? (
+                                <UserBadge
+                                    data={message.sender}
+                                    avatarOnly
+                                    size={32}
+                                    className="messages_group_avatar"
+                                />
+                            ) : (
+                                <span
+                                    className="messages_group_avatar messages_group_avatar_space"
+                                    aria-hidden="true"
+                                />
+                            )
                         ) : null}
                         <div className="messages_bubble_column">
-                            {groupChat && !isOwn && !isDeleted ? (
+                            {groupChat && !isOwn && !isDeleted && runFirst ? (
                                 <span
                                     className="messages_sender"
                                     style={{
@@ -872,6 +892,8 @@ const MessageItem = memo(
         prev.message === next.message &&
         prev.motionKey === next.motionKey &&
         prev.groupChat === next.groupChat &&
+        prev.runFirst === next.runFirst &&
+        prev.runLast === next.runLast &&
         prev.leaveHeight === next.leaveHeight &&
         prev.isSelected === next.isSelected &&
         prev.motion === next.motion &&
@@ -4711,6 +4733,7 @@ const MessagesPage = () => {
                                                             {group.messages.map(
                                                                 (
                                                                     message: any,
+                                                                    index: number,
                                                                 ) => {
                                                                     if (
                                                                         message.system_event
@@ -4767,6 +4790,26 @@ const MessagesPage = () => {
                                                                             groupChat={Boolean(
                                                                                 groupChat,
                                                                             )}
+                                                                            runFirst={
+                                                                                !sameRunSender(
+                                                                                    group
+                                                                                        .messages[
+                                                                                        index -
+                                                                                            1
+                                                                                    ],
+                                                                                    message,
+                                                                                )
+                                                                            }
+                                                                            runLast={
+                                                                                !sameRunSender(
+                                                                                    message,
+                                                                                    group
+                                                                                        .messages[
+                                                                                        index +
+                                                                                            1
+                                                                                    ],
+                                                                                )
+                                                                            }
                                                                             leaveHeight={
                                                                                 isLeaving
                                                                                     ? leavingHeights[

@@ -22,21 +22,12 @@ self.addEventListener('push', (event) => {
                 type: 'window',
                 includeUncontrolled: true,
             });
-            // A page that does not answer in time (a phone waking up) is
-            // judged by what the browser itself knows about the window.
-            const fallback = (client) => ({
-                path: new URL(client.url).pathname,
-                visible: client.visibilityState === 'visible',
-            });
             const states = await Promise.all(
                 windows.map(
                     (client) =>
                         new Promise((resolve) => {
                             const channel = new MessageChannel();
-                            const timer = setTimeout(
-                                () => resolve(fallback(client)),
-                                1500,
-                            );
+                            const timer = setTimeout(() => resolve(null), 500);
                             channel.port1.onmessage = (reply) => {
                                 clearTimeout(timer);
                                 resolve(reply.data);
