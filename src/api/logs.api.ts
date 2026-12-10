@@ -46,4 +46,14 @@ const getRuntimeLogs = async (query: any = {}) => {
     return await response.json();
 };
 
-export { getAllLogs, getRuntimeLogs };
+/** Latest events that involve one user, for previews. Never throws. */
+const getUserLogs = async (userId: string, limit = 5) => {
+    try {
+        return await getAllLogs({ user: userId, limit });
+    } catch (err: any) {
+        console.error(err);
+        return { status: false, message: err.message };
+    }
+};
+
+export { getAllLogs, getRuntimeLogs, getUserLogs };

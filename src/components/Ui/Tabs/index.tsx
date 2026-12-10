@@ -10,7 +10,19 @@ import {
     useState,
 } from 'react';
 
-const Tabs = ({ items, activeKey, onChange, label, className = '' }: any) => {
+/**
+ * Tab row with a floating indicator. `variant="underline"` (default) draws a
+ * line under the active tab; `variant="pill"` puts the tabs on a shared tinted
+ * track with a filled indicator that glides to the selected tab.
+ */
+const Tabs = ({
+    items,
+    activeKey,
+    onChange,
+    label,
+    className = '',
+    variant = 'underline',
+}: any) => {
     const barRef = useRef<any>(null);
     const tabsRef = useRef<any[]>([]);
     const [indicator, setIndicator] = useState<any>({ left: 0, width: 0 });
@@ -118,7 +130,7 @@ const Tabs = ({ items, activeKey, onChange, label, className = '' }: any) => {
     return (
         <div
             ref={barRef}
-            className={`tabs ${className}`.trim()}
+            className={`tabs tabs_${variant} ${className}`.trim()}
             role="tablist"
             aria-label={label}
         >
@@ -146,6 +158,11 @@ const Tabs = ({ items, activeKey, onChange, label, className = '' }: any) => {
                 >
                     {item.icon}
                     <span>{item.title}</span>
+                    {item.badge > 0 ? (
+                        <i className="tabs_tab_badge">
+                            {item.badge > 99 ? '99+' : item.badge}
+                        </i>
+                    ) : null}
                     {item.dot ? (
                         <i className="tabs_tab_dot" aria-hidden="true" />
                     ) : null}

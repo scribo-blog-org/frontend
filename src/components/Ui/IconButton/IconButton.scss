@@ -1,0 +1,53 @@
+@use '../../../styles/helpers' as *;
+
+.icon_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--light-text-color);
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        pointer-events: none;
+    }
+
+    &_sm {
+        width: 28px;
+        height: 28px;
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    @include hover {
+        background: var(--section-item-hover-background-color);
+        color: var(--text-color);
+    }
+
+    &_active {
+        background: var(--section-item-hover-background-color);
+        color: var(--text-color);
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--input-outline-active-color);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        background: transparent;
+    }
+}

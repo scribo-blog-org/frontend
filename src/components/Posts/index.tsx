@@ -28,7 +28,8 @@ import InfiniteScroll from '../Ui/InfiniteScroll';
 import Loading from '../Ui/Loading';
 import { PostListSkeleton, SkeletonGate } from '../Ui/Skeleton';
 import { usePagedList } from '../../hooks/usePagedList';
-import { scrollTo } from '../../utils/navigation';
+import { usePostSaved } from '../PostComposer/postEvents';
+import { useFeedRewind } from './useFeedRewind';
 
 const PAGE_LIMIT = POSTS_PAGE_LIMIT;
 const EMPTY_QUERY: any = {};
@@ -48,10 +49,13 @@ const Posts = ({
     initialPosts = [],
     initialPagesCount = 0,
     empty = null,
+    beforeList = null,
 }: any) => {
     const isControlled = Boolean(controlledFeed);
     const { profile } = useContext(AppContext);
     const { tabsSlot } = useContext(FeedHeaderContext);
+    const columnRef = useRef<HTMLDivElement>(null);
+    const rewind = useFeedRewind(columnRef);
 
     const [tab, setTab] = useState<'all' | 'following'>(
         postsFilters.includes('following') ? 'following' : 'all',
@@ -152,6 +156,48 @@ const Posts = ({
     const feed = controlledFeed ?? ownFeed;
     const loading = isControlled ? Boolean(controlledLoading) : feed.loading;
 
+    usePostSaved(({ mode, post }) => {
+        const setItems = feed.setItems;
+
+        if (!setItems) {
+            return;
+        }
+
+        if (mode === 'edit') {
+            setItems((items: any[]) =>
+                items.map((item: any) =>
+                    String(item._id) === String(post._id)
+                        ? { ...item, ...post }
+                        : item,
+                ),
+            );
+            return;
+        }
+
+        if (isControlled || baseQuery.empty || tab !== 'all') {
+            return;
+        }
+
+        const extraQuery = JSON.parse(queryKey);
+        const authorId = String(post.author?._id ?? post.author);
+        const authors = extraQuery.author
+            ? [].concat(extraQuery.author).map(String)
+            : null;
+        const otherFilters = Object.keys(extraQuery).some(
+            (key) => key !== 'author',
+        );
+
+        if (otherFilters || (authors && !authors.includes(authorId))) {
+            return;
+        }
+
+        setItems((items: any[]) =>
+            items.some((item: any) => String(item._id) === String(post._id))
+                ? items
+                : [post, ...items],
+        );
+    });
+
     const lastResetKey = useRef<string | null>(null);
 
     useEffect(() => {
@@ -163,21 +209,17 @@ const Posts = ({
             lastResetKey.current !== null &&
             lastResetKey.current !== resetKey
         ) {
-            const column = document.getElementById('posts_column');
-
-            if (column && column.getBoundingClientRect().top < 0) {
-                scrollTo('posts_column', 'start');
-            }
+            rewind();
         }
 
         lastResetKey.current = resetKey;
-    }, [isControlled, resetKey]);
+    }, [isControlled, resetKey, rewind]);
 
     const handleFilters = (id: string) => {
         const next = id === 'subscription' ? 'following' : 'all';
 
         if (next === tab) {
-            scrollTo('posts_column', 'start');
+            rewind();
             feed.refresh?.();
             return;
         }
@@ -191,10 +233,12 @@ const Posts = ({
         ) : null;
 
     return (
-        <div className="posts posts_columns" id="posts_column">
+        <div className="posts posts_columns" id="posts_column" ref={columnRef}>
             {filtersNode && tabsSlot
                 ? createPortal(filtersNode, tabsSlot)
                 : filtersNode}
+
+            {beforeList}
 
             {loading && feed.items.length === 0 ? (
                 <SkeletonGate>

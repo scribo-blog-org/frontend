@@ -22,6 +22,16 @@ const ROLE_LABELS: Record<string, string> = {
 
 export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
 
+const ROLE_DESCRIPTIONS: Record<string, string> = {
+    user: 'No special rights',
+    author: 'Publishes under the author badge',
+    moderator: 'Posts and comments of other people',
+    admin: 'Users, support and logs',
+    tech_admin: 'Everything, including backups and roles',
+};
+
+export const roleDescription = (role: string) => ROLE_DESCRIPTIONS[role] ?? '';
+
 export const roleIcon = (role: string) => {
     switch (role) {
         case 'user':

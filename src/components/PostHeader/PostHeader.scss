@@ -15,15 +15,6 @@
         min-width: 0;
         flex-wrap: wrap;
 
-        .user_badge {
-            min-height: 24px;
-            width: max-content;
-
-            &:empty {
-                width: 170px;
-            }
-        }
-
         &_date {
             display: flex;
             align-items: center;
@@ -36,26 +27,6 @@
             @include screen() {
                 font-size: 12px;
             }
-        }
-    }
-
-    &_right {
-        display: flex;
-        align-items: center;
-        padding: 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        color: var(--light-text-color);
-        @include use-transition();
-
-        @include hover {
-            color: var(--text-color);
-            background: var(--section-item-hover-background-color);
-        }
-
-        svg {
-            width: 16px;
-            height: 16px;
         }
     }
 }

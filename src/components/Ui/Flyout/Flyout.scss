@@ -1,8 +1,10 @@
 @use '../../../styles/helpers.scss' as *;
 @use '../../../styles/overlaySurface.scss' as *;
 
+// Hover flyouts (user cards) float above modals and drawers; controlled
+// flyouts get their z-index from the layer stack instead.
 .flyout_shell {
-    z-index: 1200;
+    z-index: 4000;
 }
 
 .flyout {

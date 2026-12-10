@@ -9,12 +9,15 @@ import { hasId, sameId, setIdPresent } from '../../utils/ids';
 import './FollowButton.scss';
 
 import ActionButton from '../Ui/ActionButton';
+import PrimaryButton from '../Ui/PrimaryButton';
 
 const FollowButton = ({
     setNewData,
     authorId,
     className,
     size = 'md',
+    variant = 'action',
+    followLabel = 'Follow',
     onOptimisticChange,
 }: any) => {
     const { profile, setProfile, showToast } = useContext(AppContext);
@@ -70,7 +73,7 @@ const FollowButton = ({
             });
 
             if (result?.status === true) {
-                await setNewData(result.data);
+                await setNewData?.(result.data);
                 showToast({
                     message: `You ${willFollow ? 'followed' : 'unfollowed'} ${result.data.followed.nick_name}!`,
                     type: 'success',
@@ -100,14 +103,17 @@ const FollowButton = ({
         }
     };
 
+    const Button =
+        variant === 'primary' && !isFollowing ? PrimaryButton : ActionButton;
+
     return (
-        <ActionButton
+        <Button
             size={size}
             onClick={toggleFollow}
             className={`follow_button app-transition ${className ?? ''} ${sameId(profile?._id, authorId) ? 'non_visible' : ''}`}
         >
-            {isFollowing ? 'Unfollow' : 'Follow'}
-        </ActionButton>
+            {isFollowing ? 'Unfollow' : followLabel}
+        </Button>
     );
 };
 

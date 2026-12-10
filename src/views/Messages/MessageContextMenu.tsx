@@ -11,6 +11,7 @@ import {
 } from '@floating-ui/react';
 
 import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
+import { useLayer } from '../../components/Ui/layers';
 
 import '../../components/Ui/Popup/Popup.scss';
 
@@ -72,6 +73,8 @@ const MessageContextMenu = ({
     const [touchPlace, setTouchPlace] = useState<any>(null);
     const isTouch = source === 'touch' && anchor;
     const anchored = Boolean(anchor);
+
+    useLayer(!closing, onClose);
 
     useLayoutEffect(() => {
         openedAtRef.current = Date.now();
@@ -185,12 +188,6 @@ const MessageContextMenu = ({
     }, [closing, selecting, messageId, liftTop]);
 
     useEffect(() => {
-        const onKeyDown = (event: any) => {
-            if (event.key === 'Escape') {
-                onClose();
-            }
-        };
-
         const onPointerDown = (event: any) => {
             if (isTouch && Date.now() - openedAtRef.current < 450) {
                 return;
@@ -217,11 +214,9 @@ const MessageContextMenu = ({
             onClose();
         };
 
-        window.addEventListener('keydown', onKeyDown);
         window.addEventListener('pointerdown', onPointerDown, true);
 
         return () => {
-            window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('pointerdown', onPointerDown, true);
         };
     }, [onClose, isTouch]);

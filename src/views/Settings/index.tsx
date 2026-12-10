@@ -20,7 +20,6 @@ import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { format_back, format_date_time } from '../../utils/format';
 
-import PageHeader from '../../components/PageHeader';
 import SideNav, { SideNavList } from '../../components/SideNav';
 import SplitLayout from '../../layouts/SplitLayout';
 import InputField from '../../components/Ui/InputField/index';
@@ -1221,7 +1220,6 @@ const Settings = () => {
 
     return (
         <div className="settings">
-            <PageHeader title="Settings" />
             <SplitLayout className="settings_split">
                 <SplitLayout.Aside>
                     <SideNav variant="section" label="Settings sections">

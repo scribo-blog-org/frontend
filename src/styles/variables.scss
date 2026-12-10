@@ -38,7 +38,10 @@
     --page-width: 872px;
     --page-width-medium: 720px;
     --page-width-narrow: 560px;
+    --page-aside-width: 288px;
+    --page-aside-gap: 48px;
 
+    --radius-lg: 16px;
     --radius: 12px;
     --radius-sm: 8px;
     --space-1: 4px;
@@ -77,7 +80,7 @@
     --blue-de: #dfedfe;
     --blue-2f: #2e363f;
 
-    --verified-icon-color: var(--fg);
+    --verified-icon-color: #1d9bf0;
 
     --swagger-patch-color-dark: #237b67;
     --swagger-patch-color-light: #00b1a9;

@@ -3,6 +3,7 @@
 import './AdminPanel.scss';
 
 import PeoplesIcon from '../../assets/svg/peoples.svg';
+import AdminsIcon from '../../assets/svg/protected-icon.svg';
 import LogsIcon from '../../assets/svg/logs.svg';
 import SupportIcon from '../../assets/svg/support.svg';
 import ChartIcon from '../../assets/svg/chart.svg';
@@ -75,7 +76,7 @@ const AdminPanel = () => {
         {
             title: 'Administrators',
             key: 'admins',
-            icon: <PeoplesIcon />,
+            icon: <AdminsIcon />,
             content: <AdminsPage />,
         },
         {
@@ -107,6 +108,7 @@ const AdminPanel = () => {
         <div className="admin_panel_page">
             <TabsPage
                 label="Admin panel"
+                variant="pill"
                 pages={pages}
                 aside={version ? <Pill tone="neutral">v{version}</Pill> : null}
             />

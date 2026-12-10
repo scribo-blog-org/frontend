@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useLayer } from '../Ui/layers';
+
 import './MediaViewer.scss';
 
 export type MediaViewerItem = {
@@ -81,11 +83,11 @@ const MediaViewer = ({ items, index = 0, onClose }: MediaViewerProps) => {
 
     useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
+    useLayer(true, requestClose);
+
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                requestClose();
-            } else if (event.key === 'ArrowRight' && count > 1) {
+            if (event.key === 'ArrowRight' && count > 1) {
                 go(1);
             } else if (event.key === 'ArrowLeft' && count > 1) {
                 go(-1);

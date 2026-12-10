@@ -28,3 +28,29 @@
         justify-content: center;
     }
 }
+
+// The prompt shows up once the profile is known; it unfolds instead of
+// pushing the feed down in one jump.
+.posts_prompt {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: posts_prompt_open 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+    &_inner {
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+@keyframes posts_prompt_open {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .posts_prompt {
+        animation: none;
+    }
+}

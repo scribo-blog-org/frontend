@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Link } from '@/navigation';
 
 import './UserBadge.scss';
@@ -7,47 +8,89 @@ import './UserBadge.scss';
 import Verified from '../../assets/svg/verified.svg';
 import Tooltip from '../Ui/Tooltip/index';
 import UserAvatar from './UserAvatar';
+import UserHoverCard from '../UserHoverCard';
 
+type UserBadgeProps = {
+    data: any;
+    /** Second line under the name; switches the badge to its two-line look. */
+    meta?: ReactNode;
+    /** Avatar diameter in px. 28 for one line, 36 for two. */
+    size?: number;
+    /** Online dot. Live by default; pass a value to set it yourself. */
+    online?: boolean;
+    asLink?: boolean;
+    interactive?: boolean;
+    avatarOnly?: boolean;
+    /** Profile card on hover. */
+    hoverCard?: boolean;
+    className?: string;
+};
+
+/**
+ * The one way to show a person: avatar, name, verified mark and, on hover, the
+ * profile card (mini info, Follow, Message). Used by post authors, the feed
+ * side panel, admin tables, people lists and modals.
+ */
 const UserBadge = ({
     data,
-    className,
+    meta,
+    size,
+    online,
+    className = '',
     asLink = true,
-    interactive = asLink,
+    hoverCard = true,
+    interactive = asLink || hoverCard,
     avatarOnly = false,
-}: any) => {
-    if (!data) return <></>;
+}: UserBadgeProps) => {
+    if (!data) {
+        return null;
+    }
 
-    const classes = `user_badge app-transition${avatarOnly ? ' user_badge_avatar_only' : ''}${interactive ? '' : ' user_badge_static'} ${className ?? ''}`;
+    const classes =
+        `user_badge${interactive ? '' : ' user_badge_static'} ${className}`.trim();
 
     const content = (
         <>
-            <UserAvatar data={data} />
+            <UserAvatar
+                data={data}
+                size={size ?? (meta ? 36 : 28)}
+                online={online}
+                live={online === undefined}
+            />
             {avatarOnly ? null : (
-                <div className="user_badge_info">
-                    <p className="user_badge_info_name">{data.nick_name}</p>
-                    {data?.is_verified ? (
-                        <Tooltip text="Verified user" position="bottom">
-                            <Verified
-                                key={`verified-${data._id}`}
-                                className="user_badge_info_verified verified-icon"
-                            />
-                        </Tooltip>
-                    ) : (
-                        <></>
-                    )}
-                </div>
+                <span className="user_badge_info">
+                    <span className="user_badge_info_line">
+                        <span className="user_badge_info_name">
+                            {data.nick_name}
+                        </span>
+                        {data.is_verified ? (
+                            <Tooltip text="Verified user">
+                                <Verified className="user_badge_info_verified verified-icon" />
+                            </Tooltip>
+                        ) : null}
+                    </span>
+                    {meta ? (
+                        <span className="user_badge_info_meta">{meta}</span>
+                    ) : null}
+                </span>
             )}
         </>
     );
 
-    if (!asLink) {
-        return <div className={classes}>{content}</div>;
-    }
-
     return (
-        <Link className={classes} href={`/users/${data.nick_name}`}>
-            {content}
-        </Link>
+        <UserHoverCard user={data} disabled={!hoverCard}>
+            {asLink ? (
+                <Link
+                    className={classes}
+                    href={`/users/${data.nick_name}`}
+                    aria-label={avatarOnly ? data.nick_name : undefined}
+                >
+                    {content}
+                </Link>
+            ) : (
+                <span className={classes}>{content}</span>
+            )}
+        </UserHoverCard>
     );
 };
 

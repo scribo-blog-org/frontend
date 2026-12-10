@@ -6,14 +6,16 @@ import { useContext, useEffect, useState } from 'react';
 import { AppContext } from '@/providers/AppProviders';
 
 import PostComposer from '../../components/PostComposer';
-import { createPost } from '../../api/posts.api';
-import { postErrorMessage } from '../../utils/postErrors';
+import {
+    type ComposerSubmitValue,
+    useSubmitPost,
+} from '../../components/PostComposer/useSubmitPost';
 
 const CreatePost = () => {
     const navigate = useNavigate();
-    const { profile, profileLoading, showToast } = useContext(AppContext);
+    const { profile, profileLoading } = useContext(AppContext);
     const [initialized, setInitialized] = useState<any>(false);
-    const [submitting, setSubmitting] = useState(false);
+    const { submitting, submit } = useSubmitPost();
 
     useEffect(() => {
         if (initialized) {
@@ -28,37 +30,16 @@ const CreatePost = () => {
         }
     }, [profileLoading, initialized, profile, navigate]);
 
-    const handleSubmit = async ({ formData, onProgress, signal }: any) => {
-        if (submitting) {
-            return;
-        }
-
-        setSubmitting(true);
-        try {
-            const result = await createPost(formData, { onProgress, signal });
-
-            if (result?.status === true) {
-                navigate('/');
-                showToast({ message: 'Published!', type: 'success' });
-                return;
-            }
-
-            if (result?.aborted) {
-                return;
-            }
-
-            showToast({
-                message: postErrorMessage(result, 'Could not create the post!'),
-                type: 'error',
-            });
-        } finally {
-            setSubmitting(false);
+    const handleSubmit = async (value: ComposerSubmitValue) => {
+        if (await submit(value)) {
+            navigate('/');
         }
     };
 
     return (
         <PostComposer
             mode="create"
+            variant="page"
             submitting={submitting}
             onSubmit={handleSubmit}
             onCancel={() => navigate('/')}

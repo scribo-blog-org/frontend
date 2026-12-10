@@ -1,6 +1,13 @@
 @use '../../styles/helpers' as *;
 
 .app-shell {
+    // Desktop: the active area is a rounded panel inset from the window.
+    --shell-gap: 12px;
+    --shell-border: 1px;
+    --shell-view-height: calc(
+        100dvh - 2 * var(--shell-gap) - 2 * var(--shell-border)
+    );
+
     display: flex;
     flex: 1;
     width: 100%;
@@ -10,9 +17,26 @@
     max-height: 100%;
     min-width: 0;
     overflow: hidden;
+    box-sizing: border-box;
+    padding: var(--shell-gap) var(--shell-gap) var(--shell-gap) 0;
+    background: var(--bg-shell);
+
+    @include screen() {
+        --shell-gap: 0px;
+        --shell-border: 0px;
+    }
 
     &_main {
         position: relative;
+        box-sizing: border-box;
+        border: var(--shell-border) solid var(--line-color);
+        border-radius: var(--radius-lg);
+        background: var(--main-background);
+
+        @include screen() {
+            border-radius: 0;
+        }
+
         display: flex;
         flex-direction: column;
         flex: 1;
@@ -85,6 +109,19 @@
     &_content:has(.messages_page) .page-layout,
     &_content:has(.tabs_page) .page-layout {
         padding-bottom: 0;
+    }
+
+    // The messenger fills the panel edge to edge; its columns hold the spacing.
+    @media screen and (min-width: 769px) {
+        &_content:has(.messages_layout) {
+            .page-layout {
+                --page-padding-top: 0px;
+            }
+
+            .full-container {
+                padding: 0;
+            }
+        }
     }
 
     &_main:has(> .navigation_bar) &_content:has(.tabs_page),

@@ -1,0 +1,138 @@
+@use '../../styles/helpers' as *;
+
+.admin_role_radio {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &_item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm, 8px);
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @include hover {
+            background: var(--bg-hover);
+        }
+
+        &_checked {
+            background: var(--bg-active);
+
+            @include hover {
+                background: var(--bg-active);
+            }
+        }
+
+        &_disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        &:has(input:focus-visible) {
+            box-shadow: 0 0 0 2px var(--accent-blue);
+        }
+    }
+
+    &_mark {
+        position: relative;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--light-text-color);
+        transition: box-shadow 200ms ease;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: var(--text-color);
+            transform: scale(0);
+            transition: transform 200ms ease;
+        }
+    }
+
+    &_item_checked &_mark {
+        box-shadow: inset 0 0 0 1.5px var(--text-color);
+
+        &::after {
+            transform: scale(1);
+        }
+    }
+
+    &_icon {
+        display: flex;
+        flex-shrink: 0;
+        color: var(--light-text-color);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &_copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &_title {
+        font-size: var(--text-sm, 14px);
+        color: var(--text-color);
+    }
+
+    &_description {
+        font-size: var(--text-xs, 12px);
+        color: var(--light-text-color);
+    }
+}
+
+// Select-like trigger for role and filter menus.
+.admin_select_trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-sm, 8px);
+    background: transparent;
+    font-size: 13px;
+    color: var(--text-color);
+    white-space: nowrap;
+    cursor: pointer;
+    @include use-transition();
+
+    @include hover {
+        background: var(--bg-hover);
+    }
+
+    &_prefix {
+        color: var(--light-text-color);
+    }
+
+    > svg {
+        width: 12px;
+        height: 12px;
+        color: var(--light-text-color);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin_role_radio_mark,
+    .admin_role_radio_mark::after {
+        transition: none;
+    }
+}

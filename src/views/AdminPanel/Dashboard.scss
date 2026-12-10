@@ -3,7 +3,7 @@
 .analytics {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: calc(var(--space-6) * 1.5);
     width: 100%;
     min-width: 0;
 
@@ -11,10 +11,53 @@
         margin: 32px auto;
     }
 
-    &_bar {
+    &_section {
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
+        gap: var(--space-5);
+        min-width: 0;
+
+        &_head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3) var(--space-5);
+            flex-wrap: wrap;
+
+            // The dates stay in sight as long as their numbers are.
+            &_sticky {
+                @media (min-width: 769px) {
+                    position: sticky;
+                    top: 0;
+                    z-index: 5;
+                    padding: var(--space-3) 0;
+                    border-bottom: 1px solid var(--line-color);
+                    background: var(--main-background);
+                }
+            }
+        }
+
+        &_copy {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &_title {
+            margin: 0;
+            color: var(--text-color);
+            font-size: var(--text-xl);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+
+        &_hint {
+            margin: 0;
+            color: var(--light-text-color);
+            font-size: var(--text-sm);
+        }
     }
 
     &_period {
@@ -57,9 +100,11 @@
         min-width: 0;
         transition: opacity 300ms ease;
 
+        // Only a slow answer dims the numbers.
         &_loading {
             opacity: 0.5;
             pointer-events: none;
+            transition-delay: 250ms;
         }
     }
 
@@ -80,6 +125,7 @@
         > .kicker,
         &_head > .kicker {
             margin: 0;
+            font-size: var(--text-md);
         }
 
         &_hint {
@@ -94,10 +140,17 @@
         color: var(--light-text-color);
     }
 
+    // One light panel split by hairlines instead of a row of heavy tiles.
     &_stats {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-        gap: var(--space-3);
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        overflow: hidden;
+        border: 1px solid var(--line-color);
+        border-radius: var(--radius);
+        background: var(--section-background-color);
+        transition:
+            background-color 300ms ease,
+            border-color 300ms ease;
 
         @include screen() {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -108,46 +161,59 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 16px 20px;
-        background: var(--section-background-color);
-        border: 0;
-        border-radius: var(--radius);
+        padding: 20px 24px 22px;
         min-width: 0;
-        height: 100%;
+        // Right and bottom hairlines; the panel clips the outer ones.
+        box-shadow:
+            1px 0 0 var(--line-color),
+            0 1px 0 var(--line-color);
+
+        @include screen() {
+            padding: 16px 18px;
+        }
 
         &_label {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--light-text-color);
         }
 
         &_value {
+            margin-top: 2px;
             font-size: var(--text-2xl);
             font-weight: 600;
             letter-spacing: -0.03em;
             line-height: 1.15;
+            font-variant-numeric: tabular-nums;
         }
 
-        &_hint {
+        &_hint,
+        &_delta {
             font-size: 12px;
             color: var(--light-text-color);
         }
 
+        &_hint,
         &_delta {
-            font-size: 12px;
-
-            &_up {
-                color: var(--text-color);
-            }
-
-            &_down {
-                color: var(--light-text-color);
-            }
-
-            &_flat {
-                color: var(--light-text-color);
-            }
+            animation: analytics_fade_in 400ms ease;
         }
+
+        &_delta_up {
+            color: var(--success);
+        }
+    }
+
+    &_chart_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+    }
+
+    &_chart_end {
+        stroke: var(--section-background-color);
+        stroke-width: 1.5;
     }
 
     &_grid {
@@ -167,7 +233,7 @@
         min-width: 0;
         padding: 24px 28px;
         background: var(--section-background-color);
-        border: 0;
+        border: 1px solid var(--line-color);
         border-radius: var(--radius);
 
         @include screen() {
@@ -242,8 +308,12 @@
             opacity: 0.7;
         }
 
+        &_ticks {
+            animation: analytics_fade_in 500ms ease;
+        }
+
         &_area {
-            opacity: 0.08;
+            opacity: 0.06;
         }
 
         &_line {
@@ -337,6 +407,7 @@
             white-space: nowrap;
             color: var(--text-color);
             text-decoration: none;
+            animation: analytics_fade_in 400ms ease;
         }
 
         &_value {
@@ -361,7 +432,11 @@
             background: var(--text-color);
             transition:
                 background-color 300ms ease,
-                width 300ms ease;
+                width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+
+            @starting-style {
+                width: 0 !important;
+            }
         }
     }
 
@@ -369,6 +444,18 @@
         font-size: 13px;
         color: var(--light-text-color);
         padding: 12px 0;
+    }
+}
+
+@keyframes analytics_fade_in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .analytics_bars_fill {
+        transition: none;
     }
 }
 

@@ -16,6 +16,8 @@ import {
     safePolygon,
 } from '@floating-ui/react';
 
+import { useLayer } from '../layers';
+
 import './Flyout.scss';
 
 const PORTAL_ROOT = 'app-layout';
@@ -32,6 +34,7 @@ const Flyout = ({
     placement = 'top-start',
     virtualAnchor,
     className,
+    surfaceClassName = '',
 }: any) => {
     const isControlled = openProp !== undefined;
     const [uncontrolledOpen, setUncontrolledOpen] = useState<any>(false);
@@ -78,7 +81,10 @@ const Flyout = ({
     const dismiss = useDismiss(context, {
         enabled: Boolean(virtualAnchor) || isControlled,
         outsidePress: !virtualAnchor,
+        escapeKey: false,
     });
+    const layered = Boolean(virtualAnchor) || isControlled;
+    const zIndex = useLayer(Boolean(open) && layered, () => setOpen(false));
     const role = useRole(context, { role: 'tooltip' });
     const { getReferenceProps, getFloatingProps } = useInteractions([
         hover,
@@ -110,12 +116,16 @@ const Flyout = ({
                 <FloatingPortal root={virtualAnchor ? undefined : portalRoot}>
                     <div
                         ref={refs.setFloating}
-                        style={floatingStyles}
+                        style={
+                            layered
+                                ? { ...floatingStyles, zIndex }
+                                : floatingStyles
+                        }
                         className="flyout_shell"
                         {...getFloatingProps()}
                     >
                         <div
-                            className="flyout float_section blurred"
+                            className={`flyout float_section blurred ${surfaceClassName}`}
                             style={transitionStyles}
                         >
                             {content}

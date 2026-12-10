@@ -30,6 +30,75 @@
     color: var(--light-text-color);
 }
 
+// Like / Reply / Save… under posts and comments.
+@mixin action-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    // The hit areas are padded; pull the row back so the first icon lines up
+    // with the text above.
+    margin-left: -6px;
+}
+
+@mixin action-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: var(--light-text-color);
+    font-size: var(--text-sm);
+    line-height: 1;
+    cursor: pointer;
+
+    p,
+    span {
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    svg {
+        display: block;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+
+    @include hover {
+        color: var(--text-color);
+        background: var(--bg-hover);
+    }
+}
+
+// Sticky bar the page scrolls under: translucent, with the content blurred.
+@mixin glass-bar {
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+// Unread counters: sidebar, chat list, tabs.
+@mixin count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 6px;
+    background: var(--nav-badge-background);
+    color: var(--nav-badge-color);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+}
+
 @mixin field-font {
     font-size: 14px;
 

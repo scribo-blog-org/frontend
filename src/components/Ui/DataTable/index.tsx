@@ -1,0 +1,247 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+
+import ChevronDownIcon from '../../../assets/svg/chevron-down.svg';
+
+import './DataTable.scss';
+
+export type DataTableSort = { key: string; order: 'asc' | 'desc' };
+
+export type DataTableColumn<T> = {
+    key: string;
+    header?: ReactNode;
+    /** Accessible name for a header without visible text. */
+    ariaLabel?: string;
+    /** Grid track, e.g. `minmax(0, 1.4fr)` or `28px`. */
+    width?: string;
+    /** Track on narrow screens; `null` hides the column there. */
+    mobileWidth?: string | null;
+    /** Makes the header a sort toggle. */
+    sortable?: boolean;
+    /** First order when the column is picked. Defaults to `asc`. */
+    defaultOrder?: 'asc' | 'desc';
+    /** Value used for client-side sorting (ignored with `manualSort`). */
+    sortValue?: (row: T) => string | number | null | undefined;
+    align?: 'start' | 'end';
+    className?: string;
+    /** Clicks inside the cell do not open the row (menus, checkboxes). */
+    interactive?: boolean;
+    render: (row: T, index: number) => ReactNode;
+};
+
+type DataTableProps<T> = {
+    columns: DataTableColumn<T>[];
+    rows: T[];
+    rowKey: (row: T) => string;
+    ariaLabel: string;
+    /** Controlled sort. Omit both to let the table keep its own. */
+    sort?: DataTableSort | null;
+    onSort?: (sort: DataTableSort) => void;
+    defaultSort?: DataTableSort | null;
+    /** Rows already come sorted (e.g. by the server). */
+    manualSort?: boolean;
+    onRowClick?: (row: T) => void;
+    isRowSelected?: (row: T) => boolean;
+    loading?: boolean;
+    empty?: ReactNode;
+    className?: string;
+};
+
+const compare = (a: unknown, b: unknown) => {
+    if (a == null && b == null) return 0;
+    if (a == null) return 1;
+    if (b == null) return -1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    return String(a).localeCompare(String(b), undefined, {
+        sensitivity: 'base',
+        numeric: true,
+    });
+};
+
+/**
+ * Rounded, framed table (the look of the logs list) built on CSS grid.
+ * Columns declare their own track, rendering and, optionally, sorting.
+ */
+function DataTable<T>({
+    columns,
+    rows,
+    rowKey,
+    ariaLabel,
+    sort: sortProp,
+    onSort,
+    defaultSort = null,
+    manualSort = false,
+    onRowClick,
+    isRowSelected,
+    loading = false,
+    empty = 'Nothing here yet',
+    className = '',
+}: DataTableProps<T>) {
+    const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort);
+    const sort = sortProp !== undefined ? sortProp : ownSort;
+
+    const toggleSort = (column: DataTableColumn<T>) => {
+        const next: DataTableSort =
+            sort?.key === column.key
+                ? {
+                      key: column.key,
+                      order: sort.order === 'asc' ? 'desc' : 'asc',
+                  }
+                : { key: column.key, order: column.defaultOrder ?? 'asc' };
+
+        if (sortProp === undefined) {
+            setOwnSort(next);
+        }
+        onSort?.(next);
+    };
+
+    const sorted = useMemo(() => {
+        if (manualSort || !sort) return rows;
+        const column = columns.find((item) => item.key === sort.key);
+        if (!column?.sortValue) return rows;
+        const direction = sort.order === 'asc' ? 1 : -1;
+        return [...rows].sort(
+            (a, b) =>
+                compare(column.sortValue!(a), column.sortValue!(b)) * direction,
+        );
+    }, [rows, columns, sort, manualSort]);
+
+    const style = {
+        '--data-table-columns': columns
+            .map((column) => column.width ?? 'minmax(0, 1fr)')
+            .join(' '),
+        '--data-table-columns-mobile': columns
+            .filter((column) => column.mobileWidth !== null)
+            .map(
+                (column) =>
+                    column.mobileWidth ?? column.width ?? 'minmax(0, 1fr)',
+            )
+            .join(' '),
+    } as CSSProperties;
+
+    const cellClass = (column: DataTableColumn<T>, base: string) =>
+        `${base}${column.align === 'end' ? ' data_table_cell_end' : ''}${
+            column.mobileWidth === null ? ' data_table_cell_desktop' : ''
+        } ${column.className ?? ''}`.trim();
+
+    const openRow = (row: T) => onRowClick?.(row);
+
+    const onRowKeyDown = (event: KeyboardEvent<HTMLDivElement>, row: T) => {
+        if (
+            event.target === event.currentTarget &&
+            (event.key === 'Enter' || event.key === ' ')
+        ) {
+            event.preventDefault();
+            openRow(row);
+        }
+    };
+
+    return (
+        <div
+            className={`data_table${loading ? ' data_table_loading' : ''} ${className}`.trim()}
+            role="table"
+            aria-label={ariaLabel}
+            aria-busy={loading}
+            style={style}
+        >
+            <div className="data_table_row data_table_head" role="row">
+                {columns.map((column) => {
+                    const active = sort?.key === column.key;
+                    return (
+                        <span
+                            key={column.key}
+                            role="columnheader"
+                            aria-label={column.ariaLabel}
+                            aria-sort={
+                                column.sortable
+                                    ? active
+                                        ? sort!.order === 'asc'
+                                            ? 'ascending'
+                                            : 'descending'
+                                        : 'none'
+                                    : undefined
+                            }
+                            className={cellClass(column, 'data_table_th')}
+                        >
+                            {column.sortable ? (
+                                <button
+                                    type="button"
+                                    className={`data_table_sort app-transition${
+                                        active ? ' data_table_sort_active' : ''
+                                    }${
+                                        active && sort!.order === 'asc'
+                                            ? ' data_table_sort_asc'
+                                            : ''
+                                    }`}
+                                    onClick={() => toggleSort(column)}
+                                >
+                                    {column.header}
+                                    <ChevronDownIcon />
+                                </button>
+                            ) : (
+                                column.header
+                            )}
+                        </span>
+                    );
+                })}
+            </div>
+
+            {sorted.length ? (
+                sorted.map((row, index) => {
+                    const clickable = Boolean(onRowClick);
+                    return (
+                        <div
+                            key={rowKey(row)}
+                            role="row"
+                            tabIndex={clickable ? 0 : undefined}
+                            className={`data_table_row data_table_item app-transition${
+                                clickable ? ' data_table_item_clickable' : ''
+                            }${
+                                isRowSelected?.(row)
+                                    ? ' data_table_item_selected'
+                                    : ''
+                            }`}
+                            onClick={clickable ? () => openRow(row) : undefined}
+                            onKeyDown={
+                                clickable
+                                    ? (event) => onRowKeyDown(event, row)
+                                    : undefined
+                            }
+                        >
+                            {columns.map((column) => (
+                                <span
+                                    key={column.key}
+                                    role="cell"
+                                    className={cellClass(
+                                        column,
+                                        'data_table_td',
+                                    )}
+                                    onClick={
+                                        column.interactive
+                                            ? (event) => event.stopPropagation()
+                                            : undefined
+                                    }
+                                    onKeyDown={
+                                        column.interactive
+                                            ? (event) => event.stopPropagation()
+                                            : undefined
+                                    }
+                                >
+                                    {column.render(row, index)}
+                                </span>
+                            ))}
+                        </div>
+                    );
+                })
+            ) : (
+                <div className="data_table_empty" role="row">
+                    <span role="cell">{loading ? '' : empty}</span>
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default DataTable;

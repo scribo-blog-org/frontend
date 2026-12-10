@@ -19,7 +19,7 @@ function Footer() {
     const { profile } = useContext(AppContext);
 
     return (
-        <footer className="blurred app-transition">
+        <footer className="site_footer blurred app-transition">
             <div className="default-container">
                 <div className="footer_top_content">
                     <div className="footer_links">

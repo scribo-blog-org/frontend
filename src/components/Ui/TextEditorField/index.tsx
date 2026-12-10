@@ -392,9 +392,30 @@ const editorConfig = {
     ],
 };
 
-function InitialHtmlPlugin({ html }: any) {
+function readHtml(editorState: any, editor: any): string {
+    return editorState.read(() => {
+        const root = $getRoot();
+        const text = root.getTextContent().trim();
+        const hasCode = root
+            .getChildren()
+            .some((node: any) => node.getType() === 'code');
+
+        if (text === '' && !hasCode) {
+            return '';
+        }
+
+        return exportCodeBlocksHtml($generateHtmlFromNodes(editor));
+    });
+}
+
+function InitialHtmlPlugin({ html, onLoad }: any) {
     const [editor] = useLexicalComposerContext();
     const initializedRef = useRef(false);
+    const onLoadRef = useRef(onLoad);
+
+    useEffect(() => {
+        onLoadRef.current = onLoad;
+    }, [onLoad]);
 
     useEffect(() => {
         if (initializedRef.current) return;
@@ -402,19 +423,27 @@ function InitialHtmlPlugin({ html }: any) {
 
         initializedRef.current = true;
 
-        editor.update(() => {
-            const root = $getRoot();
-            root.clear();
+        editor.update(
+            () => {
+                const root = $getRoot();
+                root.clear();
 
-            const parser = new DOMParser();
-            const dom = parser.parseFromString(
-                importCodeBlocksHtml(html),
-                'text/html',
-            );
-            const nodes = $generateNodesFromDOM(editor, dom);
+                const parser = new DOMParser();
+                const dom = parser.parseFromString(
+                    importCodeBlocksHtml(html),
+                    'text/html',
+                );
+                const nodes = $generateNodesFromDOM(editor, dom);
 
-            root.append(...nodes);
-        });
+                root.append(...nodes);
+            },
+            {
+                onUpdate: () =>
+                    onLoadRef.current?.(
+                        readHtml(editor.getEditorState(), editor),
+                    ),
+            },
+        );
     }, [editor, html]);
 
     return null;
@@ -579,8 +608,8 @@ const EditorToolbar = ({
                 {compact ? (
                     <>
                         {leading}
-                        {codeTool}
                         {formatTools}
+                        {codeTool}
                     </>
                 ) : (
                     <>
@@ -607,6 +636,8 @@ function EditablePlugin({ editable }: any) {
 
 export default function TextEditor({
     initialHtml,
+    // The initial content as the editor writes it, before any edits.
+    onLoad,
     onChange,
     error,
     onFocus,
@@ -638,7 +669,6 @@ export default function TextEditor({
                 } as any
             }
         >
-            <InitialHtmlPlugin html={initialHtml} />
             <EditorApiPlugin apiRef={editorApiRef} />
             <EditablePlugin
                 editable={!disabled && (compose || switcherActiveIndex === 0)}
@@ -696,28 +726,9 @@ export default function TextEditor({
                     <MentionSuggestPlugin enabled={switcherActiveIndex === 0} />
 
                     <OnChangePlugin
-                        onChange={(editorState: any, editor: any) => {
-                            const result = editorState.read(() => {
-                                const root = $getRoot();
-                                const text = root.getTextContent().trim();
-                                const hasCode = root
-                                    .getChildren()
-                                    .some(
-                                        (node: any) =>
-                                            node.getType() === 'code',
-                                    );
-
-                                if (text === '' && !hasCode) {
-                                    return '';
-                                }
-
-                                return exportCodeBlocksHtml(
-                                    $generateHtmlFromNodes(editor),
-                                );
-                            });
-
-                            onChange?.(result);
-                        }}
+                        onChange={(editorState: any, editor: any) =>
+                            onChange?.(readHtml(editorState, editor))
+                        }
                     />
                 </div>
                 {compose ? belowEditor : null}
@@ -725,6 +736,9 @@ export default function TextEditor({
                     <div className="text_editor_compose_toolbar">{toolbar}</div>
                 ) : null}
             </div>
+            {/* Last, so that links, mentions and hashtags are already handled
+                when the content loads and onLoad gets the final markup. */}
+            <InitialHtmlPlugin html={initialHtml} onLoad={onLoad} />
         </LexicalComposer>
     );
 }

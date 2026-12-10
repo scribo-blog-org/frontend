@@ -1,35 +1,30 @@
 @use '../../../styles/helpers' as *;
 
+// Segmented control: one shared tinted track and a floating indicator that
+// glides to the selected item. No outlines — tints are softer on the eyes.
 .switcher_bar {
     position: relative;
     display: flex;
-    padding: 4px;
-
-    border: 1px solid var(--switcher-bar-border-color);
-    border-radius: 999px;
-
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--switcher-bar-track-color);
     overflow: hidden;
 }
 
 .switcher_bar_indicator {
     position: absolute;
-
-    top: 4px;
+    top: 3px;
     left: 0;
-
-    height: calc(100% - 8px);
-
-    border-radius: 999px;
-
+    height: calc(100% - 6px);
+    border-radius: 8px;
     background: var(--switcher-bar-active-item-background-color);
-
+    box-shadow: var(--switcher-bar-indicator-shadow);
     transition:
-        transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        width 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        opacity 300ms ease,
-        background-color 300ms ease,
-        background 300ms ease;
-
+        transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 200ms ease,
+        background-color 300ms ease;
     z-index: 0;
     pointer-events: none;
     will-change: transform, width;
@@ -39,28 +34,20 @@
     position: relative;
     z-index: 1;
     flex: 1;
-
-    border-radius: 999px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 5px;
-    font-size: 14px;
-
-    padding: 6px 22px;
-
+    gap: 6px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 8px;
     background: transparent;
-    -webkit-tap-highlight-color: transparent;
-
     color: var(--switcher-bar-item-color);
-
-    transition:
-        transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        width 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        background-color 300ms ease,
-        color 300ms ease,
-        background 300ms ease;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 250ms ease;
 
     svg {
         height: 16px;
@@ -74,4 +61,10 @@
 
 .switcher_bar_item_active {
     color: var(--switcher-bar-active-item-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switcher_bar_indicator {
+        transition: opacity 150ms ease;
+    }
 }

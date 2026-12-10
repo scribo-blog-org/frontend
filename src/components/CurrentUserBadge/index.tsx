@@ -8,11 +8,11 @@ import { Link } from '@/navigation';
 import UserAvatar from '../UserBadge/UserAvatar';
 import ProfileIcon from '../../assets/svg/profile.svg';
 
-const guestIcon = (useIcon: any) =>
+const guestIcon = (useIcon: any, size?: number) =>
     useIcon ? (
         <ProfileIcon className="user_badge_guest_icon" aria-hidden="true" />
     ) : (
-        <UserAvatar data={null} />
+        <UserAvatar data={null} size={size} />
     );
 
 const CurrentUserBadge = ({
@@ -21,6 +21,7 @@ const CurrentUserBadge = ({
     interactive = asLink,
     guestAsIcon = false,
     avatarOnly = false,
+    size,
 }: any) => {
     const { profile } = useContext(AppContext);
     const staticClass = interactive ? '' : ' user_badge_static';
@@ -33,6 +34,9 @@ const CurrentUserBadge = ({
                 asLink={asLink}
                 interactive={interactive}
                 avatarOnly={avatarOnly}
+                size={size}
+                hoverCard={false}
+                online={false}
             />
         );
     }
@@ -41,10 +45,10 @@ const CurrentUserBadge = ({
 
     return asLink ? (
         <Link href={'/auth/login'} className={classes}>
-            {guestIcon(guestAsIcon)}
+            {guestIcon(guestAsIcon, size)}
         </Link>
     ) : (
-        <div className={classes}>{guestIcon(guestAsIcon)}</div>
+        <div className={classes}>{guestIcon(guestAsIcon, size)}</div>
     );
 };
 

@@ -6,7 +6,6 @@ import { AppContext } from '@/providers/AppProviders';
 import { getDashboard } from '../../api/analytics.api';
 import { hashtagSearchPath } from '../../utils/hashtags';
 
-import Tabs from '../../components/Ui/Tabs';
 import SwitchBar from '../../components/Ui/SwitchBar';
 import DateTimeField from '../../components/Ui/DateTimeField';
 import Loading from '../../components/Ui/Loading';
@@ -15,6 +14,7 @@ import {
     Block,
     Group,
     RankedBars,
+    Section,
     StatCard,
     TrendChart,
 } from './DashboardParts/parts';
@@ -29,11 +29,6 @@ import {
 
 import './Dashboard.scss';
 
-const VIEWS = [
-    { key: 'activity', title: 'Activity' },
-    { key: 'totals', title: 'Statistics' },
-];
-
 const PERIODS = [
     { key: '24h', title: '24 hours', back: 1 },
     { key: '7', title: '7 days', back: 6 },
@@ -41,18 +36,29 @@ const PERIODS = [
 ];
 
 const TRAFFIC_KEYS = [
-    { key: 'visits', label: 'All visits', color: 'var(--text-color)' },
-    { key: 'signed_in', label: 'Signed in', color: 'var(--accent-color)' },
+    { key: 'visits', label: 'All visits', color: 'var(--accent-blue)' },
+    { key: 'signed_in', label: 'Signed in', color: 'var(--warning)' },
 ];
 
 const TIMING_KEYS = [
-    { key: 'avg_ms', label: 'Total', color: 'var(--text-color)' },
+    { key: 'avg_ms', label: 'Total', color: 'var(--accent-blue)' },
     {
         key: 'db_ms',
         label: 'Waiting for the database',
-        color: 'var(--light-text-color)',
+        color: 'var(--warning)',
     },
 ];
+
+const againstLabel = (period: any) => {
+    if (!period) {
+        return 'period';
+    }
+    if (period.granularity === 'hour') {
+        return '24 hours';
+    }
+    const days = Number(period.days) || 0;
+    return days === 1 ? 'day' : `${days} days`;
+};
 
 const DEFAULT_RETENTION_DAYS = 70;
 
@@ -61,14 +67,13 @@ const placeRows = (items: any[] = []) =>
         key: item.label,
         label: item.label,
         count: item.count,
-        valueLabel: `${formatNumber(item.count)} · ${formatPercent(item.share)}`,
+        note: formatPercent(item.share),
     }));
 
 const DashboardPage = () => {
     const { showToast } = useContext(AppContext);
     const today = toDayKey(new Date());
 
-    const [view, setView] = useState<string>('activity');
     const [period, setPeriod] = useState<string>('7');
     const [from, setFrom] = useState<string>(addDays(today, -6));
     const [to, setTo] = useState<string>(today);
@@ -114,7 +119,7 @@ const DashboardPage = () => {
         return null;
     }, [period, from, to, earliest, today, retention]);
 
-    const skip = view !== 'activity' || Boolean(rangeError);
+    const skip = Boolean(rangeError);
     const requestKey = period === 'custom' ? `custom:${from}:${to}` : period;
 
     useEffect(() => {
@@ -167,7 +172,7 @@ const DashboardPage = () => {
                 key: item.route,
                 label: routeLabel(item.route),
                 count: item.avg_ms,
-                valueLabel: formatMs(item.avg_ms),
+                format: formatMs,
                 note: `p95 ${formatMs(item.p95_ms)} · DB ${formatMs(item.db_avg_ms)}`,
             })),
         [data],
@@ -178,7 +183,7 @@ const DashboardPage = () => {
                 key: item.route,
                 label: routeLabel(item.route),
                 count: item.total_ms,
-                valueLabel: formatMs(item.total_ms),
+                format: formatMs,
                 note: `${formatNumber(item.requests)} requests · avg ${formatMs(item.avg_ms)}`,
             })),
         [data],
@@ -211,17 +216,57 @@ const DashboardPage = () => {
         Number(performance.avg_ms || 0) - Number(performance.db_avg_ms || 0),
     );
     const periodIndex = PERIODS.findIndex((item) => item.key === period);
+    // Follows the loaded data, not the pickers, so the label never describes
+    // numbers that have not arrived yet.
+    const against = againstLabel(data?.period);
+
+    if (!data) {
+        return (
+            <div className="analytics">
+                <Loading size={40} />
+            </div>
+        );
+    }
 
     return (
         <div className="analytics">
-            <div className="analytics_bar">
-                <Tabs
-                    label="Dashboard view"
-                    items={VIEWS}
-                    activeKey={view}
-                    onChange={setView}
-                />
-                {view === 'activity' ? (
+            <Section
+                title="All time"
+                hint="Totals since the start. The dates below do not change them."
+            >
+                <div className="analytics_stats">
+                    <StatCard label="Users" value={overview.users} />
+                    <StatCard label="Posts" value={overview.posts} />
+                    <StatCard label="Comments" value={overview.comments} />
+                    <StatCard
+                        label="Likes"
+                        value={overview.likes}
+                        hint="On posts and comments"
+                    />
+                </div>
+                <div className="analytics_grid">
+                    <Block title="Top posts" hint="By total views">
+                        <RankedBars
+                            items={topPosts}
+                            wideLabel
+                            empty="No post views yet"
+                        />
+                    </Block>
+                    <Block title="Top tags" hint="In posts and comments">
+                        <RankedBars
+                            items={topHashtags}
+                            wideLabel
+                            empty="This content has no tags yet"
+                        />
+                    </Block>
+                </div>
+            </Section>
+
+            <Section
+                title="For the period"
+                hint="Everything below follows these dates."
+                sticky
+                aside={
                     <div className="analytics_period">
                         <SwitchBar
                             items={PERIODS.map((item) => item.title)}
@@ -254,220 +299,188 @@ const DashboardPage = () => {
                             </p>
                         ) : null}
                     </div>
-                ) : null}
-            </div>
-
-            {view === 'activity' ? (
-                !data ? (
-                    <Loading size={40} />
-                ) : (
-                    <div
-                        className={`analytics_body${isLoading ? ' analytics_body_loading' : ''}`}
-                    >
-                        <Group title="Traffic">
-                            <div className="analytics_stats">
-                                <StatCard
-                                    label="Visits"
-                                    value={traffic.visits}
-                                    previous={traffic.visits_prev}
-                                />
-                                <StatCard
-                                    label="Signed-in visits"
-                                    display={formatPercent(
-                                        traffic.signed_in_share,
-                                    )}
-                                    hint={`${formatNumber(traffic.signed_in)} of ${formatNumber(traffic.visits)} visits`}
-                                />
-                                <StatCard
-                                    label="Active users"
-                                    value={traffic.unique_signed_in}
-                                    hint="Different accounts that visited"
-                                />
-                            </div>
-                            <Block chart>
-                                {traffic.series?.length ? (
-                                    <TrendChart
-                                        series={traffic.series}
-                                        keys={TRAFFIC_KEYS}
-                                        hourly={hourly}
-                                    />
-                                ) : (
-                                    <p className="analytics_empty">
-                                        No visits in this period
-                                    </p>
-                                )}
-                            </Block>
-                        </Group>
-
-                        <Group title="Users">
-                            <div className="analytics_stats">
-                                <StatCard
-                                    label="New users"
-                                    value={people.registered}
-                                    previous={people.registered_prev}
-                                    hint="Registered"
-                                />
-                                <StatCard
-                                    label="Sign-ins"
-                                    value={people.logins}
-                                    previous={people.logins_prev}
-                                />
-                            </div>
-                        </Group>
-
-                        <Group title="Content">
-                            <div className="analytics_stats">
-                                <StatCard
-                                    label="Posts"
-                                    value={content.posts}
-                                    previous={content.posts_prev}
-                                />
-                                <StatCard
-                                    label="Comments"
-                                    value={content.comments}
-                                    previous={content.comments_prev}
-                                />
-                                <StatCard
-                                    label="Post likes"
-                                    value={content.likes}
-                                    previous={content.likes_prev}
-                                />
-                            </div>
-                        </Group>
-
-                        <Group
-                            title="Where visitors come from"
-                            hint="Cities, by number of visits"
-                        >
-                            <Block>
-                                <RankedBars
-                                    items={placeRows(places.top)}
-                                    wideLabel
-                                    empty="No locations in this period"
-                                />
-                            </Block>
-                            {places.unknown_visits ? (
-                                <p className="analytics_group_note">
-                                    {formatNumber(places.unknown_visits)} visits
-                                    without a known location are not included
-                                </p>
-                            ) : null}
-                        </Group>
-
-                        <Group title="Response time">
-                            {hasTimings ? (
-                                <>
-                                    <div className="analytics_stats">
-                                        <StatCard
-                                            label="Typical wait"
-                                            display={formatMs(
-                                                performance.p50_ms,
-                                            )}
-                                            hint="Half of the requests are faster"
-                                        />
-                                        <StatCard
-                                            label="Slow requests"
-                                            display={formatMs(
-                                                performance.p95_ms,
-                                            )}
-                                            hint="95% of requests are faster"
-                                        />
-                                        <StatCard
-                                            label="Average"
-                                            display={formatMs(
-                                                performance.avg_ms,
-                                            )}
-                                            hint={`${formatMs(performance.db_avg_ms)} of it is waiting for the database (${formatPercent(performance.db_share)})`}
-                                        />
-                                        <StatCard
-                                            label="Requests"
-                                            value={performance.requests}
-                                            hint={`Slowest took ${formatMs(performance.max_ms)}`}
-                                        />
-                                    </div>
-                                    <Block chart>
-                                        <TrendChart
-                                            series={performance.series || []}
-                                            keys={TIMING_KEYS}
-                                            hourly={hourly}
-                                            format={formatMs}
-                                        />
-                                    </Block>
-                                    <div className="analytics_grid">
-                                        <Block
-                                            title="Where users wait the longest"
-                                            hint={`Average per request. Own processing is about ${formatMs(ownTime)}, the rest is the database.`}
-                                        >
-                                            <RankedBars
-                                                items={slowest}
-                                                wideLabel
-                                                empty="Not enough requests yet"
-                                            />
-                                        </Block>
-                                        <Block
-                                            title="Takes the most time overall"
-                                            hint="Request count times average time"
-                                        >
-                                            <RankedBars
-                                                items={heaviest}
-                                                wideLabel
-                                                empty="Not enough requests yet"
-                                            />
-                                        </Block>
-                                    </div>
-                                </>
-                            ) : (
-                                <Block>
-                                    <p className="analytics_empty">
-                                        No requests were measured in this period
-                                    </p>
-                                </Block>
-                            )}
-                        </Group>
-                    </div>
-                )
-            ) : !data ? (
-                <Loading size={40} />
-            ) : (
-                <div className="analytics_body">
-                    <Group title="Totals">
+                }
+            >
+                <div
+                    className={`analytics_body${isLoading ? ' analytics_body_loading' : ''}`}
+                >
+                    <Group title="Traffic">
                         <div className="analytics_stats">
-                            <StatCard label="Users" value={overview.users} />
-                            <StatCard label="Posts" value={overview.posts} />
                             <StatCard
-                                label="Comments"
-                                value={overview.comments}
+                                label="Visits"
+                                value={traffic.visits}
+                                previous={traffic.visits_prev}
+                                against={against}
                             />
                             <StatCard
-                                label="Likes"
-                                value={overview.likes}
-                                hint="On posts and comments"
+                                label="Signed-in visits"
+                                value={traffic.signed_in_share}
+                                format={formatPercent}
+                                hint={`${formatNumber(traffic.signed_in)} of ${formatNumber(traffic.visits)}`}
+                            />
+                            <StatCard
+                                label="Active users"
+                                value={traffic.unique_signed_in}
+                                previous={traffic.unique_signed_in_prev}
+                                against={against}
+                                absolute
+                                hint="Different accounts that visited"
+                            />
+                            <StatCard
+                                label="New users"
+                                value={people.registered}
+                                hint={`${formatNumber(people.logins)} sign-ins`}
+                            />
+                        </div>
+                        <Block chart>
+                            {traffic.series?.length ? (
+                                <TrendChart
+                                    title={
+                                        hourly
+                                            ? 'Visits by hour'
+                                            : 'Visits by day'
+                                    }
+                                    series={traffic.series}
+                                    keys={TRAFFIC_KEYS}
+                                    hourly={hourly}
+                                />
+                            ) : (
+                                <p className="analytics_empty">
+                                    No visits in this period
+                                </p>
+                            )}
+                        </Block>
+                    </Group>
+
+                    <Group title="Users and content">
+                        <div className="analytics_stats">
+                            <StatCard
+                                label="Registrations"
+                                value={people.registered}
+                                previous={people.registered_prev}
+                                against={against}
+                                absolute
+                            />
+                            <StatCard
+                                label="Sign-ins"
+                                value={people.logins}
+                                previous={people.logins_prev}
+                                against={against}
+                            />
+                            <StatCard
+                                label="Posts"
+                                value={content.posts}
+                                previous={content.posts_prev}
+                                against={against}
+                            />
+                            <StatCard
+                                label="Comments"
+                                value={content.comments}
+                                previous={content.comments_prev}
+                                against={against}
+                            />
+                            <StatCard
+                                label="Post likes"
+                                value={content.likes}
+                                previous={content.likes_prev}
+                                against={against}
                             />
                         </div>
                     </Group>
 
-                    <div className="analytics_grid">
-                        <Group title="Top posts" hint="By total views">
+                    <Group
+                        title="Where visitors come from"
+                        hint="Cities, by number of visits"
+                    >
+                        <Block>
+                            <RankedBars
+                                items={placeRows(places.top)}
+                                wideLabel
+                                empty="No locations in this period"
+                            />
+                        </Block>
+                        {places.unknown_visits ? (
+                            <p className="analytics_group_note">
+                                {formatNumber(places.unknown_visits)} visits
+                                without a known location are not included
+                            </p>
+                        ) : null}
+                    </Group>
+
+                    <Group title="Response time">
+                        {hasTimings ? (
+                            <>
+                                <div className="analytics_stats">
+                                    <StatCard
+                                        label="Typical wait"
+                                        value={performance.p50_ms}
+                                        format={formatMs}
+                                        hint="Half of the requests are faster"
+                                    />
+                                    <StatCard
+                                        label="Slow requests"
+                                        value={performance.p95_ms}
+                                        format={formatMs}
+                                        hint="95% of requests are faster"
+                                    />
+                                    <StatCard
+                                        label="Average"
+                                        value={performance.avg_ms}
+                                        format={formatMs}
+                                        hint={`${formatMs(performance.db_avg_ms)} of it is waiting for the database (${formatPercent(performance.db_share)})`}
+                                    />
+                                    <StatCard
+                                        label="Requests"
+                                        value={performance.requests}
+                                        hint={`Slowest took ${formatMs(performance.max_ms)}`}
+                                    />
+                                </div>
+                                <Block chart>
+                                    <TrendChart
+                                        title={
+                                            hourly
+                                                ? 'Average by hour'
+                                                : 'Average by day'
+                                        }
+                                        series={performance.series || []}
+                                        keys={TIMING_KEYS}
+                                        hourly={hourly}
+                                        format={formatMs}
+                                    />
+                                </Block>
+                                <div className="analytics_grid">
+                                    <Block
+                                        title="Where users wait the longest"
+                                        hint={`Average per request. Own processing is about ${formatMs(ownTime)}, the rest is the database.`}
+                                    >
+                                        <RankedBars
+                                            items={slowest}
+                                            wideLabel
+                                            empty="Not enough requests yet"
+                                        />
+                                    </Block>
+                                    <Block
+                                        title="Takes the most time overall"
+                                        hint="Request count times average time"
+                                    >
+                                        <RankedBars
+                                            items={heaviest}
+                                            wideLabel
+                                            empty="Not enough requests yet"
+                                        />
+                                    </Block>
+                                </div>
+                            </>
+                        ) : (
                             <Block>
-                                <RankedBars
-                                    items={topPosts}
-                                    wideLabel
-                                    empty="No post views yet"
-                                />
+                                <p className="analytics_empty">
+                                    No requests were measured in this period
+                                </p>
                             </Block>
-                        </Group>
-                        <Group title="Tags" hint="Posts and comments">
-                            <Block>
-                                <RankedBars
-                                    items={topHashtags}
-                                    wideLabel
-                                    empty="This content has no tags yet"
-                                />
-                            </Block>
-                        </Group>
-                    </div>
+                        )}
+                    </Group>
                 </div>
-            )}
+            </Section>
         </div>
     );
 };

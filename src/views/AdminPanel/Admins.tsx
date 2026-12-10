@@ -10,147 +10,235 @@ import {
 } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
-import { getAdminUsers, updateRole } from '../../api/users.api';
+import { getAdminUsers } from '../../api/users.api';
 
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
-import PeoplesIcon from '../../assets/svg/peoples.svg';
-import UserBadge from '../../components/UserBadge/index';
-import RoleBadge from '../../components/RoleBadge/index';
-import UserActivityStatus from '../../components/UserActivityStatus/index';
-import DropDown from '../../components/Ui/DropDown';
-import Popup from '../../components/Ui/Popup';
+import EditIcon from '../../assets/svg/edit.svg';
+import PlusIcon from '../../assets/svg/plus-icon.svg';
+import AdminsIcon from '../../assets/svg/protected-icon.svg';
+import UserBadge from '../../components/UserBadge';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
+import DangerButton from '../../components/Ui/DangerButton';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
 import Loading from '../../components/Ui/Loading';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
 import ModalFooter from '../../components/Ui/ModalFooter';
-import SearchSelect from '../../components/Ui/SearchSelect';
+import MultiSelect from '../../components/Ui/MultiSelect';
 
 import {
     ROLE_ORDER,
     canManageRoles,
     roleChoices,
+    roleDescription,
     roleIcon,
     roleLabel,
 } from './adminRoles';
+import {
+    RoleRadioGroup,
+    assignRole,
+    lastSeenLabel,
+    roleResultToast,
+    usePresence,
+} from './adminPeople';
+import { pluralize } from '../../utils/format';
 
 import './Admins.scss';
 
 const STAFF_LIMIT = 50;
+const STAFF_ROLES = ROLE_ORDER.filter((role) => role !== 'user');
 
-const roleOptions = (roles: string[]) =>
-    roles.map((role: string) => ({
-        value: role,
-        label: roleLabel(role),
-        icon: roleIcon(role),
-    }));
+const userOption = (user: any) => ({
+    value: String(user._id),
+    label: user.nick_name,
+    description:
+        user.role === 'user'
+            ? user.email
+            : `${user.email} · ${roleLabel(user.role)}`,
+    icon: <UserAvatar data={user} />,
+});
 
-const GrantRoleForm = ({ profile, onGranted, onClose }: any) => {
+/**
+ * Pick people and a staff role. Opened empty from "Add administrator", or
+ * with a person and their current role already filled in to edit it.
+ */
+const AddAdminsForm = ({
+    profile,
+    initialUsers = [],
+    onGranted,
+    onRemoved,
+    onClose,
+}: any) => {
     const { showToast } = useContext(AppContext);
+    const editing = initialUsers.length > 0;
     const [found, setFound] = useState<any[]>([]);
-    const [searching, setSearching] = useState<any>(false);
-    const [picked, setPicked] = useState<any>(null);
-    const [role, setRole] = useState<any>('');
-    const [saving, setSaving] = useState<any>(false);
+    const [query, setQuery] = useState('');
+    const [searching, setSearching] = useState(false);
+    const [picked, setPicked] = useState<string[]>(() =>
+        initialUsers.map((user: any) => String(user._id)),
+    );
+    const [saving, setSaving] = useState(false);
+    // Picked people stay known even when a later search no longer lists them.
+    const known = useRef<Record<string, any>>(
+        Object.fromEntries(
+            initialUsers.map((user: any) => [String(user._id), user]),
+        ),
+    );
     const requestId = useRef(0);
 
     const grantable = useMemo(
         () =>
-            (profile?.role_management || []).filter(
-                (item: string) => item !== 'user',
+            STAFF_ROLES.filter((role) =>
+                (profile?.role_management || []).includes(role),
             ),
         [profile],
     );
+    const [role, setRole] = useState<string>(() => {
+        const current = initialUsers[0]?.role;
+        return editing && grantable.includes(current)
+            ? current
+            : (grantable[grantable.length - 1] ?? '');
+    });
+    const unchanged =
+        editing &&
+        picked.length === initialUsers.length &&
+        initialUsers.every(
+            (user: any) =>
+                picked.includes(String(user._id)) && user.role === role,
+        );
 
     const search = useCallback(async (text: string) => {
-        const query = text.trim();
+        const value = text.trim();
+        setQuery(value);
         const current = ++requestId.current;
-        if (query.length < 2) {
+        if (value.length < 2) {
             setFound([]);
             setSearching(false);
             return;
         }
         setSearching(true);
         const result = await getAdminUsers({
-            search: query,
+            search: value,
             limit: 8,
-            roles: 'user',
+            sort: 'activity',
         });
         if (current !== requestId.current) {
             return;
         }
-        setFound(result?.status ? result.data.items : []);
+        const items = result?.status ? result.data.items : [];
+        items.forEach((user: any) => {
+            known.current[user._id] = user;
+        });
+        setFound(items);
         setSearching(false);
     }, []);
 
-    const grant = async () => {
-        if (!picked || !role || saving) {
+    // Before the first search, the people being edited are the options, so
+    // their chips have names and avatars.
+    const options = (query.length < 2 ? initialUsers : found)
+        .filter((user: any) => roleChoices(profile, user).length > 0)
+        .map(userOption);
+
+    const removeRole = async () => {
+        const users = picked.map((id) => known.current[id]).filter(Boolean);
+        if (!users.length || saving) {
             return;
         }
         setSaving(true);
         let result;
         try {
-            result = await updateRole(picked._id, role);
+            result = await assignRole(users, 'user');
         } finally {
             setSaving(false);
         }
-        if (result?.status) {
-            onGranted({ ...picked, role });
-            showToast({
-                type: 'success',
-                message: `${picked.nick_name} is now ${roleLabel(role).toLowerCase()}`,
-            });
+        showToast(roleResultToast(result, 'user'));
+        if (result.done.length) {
+            onRemoved?.(result.done);
+        }
+        if (!result.failed.length) {
             onClose();
-        } else {
-            showToast({
-                type: 'error',
-                message: result?.message || 'Could not change the role',
-            });
         }
     };
 
-    const options = found
-        .filter((user: any) => roleChoices(profile, user).length > 0)
-        .map((user: any) => ({
-            value: user._id,
-            label: user.nick_name,
-            user,
-        }));
+    const grant = async () => {
+        if (!picked.length || !role || saving) {
+            return;
+        }
+        const users = picked.map((id) => known.current[id]).filter(Boolean);
+        setSaving(true);
+        let result;
+        try {
+            result = await assignRole(users, role);
+        } finally {
+            setSaving(false);
+        }
+        showToast(roleResultToast(result, role));
+        if (result.done.length) {
+            onGranted(result.done);
+        }
+        if (!result.failed.length) {
+            onClose();
+        } else {
+            const failedIds = new Set(
+                result.failed.map((item: any) => String(item.user._id)),
+            );
+            setPicked((current) => current.filter((id) => failedIds.has(id)));
+        }
+    };
 
     return (
-        <div className="admin_staff_grant">
-            <SearchSelect
+        <div className="admin_staff_add">
+            <MultiSelect
+                autoFocus={!editing}
+                external
                 options={options}
-                value={picked?._id ?? ''}
-                placeholder="Nickname or email"
-                emptyLabel="No users found"
+                value={picked}
+                onChange={(next) => setPicked(next)}
+                onSearch={search}
                 loading={searching}
                 disabled={saving}
-                minSearchLength={2}
-                onInput={search}
-                onSelect={(option: any) => setPicked(option.user)}
-                onChange={(value: any) => {
-                    if (!value) {
-                        setPicked(null);
-                    }
-                }}
+                placeholder="Nickname or email"
+                emptyLabel={
+                    query.length < 2
+                        ? 'Type at least two letters of a nickname or email'
+                        : 'No users found'
+                }
             />
-            <DropDown
-                options={roleOptions(grantable)}
-                value={role}
-                onChange={setRole}
-                placeholder="Role"
-                disabled={saving}
-            />
-            <ModalFooter>
+            <div className="admin_staff_add_role">
+                <p className="admin_staff_add_label">Role</p>
+                <RoleRadioGroup
+                    roles={grantable}
+                    value={role}
+                    onChange={setRole}
+                    disabled={saving}
+                    name="add_admin_role"
+                />
+            </div>
+            <ModalFooter
+                hint={
+                    editing ? (
+                        <DangerButton
+                            onClick={() => void removeRole()}
+                            disabled={saving || !picked.length}
+                        >
+                            Remove role
+                        </DangerButton>
+                    ) : null
+                }
+            >
                 <ActionButton onClick={onClose} disabled={saving}>
                     Cancel
                 </ActionButton>
                 <PrimaryButton
                     onClick={grant}
                     isLoading={saving}
-                    disabled={!picked || !role}
+                    disabled={!picked.length || !role || unchanged}
                 >
-                    Save
+                    {editing
+                        ? 'Save'
+                        : picked.length > 1
+                          ? `Add ${picked.length}`
+                          : 'Add'}
                 </PrimaryButton>
             </ModalFooter>
         </div>
@@ -161,7 +249,7 @@ const AdminsPage = () => {
     const { profile, showToast, showModalWindow, requestCloseModal } =
         useContext(AppContext);
     const [staff, setStaff] = useState<any[]>([]);
-    const [isLoading, setIsLoading] = useState<any>(true);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
 
     const loadStaff = useCallback(async () => {
         const result = await getAdminUsers({
@@ -184,78 +272,48 @@ const AdminsPage = () => {
         loadStaff();
     }, [loadStaff]);
 
-    const sortedStaff = useMemo(
+    const presence = usePresence(
+        useMemo(() => staff.map((user: any) => String(user._id)), [staff]),
+    );
+
+    const groups = useMemo(
         () =>
-            [...staff].sort(
-                (a: any, b: any) =>
-                    ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role),
-            ),
+            STAFF_ROLES.map((role) => ({
+                role,
+                people: staff.filter((user: any) => user.role === role),
+            })).filter((group) => group.people.length),
         [staff],
     );
 
-    const changeRole = async (user: any, role: string) => {
-        if (role === user.role) {
-            return;
-        }
-        const index = staff.findIndex((item: any) => item._id === user._id);
-        setStaff((previous: any[]) =>
-            role === 'user'
-                ? previous.filter((item: any) => item._id !== user._id)
-                : previous.map((item: any) =>
-                      item._id === user._id ? { ...item, role } : item,
-                  ),
-        );
-        const result = await updateRole(user._id, role);
-        if (!result?.status) {
-            setStaff((previous: any[]) => {
-                if (previous.some((item: any) => item._id === user._id)) {
-                    return previous.map((item: any) =>
-                        item._id === user._id ? user : item,
-                    );
-                }
-                const next = [...previous];
-                next.splice(
-                    index < 0 ? next.length : Math.min(index, next.length),
-                    0,
-                    user,
-                );
-                return next;
-            });
-            showToast({
-                type: 'error',
-                message: result?.message || 'Could not change the role',
-            });
-            return;
-        }
-        showToast({
-            type: 'success',
-            message:
-                role === 'user'
-                    ? `${user.nick_name} is a regular user again`
-                    : `${user.nick_name} is now ${roleLabel(role).toLowerCase()}`,
+    const handleGranted = (users: any[]) =>
+        setStaff((previous: any[]) => {
+            const ids = new Set(users.map((user: any) => user._id));
+            return [
+                ...users,
+                ...previous.filter((item: any) => !ids.has(item._id)),
+            ];
         });
-    };
 
-    const handleGranted = (user: any) =>
-        setStaff((previous: any[]) => [
-            user,
-            ...previous.filter((item: any) => item._id !== user._id),
-        ]);
+    const handleRemoved = (users: any[]) =>
+        setStaff((previous: any[]) => {
+            const ids = new Set(users.map((user: any) => user._id));
+            return previous.filter((item: any) => !ids.has(item._id));
+        });
 
-    const canGrant = (profile?.role_management || []).some(
-        (item: string) => item !== 'user',
+    const canGrant = STAFF_ROLES.some((role) =>
+        (profile?.role_management || []).includes(role),
     );
 
-    const openGrantModal = () =>
+    const openAddModal = () =>
         showModalWindow({
-            title: 'Add administrator',
-            subtitle: 'Find a user by nickname or email and choose a role',
-            icon: <PeoplesIcon />,
-            size: 'small',
+            title: 'Add administrators',
+            subtitle: 'Find people by nickname or email and choose a role',
+            icon: <AdminsIcon />,
+            size: 'medium',
             showCloseButton: true,
             closeFunc: () => {},
             content: (
-                <GrantRoleForm
+                <AddAdminsForm
                     profile={profile}
                     onGranted={handleGranted}
                     onClose={requestCloseModal}
@@ -264,72 +322,140 @@ const AdminsPage = () => {
         });
 
     const manageable = canManageRoles(profile);
+    const canEdit = (user: any) =>
+        manageable && roleChoices(profile, user).length > 0;
+
+    const openEditModal = (user: any) =>
+        showModalWindow({
+            title: 'Edit role',
+            subtitle: user.nick_name,
+            icon: <AdminsIcon />,
+            size: 'medium',
+            showCloseButton: true,
+            closeFunc: () => {},
+            content: (
+                <AddAdminsForm
+                    profile={profile}
+                    initialUsers={[user]}
+                    onGranted={handleGranted}
+                    onRemoved={handleRemoved}
+                    onClose={requestCloseModal}
+                />
+            ),
+        });
+
+    const columns: DataTableColumn<any>[] = [
+        {
+            key: 'name',
+            header: 'Person',
+            sortable: true,
+            width: 'minmax(0, 1.6fr)',
+            sortValue: (user) => user.nick_name,
+            render: (user) => (
+                <UserBadge
+                    data={user}
+                    asLink={false}
+                    online={Boolean(presence[user._id]?.online)}
+                />
+            ),
+        },
+        {
+            key: 'email',
+            header: 'Email',
+            sortable: true,
+            width: 'minmax(0, 1.4fr)',
+            mobileWidth: null,
+            sortValue: (user) => user.email,
+            render: (user) => user.email || '—',
+        },
+        {
+            key: 'activity',
+            header: 'Last seen',
+            sortable: true,
+            defaultOrder: 'desc',
+            width: 'minmax(0, 1fr)',
+            mobileWidth: 'auto',
+            className: 'admin_staff_cell_strong',
+            sortValue: (user) =>
+                presence[user._id]?.online
+                    ? Number.MAX_SAFE_INTEGER
+                    : new Date(
+                          presence[user._id]?.at ?? user.last_activity_at ?? 0,
+                      ).getTime(),
+            render: (user) =>
+                lastSeenLabel(
+                    presence[user._id]?.at ?? user.last_activity_at,
+                    Boolean(presence[user._id]?.online),
+                ),
+        },
+        {
+            key: 'edit',
+            ariaLabel: 'Edit role',
+            width: '28px',
+            align: 'end',
+            render: (user) =>
+                canEdit(user) ? (
+                    <span className="admin_staff_edit" aria-hidden="true">
+                        <EditIcon />
+                    </span>
+                ) : null,
+        },
+    ];
 
     return (
         <div className="admin_staff">
-            {canGrant ? (
-                <div className="admin_staff_toolbar">
-                    <PrimaryButton onClick={openGrantModal}>
+            <header className="admin_section_head">
+                <div className="admin_section_head_copy">
+                    <p className="admin_section_subtitle">
+                        {isLoading
+                            ? null
+                            : `${staff.length} ${pluralize(staff.length, 'person', 'people')} with a role.`}
+                    </p>
+                </div>
+                {canGrant ? (
+                    <PrimaryButton size="sm" onClick={openAddModal}>
+                        <PlusIcon className="admin_staff_add_icon" />
                         Add administrator
                     </PrimaryButton>
-                </div>
-            ) : null}
+                ) : null}
+            </header>
 
             {isLoading ? (
                 <Loading size={40} />
-            ) : sortedStaff.length ? (
-                <div className="admin_staff_list">
-                    {sortedStaff.map((user: any) => {
-                        const choices = roleChoices(profile, user);
-                        const badge = (
-                            <RoleBadge user={user} withUser tooltip={false} />
-                        );
-                        return (
-                            <div
-                                className="admin_staff_item app-transition"
-                                key={user._id}
-                            >
-                                <div className="admin_staff_item_user">
-                                    <UserBadge data={user} />
-                                    <UserActivityStatus
-                                        user={{
-                                            ...user,
-                                            is_last_activity_public: true,
-                                        }}
-                                        viewerId={profile?._id}
-                                    />
-                                </div>
-                                <div className="admin_staff_item_role">
-                                    {manageable && choices.length ? (
-                                        <Popup
-                                            body={[
-                                                choices.map((role: string) => ({
-                                                    title: (
-                                                        <RoleBadge
-                                                            user={{ role }}
-                                                            withUser
-                                                            tooltip={false}
-                                                        />
-                                                    ),
-                                                    isActive:
-                                                        role === user.role,
-                                                    onClick: () =>
-                                                        changeRole(user, role),
-                                                })),
-                                            ]}
-                                        >
-                                            <div className="admin_staff_item_role_trigger app-transition">
-                                                {badge}
-                                                <ChevronDownIcon />
-                                            </div>
-                                        </Popup>
-                                    ) : (
-                                        badge
-                                    )}
+            ) : groups.length ? (
+                <div className="admin_staff_groups">
+                    {groups.map((group) => (
+                        <section key={group.role} className="admin_staff_group">
+                            <div className="admin_staff_group_head">
+                                <span className="admin_staff_group_icon">
+                                    {roleIcon(group.role)}
+                                </span>
+                                <div className="admin_staff_group_copy">
+                                    <h3>
+                                        {roleLabel(group.role)}
+                                        <span className="admin_staff_group_count">
+                                            {group.people.length}
+                                        </span>
+                                    </h3>
+                                    <p>{roleDescription(group.role)}</p>
                                 </div>
                             </div>
-                        );
-                    })}
+                            <DataTable
+                                ariaLabel={roleLabel(group.role)}
+                                columns={columns}
+                                rows={group.people}
+                                rowKey={(user: any) => String(user._id)}
+                                defaultSort={{ key: 'activity', order: 'desc' }}
+                                onRowClick={
+                                    manageable
+                                        ? (user: any) =>
+                                              canEdit(user) &&
+                                              openEditModal(user)
+                                        : undefined
+                                }
+                            />
+                        </section>
+                    ))}
                 </div>
             ) : (
                 <p className="admin_staff_empty">

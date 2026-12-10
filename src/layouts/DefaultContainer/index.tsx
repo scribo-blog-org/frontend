@@ -1,6 +1,7 @@
 import './DefaultContainer.scss';
 
 import PageTransition from '../PageTransition';
+import { PageAsideFrame } from '../PageAside';
 
 export default function DefaultContainer({
     children,
@@ -9,7 +10,9 @@ export default function DefaultContainer({
 }) {
     return (
         <div className="default-container">
-            <PageTransition>{children}</PageTransition>
+            <PageTransition>
+                <PageAsideFrame>{children}</PageAsideFrame>
+            </PageTransition>
         </div>
     );
 }

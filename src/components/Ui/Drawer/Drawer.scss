@@ -1,0 +1,162 @@
+@use '../../../styles/helpers' as *;
+
+.drawer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+    pointer-events: none;
+
+    &_backdrop {
+        position: absolute;
+        inset: 0;
+        padding: 0;
+        border: 0;
+        cursor: default;
+        background: var(--modal-window-background-color);
+        -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
+        backdrop-filter: var(--modal-window-backdrop-filter);
+        opacity: 0;
+        transition: opacity 300ms ease;
+    }
+
+    &_panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 420px;
+        max-width: calc(100vw - 24px);
+        margin: 12px;
+        border: 1px solid var(--line-color);
+        border-radius: 16px;
+        background: var(--modal-window-body-background-color);
+        box-shadow: var(--modal-window-shadow);
+        outline: none;
+        // Slides in from behind the edge, its margin included; no fading.
+        transform: translateX(calc(100% + 12px));
+        will-change: transform;
+        transition: transform 260ms cubic-bezier(0.4, 0, 1, 1);
+
+        &_small {
+            width: 360px;
+        }
+
+        &_large {
+            width: 560px;
+        }
+
+        @include screen() {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            margin-top: 48px;
+            border-radius: 16px 16px 0 0;
+            transform: translateY(100%);
+            transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+    }
+
+    &_header {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        flex-shrink: 0;
+        padding: 20px 20px 12px;
+
+        // The whole top of the sheet can be pulled, not just the handle.
+        @include screen() {
+            position: relative;
+            padding-top: 28px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    }
+
+    &_handle {
+        display: none;
+
+        @include screen() {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            display: block;
+            width: 36px;
+            height: 5px;
+            margin-left: -18px;
+            border-radius: 999px;
+            background: var(--fg-subtle);
+            opacity: 0.6;
+        }
+    }
+
+    &_header_copy {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &_title {
+        margin: 0;
+        color: var(--text-color);
+        font-size: var(--text-lg);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    &_subtitle {
+        margin: 0;
+        color: var(--light-text-color);
+        font-size: var(--text-sm);
+    }
+
+    &_body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-5);
+        min-height: 0;
+        padding: 8px 20px 20px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    &_footer {
+        display: flex;
+        gap: var(--space-2);
+        flex-shrink: 0;
+        padding: 16px 20px;
+        border-top: 1px solid var(--line-color);
+
+        > * {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+
+    &_visible {
+        pointer-events: auto;
+
+        .drawer_backdrop {
+            opacity: 1;
+        }
+
+        .drawer_panel {
+            transform: none;
+            transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .drawer_panel,
+        &_visible .drawer_panel {
+            transform: none;
+            transition: none;
+        }
+    }
+}
