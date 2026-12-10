@@ -135,6 +135,13 @@
         z-index: 1;
     }
 
+    &_trailing {
+        display: flex;
+        align-items: center;
+        order: 11;
+        margin-left: auto;
+    }
+
     &_dot {
         position: absolute;
         top: 10px;
@@ -144,6 +151,21 @@
         border-radius: 50%;
         background: var(--danger);
         z-index: 1;
+    }
+
+    // App sidebar: counters sit at the right end of the row as tinted pills.
+    &_app &_badge {
+        position: static;
+        order: 10;
+        margin-left: auto;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 6px;
+        background: var(--nav-badge-background);
+        color: var(--nav-badge-color);
+        font-size: 11px;
+        line-height: 20px;
     }
 
     &_app {

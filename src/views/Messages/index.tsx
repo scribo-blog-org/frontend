@@ -25,7 +25,6 @@ import {
     getGroupInvite,
     getMessages,
     joinGroup,
-    removeGroupMember,
     markConversationRead,
     sendMessage,
 } from '../../api/chat.api';
@@ -34,15 +33,14 @@ import { searchUsers } from '../../api/search.api';
 import { socketEvents } from '../../sockets/socket.events';
 import { socketService } from '../../sockets/socket.service';
 import {
-    format_list_date,
     format_message_date_label,
     format_time,
     is_same_calendar_day,
 } from '../../utils/format';
 import SplitLayout from '../../layouts/SplitLayout';
-import { EmptyState, ModalFooter } from '../../components/Ui';
+import { Drawer, EmptyState, ModalFooter, Tabs } from '../../components/Ui';
+import Tooltip from '../../components/Ui/Tooltip';
 import UserBadge from '../../components/UserBadge';
-import UserActivityStatus from '../../components/UserActivityStatus';
 import {
     loadOnlineStatusForUsers,
     subscribePresenceChanges,
@@ -83,14 +81,13 @@ import LogoutIcon from '../../assets/svg/logout.svg';
 import TickIcon from '../../assets/svg/tick.svg';
 import TickCircleIcon from '../../assets/svg/tick-circle.svg';
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
+import VerifiedIcon from '../../assets/svg/verified.svg';
 import NewMessageIllustration from '../../assets/svg/illustrations/new-message.svg';
 
 import MessageContextMenu from './MessageContextMenu';
 import { getMessageActions } from './messageActions';
 import {
     CreateGroupForm,
-    GroupFace,
-    GroupSettings,
     openGroupShareModal,
     JoinGroupPrompt,
     ModalAvatar,
@@ -98,7 +95,34 @@ import {
     groupListPatch,
     isGroupChat,
 } from './groupChat';
+import {
+    PresenceAvatar,
+    canShowPresence,
+    lastSeenLabel,
+    useMinuteTick,
+} from './chatPresence';
+import ConversationRow from './conversationRow';
+import { NewChatForm } from './newChat';
+import { GroupPanel, confirmLeaveGroup, useMediaQuery } from './groupPanel';
+import {
+    ChatSearchBar,
+    messageMatches,
+    searchNeedle,
+    useSearchHighlights,
+} from './chatSearch';
 import './Messages.scss';
+
+const LIST_TABS = [
+    { key: 'all', title: 'All' },
+    { key: 'direct', title: 'Direct' },
+    { key: 'groups', title: 'Groups' },
+];
+
+const GROUP_PANEL_KEY = 'scribo.messages.groupPanel';
+const OLDER_PAGE_SIZE = 100;
+// Upper bound of history pages one search step may pull in, so a query with
+// no hits in a long chat does not download the whole history.
+const SEARCH_MAX_PAGES = 10;
 
 const COMPOSER_LINE_HEIGHT = 20;
 const COMPOSER_PAD_Y = 10;
@@ -222,18 +246,6 @@ const senderColor = (id: any) => {
         hash = (hash + value.charCodeAt(index)) % SENDER_COLORS.length;
     }
     return SENDER_COLORS[hash];
-};
-
-const conversationPreview = (item: any) =>
-    String(item?.last_message_text || '').trim() || 'No messages';
-
-const conversationStamp = (date: any) => {
-    if (!date) {
-        return '';
-    }
-    return is_same_calendar_day(date, new Date())
-        ? format_time(date)
-        : format_list_date(date);
 };
 
 const sortConversations = (list: any) =>
@@ -632,6 +644,7 @@ const MessageItem = memo(
         motion,
         isMenuTarget,
         isMenuSource,
+        isSearchCurrent,
         replyQuote,
     }: any) {
         const isLeaving = leaveHeight !== undefined;
@@ -656,7 +669,7 @@ const MessageItem = memo(
                     isMenuTarget ? ' messages_item_menu_target' : ''
                 }${isMenuSource ? ' messages_item_menu_source' : ''}${
                     isSelected ? ' messages_item_selected' : ''
-                }`}
+                }${isSearchCurrent ? ' messages_item_search_current' : ''}`}
                 style={
                     isLeaving
                         ? ({
@@ -867,6 +880,7 @@ const MessageItem = memo(
         prev.motion === next.motion &&
         prev.isMenuTarget === next.isMenuTarget &&
         prev.isMenuSource === next.isMenuSource &&
+        prev.isSearchCurrent === next.isSearchCurrent &&
         sameReplyQuote(prev.replyQuote, next.replyQuote),
 );
 
@@ -942,6 +956,26 @@ const MessagesPage = () => {
     const [messageMotion, setMessageMotion] = useState<
         Record<string, 'from' | 'to'>
     >({});
+    const [listTab, setListTab] = useState('all');
+    const [hasOlder, setHasOlder] = useState(false);
+    const hasOlderRef = useRef(false);
+    const updateHasOlder = useCallback((value: boolean) => {
+        hasOlderRef.current = value;
+        setHasOlder(value);
+    }, []);
+    const olderLoadRef = useRef<Promise<any[]> | null>(null);
+    const oldestCursorRef = useRef<string | null>(null);
+    const prependAnchorRef = useRef<any>(null);
+    const [prependTick, setPrependTick] = useState(0);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchCurrentId, setSearchCurrentId] = useState<string | null>(null);
+    const [isSearchingOlder, setIsSearchingOlder] = useState(false);
+    const searchTokenRef = useRef(0);
+    const [groupPanelPreferred, setGroupPanelPreferred] = useState(true);
+    const [groupDrawerOpen, setGroupDrawerOpen] = useState(false);
+    const isWide = useMediaQuery('(min-width: 1360px)');
+    useMinuteTick();
 
     const conversationIdRef = useRef(conversationId);
     const listRef = useRef<any>(null);
@@ -1602,6 +1636,7 @@ const MessagesPage = () => {
                     (item: any) => !item.deleted_at,
                 ),
             );
+            updateHasOlder(Boolean(messagesResult?.data?.has_more));
             clearConversationUnread(conversationId);
             await markChatAsRead(conversationId);
             if (cancelled) {
@@ -1726,6 +1761,7 @@ const MessagesPage = () => {
         markChatAsRead,
         clearConversationUnread,
         chatReloadKey,
+        updateHasOlder,
     ]);
 
     if (seenConversationIdRef.current !== conversationId) {
@@ -1835,7 +1871,140 @@ const MessagesPage = () => {
         settledMessageIdsRef.current = null;
         deletedMessageIdsRef.current = new Set();
         setMessageMotion({});
-    }, [conversationId]);
+        updateHasOlder(false);
+        oldestCursorRef.current = null;
+        olderLoadRef.current = null;
+        searchTokenRef.current += 1;
+        setSearchOpen(false);
+        setSearchQuery('');
+        setSearchCurrentId(null);
+        setIsSearchingOlder(false);
+        setGroupDrawerOpen(false);
+    }, [conversationId, updateHasOlder]);
+
+    useEffect(() => {
+        const stored = window.localStorage.getItem(GROUP_PANEL_KEY);
+        if (stored !== null) {
+            setGroupPanelPreferred(stored === '1');
+        }
+    }, []);
+
+    // Older history is fetched on demand (search). Each page is put above the
+    // current rows without the "new message" entrance, and the rows on screen
+    // keep their place.
+    const loadOlderMessages = useCallback(async () => {
+        if (olderLoadRef.current) {
+            return olderLoadRef.current;
+        }
+
+        const id = conversationId;
+        const before =
+            oldestCursorRef.current ||
+            messages.find(
+                (item: any) => !String(item._id).startsWith('pending-'),
+            )?._id;
+
+        if (!id || !before || !hasOlderRef.current) {
+            return [];
+        }
+
+        const request = (async () => {
+            const result = await getMessages(id, {
+                before,
+                limit: OLDER_PAGE_SIZE,
+            });
+
+            if (String(conversationIdRef.current) !== String(id)) {
+                return [];
+            }
+
+            if (!result?.status) {
+                showToast?.({
+                    type: 'error',
+                    message: result?.message || 'Could not load older messages',
+                });
+                return [];
+            }
+
+            const items = result.data?.items || [];
+            const older = items.filter((item: any) => !item.deleted_at);
+            if (items.length) {
+                oldestCursorRef.current = String(items[0]._id);
+            }
+            updateHasOlder(Boolean(result.data?.has_more));
+
+            if (!older.length) {
+                return [];
+            }
+
+            older.forEach((item: any) =>
+                settledMessageIdsRef.current?.add(
+                    String(item.local_key || item._id),
+                ),
+            );
+
+            const el: HTMLElement | null = listRef.current;
+            if (el) {
+                const listTop = el.getBoundingClientRect().top;
+                const first = Array.from(
+                    el.querySelectorAll<HTMLElement>('article[id^="message_"]'),
+                ).find(
+                    (node) => node.getBoundingClientRect().bottom > listTop + 1,
+                );
+                prependAnchorRef.current = first
+                    ? {
+                          id: first.id,
+                          offset: first.getBoundingClientRect().top - listTop,
+                      }
+                    : null;
+            }
+
+            setMessages((current: any) => {
+                const known = new Set(
+                    current.map((item: any) => String(item._id)),
+                );
+                const fresh = older.filter(
+                    (item: any) => !known.has(String(item._id)),
+                );
+                return fresh.length ? [...fresh, ...current] : current;
+            });
+            setPrependTick((tick) => tick + 1);
+
+            return older;
+        })();
+
+        olderLoadRef.current = request;
+        try {
+            return await request;
+        } finally {
+            olderLoadRef.current = null;
+        }
+    }, [conversationId, messages, showToast, updateHasOlder]);
+
+    useLayoutEffect(() => {
+        const anchor = prependAnchorRef.current;
+        prependAnchorRef.current = null;
+        const el = listRef.current;
+
+        if (!anchor || !el) {
+            return;
+        }
+
+        const node = document.getElementById(anchor.id);
+        if (!node) {
+            return;
+        }
+
+        const delta =
+            node.getBoundingClientRect().top -
+            el.getBoundingClientRect().top -
+            anchor.offset;
+        ignoreScrollRef.current = true;
+        el.scrollTop += delta;
+        ignoreScrollRef.current = false;
+        stickToBottomRef.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight <= 2;
+    }, [prependTick]);
 
     useLayoutEffect(() => {
         if (
@@ -2486,6 +2655,25 @@ const MessagesPage = () => {
             'start',
         );
     };
+
+    const scrollListToNodeRef = useRef(scrollListToNode);
+    useLayoutEffect(() => {
+        scrollListToNodeRef.current = scrollListToNode;
+    });
+
+    useEffect(() => {
+        if (!searchCurrentId) {
+            return;
+        }
+
+        const frame = requestAnimationFrame(() =>
+            scrollListToNodeRef.current(
+                document.getElementById(`message_${searchCurrentId}`),
+                'center',
+            ),
+        );
+        return () => cancelAnimationFrame(frame);
+    }, [searchCurrentId]);
 
     useEffect(() => {
         if (!replyTo || isChatLoading) {
@@ -3354,17 +3542,59 @@ const MessagesPage = () => {
     const groupOnline = groupMembers.filter(
         (member: any) => onlineByUserId[String(member._id)],
     ).length;
+    const participantVisible = canShowPresence(participant);
+    const participantOnline =
+        participantVisible && Boolean(onlineByUserId[String(participant?._id)]);
+    const participantTyping = Boolean(
+        typingByConversationId[String(conversationId)],
+    );
+    const participantLastSeen = participantVisible
+        ? lastSeenLabel(
+              activityAtByUserId[String(participant?._id)] ||
+                  participant?.last_activity_at,
+          )
+        : '';
+    const tabUnread = useMemo(() => {
+        const unread = { all: false, direct: false, groups: false };
+        conversations.forEach((item: any) => {
+            if (item.unread > 0) {
+                unread.all = true;
+                unread[isGroupChat(item) ? 'groups' : 'direct'] = true;
+            }
+        });
+        return unread;
+    }, [conversations]);
+
+    const listTabs = useMemo(
+        () =>
+            LIST_TABS.map((tab) => ({
+                ...tab,
+                dot:
+                    tab.key !== 'all' &&
+                    listTab !== tab.key &&
+                    tabUnread[tab.key as 'direct' | 'groups'],
+            })),
+        [listTab, tabUnread],
+    );
+
     const visibleConversations = useMemo(() => {
         const needle = conversationFilter
             .trim()
             .replace(/^@/, '')
             .toLowerCase();
+        const inTab =
+            listTab === 'all'
+                ? conversations
+                : conversations.filter(
+                      (item: any) =>
+                          isGroupChat(item) === (listTab === 'groups'),
+                  );
 
         if (!needle) {
-            return conversations;
+            return inTab;
         }
 
-        return conversations.filter((item: any) =>
+        return inTab.filter((item: any) =>
             (isGroupChat(item)
                 ? item.title || 'Group'
                 : item.participant?.nick_name || ''
@@ -3372,7 +3602,7 @@ const MessagesPage = () => {
                 .toLowerCase()
                 .includes(needle),
         );
-    }, [conversations, conversationFilter]);
+    }, [conversations, conversationFilter, listTab]);
 
     const peopleNeedle = conversationFilter.trim().replace(/^@/, '');
 
@@ -3414,7 +3644,7 @@ const MessagesPage = () => {
     };
 
     const peopleToStart = useMemo(() => {
-        if (foundPeople.needle !== peopleNeedle) {
+        if (foundPeople.needle !== peopleNeedle || listTab === 'groups') {
             return [];
         }
 
@@ -3430,7 +3660,15 @@ const MessagesPage = () => {
                 String(user._id) !== String(profile?._id) &&
                 !known.has(String(user._id)),
         );
-    }, [foundPeople, peopleNeedle, conversations, profile?._id]);
+    }, [foundPeople, peopleNeedle, conversations, profile?._id, listTab]);
+
+    const directPeople = useMemo(
+        () =>
+            conversations
+                .filter((item: any) => !isGroupChat(item) && item.participant)
+                .map((item: any) => item.participant),
+        [conversations],
+    );
 
     const knownNickByUserId = useMemo(() => {
         const map: Record<string, string> = {};
@@ -3577,6 +3815,131 @@ const MessagesPage = () => {
         [messages],
     );
 
+    // In-chat search runs on the client: message texts are encrypted at rest
+    // with a random IV, so the server cannot match them. Older pages are
+    // pulled in when the loaded history has no (more) hits.
+    const needle = searchOpen ? searchNeedle(searchQuery) : '';
+    const needleRef = useRef(needle);
+    const searchMatchIds = useMemo(
+        () =>
+            needle
+                ? messages
+                      .filter((item: any) => messageMatches(item, needle))
+                      .map((item: any) => String(item._id))
+                : [],
+        [messages, needle],
+    );
+    const searchMatchIdsRef = useRef(searchMatchIds);
+    const loadOlderRef = useRef(loadOlderMessages);
+    useLayoutEffect(() => {
+        needleRef.current = needle;
+        searchMatchIdsRef.current = searchMatchIds;
+        loadOlderRef.current = loadOlderMessages;
+    });
+    const searchIndex = searchCurrentId
+        ? searchMatchIds.indexOf(searchCurrentId)
+        : -1;
+
+    const searchOlder = useCallback(async (token: number) => {
+        setIsSearchingOlder(true);
+        try {
+            for (
+                let page = 0;
+                page < SEARCH_MAX_PAGES && hasOlderRef.current;
+                page += 1
+            ) {
+                const older = await loadOlderRef.current();
+                if (token !== searchTokenRef.current) {
+                    return;
+                }
+
+                const hits = older.filter((item: any) =>
+                    messageMatches(item, needleRef.current),
+                );
+                if (hits.length) {
+                    setSearchCurrentId(String(hits[hits.length - 1]._id));
+                    return;
+                }
+                if (!older.length) {
+                    return;
+                }
+            }
+        } finally {
+            if (token === searchTokenRef.current) {
+                setIsSearchingOlder(false);
+            }
+        }
+    }, []);
+
+    const changeSearchQuery = (value: string) => {
+        setSearchQuery(value);
+        setSearchCurrentId(null);
+        setIsSearchingOlder(false);
+    };
+
+    useEffect(() => {
+        const token = ++searchTokenRef.current;
+
+        if (!needle) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            if (token !== searchTokenRef.current) {
+                return;
+            }
+
+            const ids = searchMatchIdsRef.current;
+            if (ids.length) {
+                setSearchCurrentId(ids[ids.length - 1]);
+                return;
+            }
+
+            void searchOlder(token);
+        }, 250);
+
+        return () => window.clearTimeout(timer);
+    }, [needle, searchOlder]);
+
+    const goToOlderMatch = () => {
+        if (!needle) {
+            return;
+        }
+        if (searchIndex > 0) {
+            setSearchCurrentId(searchMatchIds[searchIndex - 1]);
+            return;
+        }
+        if (searchIndex === -1 && searchMatchIds.length) {
+            setSearchCurrentId(searchMatchIds[searchMatchIds.length - 1]);
+            return;
+        }
+        if (isSearchingOlder || !hasOlderRef.current) {
+            return;
+        }
+        void searchOlder(++searchTokenRef.current);
+    };
+
+    const goToNewerMatch = () => {
+        if (searchIndex >= 0 && searchIndex < searchMatchIds.length - 1) {
+            setSearchCurrentId(searchMatchIds[searchIndex + 1]);
+        }
+    };
+
+    const closeSearch = useCallback(() => {
+        searchTokenRef.current += 1;
+        setSearchOpen(false);
+        setSearchQuery('');
+        setSearchCurrentId(null);
+        setIsSearchingOlder(false);
+    }, []);
+
+    useSearchHighlights({
+        needle,
+        matchIds: searchMatchIds,
+        currentId: searchCurrentId,
+        version: messages,
+    });
+
     const applyGroupUpdate = useCallback((detail: any) => {
         setActiveConversation(detail);
         setConversations((current: any) =>
@@ -3619,46 +3982,90 @@ const MessagesPage = () => {
         navigate,
     ]);
 
-    const openGroupSettingsRef = useRef<any>(() => {});
-
-    const openGroupSettings = useCallback(() => {
-        const group = activeConversation;
-        if (!isGroupChat(group)) {
-            return;
-        }
-
+    const openNewChat = useCallback(() => {
         showModalWindow({
-            title: group.title || 'Group',
-            hideHeader: true,
+            title: 'New chat',
+            subtitle: 'Pick a person to write to',
+            icon: <MessageIcon />,
             size: 'small',
             showCloseButton: true,
             closeFunc: () => {},
             content: (
-                <GroupSettings
-                    conversation={group}
+                <NewChatForm
                     profileId={profile?._id}
-                    showToast={showToast}
-                    showModalWindow={showModalWindow}
+                    suggestions={directPeople}
                     onClose={requestCloseModal}
-                    onUpdated={applyGroupUpdate}
-                    onLeft={removeConversationFromState}
-                    onBackToInfo={() => openGroupSettingsRef.current?.()}
+                    onStart={async (userId: string) => {
+                        const existing = conversations.find(
+                            (item: any) =>
+                                !isGroupChat(item) &&
+                                String(item.participant?._id) === userId,
+                        );
+                        if (existing) {
+                            navigate(`/messages/${existing._id}`);
+                        } else {
+                            await startConversationWithUser(
+                                userId,
+                                navigate,
+                                showToast,
+                            );
+                        }
+                        requestCloseModal();
+                    }}
                 />
             ),
         });
     }, [
-        activeConversation,
         showModalWindow,
         profile?._id,
-        showToast,
+        directPeople,
+        conversations,
         requestCloseModal,
-        applyGroupUpdate,
-        removeConversationFromState,
+        navigate,
+        showToast,
     ]);
 
-    useEffect(() => {
-        openGroupSettingsRef.current = openGroupSettings;
-    }, [openGroupSettings]);
+    const groupPanelInline = Boolean(
+        groupChat && isGroupChat(activeConversation) && isWide,
+    );
+    const groupPanelShown = groupPanelInline
+        ? groupPanelPreferred
+        : groupDrawerOpen;
+
+    const toggleGroupPanel = useCallback(() => {
+        if (!isWide) {
+            setGroupDrawerOpen((current) => !current);
+            return;
+        }
+
+        setGroupPanelPreferred((current) => {
+            const next = !current;
+            window.localStorage.setItem(GROUP_PANEL_KEY, next ? '1' : '0');
+            return next;
+        });
+    }, [isWide]);
+
+    const leaveActiveGroup = useCallback(() => {
+        if (!isGroupChat(activeConversation)) {
+            return;
+        }
+
+        confirmLeaveGroup({
+            group: activeConversation,
+            profileId: profile?._id,
+            showModalWindow,
+            requestCloseModal,
+            showToast,
+            onLeft: removeConversationFromState,
+        });
+    }, [
+        activeConversation,
+        profile?._id,
+        showModalWindow,
+        requestCloseModal,
+        showToast,
+        removeConversationFromState,
+    ]);
 
     const openJoinPrompt = useCallback(
         (invite: any) => {
@@ -3874,14 +4281,31 @@ const MessagesPage = () => {
                 <SplitLayout.Aside className="messages_sidebar">
                     <div className="messages_sidebar_head">
                         <h1 className="messages_title">Messages</h1>
-                        <button
-                            type="button"
-                            className="messages_new_group app-transition"
-                            onClick={openCreateGroup}
-                            aria-label="New group"
+                        <Popup
+                            className="messages_new_trigger"
+                            body={[
+                                [
+                                    {
+                                        title: 'New chat',
+                                        icon: <MessageIcon />,
+                                        onClick: openNewChat,
+                                    },
+                                    {
+                                        title: 'New group',
+                                        icon: <PeoplesIcon />,
+                                        onClick: openCreateGroup,
+                                    },
+                                ],
+                            ]}
                         >
-                            <PlusIcon />
-                        </button>
+                            <button
+                                type="button"
+                                className="messages_new_group app-transition"
+                                aria-label="New chat or group"
+                            >
+                                <PlusIcon />
+                            </button>
+                        </Popup>
                     </div>
                     <InputField
                         className="messages_sidebar_search"
@@ -3892,86 +4316,39 @@ const MessagesPage = () => {
                             setConversationFilter(event.target.value)
                         }
                     />
+                    <Tabs
+                        variant="pill"
+                        className="messages_list_tabs"
+                        label="Conversation type"
+                        items={listTabs}
+                        activeKey={listTab}
+                        onChange={setListTab}
+                    />
                     {isListLoading ? (
                         <Loading size={32} />
                     ) : visibleConversations.length || peopleToStart.length ? (
-                        <ul className="messages_conversation_list">
+                        <ul
+                            key={listTab}
+                            className="messages_conversation_list"
+                        >
                             {visibleConversations.map((item: any) => (
                                 <li key={item._id}>
-                                    <Link
-                                        href={`/messages/${item._id}`}
-                                        className={`messages_conversation_item app-transition${
-                                            item._id === conversationId
-                                                ? ' messages_conversation_item_active'
-                                                : ''
-                                        }`}
-                                    >
-                                        <div className="messages_conversation_data">
-                                            {isGroupChat(item) ? (
-                                                <GroupFace item={item} />
-                                            ) : (
-                                                <UserBadge
-                                                    data={item.participant}
-                                                    asLink={false}
-                                                />
-                                            )}
-                                            {!isGroupChat(item) &&
+                                    <ConversationRow
+                                        item={item}
+                                        active={item._id === conversationId}
+                                        online={Boolean(
                                             onlineByUserId[
                                                 String(item.participant?._id)
-                                            ] ? (
-                                                <UserActivityStatus
-                                                    user={item.participant}
-                                                    viewerId={profile._id}
-                                                    isOnline={true}
-                                                    className="messages_activity_status"
-                                                />
-                                            ) : null}
-                                        </div>
-                                        <div className="messages_conversation_copy">
-                                            <div className="messages_conversation_row">
-                                                {typingByConversationId[
-                                                    String(item._id)
-                                                ] ? (
-                                                    <p className="messages_conversation_preview messages_conversation_typing">
-                                                        <TypingDots />
-                                                        <span className="messages_conversation_typing_names">
-                                                            {typingNamesFor(
-                                                                item._id,
-                                                            )}
-                                                        </span>
-                                                    </p>
-                                                ) : (
-                                                    <p className="messages_conversation_preview">
-                                                        {conversationPreview(
-                                                            item,
-                                                        )}
-                                                    </p>
-                                                )}
-                                                <span className="messages_conversation_meta">
-                                                    {item.last_message_is_own ? (
-                                                        <MessageStatus
-                                                            status={
-                                                                item.last_message_status ||
-                                                                'sent'
-                                                            }
-                                                        />
-                                                    ) : null}
-                                                    {item.last_message_at ? (
-                                                        <span className="messages_conversation_time">
-                                                            {conversationStamp(
-                                                                item.last_message_at,
-                                                            )}
-                                                        </span>
-                                                    ) : null}
-                                                    {item.unread > 0 ? (
-                                                        <span className="messages_conversation_unread">
-                                                            {item.unread}
-                                                        </span>
-                                                    ) : null}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </Link>
+                                            ],
+                                        )}
+                                        typingNames={
+                                            typingByConversationId[
+                                                String(item._id)
+                                            ]
+                                                ? typingNamesFor(item._id)
+                                                : ''
+                                        }
+                                    />
                                 </li>
                             ))}
                             {peopleToStart.length ? (
@@ -4005,21 +4382,28 @@ const MessagesPage = () => {
                         </ul>
                     ) : (
                         <EmptyState
+                            key={listTab}
                             size="sm"
                             icon={
                                 conversationFilter.trim()
                                     ? SearchIcon
-                                    : MessageIcon
+                                    : listTab === 'groups'
+                                      ? PeoplesIcon
+                                      : MessageIcon
                             }
                             title={
                                 conversationFilter.trim()
                                     ? 'Nothing found'
-                                    : 'No conversations yet'
+                                    : listTab === 'groups'
+                                      ? 'No groups yet'
+                                      : 'No conversations yet'
                             }
                             hint={
                                 conversationFilter.trim()
                                     ? 'Try a different name.'
-                                    : "Start one from someone's profile."
+                                    : listTab === 'groups'
+                                      ? 'Create one with the + button.'
+                                      : 'Start one with the + button.'
                             }
                         />
                     )}
@@ -4030,7 +4414,13 @@ const MessagesPage = () => {
                         blankState
                     ) : (
                         <>
-                            <header className="messages_chat_head">
+                            <header
+                                className={`messages_chat_head${
+                                    searchOpen
+                                        ? ' messages_chat_head_searching'
+                                        : ''
+                                }`}
+                            >
                                 <div
                                     key={conversationId}
                                     className="messages_chat_head_main"
@@ -4046,150 +4436,223 @@ const MessagesPage = () => {
                                     {groupChat ? (
                                         <button
                                             type="button"
-                                            className="messages_chat_head_user messages_group_open"
-                                            onClick={openGroupSettings}
+                                            className="messages_chat_peer messages_group_open app-transition"
+                                            onClick={toggleGroupPanel}
+                                            aria-label="Group info"
                                         >
-                                            <GroupFace
-                                                item={groupItem}
-                                                stats={`${groupCount} people, ${groupOnline} online`}
-                                                typing={groupTypingNames}
+                                            <PresenceAvatar
+                                                src={groupItem?.photo}
                                             />
+                                            <span className="messages_chat_peer_copy">
+                                                <span className="messages_chat_peer_name">
+                                                    <span>
+                                                        {groupItem?.title ||
+                                                            'Group'}
+                                                    </span>
+                                                </span>
+                                                {groupTypingNames ? (
+                                                    <span
+                                                        key="typing"
+                                                        className="messages_chat_peer_status messages_chat_peer_typing"
+                                                    >
+                                                        <TypingDots />
+                                                        <span>
+                                                            {groupTypingNames}{' '}
+                                                            typing
+                                                        </span>
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        key="stats"
+                                                        className="messages_chat_peer_status"
+                                                    >
+                                                        {groupCount}{' '}
+                                                        {groupCount === 1
+                                                            ? 'member'
+                                                            : 'members'}
+                                                        {groupOnline
+                                                            ? `, ${groupOnline} online`
+                                                            : ''}
+                                                    </span>
+                                                )}
+                                            </span>
                                         </button>
                                     ) : participant ? (
-                                        <div className="messages_chat_head_user">
-                                            <UserBadge data={participant} />
-                                            <UserActivityStatus
-                                                user={participant}
-                                                viewerId={profile._id}
-                                                variant="labeled"
-                                                isOnline={
-                                                    onlineByUserId[
-                                                        String(participant._id)
-                                                    ] ?? false
-                                                }
-                                                activityAt={
-                                                    activityAtByUserId[
-                                                        String(participant._id)
-                                                    ]
-                                                }
-                                                isTyping={Boolean(
-                                                    typingByConversationId[
-                                                        String(conversationId)
-                                                    ],
-                                                )}
-                                                typingNames={groupTypingNames}
-                                                className="messages_activity_status"
+                                        <Link
+                                            href={`/users/${participant.nick_name}`}
+                                            className="messages_chat_peer app-transition"
+                                        >
+                                            <PresenceAvatar
+                                                src={participant.avatar}
+                                                online={participantOnline}
                                             />
-                                        </div>
+                                            <span className="messages_chat_peer_copy">
+                                                <span className="messages_chat_peer_name">
+                                                    <span>
+                                                        {participant.nick_name}
+                                                    </span>
+                                                    {participant.is_verified ? (
+                                                        <VerifiedIcon className="messages_conversation_verified verified-icon" />
+                                                    ) : null}
+                                                </span>
+                                                {participantTyping ? (
+                                                    <span
+                                                        key="typing"
+                                                        className="messages_chat_peer_status messages_chat_peer_typing"
+                                                    >
+                                                        <TypingDots />
+                                                        <span>typing</span>
+                                                    </span>
+                                                ) : participantOnline ? (
+                                                    <span
+                                                        key="online"
+                                                        className="messages_chat_peer_status messages_chat_peer_online"
+                                                    >
+                                                        Online
+                                                    </span>
+                                                ) : participantLastSeen ? (
+                                                    <span
+                                                        key="seen"
+                                                        className="messages_chat_peer_status"
+                                                    >
+                                                        {participantLastSeen}
+                                                    </span>
+                                                ) : null}
+                                            </span>
+                                        </Link>
                                     ) : (
                                         <h1 className="messages_title">
                                             Messages
                                         </h1>
                                     )}
                                 </div>
-                                <Popup
-                                    body={
-                                        groupChat
-                                            ? [
-                                                  [
-                                                      {
-                                                          title: 'Group info',
-                                                          icon: <InfoIcon />,
-                                                          onClick:
-                                                              openGroupSettings,
-                                                      },
-                                                      {
-                                                          title: 'Share',
-                                                          icon: <ShareIcon />,
-                                                          onClick: () =>
-                                                              openGroupShareModal(
-                                                                  {
-                                                                      group: activeConversation,
-                                                                      showModalWindow,
-                                                                      showToast,
-                                                                      onClose:
-                                                                          requestCloseModal,
-                                                                      onBackToInfo:
-                                                                          undefined,
-                                                                  },
+                                <div className="messages_chat_head_actions">
+                                    <Tooltip text="Search in chat">
+                                        <button
+                                            type="button"
+                                            className="messages_icon_button app-transition"
+                                            aria-label="Search in chat"
+                                            disabled={isChatLoading}
+                                            onClick={() => setSearchOpen(true)}
+                                        >
+                                            <SearchIcon />
+                                        </button>
+                                    </Tooltip>
+                                    {groupChat ? (
+                                        <Tooltip text="Group info">
+                                            <button
+                                                type="button"
+                                                className={`messages_icon_button app-transition${
+                                                    groupPanelShown
+                                                        ? ' messages_icon_button_active'
+                                                        : ''
+                                                }`}
+                                                aria-label="Group info"
+                                                aria-pressed={groupPanelShown}
+                                                onClick={toggleGroupPanel}
+                                            >
+                                                <InfoIcon />
+                                            </button>
+                                        </Tooltip>
+                                    ) : null}
+                                    <Popup
+                                        body={
+                                            groupChat
+                                                ? [
+                                                      [
+                                                          {
+                                                              title: 'Share',
+                                                              icon: (
+                                                                  <ShareIcon />
                                                               ),
-                                                      },
-                                                  ],
-                                                  [
-                                                      {
-                                                          title: 'Leave group',
-                                                          icon: <LogoutIcon />,
-                                                          type: 'danger',
-                                                          onClick: () => {
-                                                              void (async () => {
-                                                                  const result =
-                                                                      await removeGroupMember(
-                                                                          conversationId,
-                                                                          profile._id,
-                                                                      );
-                                                                  if (
-                                                                      !result?.status
-                                                                  ) {
-                                                                      showToast?.(
-                                                                          {
-                                                                              type: 'error',
-                                                                              message:
-                                                                                  result?.message ||
-                                                                                  'Could not leave the group',
-                                                                          },
-                                                                      );
-                                                                      return;
-                                                                  }
-                                                                  removeConversationFromState(
-                                                                      conversationId,
-                                                                  );
-                                                              })();
+                                                              onClick: () =>
+                                                                  openGroupShareModal(
+                                                                      {
+                                                                          group: activeConversation,
+                                                                          showModalWindow,
+                                                                          showToast,
+                                                                          onClose:
+                                                                              requestCloseModal,
+                                                                          onBackToInfo:
+                                                                              undefined,
+                                                                      },
+                                                                  ),
                                                           },
-                                                      },
-                                                      ...(isGroupAdmin
-                                                          ? [
-                                                                {
-                                                                    title: 'Delete group',
-                                                                    icon: (
-                                                                        <DeleteIcon />
-                                                                    ),
-                                                                    type: 'danger',
-                                                                    onClick:
-                                                                        openDeleteChatModal,
-                                                                },
-                                                            ]
-                                                          : []),
-                                                  ],
-                                              ]
-                                            : [
-                                                  [
-                                                      {
-                                                          title: 'Delete chat',
-                                                          icon: <DeleteIcon />,
-                                                          type: 'danger',
-                                                          onClick:
-                                                              openDeleteChatModal,
-                                                      },
-                                                  ],
-                                              ]
-                                    }
-                                >
-                                    <div
-                                        className={`messages_chat_menu app-transition${
-                                            isChatLoading
-                                                ? ' messages_chat_menu_disabled'
-                                                : ''
-                                        }`}
-                                        aria-label="Chat actions"
-                                        onClick={(event: any) => {
-                                            if (isChatLoading) {
-                                                event.stopPropagation();
-                                            }
-                                        }}
+                                                      ],
+                                                      [
+                                                          {
+                                                              title: 'Leave group',
+                                                              icon: (
+                                                                  <LogoutIcon />
+                                                              ),
+                                                              type: 'danger',
+                                                              onClick:
+                                                                  leaveActiveGroup,
+                                                          },
+                                                          ...(isGroupAdmin
+                                                              ? [
+                                                                    {
+                                                                        title: 'Delete group',
+                                                                        icon: (
+                                                                            <DeleteIcon />
+                                                                        ),
+                                                                        type: 'danger',
+                                                                        onClick:
+                                                                            openDeleteChatModal,
+                                                                    },
+                                                                ]
+                                                              : []),
+                                                      ],
+                                                  ]
+                                                : [
+                                                      [
+                                                          {
+                                                              title: 'Delete chat',
+                                                              icon: (
+                                                                  <DeleteIcon />
+                                                              ),
+                                                              type: 'danger',
+                                                              onClick:
+                                                                  openDeleteChatModal,
+                                                          },
+                                                      ],
+                                                  ]
+                                        }
                                     >
-                                        <ThreeDotsIcon />
-                                    </div>
-                                </Popup>
+                                        <div
+                                            className={`messages_chat_menu app-transition${
+                                                isChatLoading
+                                                    ? ' messages_chat_menu_disabled'
+                                                    : ''
+                                            }`}
+                                            aria-label="Chat actions"
+                                            onClick={(event: any) => {
+                                                if (isChatLoading) {
+                                                    event.stopPropagation();
+                                                }
+                                            }}
+                                        >
+                                            <ThreeDotsIcon />
+                                        </div>
+                                    </Popup>
+                                </div>
+                                <ChatSearchBar
+                                    open={searchOpen}
+                                    query={searchQuery}
+                                    onQueryChange={changeSearchQuery}
+                                    total={searchMatchIds.length}
+                                    position={
+                                        searchIndex >= 0
+                                            ? searchMatchIds.length -
+                                              searchIndex
+                                            : 0
+                                    }
+                                    searching={isSearchingOlder}
+                                    hasMore={hasOlder}
+                                    onOlder={goToOlderMatch}
+                                    onNewer={goToNewerMatch}
+                                    onClose={closeSearch}
+                                />
                             </header>
 
                             <div className="messages_thread">
@@ -4352,6 +4815,10 @@ const MessagesPage = () => {
                                                                             }
                                                                             isMenuSource={
                                                                                 menuSourceId ===
+                                                                                idKey
+                                                                            }
+                                                                            isSearchCurrent={
+                                                                                searchCurrentId ===
                                                                                 idKey
                                                                             }
                                                                             replyQuote={resolveReplyQuote(
@@ -4545,12 +5012,69 @@ const MessagesPage = () => {
                         </>
                     )}
                 </SplitLayout.Main>
+                {groupPanelInline && conversationId ? (
+                    <aside
+                        className={`messages_group_aside${
+                            groupPanelPreferred
+                                ? ' messages_group_aside_open'
+                                : ''
+                        }`}
+                        inert={!groupPanelPreferred}
+                    >
+                        <div className="messages_group_aside_inner">
+                            <GroupPanel
+                                key={activeConversation?._id}
+                                group={activeConversation}
+                                profileId={profile._id}
+                                onlineByUserId={onlineByUserId}
+                                activityAtByUserId={activityAtByUserId}
+                                showToast={showToast}
+                                showModalWindow={showModalWindow}
+                                requestCloseModal={requestCloseModal}
+                                onUpdated={applyGroupUpdate}
+                                onLeft={removeConversationFromState}
+                                onClose={toggleGroupPanel}
+                            />
+                        </div>
+                    </aside>
+                ) : null}
                 {isLeavingChat || isEnteringChat ? (
                     <div className="messages_blank_underlay" aria-hidden="true">
                         {blankState}
                     </div>
                 ) : null}
             </SplitLayout>
+            <Drawer
+                open={
+                    !isWide &&
+                    groupDrawerOpen &&
+                    isGroupChat(activeConversation)
+                }
+                onClose={() => setGroupDrawerOpen(false)}
+                title="Group info"
+                size="small"
+                className="messages_group_drawer"
+            >
+                <GroupPanel
+                    key={activeConversation?._id}
+                    group={
+                        isGroupChat(activeConversation)
+                            ? activeConversation
+                            : null
+                    }
+                    profileId={profile._id}
+                    onlineByUserId={onlineByUserId}
+                    activityAtByUserId={activityAtByUserId}
+                    showToast={showToast}
+                    showModalWindow={showModalWindow}
+                    requestCloseModal={requestCloseModal}
+                    onUpdated={applyGroupUpdate}
+                    onLeft={(id: string) => {
+                        setGroupDrawerOpen(false);
+                        removeConversationFromState(id);
+                    }}
+                />
+            </Drawer>
             <MessageContextMenu
                 menu={messageMenu}
                 isLeaving={(id: any) => leavingIdsRef.current.has(String(id))}

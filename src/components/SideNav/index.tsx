@@ -17,6 +17,8 @@ export type SideNavItem = {
     active?: boolean;
     badge?: number;
     dot?: boolean;
+    /** Extra content at the right end of the row, e.g. a shortcut hint. */
+    trailing?: any;
     onClick?: (event: any) => void;
 };
 
@@ -52,6 +54,11 @@ export const SideNavList = ({ items }: { items: SideNavItem[] }) => (
                             <span className="side_nav_hint">{item.hint}</span>
                         ) : null}
                     </span>
+                    {item.trailing ? (
+                        <span className="side_nav_trailing">
+                            {item.trailing}
+                        </span>
+                    ) : null}
                 </>
             );
 

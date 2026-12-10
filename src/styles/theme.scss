@@ -169,12 +169,22 @@ body {
     --text-editor-toolbar-item-color: var(--fg-muted);
 
     --switcher-bar-border-color: var(--border-strong);
+    --switcher-bar-track-color: rgba(0, 0, 0, 0.05);
     --switcher-bar-item-color: var(--fg-muted);
     --switcher-bar-item-hover-background-color: var(--bg-hover);
-    --switcher-bar-active-item-background-color: var(--bg-active);
+    --switcher-bar-active-item-background-color: var(--bg);
+    --switcher-bar-indicator-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
     --switcher-bar-active-item-color: var(--fg);
 
     --tab-item-color: var(--fg-muted);
+
+    --nav-badge-background: color-mix(
+        in srgb,
+        var(--accent-blue) 14%,
+        transparent
+    );
+    --nav-badge-color: var(--accent-blue);
 
     --administrator-badge-background-color: var(--bg-subtle);
     --administrator-badge-color: var(--fg-muted);
@@ -285,6 +295,10 @@ body.dark-theme {
     --swagger-titles-color: #a2acc7;
     --swagger-option-background-color: #1b2229;
     --swagger-servers-background-color: rgba(89, 89, 89, 0.1);
+
+    --switcher-bar-track-color: rgba(255, 255, 255, 0.05);
+    --switcher-bar-active-item-background-color: rgba(255, 255, 255, 0.1);
+    --switcher-bar-indicator-shadow: none;
 
     --toggle-track-background: #3a3a3a;
     --toggle-thumb-background: #161616;

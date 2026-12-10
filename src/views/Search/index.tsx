@@ -1,25 +1,33 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from '@/navigation';
 
+import { AppContext } from '@/providers/AppProviders';
 import { searchSite } from '../../api/search.api';
-import PageHeader from '../../components/PageHeader';
+import { useDiscover } from '../../hooks/useDiscover';
 import InputField from '../../components/Ui/InputField';
 import Tabs from '../../components/Ui/Tabs';
 import { Panel } from '../../components/Ui';
+import { Skeleton } from '../../components/Ui/Skeleton';
+import {
+    DiscoverPerson,
+    DiscoverSection,
+    PopularTags,
+} from '../../components/Discover';
+import ShortcutHint from '../../components/CommandPalette/ShortcutHint';
+import { openCommandPalette } from '../../components/CommandPalette/store';
+import { useQuickSearch } from '../../components/CommandPalette/useQuickSearch';
+import { useRecentSearches } from '../../components/CommandPalette/useRecentSearches';
 
 import PostPreview from '../../components/PostPreview';
 import UserRow from '../../components/UserRow';
 import ChevronRightIcon from '../../assets/svg/chevron-right.svg';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
+import ClockIcon from '../../assets/svg/clock.svg';
+import SearchIcon from '../../assets/svg/search.svg';
 
-import {
-    clearRecentSearches,
-    pushRecentSearch,
-    readRecentSearches,
-    removeRecentSearch,
-} from './recentSearches';
+import SearchSuggestions, { type Suggestion } from './SearchSuggestions';
 
 import './Search.scss';
 
@@ -28,6 +36,10 @@ const emptyResults = { posts: [], users: [] };
 // How long a query has to stay unchanged after its results arrive before it
 // counts as a "settled" search worth remembering.
 const SETTLE_DELAY = 1200;
+const SUGGESTED_TAGS = 4;
+const SUGGESTED_PEOPLE = 4;
+const IDLE_PEOPLE = 5;
+const LEAVE_MS = 200;
 
 type ResultTab = 'posts' | 'people';
 
@@ -38,33 +50,98 @@ const TabTitle = ({ title, count }: { title: string; count: number }) => (
     </>
 );
 
+const PeopleSkeleton = () => (
+    <ul className="discover_people">
+        {Array.from({ length: 3 }, (_, index) => (
+            <li key={index} className="discover_person">
+                <span className="discover_person_link">
+                    <Skeleton width={36} height={36} circle />
+                    <span className="discover_person_copy">
+                        <Skeleton width={110} height={12} />
+                        <Skeleton width={70} height={10} />
+                    </span>
+                </span>
+            </li>
+        ))}
+    </ul>
+);
+
 const SearchPage = () => {
     const navigate = useNavigate();
+    const { profile } = useContext(AppContext);
     const [searchParams, setSearchParams] = useSearchParams();
     const urlQuery = searchParams.get('q') || '';
     const [value, setValue] = useState<any>(urlQuery);
     const [results, setResults] = useState<any>(emptyResults);
     const [resultsQuery, setResultsQuery] = useState('');
     const [isLoading, setIsLoading] = useState<any>(false);
-    const [recent, setRecent] = useState<string[]>([]);
     const [pickedTab, setPickedTab] = useState<ResultTab | null>(null);
+    const [focused, setFocused] = useState(false);
+    const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+    const [highlightState, setHighlightState] = useState({
+        key: '',
+        index: -1,
+    });
+    const [leaving, setLeaving] = useState<string[]>([]);
     const inputRef = useRef<any>(null);
     const requestId = useRef(0);
+    const suggestId = useId();
+
+    const recent = useRecentSearches();
+    const { remember } = recent;
+    const discover = useDiscover(profile?._id);
+    const tags = discover.data?.tags || [];
+    const people = (discover.data?.people || []).slice(0, IDLE_PEOPLE);
+
+    const trimmedValue = String(value).trim();
+    const quick = useQuickSearch(value, { hashtags: true, delay: 150 });
+
+    const suggestions = useMemo<Suggestion[]>(
+        () => [
+            ...quick.tags
+                .filter(
+                    (tag) => tag.toLowerCase() !== trimmedValue.toLowerCase(),
+                )
+                .slice(0, SUGGESTED_TAGS)
+                .map((tag): Suggestion => ({
+                    kind: 'tag',
+                    id: `tag-${tag}`,
+                    tag,
+                })),
+            ...quick.users
+                .slice(0, SUGGESTED_PEOPLE)
+                .map((user: any): Suggestion => ({
+                    kind: 'user',
+                    id: `user-${user._id}`,
+                    user,
+                })),
+        ],
+        [quick.tags, quick.users, trimmedValue],
+    );
+
+    const suggestOpen =
+        focused &&
+        trimmedValue.length >= 2 &&
+        dismissedFor !== trimmedValue &&
+        quick.query !== '' &&
+        suggestions.length > 0;
 
     useEffect(() => {
         inputRef.current?.focus();
-        setRecent(readRecentSearches());
     }, []);
 
-    const remember = useCallback((query: string) => {
-        if (query.trim().length >= 2) {
-            setRecent(pushRecentSearch(query));
-        }
-    }, []);
+    // Nothing is highlighted (Enter searches) until the arrows are used; a new
+    // query or new suggestions reset it.
+    const highlightKey = `${trimmedValue}\n${quick.query}`;
+    const highlight =
+        highlightState.key === highlightKey ? highlightState.index : -1;
+    const setHighlight = (index: number) =>
+        setHighlightState({ key: highlightKey, index });
 
     const runSearch = (query: string) => {
         setValue(query);
         setSearchParams({ q: query }, { replace: true });
+        setDismissedFor(query.trim());
         remember(query);
     };
 
@@ -118,11 +195,11 @@ const SearchPage = () => {
     }, [urlQuery]);
 
     const hasQuery = urlQuery.trim().length >= 2;
-    const people = results.users || [];
+    const foundPeople = results.users || [];
     const posts = results.posts || [];
-    const total = people.length + posts.length;
+    const total = foundPeople.length + posts.length;
     const activeTab: ResultTab =
-        pickedTab ?? (posts.length || !people.length ? 'posts' : 'people');
+        pickedTab ?? (posts.length || !foundPeople.length ? 'posts' : 'people');
 
     useEffect(() => {
         if (isLoading || !resultsQuery || total === 0) {
@@ -137,35 +214,109 @@ const SearchPage = () => {
         return () => window.clearTimeout(handle);
     }, [isLoading, resultsQuery, total, remember]);
 
-    const handleKeyDown = (event: any) => {
-        if (event.key === 'Enter') {
-            const trimmed = value.trim();
+    const pickSuggestion = (item: Suggestion) => {
+        if (item.kind === 'tag') {
+            runSearch(item.tag);
+            return;
+        }
 
-            if (trimmed.length >= 2) {
+        remember(trimmedValue);
+        navigate(`/users/${item.user.nick_name}`);
+    };
+
+    const handleKeyDown = (event: any) => {
+        if (event.nativeEvent?.isComposing) {
+            return;
+        }
+
+        if (suggestOpen && event.key === 'ArrowDown') {
+            event.preventDefault();
+            setHighlight((highlight + 1) % suggestions.length);
+            return;
+        }
+
+        if (suggestOpen && event.key === 'ArrowUp') {
+            event.preventDefault();
+            setHighlight(
+                highlight <= 0 ? suggestions.length - 1 : highlight - 1,
+            );
+            return;
+        }
+
+        if (event.key === 'Enter') {
+            if (suggestOpen && suggestions[highlight]) {
                 event.preventDefault();
-                runSearch(trimmed);
+                pickSuggestion(suggestions[highlight]);
+                return;
+            }
+
+            if (trimmedValue.length >= 2) {
+                event.preventDefault();
+                runSearch(trimmedValue);
             }
         }
     };
 
-    const removeRecent = (query: string) =>
-        setRecent(removeRecentSearch(query));
+    // Rows fade and collapse first, then leave the list.
+    const leaveThen = (keys: string[], done: () => void) => {
+        const reduced = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+
+        if (reduced) {
+            done();
+            return;
+        }
+
+        setLeaving((current) => [...current, ...keys]);
+        window.setTimeout(() => {
+            done();
+            setLeaving((current) =>
+                current.filter((key) => !keys.includes(key)),
+            );
+        }, LEAVE_MS);
+    };
+
+    const recentItems = recent.items;
+    const idleEmpty =
+        !recentItems.length &&
+        !discover.loading &&
+        !tags.length &&
+        !people.length;
 
     return (
         <div className="search_page">
-            <PageHeader title="Search" description="Posts and people." />
             <div className="search_page_field">
+                <SearchIcon
+                    className="search_page_field_icon"
+                    aria-hidden="true"
+                />
                 <InputField
                     ref={inputRef}
                     type="search"
-                    className={value ? 'search_page_input' : ''}
+                    className="search_page_input"
                     value={value}
-                    placeholder="Posts, people"
+                    placeholder="What are you looking for?"
                     length={80}
-                    onChange={(event: any) => setValue(event.target.value)}
+                    onChange={(event: any) => {
+                        setValue(event.target.value);
+                        setDismissedFor(null);
+                    }}
                     onKeyDown={handleKeyDown}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
                     enterKeyHint="search"
                     aria-label="Search"
+                    role="combobox"
+                    aria-expanded={suggestOpen}
+                    aria-controls={suggestId}
+                    aria-autocomplete="list"
+                    aria-activedescendant={
+                        suggestOpen && highlight >= 0
+                            ? `${suggestId}-${highlight}`
+                            : undefined
+                    }
+                    autoComplete="off"
                 />
                 {value ? (
                     <button
@@ -180,72 +331,145 @@ const SearchPage = () => {
                     >
                         <CrossIcon />
                     </button>
-                ) : null}
+                ) : (
+                    <ShortcutHint
+                        keyName="K"
+                        className="search_page_kbd"
+                        title="Quick search"
+                        onClick={openCommandPalette}
+                    />
+                )}
+                <SearchSuggestions
+                    id={suggestId}
+                    open={suggestOpen}
+                    items={suggestions}
+                    highlight={highlight}
+                    onHighlight={setHighlight}
+                    onPick={pickSuggestion}
+                    onDismiss={() => setDismissedFor(trimmedValue)}
+                />
             </div>
             {!hasQuery ? (
                 <div className="search_page_idle">
-                    {recent.length ? (
-                        <section
-                            className="search_page_recent"
-                            aria-label="Recent searches"
+                    {recentItems.length ? (
+                        <div
+                            className={`search_page_collapse${
+                                recentItems.every((query) =>
+                                    leaving.includes(query),
+                                )
+                                    ? ' search_page_collapse_closed'
+                                    : ''
+                            }`}
                         >
-                            <header className="search_page_recent_head">
-                                <h3 className="search_page_recent_title">
-                                    Recent searches
-                                </h3>
-                                <button
-                                    type="button"
-                                    className="search_page_recent_clear app-transition"
-                                    onClick={() =>
-                                        setRecent(clearRecentSearches())
-                                    }
-                                >
-                                    Clear
-                                </button>
-                            </header>
-                            <ul className="search_page_chips">
-                                {recent.map((query) => (
-                                    <li
-                                        key={query}
-                                        className="search_page_chip app-transition"
+                            <DiscoverSection
+                                title="Recent searches"
+                                className="search_page_section"
+                                action={
+                                    <button
+                                        type="button"
+                                        className="search_page_recent_clear app-transition"
+                                        onClick={() =>
+                                            leaveThen(recentItems, recent.clear)
+                                        }
                                     >
-                                        <button
-                                            type="button"
-                                            className="search_page_chip_query"
-                                            onClick={() => runSearch(query)}
+                                        Clear
+                                    </button>
+                                }
+                            >
+                                <ul className="search_page_recent">
+                                    {recentItems.map((query) => (
+                                        <li
+                                            key={query}
+                                            className={`search_page_recent_item${
+                                                leaving.includes(query)
+                                                    ? ' search_page_recent_item_leaving'
+                                                    : ''
+                                            }`}
                                         >
-                                            {query}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="search_page_chip_remove app-transition"
-                                            aria-label={`Remove "${query}" from recent searches`}
-                                            onClick={() => removeRecent(query)}
-                                        >
-                                            <CrossIcon aria-hidden="true" />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                                            <button
+                                                type="button"
+                                                className="search_page_recent_query app-transition"
+                                                onClick={() => runSearch(query)}
+                                            >
+                                                <ClockIcon
+                                                    className="search_page_recent_icon"
+                                                    aria-hidden="true"
+                                                />
+                                                <span className="search_page_recent_text">
+                                                    {query}
+                                                </span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="search_page_recent_remove app-transition"
+                                                aria-label={`Remove "${query}" from recent searches`}
+                                                onClick={() =>
+                                                    leaveThen([query], () =>
+                                                        recent.remove(query),
+                                                    )
+                                                }
+                                            >
+                                                <CrossIcon aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </DiscoverSection>
+                        </div>
                     ) : null}
-                    <p className="search_page_hint">
-                        At least two letters — then posts and people will show
-                        up.
-                    </p>
+
+                    {tags.length ? (
+                        <DiscoverSection
+                            title="Popular tags"
+                            className="search_page_section"
+                        >
+                            <PopularTags tags={tags} />
+                        </DiscoverSection>
+                    ) : null}
+
+                    {discover.loading || people.length ? (
+                        <DiscoverSection
+                            title="People"
+                            className="search_page_section"
+                        >
+                            {discover.loading ? (
+                                <PeopleSkeleton />
+                            ) : (
+                                <ul className="discover_people">
+                                    {people.map((user: any) => (
+                                        <DiscoverPerson
+                                            key={user._id}
+                                            user={user}
+                                            meta="followers"
+                                        />
+                                    ))}
+                                </ul>
+                            )}
+                        </DiscoverSection>
+                    ) : null}
+
+                    {idleEmpty ? (
+                        <p className="search_page_hint">
+                            At least two letters — then posts and people will
+                            show up.
+                        </p>
+                    ) : null}
                 </div>
-            ) : isLoading ? (
+            ) : isLoading && total === 0 ? (
                 <p className="search_page_hint">Searching…</p>
             ) : total === 0 ? (
                 <p className="search_page_hint">Nothing found.</p>
             ) : (
                 <div
-                    className="search_page_results"
+                    className={`search_page_results${
+                        isLoading ? ' search_page_results_stale' : ''
+                    }`}
                     onClickCapture={() => remember(resultsQuery)}
                 >
                     <Tabs
                         className="search_page_tabs"
                         label="Search results"
+                        variant="pill"
                         items={[
                             {
                                 key: 'posts',
@@ -261,7 +485,7 @@ const SearchPage = () => {
                                 title: (
                                     <TabTitle
                                         title="People"
-                                        count={people.length}
+                                        count={foundPeople.length}
                                     />
                                 ),
                             },
@@ -276,9 +500,9 @@ const SearchPage = () => {
                             className="search_page_group"
                             role="tabpanel"
                         >
-                            {people.length ? (
+                            {foundPeople.length ? (
                                 <Panel>
-                                    {people.map((user: any) => (
+                                    {foundPeople.map((user: any) => (
                                         <UserRow
                                             key={user._id}
                                             user={user}

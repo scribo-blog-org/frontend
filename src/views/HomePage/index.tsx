@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from '@/navigation';
 import Posts from '../../components/Posts/index';
+import ComposerPrompt from '../../components/Posts/ComposerPrompt';
 import './HomePage.scss';
 
 const HomePage = ({
@@ -26,6 +27,7 @@ const HomePage = ({
     return (
         <>
             <Posts
+                beforeList={<ComposerPrompt />}
                 postsFilters={filtersFromUrl}
                 initialPosts={initialPosts}
                 initialPagesCount={initialPagesCount}

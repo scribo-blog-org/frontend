@@ -59,6 +59,7 @@ const getAdminUsers = async ({
     limit = 20,
     search = '',
     sort = 'activity',
+    order = '',
     roles = '',
 }: any = {}) => {
     const params = new URLSearchParams({
@@ -66,6 +67,7 @@ const getAdminUsers = async ({
         limit: String(limit),
         sort,
     });
+    if (order) params.set('order', order);
     if (search) params.set('search', search);
     if (roles) params.set('roles', roles);
 

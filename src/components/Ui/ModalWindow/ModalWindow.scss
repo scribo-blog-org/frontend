@@ -9,6 +9,7 @@
     left: 0;
     height: 100vh;
     width: 100vw;
+    // The real value comes from the layer stack (inline style).
     z-index: 2000;
     pointer-events: none;
     opacity: 0;
@@ -36,9 +37,9 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        max-height: 80vh;
-        width: 600px;
-        max-width: 80vw;
+        max-height: min(84vh, 760px);
+        width: 560px;
+        max-width: calc(100vw - 32px);
         border-radius: 16px;
         background-color: var(--modal-window-body-background-color);
         border: 1px solid var(--line-color);
@@ -168,10 +169,12 @@
             // width, otherwise text rewraps, the height changes again and the
             // resize never settles (the modal flickers on long content).
             scrollbar-gutter: stable;
-            transition: height 300ms cubic-bezier(0.4, 0, 0.2, 1);
 
+            // Only a swap between two modals animates the height; content
+            // loading inside an open modal resizes it at once.
             &_resizing {
                 overflow-y: hidden;
+                transition: height 300ms cubic-bezier(0.4, 0, 0.2, 1);
             }
 
             &_inner {
@@ -194,19 +197,16 @@
             }
         }
 
-        &._small,
-        &.modal_window_body_small {
-            height: auto;
-            max-width: 95vw;
-            width: 400px;
+        &_small {
+            width: 420px;
         }
 
-        &._large,
-        &.modal_window_body_large {
-            height: 600px;
-            max-height: 600px;
-            width: 400px;
-            max-width: 400px;
+        &_medium {
+            width: 560px;
+        }
+
+        &_large {
+            width: 760px;
         }
     }
 

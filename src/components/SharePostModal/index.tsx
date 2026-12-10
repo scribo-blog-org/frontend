@@ -248,11 +248,14 @@ const SharePostModal = ({
                         />
                     </Panel>
                 ) : isLoadingChats ? (
-                    <div className="share_post_modal_loader">
+                    <div className="share_post_modal_loader share_post_modal_area">
                         <Loading size={24} />
                     </div>
                 ) : chats.length ? (
-                    <div className="share_post_modal_chats" role="group">
+                    <div
+                        className="share_post_modal_chats share_post_modal_area"
+                        role="group"
+                    >
                         {chats.map((item: any) => {
                             const id = String(item._id);
                             const isGroup = item.kind === 'group';
@@ -295,7 +298,7 @@ const SharePostModal = ({
                 ) : (
                     <EmptyState
                         size="sm"
-                        className="share_post_modal_empty"
+                        className="share_post_modal_empty share_post_modal_area"
                         icon={MessageIcon}
                         title={
                             conversations.length

@@ -23,6 +23,7 @@ import './Popup.scss';
 import ChevronRightIcon from '../../../assets/svg/chevron-right.svg';
 import ChevronLeftIcon from '../../../assets/svg/chevron-left.svg';
 import { useOverlayPresence } from '../useOverlayEnter';
+import { useLayer } from '../layers';
 
 const MENU_ROOT_DEFAULT = 'app-layout';
 
@@ -304,6 +305,7 @@ function PopupMenu({
     open,
 }: any) {
     const { mounted, visible } = useOverlayPresence(open);
+    const zIndex = useLayer(Boolean(open), onClose);
     const [lockedPlacement, setLockedPlacement] = useState<any>(null);
     const { refs, x, y, placement, isPositioned } = useFloating({
         elements: {
@@ -368,6 +370,7 @@ function PopupMenu({
                     setPopupPosition(node, x, y);
                 }}
                 {...popupMenuShellProps({ layer, placement })}
+                style={{ zIndex }}
             >
                 <PopupMenuSurface visible={visible}>
                     {children}

@@ -6,7 +6,13 @@ import { useSearchParams } from '@/navigation';
 
 import Tabs from '../Ui/Tabs';
 
-const TabsPage = ({ pages, label, aside = null, className = '' }: any) => {
+const TabsPage = ({
+    pages,
+    label,
+    aside = null,
+    className = '',
+    variant = 'underline',
+}: any) => {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const requested = searchParams.get('tab') ?? pages[0]?.key;
@@ -24,6 +30,7 @@ const TabsPage = ({ pages, label, aside = null, className = '' }: any) => {
         <div className={`tabs_page ${className}`.trim()}>
             <div className="tabs_page_head">
                 <Tabs
+                    variant={variant}
                     label={label}
                     items={pages}
                     activeKey={active.key}

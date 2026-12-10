@@ -9,11 +9,28 @@ import {
 } from 'react';
 
 import CrossIcon from '../../../assets/svg/cross-icon.svg';
+import { useLayer } from '../layers';
+import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
 import './ModalWindow.scss';
 
 const SWAP_MS = 180;
+const CLOSE_MS = 300;
+// Height changes animate only right after one modal is swapped for another.
+// Content that loads inside an open modal resizes it at once, so the window
+// never "stretches" while a list is loading.
+const SWAP_RESIZE_WINDOW_MS = 420;
 
+const SIZES = new Set(['small', 'medium', 'large']);
+
+/**
+ * Global modal. Open it with `showModalWindow({...})` from AppContext.
+ *
+ * Options: `title`, `subtitle`, `icon`, `content`, `footer`,
+ * `size` ('small' | 'medium' | 'large'), `hideHeader`, `showCloseButton`,
+ * `closeOnEscape` (default true), `closeFunc`, `beforeClose` (return false to
+ * keep the modal open when the user tries to close it).
+ */
 const ModalWindow = ({
     modalWindow,
     showModalWindow,
@@ -24,9 +41,10 @@ const ModalWindow = ({
     const [activeModal, setActiveModal] = useState<any>(modalWindow || null);
     const [isSwapping, setIsSwapping] = useState<any>(false);
     const [contentHeight, setContentHeight] = useState<any>(null);
-    const [isResizing, setIsResizing] = useState<boolean>(false);
+    const [animateHeight, setAnimateHeight] = useState<boolean>(false);
     const closeTimeoutRef = useRef<any>(null);
     const contentRef = useRef<any>(null);
+    const lockedRef = useRef(false);
 
     const closeModalWindow = useCallback(() => {
         if (closeTimeoutRef.current) {
@@ -39,7 +57,10 @@ const ModalWindow = ({
         const closeFunc = modalWindow?.closeFunc;
 
         closeTimeoutRef.current = setTimeout(() => {
-            document.body.classList.remove('no-scroll', 'no-scroll-bar');
+            if (lockedRef.current) {
+                lockedRef.current = false;
+                unlockPageScroll();
+            }
 
             if (closeFunc) {
                 try {
@@ -54,7 +75,7 @@ const ModalWindow = ({
             setIsSwapping(false);
             setContentHeight(null);
             closeTimeoutRef.current = null;
-        }, 300);
+        }, CLOSE_MS);
     }, [modalWindow, showModalWindow]);
 
     const openModalWindow = useCallback(() => {
@@ -63,19 +84,30 @@ const ModalWindow = ({
             closeTimeoutRef.current = null;
         }
 
-        if (!document.body.classList.contains('no-scroll')) {
-            const scroller =
-                document.querySelector<HTMLElement>('.app-shell_content');
-            const hadScrollbar = Boolean(
-                scroller && scroller.offsetWidth - scroller.clientWidth > 0,
-            );
-
-            document.body.classList.toggle('no-scroll-bar', hadScrollbar);
+        if (!lockedRef.current) {
+            lockedRef.current = true;
+            lockPageScroll();
         }
 
-        document.body.classList.add('no-scroll');
         setIsVisible(true);
     }, []);
+
+    // Closes started by the user (backdrop, close button, Escape) ask the
+    // modal first: `beforeClose` returning false keeps it open, e.g. to
+    // confirm discarding unsaved changes inside the same modal.
+    const requestUserClose = useCallback(() => {
+        if (activeModal?.beforeClose?.() === false) {
+            return;
+        }
+        closeModalWindow();
+    }, [activeModal, closeModalWindow]);
+
+    const isOpen = Boolean(isVisible && activeModal);
+    const zIndex = useLayer(isOpen, () => {
+        if (activeModal?.closeOnEscape !== false) {
+            requestUserClose();
+        }
+    });
 
     useEffect(() => {
         if (dismissKey == null) {
@@ -110,6 +142,11 @@ const ModalWindow = ({
                 clearTimeout(closeTimeoutRef.current);
                 closeTimeoutRef.current = null;
             }
+
+            if (lockedRef.current) {
+                lockedRef.current = false;
+                unlockPageScroll();
+            }
         };
     }, []);
 
@@ -133,6 +170,21 @@ const ModalWindow = ({
         return () => clearTimeout(timer);
     }, [modalWindow, activeModal]);
 
+    useEffect(() => {
+        if (!activeModal) {
+            setAnimateHeight(false);
+            return;
+        }
+
+        setAnimateHeight(true);
+        const timer = setTimeout(
+            () => setAnimateHeight(false),
+            SWAP_RESIZE_WINDOW_MS,
+        );
+
+        return () => clearTimeout(timer);
+    }, [activeModal]);
+
     useLayoutEffect(() => {
         const node = contentRef.current;
 
@@ -151,41 +203,39 @@ const ModalWindow = ({
         return () => observer.disconnect();
     }, [activeModal]);
 
-    useEffect(() => {
-        if (contentHeight == null) {
-            return;
-        }
-
-        setIsResizing(true);
-        const timer = setTimeout(() => setIsResizing(false), 340);
-
-        return () => clearTimeout(timer);
-    }, [contentHeight]);
+    const size = SIZES.has(activeModal?.size) ? activeModal.size : 'medium';
 
     return (
         <div
-            className={`modal_window ${isVisible && activeModal ? 'visible' : ''}`}
+            className={`modal_window ${isOpen ? 'visible' : ''}`}
+            style={{ zIndex }}
+            aria-hidden={!isOpen}
         >
             <button
                 type="button"
-                onClick={closeModalWindow}
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={requestUserClose}
                 className="modal_window_background"
             />
 
             <div
-                className={`modal_window_body blurred ${
-                    activeModal?.size === 'small'
-                        ? 'modal_window_body_small'
-                        : activeModal?.size === 'large'
-                          ? 'modal_window_body_large'
-                          : ''
-                }${isSwapping ? ' modal_window_body_swapping' : ''}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label={
+                    typeof activeModal?.title === 'string'
+                        ? activeModal.title
+                        : undefined
+                }
+                className={`modal_window_body modal_window_body_${size}${
+                    isSwapping ? ' modal_window_body_swapping' : ''
+                }${activeModal?.className ? ` ${activeModal.className}` : ''}`}
             >
                 {activeModal?.hideHeader ? (
                     activeModal?.showCloseButton === false ? null : (
                         <button
                             type="button"
-                            onClick={closeModalWindow}
+                            onClick={requestUserClose}
                             aria-label="Close"
                             className="modal_window_body_title_close_button modal_window_body_floating_close app-transition"
                         >
@@ -214,7 +264,7 @@ const ModalWindow = ({
                         {activeModal?.showCloseButton === false ? null : (
                             <button
                                 type="button"
-                                onClick={closeModalWindow}
+                                onClick={requestUserClose}
                                 aria-label="Close"
                                 className="modal_window_body_title_close_button app-transition"
                             >
@@ -226,7 +276,9 @@ const ModalWindow = ({
 
                 <div
                     className={`modal_window_body_content${
-                        isResizing ? ' modal_window_body_content_resizing' : ''
+                        animateHeight
+                            ? ' modal_window_body_content_resizing'
+                            : ''
                     }`}
                     style={
                         contentHeight == null

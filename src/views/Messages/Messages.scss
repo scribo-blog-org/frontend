@@ -11,8 +11,116 @@
 }
 
 .messages_layout {
-    --split-aside-width: 260px;
+    --split-aside-width: 300px;
     overflow: hidden;
+
+    @media screen and (max-width: 1100px) {
+        --split-aside-width: 264px;
+    }
+}
+
+.messages_list_tabs.tabs {
+    width: 100%;
+    margin-bottom: var(--space-3);
+
+    .tabs_tab {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+}
+
+// Round avatar with the online dot on its corner (chat list, header, panel).
+.messages_avatar {
+    --avatar-size: 36px;
+    --avatar-dot: 10px;
+
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+
+    > img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        user-select: none;
+    }
+
+    &_sm {
+        --avatar-size: 24px;
+        --avatar-dot: 8px;
+    }
+
+    &_lg {
+        --avatar-size: 44px;
+        --avatar-dot: 12px;
+    }
+
+    &_xl {
+        --avatar-size: 80px;
+        --avatar-dot: 16px;
+    }
+
+    &_dot {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: var(--avatar-dot);
+        height: var(--avatar-dot);
+        box-sizing: border-box;
+        border: 2px solid var(--avatar-ring, var(--main-background));
+        border-radius: 50%;
+        background: var(--success, #22c55e);
+        opacity: 0;
+        transform: scale(0.4);
+        transition:
+            opacity 220ms ease,
+            transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            border-color 300ms ease;
+    }
+
+    &_dot_on {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.messages_icon_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--light-text-color);
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    @include hover {
+        background: var(--section-item-hover-background-color);
+        color: var(--text-color);
+    }
+
+    &_active {
+        background: var(--section-item-hover-background-color);
+        color: var(--text-color);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
 }
 
 .messages_sidebar_head {
@@ -103,88 +211,71 @@
 }
 
 .messages_conversation_item {
+    --avatar-ring: var(--main-background);
+
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
     text-decoration: none;
     color: var(--section-light-color);
     box-sizing: border-box;
 
-    .user_badge {
-        min-width: 0;
-        padding: 0;
-        cursor: inherit;
-
-        @include hover {
-            background: transparent;
-        }
-
-        .user_badge_info {
-            min-width: 0;
-        }
-
-        .user_badge_info_name {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-
     @include hover {
+        --avatar-ring: var(--section-item-hover-background-color);
         background: var(--section-item-hover-background-color);
         color: var(--section-light-hover-color);
     }
 
     &_active {
+        --avatar-ring: var(--section-item-hover-background-color);
         background: var(--section-item-hover-background-color);
         color: var(--section-light-hover-color);
-    }
-}
-
-.messages_chat_head_user {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    flex: 1;
-
-    .user_badge {
-        min-width: 0;
-
-        .user_badge_info_name {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-    }
-}
-
-.messages_conversation_data {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    width: 100%;
-    min-width: 0;
-
-    > * {
-        min-width: 0;
-    }
-
-    .messages_activity_status {
-        flex: 0 0 auto;
     }
 }
 
 .messages_conversation_copy {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
+    flex: 1 1 auto;
     min-width: 0;
-    width: 100%;
-    padding-left: 28px;
+}
+
+.messages_conversation_top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.messages_conversation_name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-color);
+}
+
+.messages_conversation_verified {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+}
+
+.messages_conversation_time {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--light-text-color);
+    white-space: nowrap;
 }
 
 .messages_conversation_row {
@@ -192,6 +283,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    min-height: 18px;
 }
 
 .messages_conversation_preview {
@@ -200,6 +292,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--light-text-color);
 }
 
 .messages_conversation_meta {
@@ -228,8 +323,6 @@
     white-space: nowrap;
 }
 
-.messages_conversation_preview,
-.messages_conversation_time,
 .messages_empty_hint {
     font-size: 12px;
     color: var(--light-text-color);
@@ -240,9 +333,14 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
+    box-sizing: border-box;
     border-radius: 999px;
-    background: var(--text-color);
-    color: var(--main-background);
+    background: color-mix(
+        in srgb,
+        var(--accent-blue, #3b82f6) 22%,
+        transparent
+    );
+    color: var(--accent-blue, #3b82f6);
     font-size: 11px;
     font-weight: 600;
     display: inline-flex;
@@ -1593,89 +1691,6 @@
     transition: fill 300ms ease;
 }
 
-.messages_group_face {
-    width: 100%;
-    padding: 0;
-    cursor: inherit;
-    min-width: 0;
-
-    @include hover {
-        background: transparent;
-    }
-
-    .user_badge_info {
-        flex: 1;
-        flex-direction: column;
-        align-items: flex-start;
-        width: 100%;
-        min-width: 0;
-        gap: 2px;
-    }
-
-    .user_badge_info_name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 100%;
-    }
-}
-
-.messages_group_title_row {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    width: 100%;
-    min-width: 0;
-
-    .user_badge_info_name {
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: none;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-}
-
-.messages_group_subtitle {
-    margin: 0;
-    flex-shrink: 0;
-    font-size: 12px;
-    line-height: 1.2;
-    color: var(--light-text-color);
-    white-space: nowrap;
-}
-
-.messages_group_typing {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex: 0 1 auto;
-    max-width: 100%;
-    min-width: 0;
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.2;
-    color: var(--light-text-color);
-
-    .user_activity_status_dots {
-        flex-shrink: 0;
-        color: var(--light-text-color);
-    }
-}
-
-.messages_group_typing_label {
-    flex-shrink: 0;
-}
-
-.messages_group_typing_names {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--light-text-color);
-}
-
 .messages_group_open {
     border: 0;
     background: transparent;
@@ -1882,4 +1897,473 @@
     margin: 0;
     font-size: var(--text-md);
     line-height: 1.45;
+}
+
+// Chat header: avatar with the online dot, name, status line, actions.
+.messages_chat_head_actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    transition: opacity 200ms ease;
+}
+
+.messages_chat_head_main {
+    transition: opacity 200ms ease;
+}
+
+.messages_chat_head_searching {
+    .messages_chat_head_main,
+    .messages_chat_head_actions {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.messages_chat_peer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 0 1 auto;
+    padding: 4px 8px 4px 4px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+
+    @include hover {
+        background: var(--section-item-hover-background-color);
+    }
+}
+
+.messages_chat_peer.messages_group_open {
+    flex: 0 1 auto;
+    padding: 4px 8px 4px 4px;
+}
+
+.messages_chat_peer_copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.messages_chat_peer_name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-color);
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.messages_chat_peer_status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--light-text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: messages_fade_in 200ms ease;
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.messages_chat_peer_typing .user_activity_status_dots {
+    flex-shrink: 0;
+}
+
+// In-chat search: slides over the header, so the thread never moves.
+.messages_search {
+    position: absolute;
+    inset: 0 0 var(--space-3);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--main-background);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+        opacity 200ms ease,
+        transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 300ms ease;
+
+    &_visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    &_field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 36px;
+        margin-right: 4px;
+        padding: 0 12px;
+        box-sizing: border-box;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: var(--input-background-color);
+        cursor: text;
+
+        &:focus-within {
+            border-color: var(--input-outline-color);
+        }
+    }
+
+    &_icon {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        color: var(--light-text-color);
+    }
+
+    &_input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--text-color);
+        font-family: inherit;
+        font-size: var(--text-sm);
+    }
+
+    &_status {
+        flex-shrink: 0;
+        font-size: 12px;
+        color: var(--light-text-color);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &_status_busy {
+        animation: messages_search_pulse 1.2s ease-in-out infinite;
+    }
+
+    &_older svg {
+        transform: rotate(180deg);
+    }
+}
+
+@keyframes messages_search_pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.messages_item_search_current .messages_bubble {
+    box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+::highlight(messages-search) {
+    background-color: color-mix(in srgb, #facc15 30%, transparent);
+    color: inherit;
+}
+
+::highlight(messages-search-current) {
+    background-color: #facc15;
+    color: #161616;
+}
+
+// Group panel: a third column on wide screens, a drawer on narrow ones.
+.messages_group_aside {
+    position: relative;
+    flex: 0 0 auto;
+    width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-left: 1px solid transparent;
+    transition:
+        width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 320ms ease;
+
+    &_open {
+        width: 300px;
+        border-left-color: var(--line-color);
+    }
+
+    &_inner {
+        width: 300px;
+        height: 100%;
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding: 0 0 var(--space-4) var(--space-4);
+        opacity: 0;
+        transition: opacity 200ms ease;
+    }
+
+    &_open &_inner {
+        opacity: 1;
+        transition: opacity 260ms ease 80ms;
+    }
+}
+
+.messages_group_panel {
+    --avatar-ring: var(--main-background);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-height: 100%;
+    box-sizing: border-box;
+
+    &_tools {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 1;
+        display: flex;
+        gap: 2px;
+    }
+
+    &_hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding-top: var(--space-6);
+        text-align: center;
+
+        .messages_avatar {
+            margin-bottom: var(--space-2);
+        }
+    }
+
+    &_title {
+        margin: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        font-size: var(--text-lg);
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--text-color);
+    }
+
+    &_description {
+        margin: 0;
+        max-width: 100%;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--light-text-color);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &_invite.action_button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: var(--space-3);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &_members {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        flex: 1 1 auto;
+    }
+
+    &_members_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+
+        p {
+            margin: 0;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--text-color);
+        }
+    }
+
+    &_add {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+            grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            opacity 200ms ease;
+
+        &_open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+
+        &_clip {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        &_body {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+            padding: 2px 0 var(--space-2);
+        }
+
+        &_actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-2);
+        }
+    }
+
+    &_list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &_member {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        animation: messages_list_enter 260ms ease backwards;
+        transition: opacity 200ms ease;
+
+        &_busy {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        &_link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 6px;
+            border-radius: var(--radius-sm);
+            color: inherit;
+            text-decoration: none;
+
+            @include hover {
+                --avatar-ring: var(--section-item-hover-background-color);
+                background: var(--section-item-hover-background-color);
+            }
+        }
+
+        &_copy {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &_name {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            line-height: 1.25;
+            color: var(--text-color);
+
+            > span {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        &_status {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+            line-height: 1.25;
+            color: var(--light-text-color);
+        }
+    }
+
+    &_leave.danger_button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+}
+
+.messages_group_drawer .messages_group_panel {
+    --avatar-ring: var(
+        --modal-window-body-background-color,
+        var(--main-background)
+    );
+
+    .messages_group_panel_hero {
+        padding-top: 0;
+    }
+}
+
+.messages_new_chat .multi_select_list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .messages_avatar_dot,
+    .messages_search,
+    .messages_group_aside,
+    .messages_group_aside_inner,
+    .messages_group_panel_add,
+    .messages_chat_head_main,
+    .messages_chat_head_actions {
+        transition: none;
+    }
+
+    .messages_chat_peer_status,
+    .messages_group_panel_member,
+    .messages_search_status_busy {
+        animation: none;
+    }
 }

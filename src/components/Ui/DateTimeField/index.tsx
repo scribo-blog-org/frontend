@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 
 import { useOverlayPresence } from '../useOverlayEnter';
+import { useLayer } from '../layers';
 
 import './DateTimeField.scss';
 
@@ -137,6 +138,8 @@ const DateTimeField = ({
     const minDate = parse(min ?? '');
     const maxDate = parse(max ?? '');
     const [open, setOpen] = useState<boolean>(false);
+
+    useLayer(open, () => setOpen(false));
     const { mounted, visible } = useOverlayPresence(open);
     const [view, setView] = useState<Date>(() => current ?? new Date());
     const [hours, setHours] = useState<string>(
@@ -161,18 +164,10 @@ const DateTimeField = ({
                 setOpen(false);
             }
         };
-        const escape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                setOpen(false);
-            }
-        };
-
         document.addEventListener('pointerdown', close);
-        document.addEventListener('keydown', escape);
 
         return () => {
             document.removeEventListener('pointerdown', close);
-            document.removeEventListener('keydown', escape);
         };
     }, [open]);
 

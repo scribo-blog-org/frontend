@@ -155,10 +155,7 @@ const SupportMine = () => {
 
     return (
         <div className="support_page support_page_mine">
-            <PageHeader
-                title="Support"
-                description="Requests from your account. Replies and statuses arrive in notifications on the site."
-            />
+            <PageHeader description="Requests from your account. Replies and statuses arrive in notifications on the site." />
             <form
                 className="form_input app-transition"
                 onSubmit={(event: any) => {

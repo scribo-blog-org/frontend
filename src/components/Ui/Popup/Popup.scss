@@ -24,6 +24,7 @@
         z-index: var(--z-popup-header);
     }
 
+    // The open menu gets its real z-index from the layer stack (inline).
     &_modal {
         z-index: 2100;
     }

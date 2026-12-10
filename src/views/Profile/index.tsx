@@ -34,6 +34,7 @@ import AtIcon from '../../assets/svg/at.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 
 import Posts from '../../components/Posts/index';
+import { useOpenPostComposer } from '../../components/PostComposerModal';
 import EmptyState from '../../components/Ui/EmptyState';
 import UserRow from '../../components/UserRow';
 import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
@@ -56,6 +57,7 @@ const Profile = ({
     const params = useParams();
     const id = decodeRouteParam(params.id);
     const navigate = useNavigate();
+    const openComposer = useOpenPostComposer();
     const { profile, setProfile, showModalWindow, showToast } =
         useContext(AppContext);
     const [isProfileLoading, setIsProfileLoading] = useState<any>(!initialUser);
@@ -503,9 +505,7 @@ const Profile = ({
                                         isOwnProfile && canCreatePost ? (
                                             <ActionButton
                                                 className="profile_empty_action"
-                                                onClick={() =>
-                                                    navigate('/create-post')
-                                                }
+                                                onClick={() => openComposer()}
                                             >
                                                 <PlusIcon />
                                                 Create post

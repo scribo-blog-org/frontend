@@ -1,0 +1,129 @@
+@use '../../styles/helpers' as *;
+
+.discover_section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    &_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+    }
+
+    &_title {
+        margin: 0;
+        color: var(--text-color);
+        font-size: var(--text-sm);
+        font-weight: 600;
+    }
+}
+
+.discover_people {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discover_person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+
+    .flyout_trigger {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        width: auto;
+    }
+
+    &_link {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: var(--space-3);
+        min-width: 0;
+        padding: 6px 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .user_badge_avatar.discover_person_avatar {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+    }
+
+    &_sm .user_badge_avatar.discover_person_avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    &_copy {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    &_name {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow: hidden;
+        color: var(--text-color);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &_link:hover &_name {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    &_verified {
+        flex-shrink: 0;
+        width: 13px;
+        height: 13px;
+    }
+
+    &_meta {
+        overflow: hidden;
+        color: var(--light-text-color);
+        font-size: var(--text-xs);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &_follow {
+        flex-shrink: 0;
+    }
+}
+
+.discover_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discover_tag {
+    color: var(--hashtag-color);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+
+    @include hover {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+}

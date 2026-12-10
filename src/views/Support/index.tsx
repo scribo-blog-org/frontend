@@ -115,10 +115,7 @@ const Support = () => {
 
     return (
         <div className="support_page">
-            <PageHeader
-                title="Support"
-                description="Leave an email and a message. The reply will come by email. You cannot reply from this page."
-            />
+            <PageHeader description="Leave an email and a message. The reply will come by email. You cannot reply from this page." />
             <form
                 className="form_input app-transition"
                 onSubmit={(event: any) => {

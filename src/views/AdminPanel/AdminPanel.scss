@@ -10,3 +10,46 @@
     min-height: 0;
     min-width: 0;
 }
+
+.admin_section_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+
+    &_copy {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+}
+
+.admin_section_title {
+    margin: 0;
+    font-size: var(--text-xl, 22px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-color);
+}
+
+.admin_section_subtitle {
+    min-height: 20px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--light-text-color);
+
+    &_skeleton {
+        width: 260px;
+        height: 12px;
+        margin-top: 4px;
+    }
+}
+
+.admin_assign_role {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}

@@ -17,7 +17,9 @@ import PlusIcon from '../../assets/svg/plus-icon.svg';
 import DashboardIcon from '../../assets/svg/dashboard.svg';
 
 import SwitchBar from '../Ui/SwitchBar';
+import { useOpenPostComposer } from '../PostComposerModal';
 import CurrentUserBadge from '../CurrentUserBadge/index';
+import { countUnreadNotifications } from '../../utils/notifications';
 import { useAdminAttention } from '../../hooks/useAdminAttention';
 import { isAdminRole } from '../AccountMenu/getAccountMenuBody';
 import { isPathActive, navigateOrScrollTop } from '../../utils/navigation';
@@ -25,12 +27,11 @@ import { isPathActive, navigateOrScrollTop } from '../../utils/navigation';
 const MobileNavigationBar = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const openComposer = useOpenPostComposer();
     const { profile } = useContext(AppContext);
 
     const unreadMessages = useUnreadMessages(profile);
-    const hasUnread = Boolean(
-        profile?.notifications?.some((item: any) => item.is_read === false),
-    );
+    const unreadNotifications = countUnreadNotifications(profile);
 
     const canCreate = Boolean(profile?.permissions?.includes('create_post'));
     const isAdmin = isAdminRole(profile?.role);
@@ -60,9 +61,9 @@ const MobileNavigationBar = () => {
             path: '/notifications',
             node: (
                 <>
-                    {hasUnread ? (
-                        <span className="navigation_bar_badge">
-                            <span className="navigation_bar_badge_dot" />
+                    {unreadNotifications > 0 ? (
+                        <span className="navigation_bar_count_badge">
+                            {unreadNotifications > 99 ? '99+' : unreadNotifications}
                         </span>
                     ) : null}
                     <NotificationsIcon />
@@ -97,7 +98,7 @@ const MobileNavigationBar = () => {
             id: 'create',
             path: '/create-post',
             node: <PlusIcon />,
-            onClick: () => navigate('/create-post'),
+            onClick: () => openComposer(),
         };
 
         const admin = {
@@ -163,7 +164,8 @@ const MobileNavigationBar = () => {
     }, [
         profile,
         navigate,
-        hasUnread,
+        openComposer,
+        unreadNotifications,
         unreadMessages,
         canCreate,
         isAdmin,

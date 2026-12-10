@@ -41,18 +41,29 @@ const PERIODS = [
 ];
 
 const TRAFFIC_KEYS = [
-    { key: 'visits', label: 'All visits', color: 'var(--text-color)' },
-    { key: 'signed_in', label: 'Signed in', color: 'var(--accent-color)' },
+    { key: 'visits', label: 'All visits', color: 'var(--accent-blue)' },
+    { key: 'signed_in', label: 'Signed in', color: 'var(--warning)' },
 ];
 
 const TIMING_KEYS = [
-    { key: 'avg_ms', label: 'Total', color: 'var(--text-color)' },
+    { key: 'avg_ms', label: 'Total', color: 'var(--accent-blue)' },
     {
         key: 'db_ms',
         label: 'Waiting for the database',
-        color: 'var(--light-text-color)',
+        color: 'var(--warning)',
     },
 ];
+
+const againstLabel = (period: any) => {
+    if (!period) {
+        return 'period';
+    }
+    if (period.granularity === 'hour') {
+        return '24 hours';
+    }
+    const days = Number(period.days) || 0;
+    return days === 1 ? 'day' : `${days} days`;
+};
 
 const DEFAULT_RETENTION_DAYS = 70;
 
@@ -211,6 +222,9 @@ const DashboardPage = () => {
         Number(performance.avg_ms || 0) - Number(performance.db_avg_ms || 0),
     );
     const periodIndex = PERIODS.findIndex((item) => item.key === period);
+    // Follows the loaded data, not the pickers, so the label never describes
+    // numbers that have not arrived yet.
+    const against = againstLabel(data?.period);
 
     return (
         <div className="analytics">
@@ -270,23 +284,37 @@ const DashboardPage = () => {
                                     label="Visits"
                                     value={traffic.visits}
                                     previous={traffic.visits_prev}
+                                    against={against}
                                 />
                                 <StatCard
                                     label="Signed-in visits"
                                     display={formatPercent(
                                         traffic.signed_in_share,
                                     )}
-                                    hint={`${formatNumber(traffic.signed_in)} of ${formatNumber(traffic.visits)} visits`}
+                                    hint={`${formatNumber(traffic.signed_in)} of ${formatNumber(traffic.visits)}`}
                                 />
                                 <StatCard
                                     label="Active users"
                                     value={traffic.unique_signed_in}
+                                    previous={traffic.unique_signed_in_prev}
+                                    against={against}
+                                    absolute
                                     hint="Different accounts that visited"
+                                />
+                                <StatCard
+                                    label="New users"
+                                    value={people.registered}
+                                    hint={`${formatNumber(people.logins)} sign-ins`}
                                 />
                             </div>
                             <Block chart>
                                 {traffic.series?.length ? (
                                     <TrendChart
+                                        title={
+                                            hourly
+                                                ? 'Visits by hour'
+                                                : 'Visits by day'
+                                        }
                                         series={traffic.series}
                                         keys={TRAFFIC_KEYS}
                                         hourly={hourly}
@@ -299,38 +327,38 @@ const DashboardPage = () => {
                             </Block>
                         </Group>
 
-                        <Group title="Users">
+                        <Group title="Users and content">
                             <div className="analytics_stats">
                                 <StatCard
-                                    label="New users"
+                                    label="Registrations"
                                     value={people.registered}
                                     previous={people.registered_prev}
-                                    hint="Registered"
+                                    against={against}
+                                    absolute
                                 />
                                 <StatCard
                                     label="Sign-ins"
                                     value={people.logins}
                                     previous={people.logins_prev}
+                                    against={against}
                                 />
-                            </div>
-                        </Group>
-
-                        <Group title="Content">
-                            <div className="analytics_stats">
                                 <StatCard
                                     label="Posts"
                                     value={content.posts}
                                     previous={content.posts_prev}
+                                    against={against}
                                 />
                                 <StatCard
                                     label="Comments"
                                     value={content.comments}
                                     previous={content.comments_prev}
+                                    against={against}
                                 />
                                 <StatCard
                                     label="Post likes"
                                     value={content.likes}
                                     previous={content.likes_prev}
+                                    against={against}
                                 />
                             </div>
                         </Group>
@@ -387,6 +415,11 @@ const DashboardPage = () => {
                                     </div>
                                     <Block chart>
                                         <TrendChart
+                                            title={
+                                                hourly
+                                                    ? 'Average by hour'
+                                                    : 'Average by day'
+                                            }
                                             series={performance.series || []}
                                             keys={TIMING_KEYS}
                                             hourly={hourly}

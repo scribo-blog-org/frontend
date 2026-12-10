@@ -1,0 +1,66 @@
+@use '../../styles/helpers' as *;
+
+// The auxiliary column only appears where there is room for it next to a
+// full page column; on smaller screens pages stay single-column.
+$aside-breakpoint: 1280px;
+
+.page-aside-frame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    &_main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &_aside {
+        display: none;
+    }
+
+    @media (min-width: $aside-breakpoint) {
+        &_with-aside {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) var(--page-aside-width);
+            align-items: start;
+            gap: var(--page-aside-gap);
+        }
+
+        &_with-aside &_aside {
+            position: sticky;
+            top: var(--page-padding-top, 24px);
+            display: block;
+            min-width: 0;
+        }
+    }
+}
+
+.default-container:has(> .page_transition > .page-aside-frame_with-aside) {
+    @media (min-width: $aside-breakpoint) {
+        max-width: calc(
+            var(--page-width) + var(--page-aside-width) +
+                var(--page-aside-gap) + 2 * var(--container-padding)
+        );
+    }
+}
+
+.page-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    animation: page_aside_in 320ms ease backwards;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes page_aside_in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}

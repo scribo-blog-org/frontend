@@ -9,10 +9,14 @@ import { useAdminAttention } from '../../hooks/useAdminAttention';
 import { socketService } from '../../sockets/socket.service';
 import { isAdminRole } from '../AccountMenu/getAccountMenuBody';
 import { handleSameRouteClick, isPathActive } from '../../utils/navigation';
+import { countUnreadNotifications } from '../../utils/notifications';
 
 import SideNav, { SideNavList, SideNavItem } from '../SideNav';
+import ShortcutHint from '../CommandPalette/ShortcutHint';
+import { openCommandPalette } from '../CommandPalette/store';
 import PrimaryButton from '../Ui/PrimaryButton/index';
 import UserAvatar from '../UserBadge/UserAvatar';
+import { useOpenPostComposer } from '../PostComposerModal';
 
 import MainLogo from '../../assets/svg/full-logo-icon.svg';
 import HomeIcon from '../../assets/svg/home-icon.svg';
@@ -31,11 +35,10 @@ function AppSidebar() {
     const { profile } = useContext(AppContext);
     const location = useLocation();
     const navigate = useNavigate();
+    const openComposer = useOpenPostComposer();
     const unreadMessages = useUnreadMessages(profile);
 
-    const hasUnreadNotifications = Boolean(
-        profile?.notifications?.some((item: any) => item.is_read === false),
-    );
+    const unreadNotifications = countUnreadNotifications(profile);
     const canCreate = Boolean(profile?.permissions?.includes('create_post'));
     const isAdmin = isAdminRole(profile?.role);
     const adminAttention = useAdminAttention(profile);
@@ -61,7 +64,20 @@ function AppSidebar() {
 
     const mainItems: SideNavItem[] = [
         link('home', 'Home', '/', { icon: HomeIcon }),
-        link('search', 'Search', '/search', { icon: SearchIcon }),
+        link('search', 'Search', '/search', {
+            icon: SearchIcon,
+            trailing: (
+                <ShortcutHint
+                    keyName="K"
+                    title="Quick search"
+                    onClick={(event: any) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        openCommandPalette();
+                    }}
+                />
+            ),
+        }),
         ...(profile
             ? [
                   link('messages', 'Messages', '/messages', {
@@ -70,7 +86,7 @@ function AppSidebar() {
                   }),
                   link('notifications', 'Notifications', '/notifications', {
                       icon: NotificationIcon,
-                      dot: hasUnreadNotifications,
+                      badge: unreadNotifications,
                   }),
                   link('support', 'Support', '/support/mine', {
                       icon: SupportIcon,
@@ -79,19 +95,12 @@ function AppSidebar() {
             : []),
     ];
 
+    const profileHref = profile ? `/users/${profile.nick_name}` : '';
+    const profileActive = Boolean(
+        profile && isPathActive(location.pathname, profileHref),
+    );
+
     const footerItems: SideNavItem[] = [
-        ...(profile
-            ? [
-                  link('profile', 'Profile', `/users/${profile.nick_name}`, {
-                      avatar: (
-                          <UserAvatar
-                              data={profile}
-                              className="side_nav_avatar"
-                          />
-                      ),
-                  }),
-              ]
-            : []),
         ...(isAdmin
             ? [
                   link('admin', 'Admin panel', '/admin-panel?tab=dashboard', {
@@ -129,7 +138,37 @@ function AppSidebar() {
             footer={
                 <>
                     <SideNavList items={footerItems} />
-                    {profile ? null : (
+                    {profile ? (
+                        <Link
+                            href={profileHref}
+                            className={`app-sidebar_profile app-transition${
+                                profileActive
+                                    ? ' app-sidebar_profile_active'
+                                    : ''
+                            }`}
+                            aria-current={profileActive ? 'page' : undefined}
+                            onClick={(event: any) =>
+                                handleSameRouteClick(
+                                    event,
+                                    location.pathname,
+                                    profileHref,
+                                )
+                            }
+                        >
+                            <UserAvatar
+                                data={profile}
+                                className="app-sidebar_profile_avatar"
+                            />
+                            <span className="app-sidebar_profile_copy">
+                                <span className="app-sidebar_profile_name">
+                                    {profile.nick_name}
+                                </span>
+                                <span className="app-sidebar_profile_hint">
+                                    View profile
+                                </span>
+                            </span>
+                        </Link>
+                    ) : (
                         <PrimaryButton
                             className="app-sidebar_login"
                             onClick={() => navigate('/auth/login')}
@@ -146,7 +185,7 @@ function AppSidebar() {
             {canCreate ? (
                 <PrimaryButton
                     className="app-sidebar_create"
-                    onClick={() => navigate('/create-post')}
+                    onClick={() => openComposer()}
                 >
                     <PlusIcon />
                     Create post

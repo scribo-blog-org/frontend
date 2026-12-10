@@ -7,6 +7,7 @@ import './UserBadge.scss';
 import Verified from '../../assets/svg/verified.svg';
 import Tooltip from '../Ui/Tooltip/index';
 import UserAvatar from './UserAvatar';
+import UserHoverCard from '../UserHoverCard';
 
 const UserBadge = ({
     data,
@@ -14,6 +15,7 @@ const UserBadge = ({
     asLink = true,
     interactive = asLink,
     avatarOnly = false,
+    hoverCard = true,
 }: any) => {
     if (!data) return <></>;
 
@@ -45,9 +47,11 @@ const UserBadge = ({
     }
 
     return (
-        <Link className={classes} href={`/users/${data.nick_name}`}>
-            {content}
-        </Link>
+        <UserHoverCard user={data} disabled={!hoverCard}>
+            <Link className={classes} href={`/users/${data.nick_name}`}>
+                {content}
+            </Link>
+        </UserHoverCard>
     );
 };
 

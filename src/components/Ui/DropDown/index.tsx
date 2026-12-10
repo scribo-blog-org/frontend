@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import './DropDown.scss';
 import { useOverlayPresence } from '../useOverlayEnter';
+import { useLayer } from '../layers';
 
 import ChevronDownIcon from '../../../assets/svg/chevron-down.svg';
 
@@ -31,27 +32,25 @@ const DropDown = ({
 
     const close = useCallback(() => setIsOpen(false), []);
 
+    useLayer(isOpen, close);
+
     useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
         const handleClickOutside = (event: any) => {
             if (!wrapperRef.current?.contains(event.target)) {
                 close();
             }
         };
 
-        const handleEscape = (event: any) => {
-            if (event.key === 'Escape') {
-                close();
-            }
-        };
-
         document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleEscape);
 
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleEscape);
         };
-    }, [close]);
+    }, [close, isOpen]);
 
     const handleSelect = (option: any) => {
         onChange?.(option.value);

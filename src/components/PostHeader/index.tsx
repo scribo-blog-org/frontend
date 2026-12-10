@@ -1,9 +1,9 @@
 'use client';
 
 import { useContext, memo, useState } from 'react';
-import { useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
+import { useOpenPostComposer } from '../PostComposerModal';
 
 import './PostHeader.scss';
 
@@ -78,7 +78,7 @@ const DeletePostContent = ({
 const PostHeader = memo(({ post, onDeletePost, className }: any) => {
     const { profile, showModalWindow, requestCloseModal, showToast } =
         useContext(AppContext);
-    const navigate = useNavigate();
+    const openComposer = useOpenPostComposer();
 
     const handleDeletePost = async () => {
         showModalWindow({
@@ -104,7 +104,7 @@ const PostHeader = memo(({ post, onDeletePost, className }: any) => {
             {
                 title: 'Edit',
                 icon: <EditIcon />,
-                onClick: () => navigate(`/posts/${post._id}/edit`),
+                onClick: () => openComposer({ postId: post._id }),
             },
         ],
         [

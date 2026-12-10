@@ -50,11 +50,18 @@
         }
     }
 
+    // Loader, chat grid and empty state share one fixed box, so the modal
+    // keeps its height while the chats load.
+    &_area {
+        height: min(216px, 32vh);
+    }
+
     &_chats {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        align-content: start;
         gap: var(--space-2);
-        max-height: min(216px, 32vh);
         overflow-y: auto;
         // Gutter on both sides keeps the grid centred under the label row.
         scrollbar-gutter: stable both-edges;
@@ -150,12 +157,13 @@
 
     &_loader {
         display: flex;
+        align-items: center;
         justify-content: center;
-        padding: var(--space-4) 0;
     }
 
     // Spans the same column as the label row; no extra inset.
     &_empty {
+        justify-content: center;
         border: 1px dashed var(--border-strong);
         border-radius: var(--radius-sm);
     }

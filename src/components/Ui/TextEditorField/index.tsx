@@ -579,8 +579,8 @@ const EditorToolbar = ({
                 {compact ? (
                     <>
                         {leading}
-                        {codeTool}
                         {formatTools}
+                        {codeTool}
                     </>
                 ) : (
                     <>

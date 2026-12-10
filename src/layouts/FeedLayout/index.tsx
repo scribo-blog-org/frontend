@@ -6,6 +6,7 @@ import { Link, useLocation } from '@/navigation';
 import { handleSameRouteClick } from '../../utils/navigation';
 import MainLogo from '../../assets/svg/full-logo-icon.svg';
 import { FeedHeaderContext } from './context';
+import FeedAside from '../../components/Discover';
 
 import './FeedLayout.scss';
 
@@ -117,6 +118,7 @@ export default function FeedLayout({
                     <div className="feed-layout_tabs" ref={setSlot} />
                 </header>
                 <div className="feed-layout_content">{children}</div>
+                <FeedAside />
             </div>
         </FeedHeaderContext.Provider>
     );

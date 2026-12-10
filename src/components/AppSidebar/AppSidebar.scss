@@ -22,6 +22,63 @@
         }
     }
 
+    // Footer: secondary links, then the own profile as a separate section.
+    .side_nav_footer {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    &_profile {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-top: var(--space-2);
+        padding: 12px var(--space-2) 0;
+        border-top: 1px solid var(--line-color);
+        border-radius: 0;
+        color: var(--text-color);
+        text-decoration: none;
+
+        &_avatar.user_badge_avatar {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+        }
+
+        &_copy {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &_name {
+            overflow: hidden;
+            font-size: var(--text-md);
+            font-weight: 500;
+            line-height: 1.2;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &_hint {
+            color: var(--light-text-color);
+            font-size: var(--text-xs);
+            line-height: 1.2;
+            @include use-transition();
+        }
+
+        @include hover {
+            .app-sidebar_profile_hint {
+                color: var(--text-color);
+            }
+        }
+
+        &_active .app-sidebar_profile_name {
+            font-weight: 600;
+        }
+    }
+
     &_login {
         margin-top: var(--space-2);
         width: 100%;

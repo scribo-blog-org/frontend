@@ -29,6 +29,7 @@ import Loading from '../Ui/Loading';
 import { PostListSkeleton, SkeletonGate } from '../Ui/Skeleton';
 import { usePagedList } from '../../hooks/usePagedList';
 import { scrollTo } from '../../utils/navigation';
+import { usePostSaved } from '../PostComposer/postEvents';
 
 const PAGE_LIMIT = POSTS_PAGE_LIMIT;
 const EMPTY_QUERY: any = {};
@@ -48,6 +49,7 @@ const Posts = ({
     initialPosts = [],
     initialPagesCount = 0,
     empty = null,
+    beforeList = null,
 }: any) => {
     const isControlled = Boolean(controlledFeed);
     const { profile } = useContext(AppContext);
@@ -152,6 +154,48 @@ const Posts = ({
     const feed = controlledFeed ?? ownFeed;
     const loading = isControlled ? Boolean(controlledLoading) : feed.loading;
 
+    usePostSaved(({ mode, post }) => {
+        const setItems = feed.setItems;
+
+        if (!setItems) {
+            return;
+        }
+
+        if (mode === 'edit') {
+            setItems((items: any[]) =>
+                items.map((item: any) =>
+                    String(item._id) === String(post._id)
+                        ? { ...item, ...post }
+                        : item,
+                ),
+            );
+            return;
+        }
+
+        if (isControlled || baseQuery.empty || tab !== 'all') {
+            return;
+        }
+
+        const extraQuery = JSON.parse(queryKey);
+        const authorId = String(post.author?._id ?? post.author);
+        const authors = extraQuery.author
+            ? [].concat(extraQuery.author).map(String)
+            : null;
+        const otherFilters = Object.keys(extraQuery).some(
+            (key) => key !== 'author',
+        );
+
+        if (otherFilters || (authors && !authors.includes(authorId))) {
+            return;
+        }
+
+        setItems((items: any[]) =>
+            items.some((item: any) => String(item._id) === String(post._id))
+                ? items
+                : [post, ...items],
+        );
+    });
+
     const lastResetKey = useRef<string | null>(null);
 
     useEffect(() => {
@@ -195,6 +239,8 @@ const Posts = ({
             {filtersNode && tabsSlot
                 ? createPortal(filtersNode, tabsSlot)
                 : filtersNode}
+
+            {beforeList}
 
             {loading && feed.items.length === 0 ? (
                 <SkeletonGate>

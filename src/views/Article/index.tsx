@@ -13,6 +13,7 @@ import PostActions from '../../components/PostActions';
 import './Article.scss';
 import HashtagHtml from '../../components/HashtagHtml';
 import PostHeader from '../../components/PostHeader';
+import { usePostSaved } from '../../components/PostComposer/postEvents';
 
 import { getPostById } from '../../api/posts.api';
 import PageSeo from '../../components/Seo/index';
@@ -71,6 +72,17 @@ const Article = ({
         initialArticle,
     );
     const [isLoading, setIsLoading] = useState<any>(!initialArticle?._id);
+
+    // Edited in the composer modal: show the new text and media in place.
+    usePostSaved(({ mode, post }) => {
+        if (mode === 'edit') {
+            setArticle((current) =>
+                current && String(current._id) === String(post._id)
+                    ? { ...current, ...post }
+                    : current,
+            );
+        }
+    });
 
     useEffect(() => {
         let cancelled = false;

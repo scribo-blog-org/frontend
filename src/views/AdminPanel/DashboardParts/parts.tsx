@@ -8,6 +8,7 @@ import { deltaLabel, formatDay, formatHour, formatNumber } from './format';
 export const TrendChart = ({
     series,
     keys,
+    title,
     hourly = false,
     format = formatNumber,
 }: any) => {
@@ -117,6 +118,29 @@ export const TrendChart = ({
                 setCursor(null);
             }}
         >
+            {title || keys.length > 1 ? (
+                <div className="analytics_chart_head">
+                    {title ? (
+                        <h4 className="analytics_block_title">{title}</h4>
+                    ) : null}
+                    {keys.length > 1 ? (
+                        <div className="analytics_legend">
+                            {keys.map((item: any) => (
+                                <span
+                                    className="analytics_legend_item"
+                                    key={item.key}
+                                >
+                                    <span
+                                        className="analytics_legend_swatch"
+                                        style={{ background: item.color }}
+                                    />
+                                    {item.label}
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
+                </div>
+            ) : null}
             <svg
                 className="analytics_chart"
                 viewBox={`0 0 ${width} ${height}`}
@@ -157,6 +181,22 @@ export const TrendChart = ({
                         fill="none"
                     />
                 ))}
+                {series.length && !active
+                    ? keys.map((item: any) => (
+                          <circle
+                              key={`end-${item.key}`}
+                              className="analytics_chart_end"
+                              cx={toX(series.length - 1)}
+                              cy={toY(
+                                  Number(
+                                      series[series.length - 1][item.key] || 0,
+                                  ),
+                              )}
+                              r={3}
+                              fill={item.color}
+                          />
+                      ))
+                    : null}
                 {active ? (
                     <g className="analytics_chart_hint">
                         <line
@@ -218,19 +258,6 @@ export const TrendChart = ({
                         <p key={item.key}>
                             {item.label}: {format(active[item.key])}
                         </p>
-                    ))}
-                </div>
-            ) : null}
-            {keys.length > 1 ? (
-                <div className="analytics_legend">
-                    {keys.map((item: any) => (
-                        <span className="analytics_legend_item" key={item.key}>
-                            <span
-                                className="analytics_legend_swatch"
-                                style={{ background: item.color }}
-                            />
-                            {item.label}
-                        </span>
                     ))}
                 </div>
             ) : null}
@@ -322,8 +349,19 @@ export const Block = ({ title, hint, chart = false, children }: any) => (
     </section>
 );
 
-export const StatCard = ({ label, value, display, previous, hint }: any) => {
-    const delta = previous === undefined ? null : deltaLabel(value, previous);
+export const StatCard = ({
+    label,
+    value,
+    display,
+    previous,
+    against,
+    absolute = false,
+    hint,
+}: any) => {
+    const delta =
+        previous === undefined
+            ? null
+            : deltaLabel(value, previous, { against, absolute });
 
     return (
         <div className="analytics_stat app-transition">
@@ -331,13 +369,15 @@ export const StatCard = ({ label, value, display, previous, hint }: any) => {
             <p className="analytics_stat_value">
                 {display ?? formatNumber(value)}
             </p>
-            {hint ? <p className="analytics_stat_hint">{hint}</p> : null}
+            {/* One line under the number: the change when known, else the hint. */}
             {delta ? (
                 <p
                     className={`analytics_stat_delta analytics_stat_delta_${delta.tone}`}
                 >
                     {delta.text}
                 </p>
+            ) : hint ? (
+                <p className="analytics_stat_hint">{hint}</p>
             ) : null}
         </div>
     );
