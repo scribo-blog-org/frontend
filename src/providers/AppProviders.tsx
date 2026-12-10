@@ -21,6 +21,7 @@ import Footer from '../components/Footer';
 import Toast from '../components/Ui/Toast';
 import MobileNavigationBar from '../components/MobileNavigationBar';
 import ScrollToTop from '../components/ScrollToTop';
+import AppViewport from '../components/AppViewport';
 
 import { publicEnv } from '../config/publicEnv';
 import {
@@ -235,6 +236,7 @@ export default function AppProviders({
             >
                 <Suspense fallback={null}>
                     <ScrollToTop />
+                    <AppViewport />
                     <AppChrome
                         hasSession={hasSession}
                         modalWindow={modalWindow}

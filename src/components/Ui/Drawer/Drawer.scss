@@ -3,6 +3,7 @@
 .drawer {
     position: fixed;
     inset: 0;
+    height: var(--app-height, 100%);
     display: flex;
     justify-content: flex-end;
     overflow: hidden;

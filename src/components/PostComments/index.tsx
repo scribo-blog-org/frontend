@@ -694,10 +694,18 @@ const PostComments = ({ postId, navigateTo, onCommentsChange }: any) => {
         }
     }, [postId]);
 
+    // Scroll to the linked comment once it has loaded, not again on every
+    // later change to the list (a like, an edit).
+    const scrolledToRef = useRef<any>(null);
     useEffect(() => {
-        if (comments.length > 0 && navigateTo) {
+        if (
+            comments.length > 0 &&
+            navigateTo &&
+            scrolledToRef.current !== navigateTo
+        ) {
             const element = document.getElementById(`comment_${navigateTo}`);
             if (element) {
+                scrolledToRef.current = navigateTo;
                 scrollTo(`comment_${navigateTo}`);
                 element.classList.add('comment_highlight');
                 setTimeout(() => {

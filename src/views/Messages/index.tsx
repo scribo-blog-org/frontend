@@ -26,6 +26,7 @@ import {
     getMessages,
     joinGroup,
     markConversationRead,
+    reactToMessage,
     sendMessage,
 } from '../../api/chat.api';
 import { getUsersByIds } from '../../api/users.api';
@@ -224,6 +225,187 @@ const mergeIncomingMessage = (list: any, message: any, profileId: any) => {
     }
 
     return mergeMessage(list, message);
+};
+
+// Consecutive messages from one person form a run: the name sits on the
+// first, the avatar on the last (as in Telegram).
+const sameRunSender = (a: any, b: any) =>
+    Boolean(
+        a &&
+        b &&
+        !a.system_event &&
+        !b.system_event &&
+        String(a.sender?._id) === String(b.sender?._id),
+    );
+
+const groupReactions = (reactions: any[] = [], profileId: any) => {
+    const groups: any[] = [];
+    for (const reaction of reactions) {
+        let group = groups.find((item) => item.emoji === reaction.emoji);
+        if (!group) {
+            group = { emoji: reaction.emoji, count: 0, mine: false };
+            groups.push(group);
+        }
+        group.count += 1;
+        group.mine ||= String(reaction.user_id) === String(profileId);
+    }
+    return groups;
+};
+
+const REACTIONS_MOTION_MS = 280;
+
+// The row of chips grows open when the first reaction lands and folds shut
+// when the last one goes; single chips pop in and shrink away. Reactions a
+// message already had when it appeared just show, without motion.
+const MessageReactions = ({ message, ui, hold = false }: any) => {
+    const live = message.deleted_at
+        ? []
+        : groupReactions(message.reactions, ui.current.profileId);
+    // While the context menu's lifted copy covers the bubble (a reaction
+    // picked in the menu), keep showing the old reactions: the change plays
+    // once the copy has landed back and the bubble is on screen again.
+    const heldRef = useRef<any[]>(live);
+    if (!hold) {
+        heldRef.current = live;
+    }
+    const groups = hold ? heldRef.current : live;
+    const has = groups.length > 0;
+    const [present, setPresent] = useState(has);
+    const [open, setOpen] = useState(has);
+    const [leaving, setLeaving] = useState<Record<string, any>>({});
+    const orderRef = useRef<string[]>(groups.map((group: any) => group.emoji));
+    const enteredRef = useRef(new Set<string>());
+    const prevRef = useRef<any[]>(groups);
+    const timersRef = useRef<number[]>([]);
+
+    useEffect(
+        () => () => timersRef.current.forEach((id) => clearTimeout(id)),
+        [],
+    );
+
+    const later = (fn: () => void, ms: number) => {
+        timersRef.current.push(window.setTimeout(fn, ms));
+    };
+
+    // Keep the list pinned to the bottom while the bubble changes height.
+    const followHeight = () => {
+        const start = performance.now();
+        const tick = (now: number) => {
+            ui.current.scrollIfPinned?.();
+            if (now - start < REACTIONS_MOTION_MS + 40) {
+                requestAnimationFrame(tick);
+            }
+        };
+        requestAnimationFrame(tick);
+    };
+
+    const key = groups.map((group: any) => group.emoji).join('|');
+    useLayoutEffect(() => {
+        const prev = prevRef.current;
+        prevRef.current = groups;
+
+        for (const group of groups) {
+            if (!orderRef.current.includes(group.emoji)) {
+                orderRef.current = [...orderRef.current, group.emoji];
+                enteredRef.current.add(group.emoji);
+            }
+        }
+
+        const gone = prev.filter(
+            (old: any) =>
+                !groups.some((group: any) => group.emoji === old.emoji),
+        );
+        if (gone.length) {
+            setLeaving((current) => ({
+                ...current,
+                ...Object.fromEntries(gone.map((old: any) => [old.emoji, old])),
+            }));
+            later(() => {
+                setLeaving((current) => {
+                    const next = { ...current };
+                    gone.forEach((old: any) => delete next[old.emoji]);
+                    return next;
+                });
+                orderRef.current = orderRef.current.filter(
+                    (emoji) =>
+                        !gone.some((old: any) => old.emoji === emoji) ||
+                        prevRef.current.some(
+                            (group: any) => group.emoji === emoji,
+                        ),
+                );
+            }, REACTIONS_MOTION_MS);
+        }
+
+        if (has && !open) {
+            setPresent(true);
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() => setOpen(true)),
+            );
+            followHeight();
+        } else if (!has && open) {
+            setOpen(false);
+            followHeight();
+            later(() => {
+                if (!prevRef.current.length) {
+                    setPresent(false);
+                }
+            }, REACTIONS_MOTION_MS);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key]);
+
+    if (!present) {
+        return null;
+    }
+
+    const shown = orderRef.current
+        .map(
+            (emoji) =>
+                groups.find((group: any) => group.emoji === emoji) ||
+                (leaving[emoji] ? { ...leaving[emoji], leaving: true } : null),
+        )
+        .filter(Boolean);
+
+    return (
+        <div
+            className={`messages_reactions_wrap${
+                open ? ' messages_reactions_wrap_open' : ''
+            }`}
+        >
+            <div className="messages_reactions">
+                {shown.map((group: any) => (
+                    <button
+                        key={group.emoji}
+                        type="button"
+                        className={`messages_reaction app-transition${
+                            group.mine ? ' messages_reaction_mine' : ''
+                        }${
+                            enteredRef.current.has(group.emoji)
+                                ? ' messages_reaction_enter'
+                                : ''
+                        }${group.leaving ? ' messages_reaction_leaving' : ''}`}
+                        disabled={group.leaving}
+                        onClick={(event: any) => {
+                            if (ui.current.isSelecting) {
+                                return;
+                            }
+                            event.stopPropagation();
+                            ui.current.reactToMessage(message, group.emoji);
+                        }}
+                    >
+                        <span className="messages_reaction_emoji">
+                            {group.emoji}
+                        </span>
+                        {group.count > 1 ? (
+                            <span className="messages_reaction_count">
+                                {group.count}
+                            </span>
+                        ) : null}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
 };
 
 const SENDER_COLORS = [
@@ -636,6 +818,8 @@ const MessageItem = memo(
         message,
         motionKey,
         groupChat,
+        runFirst = true,
+        runLast = true,
         leaveHeight,
         isSelected,
         motion,
@@ -778,15 +962,22 @@ const MessageItem = memo(
                         }`}
                     >
                         {groupChat && !isOwn && !isDeleted ? (
-                            <UserBadge
-                                data={message.sender}
-                                avatarOnly
-                                size={32}
-                                className="messages_group_avatar"
-                            />
+                            runLast ? (
+                                <UserBadge
+                                    data={message.sender}
+                                    avatarOnly
+                                    size={32}
+                                    className="messages_group_avatar"
+                                />
+                            ) : (
+                                <span
+                                    className="messages_group_avatar messages_group_avatar_space"
+                                    aria-hidden="true"
+                                />
+                            )
                         ) : null}
                         <div className="messages_bubble_column">
-                            {groupChat && !isOwn && !isDeleted ? (
+                            {groupChat && !isOwn && !isDeleted && runFirst ? (
                                 <span
                                     className="messages_sender"
                                     style={{
@@ -861,6 +1052,11 @@ const MessageItem = memo(
                                         ) : null}
                                     </div>
                                 </div>
+                                <MessageReactions
+                                    message={message}
+                                    ui={ui}
+                                    hold={isMenuSource}
+                                />
                             </div>
                         </div>
                     </div>
@@ -872,6 +1068,8 @@ const MessageItem = memo(
         prev.message === next.message &&
         prev.motionKey === next.motionKey &&
         prev.groupChat === next.groupChat &&
+        prev.runFirst === next.runFirst &&
+        prev.runLast === next.runLast &&
         prev.leaveHeight === next.leaveHeight &&
         prev.isSelected === next.isSelected &&
         prev.motion === next.motion &&
@@ -1727,6 +1925,15 @@ const MessagesPage = () => {
                     markChatAsRead(conversationId);
                 }
             },
+            onReactions: (payload: any) => {
+                setMessages((current: any) =>
+                    current.map((item: any) =>
+                        String(item._id) === String(payload.message_id)
+                            ? { ...item, reactions: payload.reactions || [] }
+                            : item,
+                    ),
+                );
+            },
             onMessagesDeleted: (ids: any) => {
                 ids.forEach((id: any) => beginMessageLeaveRef.current(id));
             },
@@ -2441,6 +2648,7 @@ const MessagesPage = () => {
             x: event.clientX,
             y: event.clientY,
             items,
+            message,
             messageId: message._id,
             source: touch && anchor ? 'touch' : 'mouse',
             anchor,
@@ -3392,6 +3600,56 @@ const MessagesPage = () => {
             ? profile?.nick_name || 'You'
             : message?.sender?.nick_name || 'User';
 
+    // One reaction per person: tapping the one you have removes it, any other
+    // replaces it. Shown at once, put right by the server's answer.
+    const handleReactMessage = async (message: any, emoji: string) => {
+        if (
+            !message ||
+            message.deleted_at ||
+            String(message._id).startsWith('pending-')
+        ) {
+            return;
+        }
+
+        const me = String(profile?._id);
+        const before = message.reactions || [];
+        const rest = before.filter((item: any) => String(item.user_id) !== me);
+        const mine = before.find((item: any) => String(item.user_id) === me);
+        const next = mine?.emoji === emoji ? null : emoji;
+        const apply = (reactions: any) =>
+            setMessages((current: any) =>
+                current.map((item: any) =>
+                    String(item._id) === String(message._id)
+                        ? { ...item, reactions }
+                        : item,
+                ),
+            );
+
+        apply(
+            next
+                ? [
+                      ...rest,
+                      {
+                          user_id: me,
+                          emoji: next,
+                          created_at: new Date().toISOString(),
+                      },
+                  ]
+                : rest,
+        );
+
+        const result = await reactToMessage(message._id, next);
+        if (result?.status) {
+            apply(result.data?.reactions || []);
+        } else {
+            apply(before);
+            showToast?.({
+                type: 'error',
+                message: result?.message || 'Could not react',
+            });
+        }
+    };
+
     const handleCopyMessage = (message: any) => {
         if (!message || message.deleted_at) {
             return;
@@ -4257,6 +4515,8 @@ const MessagesPage = () => {
         handleReplyPreviewClick,
         finishMessageEnter,
         finishMessageLeave,
+        profileId: profile?._id,
+        reactToMessage: handleReactMessage,
         getActions: (message: any) =>
             getMessageActions({
                 message,
@@ -4711,6 +4971,7 @@ const MessagesPage = () => {
                                                             {group.messages.map(
                                                                 (
                                                                     message: any,
+                                                                    index: number,
                                                                 ) => {
                                                                     if (
                                                                         message.system_event
@@ -4767,6 +5028,26 @@ const MessagesPage = () => {
                                                                             groupChat={Boolean(
                                                                                 groupChat,
                                                                             )}
+                                                                            runFirst={
+                                                                                !sameRunSender(
+                                                                                    group
+                                                                                        .messages[
+                                                                                        index -
+                                                                                            1
+                                                                                    ],
+                                                                                    message,
+                                                                                )
+                                                                            }
+                                                                            runLast={
+                                                                                !sameRunSender(
+                                                                                    message,
+                                                                                    group
+                                                                                        .messages[
+                                                                                        index +
+                                                                                            1
+                                                                                    ],
+                                                                                )
+                                                                            }
                                                                             leaveHeight={
                                                                                 isLeaving
                                                                                     ? leavingHeights[
@@ -5060,6 +5341,9 @@ const MessagesPage = () => {
                 menu={messageMenu}
                 isLeaving={(id: any) => leavingIdsRef.current.has(String(id))}
                 selecting={isSelecting}
+                groupChat={Boolean(groupChat)}
+                profileId={profile?._id}
+                onReact={handleReactMessage}
                 onClose={() => setMessageMenu(null)}
             />
         </div>
