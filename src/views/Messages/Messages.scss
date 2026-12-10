@@ -1934,7 +1934,8 @@
         background: transparent;
         color: var(--text-color);
         font-family: inherit;
-        font-size: var(--text-sm);
+        // 16px on phones, or iOS zooms in on focus.
+        @include field-font;
     }
 
     &_status {

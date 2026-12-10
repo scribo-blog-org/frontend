@@ -10,6 +10,7 @@
     // dvh: on phones 100vh also counts the area under the browser bars.
     height: 100vh;
     height: 100dvh;
+    height: var(--app-height, 100dvh);
     width: 100vw;
     // The real value comes from the layer stack (inline style).
     z-index: 2000;

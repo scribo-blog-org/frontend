@@ -184,9 +184,12 @@ const PushNotifications = () => {
             if (event.data?.type === 'push:where') {
                 event.ports[0]?.postMessage({
                     path: window.location.pathname,
+                    // On phones a page on screen is the app in use, and
+                    // hasFocus() is not reliable there.
                     visible:
                         document.visibilityState === 'visible' &&
-                        document.hasFocus(),
+                        (document.hasFocus() ||
+                            window.matchMedia('(pointer: coarse)').matches),
                 });
             }
         };
