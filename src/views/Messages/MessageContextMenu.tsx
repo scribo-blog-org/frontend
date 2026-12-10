@@ -273,37 +273,53 @@ const MessageContextMenu = ({
             return;
         }
 
-        const menuEl = refs.floating.current;
-        const stackEl = menuEl?.querySelector('.popup_menu_stack') as
-            HTMLElement | null | undefined;
-        // The stack animates to its new size, so place the menu by the size
-        // it is heading to, not the one it has mid-way.
-        const height =
-            menuEl && stackEl && box
-                ? menuEl.offsetHeight - stackEl.offsetHeight + box.height
-                : menuEl?.offsetHeight;
-        const next = placeTouchMenu(
-            anchor,
-            menuEl?.offsetWidth || 188,
-            height || estimateMenuHeight(items.length),
-        );
-        setTouchPlace((current: any) => {
-            if (
-                current &&
-                Math.abs(current.lift - next.lift) < 0.5 &&
-                Math.abs(current.left - next.left) < 0.5 &&
-                Math.abs(current.top - next.top) < 0.5
-            ) {
-                return current;
-            }
+        const menuEl = refs.floating.current as HTMLElement | null;
+        const place = () => {
+            const stackEl = menuEl?.querySelector('.popup_menu_stack') as
+                HTMLElement | null | undefined;
+            // The stack animates to its new size, so place the menu by the
+            // size it is heading to, not the one it has mid-way.
+            const width =
+                menuEl && stackEl && box
+                    ? menuEl.offsetWidth - stackEl.offsetWidth + box.width
+                    : menuEl?.offsetWidth;
+            const height =
+                menuEl && stackEl && box
+                    ? menuEl.offsetHeight - stackEl.offsetHeight + box.height
+                    : menuEl?.offsetHeight;
+            const next = placeTouchMenu(
+                anchor,
+                width || 260,
+                height || estimateMenuHeight(items.length + 2),
+            );
+            setTouchPlace((current: any) => {
+                if (
+                    current &&
+                    Math.abs(current.lift - next.lift) < 0.5 &&
+                    Math.abs(current.left - next.left) < 0.5 &&
+                    Math.abs(current.top - next.top) < 0.5
+                ) {
+                    return current;
+                }
 
-            return next;
-        });
-    }, [anchored, anchor, messageId, items.length, refs, box]);
+                return next;
+            });
+        };
+        place();
+
+        // The menu grows after it opens (read receipts arrive, a level
+        // opens): keep it inside the screen as it does.
+        if (!menuEl) {
+            return;
+        }
+        const observer = new ResizeObserver(place);
+        observer.observe(menuEl);
+        return () => observer.disconnect();
+    }, [anchored, anchor, messageId, items.length, refs, box, panelsMounted]);
 
     const touchLayout = anchored
         ? touchPlace ||
-          placeTouchMenu(anchor, 188, estimateMenuHeight(items.length))
+          placeTouchMenu(anchor, 260, estimateMenuHeight(items.length + 2))
         : null;
 
     // Entering select mode swaps the composer for the selection bar, which
