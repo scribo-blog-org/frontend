@@ -129,6 +129,21 @@ const receiptPeople = (receipts: any) => {
     });
 };
 
+// The tap that closes the menu must not also press whatever lies under it:
+// the menu is gone by the time that tap's click arrives.
+const swallowNextClick = () => {
+    const stop = (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.removeEventListener('click', stop, true);
+    };
+    window.addEventListener('click', stop, true);
+    window.setTimeout(
+        () => window.removeEventListener('click', stop, true),
+        600,
+    );
+};
+
 const MessageContextMenu = ({
     x,
     y,
@@ -381,13 +396,32 @@ const MessageContextMenu = ({
                 return;
             }
 
+            swallowNextClick();
             onClose();
         };
 
+        // A long press may still grow into the system text selection after
+        // the menu is up; on phones nothing should be selected meanwhile.
+        const onSelectionChange = () => {
+            if (!isTouch) {
+                return;
+            }
+            const active = document.activeElement as HTMLElement | null;
+            if (active?.closest('input, textarea, [contenteditable="true"]')) {
+                return;
+            }
+            const selection = window.getSelection();
+            if (selection && !selection.isCollapsed) {
+                selection.removeAllRanges();
+            }
+        };
+
         window.addEventListener('pointerdown', onPointerDown, true);
+        document.addEventListener('selectionchange', onSelectionChange);
 
         return () => {
             window.removeEventListener('pointerdown', onPointerDown, true);
+            document.removeEventListener('selectionchange', onSelectionChange);
         };
     }, [onClose, isTouch]);
 

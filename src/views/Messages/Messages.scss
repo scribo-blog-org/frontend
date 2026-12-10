@@ -987,10 +987,15 @@
     -webkit-user-select: none;
 }
 
-.messages_list_menu_open .messages_text {
-    user-select: text;
-    -webkit-user-select: text;
-    -webkit-touch-callout: default;
+// With a mouse, text stays selectable while the menu is open. Not on
+// phones: the finger that opened the menu is still down and would start
+// the system selection.
+@media (hover: hover) and (pointer: fine) {
+    .messages_list_menu_open .messages_text {
+        user-select: text;
+        -webkit-user-select: text;
+        -webkit-touch-callout: default;
+    }
 }
 
 .messages_list_menu_touch {
@@ -1003,6 +1008,17 @@
     inset: 0;
     z-index: 1200;
     pointer-events: none;
+    // Nothing in the menu, its scrim or the lifted copy is text to select.
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+
+    * {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+    }
 
     .popup_menu {
         z-index: 2;
