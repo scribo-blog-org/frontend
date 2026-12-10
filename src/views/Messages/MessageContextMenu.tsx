@@ -59,6 +59,10 @@ const placeTouchMenu = (anchor: any, menuWidth: number, menuHeight: number) => {
     return {
         lift,
         left,
+        // A menu under your own message hangs from its right edge, so when
+        // it changes width (opening a level) it grows and shrinks leftwards
+        // instead of jumping and then sliding.
+        right: anchor.own ? window.innerWidth - left - menuWidth : null,
         top: anchor.top + anchor.height - lift + MENU_GAP,
     };
 };
@@ -308,10 +312,18 @@ const MessageContextMenu = ({
                 height || estimateMenuHeight(items.length + 2),
             );
             setTouchPlace((current: any) => {
+                // Once open, the menu only ever rises (to fit a taller level),
+                // never drops back: a shorter level just ends higher.
+                if (current && next.lift < current.lift) {
+                    next.top += next.lift - current.lift;
+                    next.lift = current.lift;
+                }
+
                 if (
                     current &&
                     Math.abs(current.lift - next.lift) < 0.5 &&
                     Math.abs(current.left - next.left) < 0.5 &&
+                    Math.abs((current.right ?? 0) - (next.right ?? 0)) < 0.5 &&
                     Math.abs(current.top - next.top) < 0.5
                 ) {
                     return current;
@@ -490,7 +502,9 @@ const MessageContextMenu = ({
                 touchLayout
                     ? {
                           top: touchLayout.top,
-                          left: touchLayout.left,
+                          ...(touchLayout.right != null
+                              ? { left: 'auto', right: touchLayout.right }
+                              : { left: touchLayout.left }),
                           transform: 'none',
                           ['--lift-from' as any]: `${touchLayout.lift}px`,
                       }

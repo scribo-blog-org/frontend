@@ -175,13 +175,15 @@
         }
     }
 
+    // Same duration and curve as the sliding levels, so the size and the
+    // slide move as one.
     .popup_menu_stack {
         display: grid;
         overflow: hidden;
         flex-shrink: 0;
         transition:
-            height 300ms cubic-bezier(0.16, 1, 0.3, 1),
-            width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+            height 300ms cubic-bezier(0.32, 0.72, 0, 1),
+            width 300ms cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     .popup_menu_panel {
