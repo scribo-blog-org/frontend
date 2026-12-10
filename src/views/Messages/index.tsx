@@ -252,40 +252,150 @@ const groupReactions = (reactions: any[] = [], profileId: any) => {
     return groups;
 };
 
-const MessageReactions = ({ message, ui }: any) => {
-    const groups = groupReactions(message.reactions, ui.current.profileId);
+const REACTIONS_MOTION_MS = 280;
 
-    if (!groups.length || message.deleted_at) {
+// The row of chips grows open when the first reaction lands and folds shut
+// when the last one goes; single chips pop in and shrink away. Reactions a
+// message already had when it appeared just show, without motion.
+const MessageReactions = ({ message, ui }: any) => {
+    const groups = message.deleted_at
+        ? []
+        : groupReactions(message.reactions, ui.current.profileId);
+    const has = groups.length > 0;
+    const [present, setPresent] = useState(has);
+    const [open, setOpen] = useState(has);
+    const [leaving, setLeaving] = useState<Record<string, any>>({});
+    const orderRef = useRef<string[]>(groups.map((group: any) => group.emoji));
+    const enteredRef = useRef(new Set<string>());
+    const prevRef = useRef<any[]>(groups);
+    const timersRef = useRef<number[]>([]);
+
+    useEffect(
+        () => () => timersRef.current.forEach((id) => clearTimeout(id)),
+        [],
+    );
+
+    const later = (fn: () => void, ms: number) => {
+        timersRef.current.push(window.setTimeout(fn, ms));
+    };
+
+    // Keep the list pinned to the bottom while the bubble changes height.
+    const followHeight = () => {
+        const start = performance.now();
+        const tick = (now: number) => {
+            ui.current.scrollIfPinned?.();
+            if (now - start < REACTIONS_MOTION_MS + 40) {
+                requestAnimationFrame(tick);
+            }
+        };
+        requestAnimationFrame(tick);
+    };
+
+    const key = groups.map((group: any) => group.emoji).join('|');
+    useLayoutEffect(() => {
+        const prev = prevRef.current;
+        prevRef.current = groups;
+
+        for (const group of groups) {
+            if (!orderRef.current.includes(group.emoji)) {
+                orderRef.current = [...orderRef.current, group.emoji];
+                enteredRef.current.add(group.emoji);
+            }
+        }
+
+        const gone = prev.filter(
+            (old: any) =>
+                !groups.some((group: any) => group.emoji === old.emoji),
+        );
+        if (gone.length) {
+            setLeaving((current) => ({
+                ...current,
+                ...Object.fromEntries(gone.map((old: any) => [old.emoji, old])),
+            }));
+            later(() => {
+                setLeaving((current) => {
+                    const next = { ...current };
+                    gone.forEach((old: any) => delete next[old.emoji]);
+                    return next;
+                });
+                orderRef.current = orderRef.current.filter(
+                    (emoji) =>
+                        !gone.some((old: any) => old.emoji === emoji) ||
+                        prevRef.current.some(
+                            (group: any) => group.emoji === emoji,
+                        ),
+                );
+            }, REACTIONS_MOTION_MS);
+        }
+
+        if (has && !open) {
+            setPresent(true);
+            requestAnimationFrame(() =>
+                requestAnimationFrame(() => setOpen(true)),
+            );
+            followHeight();
+        } else if (!has && open) {
+            setOpen(false);
+            followHeight();
+            later(() => {
+                if (!prevRef.current.length) {
+                    setPresent(false);
+                }
+            }, REACTIONS_MOTION_MS);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [key]);
+
+    if (!present) {
         return null;
     }
 
+    const shown = orderRef.current
+        .map(
+            (emoji) =>
+                groups.find((group: any) => group.emoji === emoji) ||
+                (leaving[emoji] ? { ...leaving[emoji], leaving: true } : null),
+        )
+        .filter(Boolean);
+
     return (
-        <div className="messages_reactions">
-            {groups.map((group: any) => (
-                <button
-                    key={group.emoji}
-                    type="button"
-                    className={`messages_reaction app-transition${
-                        group.mine ? ' messages_reaction_mine' : ''
-                    }`}
-                    onClick={(event: any) => {
-                        if (ui.current.isSelecting) {
-                            return;
-                        }
-                        event.stopPropagation();
-                        ui.current.reactToMessage(message, group.emoji);
-                    }}
-                >
-                    <span className="messages_reaction_emoji">
-                        {group.emoji}
-                    </span>
-                    {group.count > 1 ? (
-                        <span className="messages_reaction_count">
-                            {group.count}
+        <div
+            className={`messages_reactions_wrap${
+                open ? ' messages_reactions_wrap_open' : ''
+            }`}
+        >
+            <div className="messages_reactions">
+                {shown.map((group: any) => (
+                    <button
+                        key={group.emoji}
+                        type="button"
+                        className={`messages_reaction app-transition${
+                            group.mine ? ' messages_reaction_mine' : ''
+                        }${
+                            enteredRef.current.has(group.emoji)
+                                ? ' messages_reaction_enter'
+                                : ''
+                        }${group.leaving ? ' messages_reaction_leaving' : ''}`}
+                        disabled={group.leaving}
+                        onClick={(event: any) => {
+                            if (ui.current.isSelecting) {
+                                return;
+                            }
+                            event.stopPropagation();
+                            ui.current.reactToMessage(message, group.emoji);
+                        }}
+                    >
+                        <span className="messages_reaction_emoji">
+                            {group.emoji}
                         </span>
-                    ) : null}
-                </button>
-            ))}
+                        {group.count > 1 ? (
+                            <span className="messages_reaction_count">
+                                {group.count}
+                            </span>
+                        ) : null}
+                    </button>
+                ))}
+            </div>
         </div>
     );
 };

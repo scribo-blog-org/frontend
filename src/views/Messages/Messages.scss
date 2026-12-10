@@ -2259,11 +2259,47 @@
 }
 
 // Reactions under a message's text: one chip per emoji, yours in blue.
+// Folds open from nothing: while shut it also takes back the bubble's gap,
+// so the bubble ends exactly where it did without reactions.
+.messages_reactions_wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    transition:
+        grid-template-rows 280ms cubic-bezier(0.32, 0.72, 0, 1),
+        margin-top 280ms cubic-bezier(0.32, 0.72, 0, 1);
+
+    &_open {
+        grid-template-rows: 1fr;
+        margin-top: -2px;
+    }
+}
+
 .messages_reactions {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-top: -2px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+@keyframes messages_reaction_in {
+    from {
+        transform: scale(0);
+    }
+}
+
+@keyframes messages_reaction_out {
+    from {
+        max-width: 64px;
+    }
+    to {
+        max-width: 0;
+        padding-inline: 0;
+        margin-right: -4px;
+        border-width: 0;
+        transform: scale(0);
+    }
 }
 
 .messages_reaction {
@@ -2293,6 +2329,25 @@
         border-color: var(--accent-blue);
         background: color-mix(in srgb, var(--accent-blue) 18%, transparent);
         color: var(--accent-blue);
+    }
+
+    &_enter {
+        animation: messages_reaction_in 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    &_leaving {
+        overflow: hidden;
+        pointer-events: none;
+        animation: messages_reaction_out 280ms cubic-bezier(0.32, 0.72, 0, 1)
+            forwards;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .messages_reactions_wrap,
+    .messages_reaction {
+        transition: none;
+        animation: none;
     }
 }
 
