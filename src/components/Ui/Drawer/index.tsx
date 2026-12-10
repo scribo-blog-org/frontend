@@ -8,6 +8,7 @@ import IconButton from '../IconButton';
 import { useLayer } from '../layers';
 import { useOverlayPresence } from '../useOverlayEnter';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
+import { useSheetDrag } from './useSheetDrag';
 
 import './Drawer.scss';
 
@@ -27,6 +28,7 @@ type DrawerProps = {
 /**
  * Side panel for detailed settings and entity details. Slides in from the
  * right over a blurred backdrop; Escape and a click on the backdrop close it.
+ * On phones it is a bottom sheet that can also be pulled down by its top.
  */
 const Drawer = ({
     open,
@@ -42,6 +44,13 @@ const Drawer = ({
     const zIndex = useLayer(open, onClose);
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement | null>(null);
+    const backdropRef = useRef<HTMLButtonElement | null>(null);
+    const dragHandlers = useSheetDrag({
+        panelRef,
+        backdropRef,
+        visible,
+        onClose,
+    });
 
     useEffect(() => {
         if (!open) {
@@ -70,6 +79,7 @@ const Drawer = ({
             style={{ zIndex }}
         >
             <button
+                ref={backdropRef}
                 type="button"
                 tabIndex={-1}
                 aria-hidden="true"
@@ -84,7 +94,8 @@ const Drawer = ({
                 tabIndex={-1}
                 className={`drawer_panel drawer_panel_${size} ${className}`.trim()}
             >
-                <header className="drawer_header">
+                <header className="drawer_header" {...dragHandlers}>
+                    <span className="drawer_handle" aria-hidden="true" />
                     <div className="drawer_header_copy">
                         {title ? (
                             <p id={titleId} className="drawer_title">

@@ -8,12 +8,24 @@
     flex: 1;
     min-width: 0;
 
+    // Room for the fixed bar, which starts above the page's top padding.
+    @include screen() {
+        padding-top: calc(
+            var(--feed-bar-height) +
+                var(--feed-bar-gap) - var(--page-padding-top, 0px)
+        );
+    }
+
     &_bar {
         display: none;
 
         @include screen() {
-            position: sticky;
+            // Fixed, not sticky: the feed scrolls in an inner container, and
+            // a sticky bar there can lag behind the scroll on phones.
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 20;
             display: flex;
             align-items: stretch;
@@ -21,12 +33,6 @@
             gap: var(--space-3);
             box-sizing: border-box;
             height: var(--feed-bar-height);
-            // Full-bleed: cancel the page's top padding and the container's
-            // side padding, so the bar sits flush at the top edge.
-            margin-top: calc(-1 * var(--page-padding-top, 0px));
-            margin-left: calc(-1 * var(--container-padding, 0px));
-            margin-right: calc(-1 * var(--container-padding, 0px));
-            margin-bottom: var(--feed-bar-gap);
             padding: 0 var(--container-padding, 16px);
             @include glass-bar;
             border-bottom: 1px solid transparent;
@@ -104,8 +110,10 @@
 }
 
 // Clips the full-width glass of the feed tabs without becoming a scroller.
-.page-layout:has(.feed-layout) {
-    overflow-x: clip;
+@media screen and (min-width: 769px) {
+    .page-layout:has(.feed-layout) {
+        overflow-x: clip;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

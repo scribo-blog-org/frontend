@@ -5,6 +5,7 @@
     inset: 0;
     display: flex;
     justify-content: flex-end;
+    overflow: hidden;
     pointer-events: none;
 
     &_backdrop {
@@ -32,12 +33,10 @@
         background: var(--modal-window-body-background-color);
         box-shadow: var(--modal-window-shadow);
         outline: none;
-        opacity: 0;
-        transform: translateX(32px);
-        will-change: transform, opacity;
-        transition:
-            transform 260ms cubic-bezier(0.4, 0, 1, 1),
-            opacity 200ms ease;
+        // Slides in from behind the edge, its margin included; no fading.
+        transform: translateX(calc(100% + 12px));
+        will-change: transform;
+        transition: transform 260ms cubic-bezier(0.4, 0, 1, 1);
 
         &_small {
             width: 360px;
@@ -53,7 +52,8 @@
             margin: 0;
             margin-top: 48px;
             border-radius: 16px 16px 0 0;
-            transform: translateY(40px);
+            transform: translateY(100%);
+            transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
         }
     }
 
@@ -63,6 +63,32 @@
         gap: var(--space-3);
         flex-shrink: 0;
         padding: 20px 20px 12px;
+
+        // The whole top of the sheet can be pulled, not just the handle.
+        @include screen() {
+            position: relative;
+            padding-top: 28px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    }
+
+    &_handle {
+        display: none;
+
+        @include screen() {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            display: block;
+            width: 36px;
+            height: 5px;
+            margin-left: -18px;
+            border-radius: 999px;
+            background: var(--fg-subtle);
+            opacity: 0.6;
+        }
     }
 
     &_header_copy {
@@ -121,11 +147,8 @@
         }
 
         .drawer_panel {
-            opacity: 1;
             transform: none;
-            transition:
-                transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 260ms ease;
+            transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
         }
     }
 
@@ -133,7 +156,7 @@
         .drawer_panel,
         &_visible .drawer_panel {
             transform: none;
-            transition: opacity 150ms ease;
+            transition: none;
         }
     }
 }
