@@ -29,6 +29,10 @@ $aside-breakpoint: 1280px;
             gap: var(--page-aside-gap);
         }
 
+        &_with-aside &_main {
+            align-self: stretch;
+        }
+
         &_with-aside &_aside {
             position: sticky;
             top: var(--page-padding-top, 24px);

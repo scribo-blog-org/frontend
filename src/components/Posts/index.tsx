@@ -28,8 +28,8 @@ import InfiniteScroll from '../Ui/InfiniteScroll';
 import Loading from '../Ui/Loading';
 import { PostListSkeleton, SkeletonGate } from '../Ui/Skeleton';
 import { usePagedList } from '../../hooks/usePagedList';
-import { scrollTo } from '../../utils/navigation';
 import { usePostSaved } from '../PostComposer/postEvents';
+import { useFeedRewind } from './useFeedRewind';
 
 const PAGE_LIMIT = POSTS_PAGE_LIMIT;
 const EMPTY_QUERY: any = {};
@@ -54,6 +54,8 @@ const Posts = ({
     const isControlled = Boolean(controlledFeed);
     const { profile } = useContext(AppContext);
     const { tabsSlot } = useContext(FeedHeaderContext);
+    const columnRef = useRef<HTMLDivElement>(null);
+    const rewind = useFeedRewind(columnRef);
 
     const [tab, setTab] = useState<'all' | 'following'>(
         postsFilters.includes('following') ? 'following' : 'all',
@@ -207,21 +209,17 @@ const Posts = ({
             lastResetKey.current !== null &&
             lastResetKey.current !== resetKey
         ) {
-            const column = document.getElementById('posts_column');
-
-            if (column && column.getBoundingClientRect().top < 0) {
-                scrollTo('posts_column', 'start');
-            }
+            rewind();
         }
 
         lastResetKey.current = resetKey;
-    }, [isControlled, resetKey]);
+    }, [isControlled, resetKey, rewind]);
 
     const handleFilters = (id: string) => {
         const next = id === 'subscription' ? 'following' : 'all';
 
         if (next === tab) {
-            scrollTo('posts_column', 'start');
+            rewind();
             feed.refresh?.();
             return;
         }
@@ -235,7 +233,7 @@ const Posts = ({
         ) : null;
 
     return (
-        <div className="posts posts_columns" id="posts_column">
+        <div className="posts posts_columns" id="posts_column" ref={columnRef}>
             {filtersNode && tabsSlot
                 ? createPortal(filtersNode, tabsSlot)
                 : filtersNode}

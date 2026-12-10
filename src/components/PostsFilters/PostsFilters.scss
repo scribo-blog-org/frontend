@@ -9,5 +9,5 @@
     margin-top: calc(-1 * var(--page-padding-top, 0px));
     padding-top: var(--page-padding-top, 0px);
     padding-bottom: var(--space-3);
-    background: var(--bg);
+    @include glass-bar;
 }

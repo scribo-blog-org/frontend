@@ -73,6 +73,13 @@
     }
 }
 
+// Sticky bar the page scrolls under: translucent, with the content blurred.
+@mixin glass-bar {
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
 // Unread counters: sidebar, chat list, tabs.
 @mixin count-badge {
     display: inline-flex;

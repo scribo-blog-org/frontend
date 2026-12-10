@@ -28,7 +28,7 @@
             margin-right: calc(-1 * var(--container-padding, 0px));
             margin-bottom: var(--feed-bar-gap);
             padding: 0 var(--container-padding, 16px);
-            background: var(--bg);
+            @include glass-bar;
             border-bottom: 1px solid transparent;
             transform: translateY(0);
             transition:
@@ -81,6 +81,8 @@
             margin: 0;
             padding: 0;
             background: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
         }
 
         .tabs_tab {
@@ -93,6 +95,11 @@
         flex-direction: column;
         flex: 1;
         min-width: 0;
+
+        // Full height even with few posts: the sticky tabs can't leave it.
+        > .posts {
+            flex: 1 0 auto;
+        }
 
         @include screen() {
             > * {

@@ -252,9 +252,10 @@ body.dark-theme {
     --danger: #ff6369;
     --success: #5ccf75;
     --warning: #f5a524;
-    --overlay: rgba(0, 0, 0, 0.6);
+    --overlay: rgba(0, 0, 0, 0.45);
     --shadow-menu: 0 8px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
+    // On the dimmed dark page a soft shadow only shows up as bands.
+    --shadow-modal: none;
 
     --warning-background-color: rgba(245, 165, 36, 0.12);
     --success-background-color: rgba(92, 207, 117, 0.12);
