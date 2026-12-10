@@ -466,7 +466,13 @@
     padding: 4px 16px;
     border: 0;
     border-radius: 999px;
-    background: var(--main-background);
+    // A pill of its own, like the system notes: set off from the chat, and
+    // still opaque, since it stays pinned over the messages scrolling by.
+    background: color-mix(
+        in srgb,
+        var(--main-background) 92%,
+        var(--text-color) 8%
+    );
     font-size: 12px;
     line-height: 1.2;
     font-weight: 400;
