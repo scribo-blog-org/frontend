@@ -177,7 +177,7 @@ const Login = () => {
     };
 
     return (
-        <AuthLayout art="write">
+        <AuthLayout art="door">
             <form
                 className="auth_form"
                 onSubmit={(e: any) => {

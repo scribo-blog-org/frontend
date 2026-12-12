@@ -29,14 +29,15 @@ type ShapeGroup = {
 };
 
 export const AUTH_SHAPES = {
-    // Log in: handwriting running across the page.
-    write: [
+    // Log in: coming back in. A doorway on the right, open on its left
+    // side, and an arrow that swings up from the bottom left, runs behind
+    // the form and goes in through the gap.
+    door: [
         {
             paths: [
-                'M-76,-30 C-66,-40 -60,-20 -50,-30 S-34,-40 -24,-30 S-8,-20 2,-30 S18,-40 28,-30 S44,-20 54,-30 S70,-40 76,-32',
-                'M-76,-8 C-66,-18 -60,2 -50,-8 S-34,-18 -24,-8 S-8,2 2,-8 S18,-18 28,-8 S44,2 54,-8 S70,-18 72,-10',
-                'M-76,14 C-66,4 -60,24 -50,14 S-34,4 -24,14 S-8,24 2,14 S18,4 28,14 S44,24 54,14 S70,4 76,12',
-                'M-76,36 C-66,26 -60,46 -50,36 S-34,26 -24,36 S-8,46 2,36 S18,26 28,36 S36,40 40,36',
+                'M54,-26 L54,-44 L82,-44 L82,46 L54,46 L54,28',
+                'M-88,34 C-76,34 -68,2 -46,2 L70,2',
+                'M60,-8 L70,2 L60,12',
             ],
         },
     ],
@@ -124,6 +125,14 @@ const ERASE_MS = 520;
 const LENS_RADIUS = 80;
 const LENS_PUSH = 22;
 
+// The page wakes up slowly when the cursor comes onto it (from the form card
+// or from outside) and settles a little faster when it leaves.
+const LENS_WAKE_MS = 400;
+const LENS_SETTLE_MS = 600;
+
+// While the cursor is over the form card the page stays calm.
+const CALM_OVER = '.auth-layout_column';
+
 type Stroke = { points: Float32Array; lengths: Float32Array; length: number };
 type Drawing = { strokes: Stroke[]; length: number };
 
@@ -174,6 +183,8 @@ function sampleShape(shape: AuthShape): Drawing {
 const easeInOut = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+// Flat at both ends: the reaction starts from rest and comes to rest.
+const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 export default function AuthBackdrop({ shape }: { shape: AuthShape }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -206,7 +217,10 @@ export default function AuthBackdrop({ shape }: { shape: AuthShape }) {
         // Where the pointer is, and a softened copy the lens follows, so the
         // page eases after the cursor instead of snapping to it.
         const pointer = { x: 0, y: 0, active: false };
-        const lens = { x: 0, y: 0, strength: 0 };
+        // `wake` moves linearly in time towards 1 or 0; `strength` is its
+        // eased value, so the reaction grows in gently instead of jumping.
+        const lens = { x: 0, y: 0, wake: 0, strength: 0 };
+        let lastTime = now;
 
         let current = {
             drawing: sampleShape(shapeRef.current),
@@ -249,8 +263,12 @@ export default function AuthBackdrop({ shape }: { shape: AuthShape }) {
             const rect = canvas.getBoundingClientRect();
             pointer.x = event.clientX - rect.left;
             pointer.y = event.clientY - rect.top;
+            const overCard =
+                event.target instanceof Element &&
+                event.target.closest(CALM_OVER) !== null;
             pointer.active =
                 event.pointerType === 'mouse' &&
+                !overCard &&
                 pointer.x >= 0 &&
                 pointer.y >= 0 &&
                 pointer.x <= rect.width &&
@@ -375,12 +393,20 @@ export default function AuthBackdrop({ shape }: { shape: AuthShape }) {
         const render = (time: number) => {
             now = time;
             const t = time / 1000;
+            // Capped so a tab coming back from the background does not jump.
+            const dt = Math.min(time - lastTime, 64);
+            lastTime = time;
             readColor();
 
             const follow = 0.14;
             lens.x += (pointer.x - lens.x) * follow;
             lens.y += (pointer.y - lens.y) * follow;
-            lens.strength += ((pointer.active ? 1 : 0) - lens.strength) * 0.06;
+            lens.wake = clamp01(
+                pointer.active
+                    ? lens.wake + dt / LENS_WAKE_MS
+                    : lens.wake - dt / LENS_SETTLE_MS,
+            );
+            lens.strength = smoother(lens.wake);
 
             ctx.clearRect(0, 0, width, height);
             drawGrid(t);

@@ -24,7 +24,7 @@ const AuthSceneContext = createContext<(art: AuthArt) => void>(() => {});
  * them morphs the drawing instead of restarting it.
  */
 export function AuthContainer({ children }: { children: React.ReactNode }) {
-    const [art, setArt] = useState<AuthArt>('write');
+    const [art, setArt] = useState<AuthArt>('door');
 
     return (
         <AuthSceneContext.Provider value={setArt}>

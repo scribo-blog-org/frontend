@@ -64,9 +64,12 @@
         background: var(--bg);
         border: 1px solid var(--line-color);
         border-radius: var(--radius-lg);
+        // The shadow hugs the card; under it, a ring of the panel colour keeps
+        // the drawing off the card's edge. Ring first would make the shadow
+        // trace the ring and draw a second outline in the light theme.
         box-shadow:
-            0 0 0 12px var(--bg),
-            var(--shadow-modal);
+            var(--shadow-modal),
+            0 0 0 12px var(--bg);
 
         @include screen() {
             max-width: var(--auth-form-width);
