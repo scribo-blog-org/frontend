@@ -38,8 +38,13 @@ function Footer() {
                         </Link>
                     </div>
                     <div className="footer_links">
-                        <Link href={'/api'}>
+                        <Link href={'/api-docs'}>
                             <p>Api</p>
+                        </Link>
+                    </div>
+                    <div className="footer_links">
+                        <Link href={'/design-system'}>
+                            <p>Design system</p>
                         </Link>
                     </div>
                     <div className="footer_links">

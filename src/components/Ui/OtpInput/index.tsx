@@ -120,11 +120,17 @@ const OtpInput = ({
         inputsRef.current[last]?.focus();
     };
 
+    const groupEnd = length % 2 === 0 && length > 3 ? length / 2 - 1 : -1;
+
     return (
-        <>
+        <div className="otp_input" role="group" aria-label="Code">
             {value.map((digit: any, index: any) => (
                 <InputField
                     key={index}
+                    wrapperClassName={
+                        index === groupEnd ? 'otp_input_group_end' : ''
+                    }
+                    aria-label={`Digit ${index + 1}`}
                     ref={(el: any) => (inputsRef.current[index] = el)}
                     className="otp_input"
                     type="text"
@@ -144,7 +150,7 @@ const OtpInput = ({
                     onKeyDown={(e: any) => handleKeyDown(e, index)}
                 />
             ))}
-        </>
+        </div>
     );
 };
 

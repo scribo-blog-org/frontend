@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 110 500 470" fill="none">
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-9 350 330)"><rect class="scribo-illustration_back" x="222" y="172" width="270" height="330" rx="3"/><rect class="scribo-illustration_surface" x="208" y="158" width="270" height="330" rx="3"/><path d="M208 176H478M208 470H478"/><path d="M236 222q7 -13 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/><path d="M236 262q7 -13 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/><path d="M236 302q7 -13 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"/><path d="M236 342q7 -13 14 0t14 0t14 0t14 0t14 0t14 0"/></g><g transform="translate(338 352) rotate(42)"><path class="scribo-illustration_surface" d="M0 0L-12 -32V-182H12V-32Z"/><path d="M-12 -32H12M-12 -158H12M-12 -168H12M0 -36V-154"/><path class="scribo-illustration_ink" d="M0 0L-4 -11H4Z"/></g><path d="M172 250l-26-14M168 280l-32 2M178 310l-26 16M534 372l26 16M540 342l32 0M512 418l18 24"/>
+  </g>
+</svg>

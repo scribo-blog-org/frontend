@@ -58,9 +58,11 @@
     --control-height-sm: 32px;
     --control-height: 40px;
     --control-height-lg: 48px;
-    --button-height-sm: 28px;
-    --button-height: 34px;
-    --button-height-lg: 40px;
+    // One scale for buttons and fields: a button never sits lower than the
+    // input next to it.
+    --button-height-sm: 30px;
+    --button-height: 36px;
+    --button-height-lg: var(--control-height);
     --text-xl: 22px;
     --text-2xl: 24px;
 

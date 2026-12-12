@@ -88,7 +88,8 @@ function AppFooter() {
 
     if (
         pathname.startsWith('/messages') ||
-        pathname.startsWith('/admin-panel')
+        pathname.startsWith('/admin-panel') ||
+        pathname.startsWith('/auth/')
     ) {
         return null;
     }
