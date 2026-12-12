@@ -38,7 +38,7 @@ Startup logs a single line, `frontend ready port=3000`. Per-request logging from
 | Google sign-in | `@react-oauth/google`, client id from the environment |
 | Realtime | `ws` against the socket service, never against this process |
 
-Design tokens live in `src/styles/theme.scss`.
+Design tokens live in `src/styles/theme.scss`. The design system is described in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and rendered at `/design-system`.
 
 ## Routes
 
@@ -55,6 +55,7 @@ Design tokens live in `src/styles/theme.scss`.
 | `/messages`, `/messages/:conversationId` | client, socket |
 | `/chats/:id` | legacy group invite landing page |
 | `/admin-panel` | client |
+| `/design-system` | tokens and components, see `DESIGN_SYSTEM.md` |
 | `/api-docs` | a page that documents the API. `/api` itself belongs to the backend |
 
 The `(default)` and `(full)` route groups select the shell: the normal site column, or a full-width screen such as the messenger.

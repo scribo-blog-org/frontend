@@ -43,6 +43,11 @@ function Footer() {
                         </Link>
                     </div>
                     <div className="footer_links">
+                        <Link href={'/design-system'}>
+                            <p>Design system</p>
+                        </Link>
+                    </div>
+                    <div className="footer_links">
                         {profile ? (
                             <Link href={'/support/mine'}>
                                 <p>Support</p>
