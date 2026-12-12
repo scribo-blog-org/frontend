@@ -59,6 +59,7 @@ const SearchSelect = ({
     const wrapperRef = useRef<any>(null);
     const optionRefs = useRef<any[]>([]);
     const inputRef = useRef<any>(null);
+    const selectOnFocusRef = useRef(false);
     const { mounted: listMounted, visible: listVisible } =
         useOverlayPresence(isOpen);
 
@@ -361,11 +362,41 @@ const SearchSelect = ({
                     value={inputValue}
                     placeholder={placeholder}
                     disabled={disabled}
-                    onFocus={() => {
+                    onFocus={(e: any) => {
                         if (queryReady(inputValue)) {
                             setIsOpen(true);
                         }
+                        // With a value picked, the next keystroke starts a new
+                        // search instead of being appended to the label.
+                        if (!multiple && selectedOption) {
+                            e.target.select();
+                            selectOnFocusRef.current = true;
+                        }
                         onFocus?.();
+                    }}
+                    onMouseDown={(e: any) => {
+                        // Picking with Enter keeps the focus, so a click on the
+                        // field gets no focus event: reopen it here.
+                        if (
+                            document.activeElement !== e.target ||
+                            isOpen ||
+                            !queryReady(inputValue)
+                        ) {
+                            return;
+                        }
+                        setIsOpen(true);
+                        if (!multiple && selectedOption) {
+                            e.preventDefault();
+                            e.target.select();
+                        }
+                    }}
+                    onMouseUp={(e: any) => {
+                        // The mouseup of the focusing click would drop the
+                        // selection made on focus.
+                        if (selectOnFocusRef.current) {
+                            e.preventDefault();
+                            selectOnFocusRef.current = false;
+                        }
                     }}
                     onChange={handleChange}
                     onKeyDown={handleKeyDown}
@@ -408,34 +439,39 @@ const SearchSelect = ({
                     }}
                 >
                     {filteredOptions.length ? (
-                        filteredOptions.map((option: any, index: any) => (
-                            <button
-                                key={optionKey(option, index)}
-                                ref={(el: any) =>
-                                    (optionRefs.current[index] = el)
-                                }
-                                type="button"
-                                className={`search_select_item ${option.className ?? ''} ${highlightedIndex === index ? 'search_select_item_selected' : ''}${multiple && selectedValues.includes(option.value) ? ' search_select_item_active' : ''} app-transition`}
-                                onMouseDown={() => handleSelect(option)}
-                            >
-                                {option.render?.() ?? (
-                                    <>
-                                        {option.iconObject ? (
-                                            <div
-                                                className={`search_select_icon ${option.className ?? ''}`}
-                                            >
-                                                <option.iconObject />
-                                            </div>
-                                        ) : null}
-                                        <p>{optionLabel(option)}</p>
-                                    </>
-                                )}
-                                {multiple &&
-                                selectedValues.includes(option.value) ? (
-                                    <TickIcon className="search_select_item_check" />
-                                ) : null}
-                            </button>
-                        ))
+                        filteredOptions.map((option: any, index: any) => {
+                            const picked = multiple
+                                ? selectedValues.includes(option.value)
+                                : option.value === value;
+
+                            return (
+                                <button
+                                    key={optionKey(option, index)}
+                                    ref={(el: any) =>
+                                        (optionRefs.current[index] = el)
+                                    }
+                                    type="button"
+                                    className={`search_select_item ${option.className ?? ''} ${highlightedIndex === index ? 'search_select_item_selected' : ''}${picked ? ' search_select_item_active' : ''} app-transition`}
+                                    onMouseDown={() => handleSelect(option)}
+                                >
+                                    {option.render?.() ?? (
+                                        <>
+                                            {option.iconObject ? (
+                                                <div
+                                                    className={`search_select_icon ${option.className ?? ''}`}
+                                                >
+                                                    <option.iconObject />
+                                                </div>
+                                            ) : null}
+                                            <p>{optionLabel(option)}</p>
+                                        </>
+                                    )}
+                                    {picked ? (
+                                        <TickIcon className="search_select_item_check" />
+                                    ) : null}
+                                </button>
+                            );
+                        })
                     ) : loading ? null : (
                         <div className="search_select_empty">
                             <p>{emptyLabel}</p>

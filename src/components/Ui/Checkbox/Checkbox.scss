@@ -36,9 +36,11 @@
         }
     }
 
-    @include hover {
-        .checkbox_box {
-            border-color: var(--light-text-color);
+    &:not(&_disabled) {
+        @include hover {
+            .checkbox_box {
+                border-color: var(--light-text-color);
+            }
         }
     }
 

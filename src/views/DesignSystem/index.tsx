@@ -28,7 +28,6 @@ import {
     InputField,
     Loading,
     MetaGrid,
-    ModalFooter,
     MultiSelect,
     OtpInput,
     Pagination,
@@ -86,19 +85,23 @@ const BUTTON_KINDS = [
     ['Danger', DangerButton],
 ] as const;
 
-const POPUP_BODY = [
-    [
-        { title: 'Edit', icon: <EditIcon />, onClick: () => {} },
-        { title: 'Share', icon: <ShareIcon />, onClick: () => {} },
-    ],
-    [
-        {
-            title: 'Delete',
-            icon: <DeleteIcon />,
-            type: 'danger',
-            onClick: () => {},
-        },
-    ],
+const VISIBILITY = ['Everyone', 'Followers', 'Only me'];
+
+const NESTED_OPTIONS = [
+    {
+        name: 'Writing',
+        options: [
+            { value: 'draft', name: 'Draft' },
+            { value: 'review', name: 'In review' },
+        ],
+    },
+    {
+        name: 'Published',
+        options: [
+            { value: 'public', name: 'Public' },
+            { value: 'unlisted', name: 'Unlisted' },
+        ],
+    },
 ];
 
 const SELECT_OPTIONS = [
@@ -398,6 +401,57 @@ const DesignSystem = () => {
     const [segment, setSegment] = useState(0);
     const [chips, setChips] = useState<string[]>(['design']);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [stage, setStage] = useState('review');
+    const [visibility, setVisibility] = useState(VISIBILITY[0]);
+
+    const popupBody = [
+        [
+            { title: 'Edit', icon: <EditIcon />, onClick: () => {} },
+            {
+                title: 'Share to',
+                icon: <ShareIcon />,
+                type: 'submenu',
+                items: [
+                    [
+                        { title: 'Copy link', onClick: () => {} },
+                        { title: 'Send in a message', onClick: () => {} },
+                    ],
+                    [
+                        {
+                            title: 'More',
+                            type: 'submenu',
+                            items: [
+                                [
+                                    { title: 'Telegram', onClick: () => {} },
+                                    { title: 'X', onClick: () => {} },
+                                ],
+                            ],
+                        },
+                    ],
+                ],
+            },
+            {
+                title: 'Visibility',
+                icon: <SecurityIcon />,
+                type: 'dropdown',
+                items: [
+                    VISIBILITY.map((option) => ({
+                        title: option,
+                        isActive: option === visibility,
+                        onClick: () => setVisibility(option),
+                    })),
+                ],
+            },
+        ],
+        [
+            {
+                title: 'Delete',
+                icon: <DeleteIcon />,
+                type: 'danger',
+                onClick: () => setConfirmOpen(true),
+            },
+        ],
+    ];
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [topic, setTopic] = useState('');
     const [topics, setTopics] = useState<string[]>([]);
@@ -428,14 +482,14 @@ const DesignSystem = () => {
                 </Field>
             ),
             footer: (
-                <ModalFooter>
+                <div className="modal_window_body_footer_actions">
                     <ActionButton onClick={() => requestCloseModal()}>
                         Cancel
                     </ActionButton>
                     <PrimaryButton onClick={() => requestCloseModal()}>
                         Save
                     </PrimaryButton>
-                </ModalFooter>
+                </div>
             ),
         });
 
@@ -936,11 +990,14 @@ const DesignSystem = () => {
                                 onChange={(next) => setTags(next)}
                             />
                         </Field>
-                        <Field title="Dropdown" hint="DropDown">
+                        <Field
+                            title="Grouped dropdown"
+                            hint="DropDown, options with nested options"
+                        >
                             <DropDown
-                                options={DROPDOWN_OPTIONS}
-                                value={kind}
-                                onChange={setKind}
+                                options={NESTED_OPTIONS}
+                                value={stage}
+                                onChange={setStage}
                             />
                         </Field>
                         <Field title="Date and time" hint="DateTimeField">
@@ -966,13 +1023,15 @@ const DesignSystem = () => {
                 description="Menus and popovers float on the menu surface; modals and drawers dim the page with --overlay and a blur."
             >
                 <Demo title="Popup menu" note="Popup body=[[…], […]]">
-                    <Popup body={POPUP_BODY}>
+                    <Popup body={popupBody}>
                         <IconButton label="Post actions">
                             <ThreeDotsIcon />
                         </IconButton>
                     </Popup>
                     <small>
-                        Sections are split by a hairline; danger items are red.
+                        Sections split by a hairline. type: &apos;submenu&apos;
+                        opens a nested level, type: &apos;dropdown&apos; picks a
+                        value, type: &apos;danger&apos; is red.
                     </small>
                 </Demo>
                 <Demo title="Flyout" note="Hover card">
@@ -1224,14 +1283,14 @@ const DesignSystem = () => {
                 title="Post settings"
                 subtitle="Side panel on desktop, bottom sheet on phones"
                 footer={
-                    <ModalFooter>
+                    <>
                         <ActionButton onClick={() => setDrawerOpen(false)}>
                             Cancel
                         </ActionButton>
                         <PrimaryButton onClick={() => setDrawerOpen(false)}>
                             Save
                         </PrimaryButton>
-                    </ModalFooter>
+                    </>
                 }
             >
                 <Panel>
