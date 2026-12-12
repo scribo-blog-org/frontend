@@ -13,6 +13,17 @@ import {
     verificationEmail,
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
+import {
+    RESEND_SECONDS,
+    THROTTLED_MESSAGE,
+    codeExpired,
+    cooldownOf,
+    fieldMessages,
+    formatCountdown,
+    sentCooldownOf,
+    throttled,
+    useCountdown,
+} from '../../utils/emailCode';
 
 import InputField from '../../components/Ui/InputField/index';
 import DropFile from '../../components/Ui/DropFile/index';
@@ -20,6 +31,8 @@ import GoogleAuthButton from '../../components/GoogleAuthButton/index';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import Field from '../../components/Ui/Field/index';
 import OtpInput from '../../components/Ui/OtpInput/index';
+
+import AuthLayout, { type AuthDirection } from '../../layouts/AuthLayout';
 
 import '../Auth/Auth.scss';
 
@@ -29,6 +42,7 @@ const RegisterForm = ({
     email = null,
     google_token = null,
     gmail_code = null,
+    direction,
 }: any) => {
     const navigate = useNavigate();
 
@@ -153,8 +167,8 @@ const RegisterForm = ({
         }
 
         if (result.status === true) {
-            navigate('/auth/login');
-            showToast({ message: 'Signed up!', type: 'success' });
+            navigate('/');
+            showToast({ message: 'Welcome to Scribo!', type: 'success' });
         } else {
             if (result?.errors?.body) {
                 setErrors(
@@ -178,123 +192,117 @@ const RegisterForm = ({
     };
 
     return (
-        <div className="auth_page">
+        <AuthLayout art="profile" direction={direction}>
             <form
-                className="form_input"
+                className="auth_form"
                 onSubmit={(e: any) => {
                     e.preventDefault();
                     handleRegister();
                 }}
             >
-                <div className="auth_page_stack">
-                    <h1 className="auth_page_title">Sign up</h1>
-                    <div className="auth_page_group section app-transition">
-                        <div className="top_side">
-                            <DropFile
-                                value={fields.userAvatar}
-                                setValue={(file: any) =>
-                                    setFields({ ...fields, userAvatar: file })
-                                }
-                                background={
-                                    <AvatarIcon className="drop_file_info_avatar_icon app-transition" />
-                                }
-                                dropFileType="image/*"
-                                fileTypes="SVG, PNG, JPEG, JPG, and others"
-                                errors={errors?.userAvatar}
-                                addNewErrors={add_errors_to_image}
-                                clearErrors={clear_errors_from_image}
-                                onRemove={handleClick}
-                                disabled={isLoading}
-                            />
-                        </div>
-                        <Field title="Email">
-                            <InputField
-                                className={`email`}
-                                type="text"
-                                onChange={() => {}}
-                                placeholder="Email"
-                                value={email ?? fields.email}
-                                error={errors?.userEmail ?? null}
-                                confirmed={Boolean(email)}
-                                length={FIELD_LIMITS.email.max}
-                                disabled={isLoading}
-                            />
-                        </Field>
-                        <Field
-                            title="Username"
+                {google_token ? null : <AuthSteps step={3} from={2} />}
+                <div className="auth_form_head">
+                    <h1>About you</h1>
+                    {email ? (
+                        <p>
+                            Signing up as <b>{email}</b>
+                        </p>
+                    ) : null}
+                </div>
+                <div className="auth_avatar">
+                    <DropFile
+                        value={fields.userAvatar}
+                        setValue={(file: any) =>
+                            setFields({ ...fields, userAvatar: file })
+                        }
+                        background={
+                            <AvatarIcon className="drop_file_info_avatar_icon app-transition" />
+                        }
+                        dropFileType="image/*"
+                        fileTypes="SVG, PNG, JPEG, JPG, and others"
+                        errors={errors?.userAvatar}
+                        addNewErrors={add_errors_to_image}
+                        clearErrors={clear_errors_from_image}
+                        onRemove={handleClick}
+                        disabled={isLoading}
+                    />
+                    <p>Add a photo. You can do it later.</p>
+                </div>
+                <div className="auth_form_fields">
+                    <Field
+                        title="Username"
+                        hint={`From ${FIELD_LIMITS.nick.min} to ${FIELD_LIMITS.nick.max} characters`}
+                        error={errors?.userNickName ?? null}
+                    >
+                        <InputField
+                            className={`user_name`}
+                            type="text"
+                            autoComplete="username"
+                            onChange={(e: any) =>
+                                setFields({
+                                    ...fields,
+                                    userNickName: e.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userNickName')}
+                            placeholder="Your name on Scribo"
+                            value={fields.userNickName}
                             error={errors?.userNickName ?? null}
-                        >
-                            <InputField
-                                className={`user_name`}
-                                type="text"
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        userNickName: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userNickName')}
-                                placeholder="User Name"
-                                value={fields.userNickName}
-                                error={errors?.userNickName ?? null}
-                                length={FIELD_LIMITS.nick.max}
-                                disabled={isLoading}
-                            />
-                        </Field>
-                        <Field
-                            title="Description"
+                            length={FIELD_LIMITS.nick.max}
+                            disabled={isLoading}
+                        />
+                    </Field>
+                    <Field
+                        title="Description"
+                        hint={`Optional, up to ${FIELD_LIMITS.description.max} characters`}
+                        error={errors?.userDescription ?? null}
+                    >
+                        <InputField
+                            className={`description`}
+                            type="text"
+                            isMultiline={true}
+                            length={FIELD_LIMITS.description.max}
+                            onChange={(e: any) =>
+                                setFields({
+                                    ...fields,
+                                    userDescription: e.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userDescription')}
+                            placeholder="What do you write about?"
+                            value={fields.userDescription}
                             error={errors?.userDescription ?? null}
-                        >
-                            <InputField
-                                className={`description`}
-                                type="text"
-                                isMultiline={true}
-                                length={FIELD_LIMITS.description.max}
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        userDescription: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userDescription')}
-                                placeholder="Description of profile"
-                                value={fields.userDescription}
-                                error={errors?.userDescription ?? null}
-                                disabled={isLoading}
-                            />
-                        </Field>
-                    </div>
-                </div>
-                <div className="auth_page_stack">
-                    <h1 className="auth_page_title">Password</h1>
-                    <div className="auth_page_group section app-transition">
-                        <Field
-                            title="Password"
+                            disabled={isLoading}
+                        />
+                    </Field>
+                    <Field
+                        title="Password"
+                        hint={`At least ${FIELD_LIMITS.password.min} characters`}
+                        error={errors?.userPassword ?? null}
+                    >
+                        <InputField
+                            className={`password`}
+                            type="password"
+                            autoComplete="new-password"
+                            onChange={(e: any) =>
+                                setFields({
+                                    ...fields,
+                                    userPassword: e.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userPassword')}
+                            placeholder="Choose a password"
+                            value={fields.userPassword}
                             error={errors?.userPassword ?? null}
-                        >
-                            <InputField
-                                className={`password`}
-                                type="password"
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        userPassword: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userPassword')}
-                                placeholder="Password123"
-                                value={fields.userPassword}
-                                error={errors?.userPassword ?? null}
-                                length={FIELD_LIMITS.password.max}
-                                disabled={isLoading}
-                            />
-                        </Field>
-                        <PrimaryButton type="submit" isLoading={isLoading}>
-                            Sign up
-                        </PrimaryButton>
-                    </div>
+                            length={FIELD_LIMITS.password.max}
+                            disabled={isLoading}
+                        />
+                    </Field>
                 </div>
-                <p className="redirect_object">
+                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                    Create account
+                </PrimaryButton>
+                <p className="auth_note">
                     Already have an account?
                     <Link
                         href={'/auth/login'}
@@ -305,19 +313,54 @@ const RegisterForm = ({
                     </Link>
                 </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 };
 
-const VerifyGmailCode = ({ email }: any) => {
+const VerifyGmailCode = ({ email, resendAfter, onChangeEmail }: any) => {
     const CODE_LENGTH = 6;
 
     const [code, setCode] = useState<any>(Array(CODE_LENGTH).fill(''));
     const [errors, setErrors] = useState<any>({});
     const [redigrectToForm, setRedigrectToForm] = useState<any>(false);
     const [isLoading, setIsLoading] = useState<any>(false);
+    const [resendIn, setResendIn] = useCountdown(resendAfter ?? RESEND_SECONDS);
+    const [isResending, setIsResending] = useState(false);
+    // Shown under the button: "new code sent" or why it was not.
+    const [note, setNote] = useState<string | null>(null);
 
     if (!email) return null;
+
+    const resend = async () => {
+        if (isResending || resendIn > 0) {
+            return;
+        }
+        setIsResending(true);
+        setNote(null);
+        try {
+            const result = await verificationEmail(email);
+            if (result?.status === true) {
+                setCode(Array(CODE_LENGTH).fill(''));
+                setErrors({});
+                setResendIn(sentCooldownOf(result));
+                setNote('We sent a new code');
+                return;
+            }
+            const wait = cooldownOf(result);
+            if (wait) {
+                setResendIn(wait);
+                return;
+            }
+            setNote(
+                throttled(result)
+                    ? THROTTLED_MESSAGE
+                    : fieldMessages(result).userEmail ||
+                          'Could not send the code',
+            );
+        } finally {
+            setIsResending(false);
+        }
+    };
 
     const handleSubmit = async () => {
         if (isLoading) {
@@ -332,6 +375,7 @@ const VerifyGmailCode = ({ email }: any) => {
             return;
         }
 
+        setNote(null);
         try {
             const result = await veriticationEmailConfirm(email, fullCode);
 
@@ -339,59 +383,127 @@ const VerifyGmailCode = ({ email }: any) => {
                 setRedigrectToForm(true);
                 return;
             }
-            if (result?.errors?.body) {
-                setErrors(
-                    Object.fromEntries(
-                        Object.entries(result.errors.body).map(
-                            ([field, obj]: any) => [field, obj.message],
-                        ),
-                    ),
-                );
+            if (codeExpired(result)) {
+                setCode(Array(CODE_LENGTH).fill(''));
+                setResendIn(0);
+            }
+            if (throttled(result)) {
+                setErrors({ emailCode: THROTTLED_MESSAGE });
                 return;
             }
-            if (result.statusCode === 401 || result.statusCode === 400) {
-                setErrors({ emailCode: ' ' });
-            }
+            const messages = fieldMessages(result);
+            setErrors(
+                Object.keys(messages).length ? messages : { emailCode: ' ' },
+            );
         } finally {
             setIsLoading(false);
         }
     };
 
+    const busy = isLoading || isResending;
+    const codeError =
+        typeof errors?.emailCode === 'string' && errors.emailCode.trim()
+            ? errors.emailCode
+            : null;
+
     return redigrectToForm ? (
-        <RegisterForm email={email} gmail_code={code.join('')} />
+        <RegisterForm
+            email={email}
+            gmail_code={code.join('')}
+            direction="forward"
+        />
     ) : (
-        <div className="auth_page">
+        <AuthLayout art="letter" direction="forward">
             <form
-                className="form_input"
+                className="auth_form"
                 onSubmit={(e: any) => {
                     e.preventDefault();
                     handleSubmit();
                 }}
             >
-                <div className="auth_page_stack">
-                    <h1 className="auth_page_title">Sign up</h1>
-                    <div className="auth_page_group section app-transition">
-                        <div className="otp_container">
-                            <div className="otp_container_content">
-                                <OtpInput
-                                    length={CODE_LENGTH}
-                                    value={code}
-                                    onChange={setCode}
-                                    error={errors?.emailCode}
-                                    onFocus={() => setErrors({})}
-                                    disabled={isLoading}
-                                />
-                            </div>
-                        </div>
-                        <PrimaryButton type="submit" isLoading={isLoading}>
-                            Continue
-                        </PrimaryButton>
-                    </div>
+                <AuthSteps step={2} from={1} />
+                <div className="auth_form_head">
+                    <h1>Check your email</h1>
+                    <p>
+                        We sent a code to <b>{email}</b>.{' '}
+                        <button
+                            type="button"
+                            className="link"
+                            disabled={busy}
+                            onClick={onChangeEmail}
+                        >
+                            Change
+                        </button>
+                    </p>
                 </div>
+                <Field error={codeError}>
+                    <OtpInput
+                        length={CODE_LENGTH}
+                        value={code}
+                        onChange={setCode}
+                        error={errors?.emailCode}
+                        onFocus={() => setErrors({})}
+                        disabled={busy}
+                    />
+                </Field>
+                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                    Continue
+                </PrimaryButton>
+                <p className="auth_note" aria-live="polite">
+                    {note ? `${note}. ` : null}
+                    {resendIn > 0 ? (
+                        `Send again in ${formatCountdown(resendIn)}`
+                    ) : (
+                        <button
+                            type="button"
+                            className="auth_note_action"
+                            disabled={busy}
+                            onClick={resend}
+                        >
+                            Send the code again
+                        </button>
+                    )}
+                </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 };
+
+// `from`: the step the user came from; the bar grows or shrinks from there.
+const AuthSteps = ({
+    step,
+    from,
+    total = 3,
+}: {
+    step: number;
+    from?: number;
+    total?: number;
+}) => (
+    <div
+        className="auth_steps"
+        style={
+            from
+                ? ({
+                      '--auth-steps-from': `${(from / total) * 100}%`,
+                  } as React.CSSProperties)
+                : undefined
+        }
+    >
+        <p>
+            Step {step} of {total}
+        </p>
+        <span
+            className="auth_steps_bar"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={step}
+            aria-label="Sign-up progress"
+        >
+            <span style={{ width: `${(step / total) * 100}%` }} />
+        </span>
+    </div>
+);
 
 const Register = () => {
     const locationState = useLocation().state || {};
@@ -406,6 +518,9 @@ const Register = () => {
     const { showToast } = useContext(AppContext);
     const [googleToken, setGoogleToken] = useState<any>();
     const [gmailCodeSedned, setGmailCodeSedned] = useState<any>(false);
+    const [resendAfter, setResendAfter] = useState(RESEND_SECONDS);
+    // Set once the user steps back from the code to the email.
+    const [direction, setDirection] = useState<AuthDirection | undefined>();
     const [pendingAuth, setPendingAuth] = useState<any>(null);
 
     useEffect(() => {
@@ -502,77 +617,98 @@ const Register = () => {
         }
 
         if (result?.status === true) {
+            setResendAfter(sentCooldownOf(result));
             setGmailCodeSedned(true);
             return;
         }
-        if (result?.errors?.body) {
-            setErrors(
-                Object.fromEntries(
-                    Object.entries(result.errors.body).map(
-                        ([field, obj]: any) => [field, obj.message],
-                    ),
-                ),
-            );
+        // A code went to this email less than a minute ago: it is still
+        // valid, so go on to it instead of failing.
+        const wait = cooldownOf(result);
+        if (wait) {
+            setResendAfter(wait);
+            setGmailCodeSedned(true);
             return;
         }
-        if (result.statusCode === 409) {
-            setErrors({
-                userEmail: result.message,
-            });
+        if (throttled(result)) {
+            setErrors({ userEmail: THROTTLED_MESSAGE });
+            return;
         }
+        const messages = fieldMessages(result);
+        setErrors(
+            Object.keys(messages).length
+                ? messages
+                : { userEmail: result?.message || 'Could not send the code' },
+        );
     };
 
     return gmailCodeSedned ? (
-        <VerifyGmailCode email={fields.email} />
+        <VerifyGmailCode
+            email={fields.email}
+            resendAfter={resendAfter}
+            onChangeEmail={() => {
+                setDirection('back');
+                setGmailCodeSedned(false);
+            }}
+        />
     ) : (
-        <div className="auth_page">
+        <AuthLayout art="plane" direction={direction}>
             <form
-                className="form_input"
+                className="auth_form"
+                noValidate
                 onSubmit={(e: any) => {
                     e.preventDefault();
                     handleRegister();
                 }}
             >
-                <div className="auth_page_stack">
-                    <h1 className="auth_page_title">Sign up</h1>
-                    <div className="auth_page_group section app-transition">
-                        <Field title="Email" error={errors?.userEmail ?? null}>
-                            <InputField
-                                className={`email`}
-                                type="text"
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        email: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userEmail')}
-                                placeholder="Email"
-                                value={email ?? fields.email}
-                                error={errors?.userEmail ?? null}
-                                confirmed={Boolean(email)}
-                                length={FIELD_LIMITS.email.max}
-                                disabled={locked}
-                            />
-                        </Field>
-                        <PrimaryButton
-                            isLoading={pendingAuth === 'email'}
-                            disabled={locked}
-                            type="submit"
-                        >
-                            Continue
-                        </PrimaryButton>
-                    </div>
+                <AuthSteps
+                    step={1}
+                    from={direction === 'back' ? 2 : undefined}
+                />
+                <div className="auth_form_head">
+                    <h1>Create an account</h1>
                 </div>
-                <p className="auth_page_or">or</p>
+                <Field
+                    title="Email"
+                    hint="We will send a code to confirm it"
+                    error={errors?.userEmail ?? null}
+                >
+                    <InputField
+                        className={`email`}
+                        type="email"
+                        autoComplete="email"
+                        onChange={(e: any) =>
+                            setFields({
+                                ...fields,
+                                email: e.target.value,
+                            })
+                        }
+                        onFocus={() => handleFocus('userEmail')}
+                        placeholder="you@example.com"
+                        value={email ?? fields.email}
+                        error={errors?.userEmail ?? null}
+                        confirmed={Boolean(email)}
+                        length={FIELD_LIMITS.email.max}
+                        disabled={locked}
+                    />
+                </Field>
+                <PrimaryButton
+                    size="lg"
+                    isLoading={pendingAuth === 'email'}
+                    disabled={locked}
+                    type="submit"
+                >
+                    Continue
+                </PrimaryButton>
+                <p className="auth_or">or</p>
                 <GoogleAuthButton
+                    size="lg"
                     setGoogleToken={setGoogleToken}
                     isLoading={pendingAuth === 'google'}
                     disabled={locked}
                     onClickStart={() => setPendingAuth('google')}
                     onAuthEnd={() => setPendingAuth(null)}
                 />
-                <p className="redirect_object">
+                <p className="auth_note">
                     Already have an account?
                     <Link
                         href={'/auth/login'}
@@ -583,7 +719,7 @@ const Register = () => {
                     </Link>
                 </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 };
 

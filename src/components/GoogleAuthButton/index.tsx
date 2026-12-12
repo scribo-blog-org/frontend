@@ -17,12 +17,17 @@ type GoogleAuthButtonProps = {
     onClickStart?: () => void;
     onAuthEnd?: () => void;
     children?: ReactNode;
+    size?: 'sm' | 'md' | 'lg';
 };
 
 const GoogleAuthButton = (props: GoogleAuthButtonProps) => {
     if (!publicEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID')) {
         return (
-            <ActionButton disabled className="google_auth_button">
+            <ActionButton
+                disabled
+                size={props.size}
+                className="google_auth_button"
+            >
                 <GoogleIcon />
                 {props.children || 'Continue with Google'}
             </ActionButton>
@@ -39,6 +44,7 @@ const GoogleAuthButtonReady = ({
     onClickStart,
     onAuthEnd,
     children = 'Continue with Google',
+    size,
 }: GoogleAuthButtonProps) => {
     const [popupLoading, setPopupLoading] = useState<any>(false);
     const loading = isLoading || popupLoading;
@@ -69,6 +75,7 @@ const GoogleAuthButtonReady = ({
             isLoading={loading}
             disabled={disabled || loading}
             onClick={login}
+            size={size}
             className="google_auth_button"
         >
             <GoogleIcon />

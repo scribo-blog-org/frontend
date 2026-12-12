@@ -78,7 +78,10 @@ body {
     --submit-button-disabled-background-color: var(--gray-15);
     --submit-button-disabled-color: var(--fg-subtle);
 
-    --secondary-button-background-color: var(--bg);
+    // Secondary buttons wear the input's fill and outline, so they read as
+    // controls on a card instead of an empty frame.
+    --secondary-button-background-color: var(--input-background-color);
+    --secondary-button-border-color: var(--input-outline-color);
     --secondary-button-hover-background-color: var(--bg-hover);
     --secondary-button-disabled-background-color: var(--bg-subtle);
     --secondary-button-disabled-color: var(--fg-subtle);
@@ -264,7 +267,6 @@ body.dark-theme {
     --background-text-color: #2a2a2a;
 
     --input-background-color: #1f1f1f;
-
     --submit-button-loading-background-color: #333333;
     --submit-button-disabled-background-color: #2a2a2a;
 

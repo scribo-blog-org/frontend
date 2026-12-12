@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 120 500 470" fill="none">
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path class="scribo-illustration_surface" d="M270 300V232a90 90 0 0 1 180 0V300H422V232a62 62 0 0 0 -124 0V300Z"/><rect class="scribo-illustration_surface" x="232" y="300" width="256" height="190" rx="6"/><path d="M232 318H488"/><path d="M302 366l20 20M322 366l-20 20M398 366l20 20M418 366l-20 20"/><path d="M332 446Q360 420 388 446"/><circle class="scribo-illustration_surface scribo-illustration_margin" cx="492" cy="262" r="34" stroke-width="3"/><path class="scribo-illustration_margin" d="M481 252q0 -11 11 -11t11 10q0 7 -11 13v6M492 280v1"/><g transform="rotate(-18 560 520)"><circle class="scribo-illustration_surface" cx="520" cy="530" r="24"/><circle cx="520" cy="530" r="9"/><path class="scribo-illustration_surface" d="M544 524H626V552H614V538H604V548H592V536H544Z"/></g><path d="M204 372l-28-14M198 402l-32 2M206 434l-26 14"/>
+  </g>
+</svg>

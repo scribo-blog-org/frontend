@@ -15,6 +15,8 @@ import {
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 
+import AuthLayout from '../../layouts/AuthLayout';
+
 import '../Auth/Auth.scss';
 
 import GoogleAuthButton from '../../components/GoogleAuthButton/index';
@@ -175,86 +177,93 @@ const Login = () => {
     };
 
     return (
-        <div className="auth_page">
+        <AuthLayout art="door">
             <form
-                className="form_input"
+                className="auth_form"
                 onSubmit={(e: any) => {
                     e.preventDefault();
                     handleLogin();
                 }}
             >
-                <div className="auth_page_stack">
-                    <h1 className="auth_page_title">Sign-in</h1>
-                    <div className="auth_page_group section app-transition">
-                        <Field title="Login" error={errors?.userName ?? null}>
-                            <InputField
-                                className={`userName`}
-                                type="text"
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        userName: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userName')}
-                                placeholder="Username or email"
-                                value={fields.userName}
-                                error={
-                                    errors?.userName ??
-                                    (credentialsError || null)
-                                }
-                                length={FIELD_LIMITS.login.max}
-                                disabled={locked}
-                            />
-                        </Field>
-                        <Field
-                            title="Password"
-                            error={errors?.userPassword ?? null}
-                        >
-                            <InputField
-                                className={`userPassword`}
-                                type="password"
-                                onChange={(e: any) =>
-                                    setFields({
-                                        ...fields,
-                                        userPassword: e.target.value,
-                                    })
-                                }
-                                onFocus={() => handleFocus('userPassword')}
-                                placeholder="Enter a password"
-                                value={fields.userPassword}
-                                error={errors?.userPassword ?? null}
-                                length={FIELD_LIMITS.password.max}
-                                disabled={locked}
-                            />
-                        </Field>
-                        <div className="auth_page_forgot">
+                <div className="auth_form_head">
+                    <h1>Log in</h1>
+                </div>
+                <div className="auth_form_fields">
+                    <Field
+                        title="Username or email"
+                        error={errors?.userName ?? null}
+                    >
+                        <InputField
+                            className={`userName`}
+                            type="text"
+                            autoComplete="username"
+                            onChange={(e: any) =>
+                                setFields({
+                                    ...fields,
+                                    userName: e.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userName')}
+                            placeholder="you@example.com"
+                            value={fields.userName}
+                            error={
+                                errors?.userName ?? (credentialsError || null)
+                            }
+                            length={FIELD_LIMITS.login.max}
+                            disabled={locked}
+                        />
+                    </Field>
+                    <Field
+                        title="Password"
+                        error={errors?.userPassword ?? null}
+                        aside={
                             <Link
                                 href="/auth/forgot-password"
+                                className="link auth_forgot"
                                 aria-disabled={locked}
                                 onClick={guardLink}
                             >
                                 Forgot password?
                             </Link>
-                        </div>
-                        <PrimaryButton
-                            type="submit"
-                            isLoading={pendingAuth === 'password'}
+                        }
+                    >
+                        <InputField
+                            className={`userPassword`}
+                            type="password"
+                            autoComplete="current-password"
+                            onChange={(e: any) =>
+                                setFields({
+                                    ...fields,
+                                    userPassword: e.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userPassword')}
+                            placeholder="Your password"
+                            value={fields.userPassword}
+                            error={errors?.userPassword ?? null}
+                            length={FIELD_LIMITS.password.max}
                             disabled={locked}
-                        >
-                            Log in
-                        </PrimaryButton>
-                    </div>
+                        />
+                    </Field>
                 </div>
-                <p className="auth_page_or">or</p>
+                <PrimaryButton
+                    type="submit"
+                    size="lg"
+                    isLoading={pendingAuth === 'password'}
+                    disabled={locked}
+                >
+                    Log in
+                </PrimaryButton>
+                <p className="auth_or">or</p>
                 <GoogleAuthButton
+                    size="lg"
                     setGoogleToken={setGoogleToken}
                     isLoading={pendingAuth === 'google'}
                     disabled={locked}
                     onClickStart={() => setPendingAuth('google')}
                     onAuthEnd={() => setPendingAuth(null)}
                 />
-                <p className="redirect_object">
+                <p className="auth_note">
                     No account?
                     <Link
                         href={'/auth/register'}
@@ -265,7 +274,7 @@ const Login = () => {
                     </Link>
                 </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 };
 

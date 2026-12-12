@@ -10,6 +10,14 @@ import ChevronDownIcon from '../../../assets/svg/chevron-down.svg';
 
 const optionLabel = (option: any) => option?.name ?? option?.label ?? '';
 
+// An option with `options` is a group: a label with its own options under it.
+const isGroup = (option: any) => Array.isArray(option?.options);
+
+const flattenOptions = (options: any[]): any[] =>
+    options.flatMap((option: any) =>
+        isGroup(option) ? flattenOptions(option.options) : [option],
+    );
+
 const DropDown = ({
     options = [],
     value,
@@ -26,7 +34,10 @@ const DropDown = ({
         useOverlayPresence(isOpen);
 
     const selectedOption = useMemo(
-        () => options.find((option: any) => option.value === value),
+        () =>
+            flattenOptions(options).find(
+                (option: any) => option.value === value,
+            ),
         [options, value],
     );
 
@@ -56,6 +67,24 @@ const DropDown = ({
         onChange?.(option.value);
         close();
     };
+
+    const renderItem = (option: any, nested: boolean) => (
+        <button
+            type="button"
+            key={String(option.value)}
+            className={`dropdown_item app-transition ${option.value === value ? 'dropdown_item_selected' : ''}${nested ? ' dropdown_item_nested' : ''}`}
+            onClick={() => handleSelect(option)}
+        >
+            {option.icon ? (
+                <span className="dropdown_icon">{option.icon}</span>
+            ) : null}
+            {renderOption ? (
+                <span className="dropdown_custom">{renderOption(option)}</span>
+            ) : (
+                <p>{optionLabel(option)}</p>
+            )}
+        </button>
+    );
 
     return (
         <div
@@ -94,31 +123,21 @@ const DropDown = ({
                 <div
                     className={`dropdown_list blurred float_section${listVisible ? ' dropdown_list_visible' : ''}`}
                 >
-                    {options.map((option: any) => {
-                        const selected = option.value === value;
-
-                        return (
-                            <button
-                                type="button"
-                                key={String(option.value)}
-                                className={`dropdown_item app-transition ${selected ? 'dropdown_item_selected' : ''}`}
-                                onClick={() => handleSelect(option)}
-                            >
-                                {option.icon ? (
-                                    <span className="dropdown_icon">
-                                        {option.icon}
-                                    </span>
-                                ) : null}
-                                {renderOption ? (
-                                    <span className="dropdown_custom">
-                                        {renderOption(option)}
-                                    </span>
-                                ) : (
-                                    <p>{optionLabel(option)}</p>
-                                )}
-                            </button>
-                        );
-                    })}
+                    {options.flatMap((entry: any, groupIndex: number) =>
+                        isGroup(entry)
+                            ? [
+                                  <p
+                                      className="dropdown_group"
+                                      key={`group-${groupIndex}`}
+                                  >
+                                      {optionLabel(entry)}
+                                  </p>,
+                                  ...entry.options.map((option: any) =>
+                                      renderItem(option, true),
+                                  ),
+                              ]
+                            : [renderItem(entry, false)],
+                    )}
                 </div>
             ) : null}
         </div>

@@ -1,0 +1,143 @@
+@use '../../styles/helpers' as *;
+
+.auth-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+// Dots and the ink thread, behind everything (AuthBackdrop).
+.auth-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    color: var(--text-color);
+    pointer-events: none;
+    animation: auth_backdrop_in 900ms ease backwards;
+
+    @include screen() {
+        display: none;
+    }
+}
+
+.auth-layout {
+    --auth-form-width: 360px;
+
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: var(--shell-view-height, 100dvh);
+
+    @include screen() {
+        min-height: 0;
+    }
+
+    &_form {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 24px;
+        // The sliding step must not widen the page.
+        overflow-x: clip;
+
+        @include screen() {
+            align-items: flex-start;
+            padding: var(--space-6) 16px var(--space-6);
+        }
+    }
+
+    // The form sits on its own sheet over the drawing.
+    &_column {
+        position: relative;
+        width: 100%;
+        max-width: calc(var(--auth-form-width) + 2 * 36px);
+        padding: 36px;
+        background: var(--bg);
+        border: 1px solid var(--line-color);
+        border-radius: var(--radius-lg);
+        // The shadow hugs the card; under it, a ring of the panel colour keeps
+        // the drawing off the card's edge. Ring first would make the shadow
+        // trace the ring and draw a second outline in the light theme.
+        box-shadow:
+            var(--shadow-modal),
+            0 0 0 12px var(--bg);
+
+        @include screen() {
+            max-width: var(--auth-form-width);
+            padding: 0;
+            background: none;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+    }
+
+    // While steps swap, both forms slide inside the card and are cut at its
+    // edge; the old one is a copy left behind by the step that unmounted.
+    &_column_swapping {
+        overflow: clip;
+    }
+
+    // Beats the slide-in rules for `> form` below.
+    &_column > form#{&}_ghost {
+        position: absolute;
+        margin: 0;
+        pointer-events: none;
+        animation: none;
+    }
+
+    // Step changes turn the page: the new form slides in from the side it
+    // comes from. Each step is its own <form>, so the animation replays.
+    &_column_forward > form {
+        animation: auth_page_from_right 320ms cubic-bezier(0.2, 0.7, 0.2, 1)
+            backwards;
+    }
+
+    &_column_back > form {
+        animation: auth_page_from_left 320ms cubic-bezier(0.2, 0.7, 0.2, 1)
+            backwards;
+    }
+}
+
+@keyframes auth_page_from_right {
+    from {
+        opacity: 0;
+        transform: translateX(48px);
+    }
+}
+
+@keyframes auth_page_from_left {
+    from {
+        opacity: 0;
+        transform: translateX(-48px);
+    }
+}
+
+@keyframes auth_backdrop_in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-layout_column_forward > form,
+    .auth-layout_column_back > form,
+    .auth-backdrop {
+        animation: none;
+    }
+}
+
+// The frame fills the panel itself, so the page's own top/bottom padding goes.
+.app-shell_content:has(.auth-container) .page-layout {
+    --page-padding-top: 0px;
+    padding-bottom: 0;
+}
