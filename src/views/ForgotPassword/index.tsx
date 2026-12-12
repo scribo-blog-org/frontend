@@ -69,7 +69,6 @@ const ForgotPassword = () => {
         setErrors(other);
     };
 
-
     const sendCode = async (fromResend: any = false) => {
         if (locked) {
             return;

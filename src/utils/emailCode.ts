@@ -8,9 +8,10 @@ export const RESEND_SECONDS = 60;
 // `{ field: message }` from the server's error bag.
 export const fieldMessages = (result: any): Record<string, string> =>
     Object.fromEntries(
-        Object.entries(result?.errors?.body ?? {}).map(
-            ([field, obj]: any) => [field, obj?.message],
-        ),
+        Object.entries(result?.errors?.body ?? {}).map(([field, obj]: any) => [
+            field,
+            obj?.message,
+        ]),
     );
 
 // Seconds until a new code may be sent, when the server said "too soon".
@@ -33,7 +34,8 @@ export const codeExpired = (result: any) =>
 export const throttled = (result: any) =>
     result?.statusCode === 429 && cooldownOf(result) === null;
 
-export const THROTTLED_MESSAGE = 'Too many requests. Try again in a few minutes';
+export const THROTTLED_MESSAGE =
+    'Too many requests. Try again in a few minutes';
 
 export const useCountdown = (initial: number) => {
     const [seconds, setSeconds] = useState(initial);

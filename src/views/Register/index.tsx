@@ -392,7 +392,9 @@ const VerifyGmailCode = ({ email, resendAfter, onChangeEmail }: any) => {
                 return;
             }
             const messages = fieldMessages(result);
-            setErrors(Object.keys(messages).length ? messages : { emailCode: ' ' });
+            setErrors(
+                Object.keys(messages).length ? messages : { emailCode: ' ' },
+            );
         } finally {
             setIsLoading(false);
         }

@@ -69,7 +69,9 @@ const InputField = forwardRef(
                 className={`input_field_wrapper${
                     isBlocked ? ' input_field_wrapper_blocked' : ''
                 }${icon ? ' input_field_wrapper_with_icon' : ''}${
-                    endContent || confirmed ? ' input_field_wrapper_with_end' : ''
+                    endContent || confirmed
+                        ? ' input_field_wrapper_with_end'
+                        : ''
                 }${wrapperClassName ? ` ${wrapperClassName}` : ''}`}
             >
                 {icon ? (
