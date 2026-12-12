@@ -1,153 +1,180 @@
 @use '../../styles/helpers.scss' as *;
 
-.auth_page {
+// Form column of the auth pages. The frame and the drawing live in
+// layouts/AuthLayout; this file is only what goes inside the form.
+.auth_form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    @include page-column();
+    gap: var(--space-5);
+    width: 100%;
+    margin: 0;
+    animation: auth_form_enter 260ms ease backwards;
 
-    &_intro {
+    &_head {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--space-1);
 
         h1 {
             font-size: var(--text-2xl);
+            line-height: 1.3;
+            font-weight: 600;
+            letter-spacing: -0.025em;
         }
 
         p {
-            font-size: var(--text-md);
             color: var(--light-text-color);
+            overflow-wrap: anywhere;
+
+            b {
+                font-weight: 500;
+                color: var(--text-color);
+            }
         }
     }
 
-    &_stack {
+    &_fields {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        width: 100%;
-    }
-
-    &_title {
-        font-size: var(--text-2xl);
-        font-weight: 600;
-        letter-spacing: -0.03em;
-        margin: 0;
-    }
-
-    .form_input {
-        animation: auth_form_enter 260ms ease backwards;
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-        width: 100%;
-        margin: 0;
-    }
-
-    .field {
-        width: 100%;
+        gap: 20px;
     }
 
     .primary_button,
-    .google_auth_button,
     .action_button {
         width: 100%;
     }
 
-    &_group {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    &_or {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        color: var(--light-text-color);
-        font-size: 12px;
-
-        &::before,
-        &::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--line-color);
-        }
-    }
-
-    .redirect_object {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 4px;
-        font-size: 13px;
-        color: var(--light-text-color);
-
-        a,
-        .auth_text_button {
-            font-weight: 500;
-            color: var(--text-color);
-            background: none;
-            border: 0;
-            padding: 0;
-            font-size: inherit;
-            font-family: inherit;
-            cursor: pointer;
-
-            @include hover {
-                text-decoration: underline;
-            }
-        }
-    }
-
-    .auth_page_forgot {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: -8px;
-
-        a {
-            font-size: 13px;
-            color: var(--light-text-color);
-            @include use-transition();
-
-            @include hover {
-                color: var(--text-color);
-                text-decoration: underline;
-            }
-        }
-    }
-
-    a[aria-disabled='true'] {
+    a[aria-disabled='true'],
+    button.link:disabled {
         opacity: 0.5;
         pointer-events: none;
         cursor: not-allowed;
     }
 
-    .top_side {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        align-items: center;
-        gap: 16px;
+    button.link {
+        padding: 0;
+        font-family: inherit;
+        font-size: inherit;
+    }
+}
+
+// Step 1 of 3 and its bar.
+.auth_steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    p {
+        font-size: var(--text-sm);
+        color: var(--fg-subtle);
+    }
+
+    &_bar {
+        display: block;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--bg-active);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            background: var(--text-color);
+            transition: width 300ms ease;
+        }
+    }
+
+    // Arriving from another step: start where that step's bar ended.
+    &[style*='--auth-steps-from'] .auth_steps_bar span {
+        animation: auth_steps_fill 420ms cubic-bezier(0.2, 0.7, 0.2, 1)
+            120ms backwards;
+    }
+}
+
+.auth_forgot {
+    font-size: var(--text-sm);
+}
+
+.auth_or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--fg-subtle);
+    font-size: var(--text-sm);
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--line-color);
+    }
+}
+
+// "No account? Sign up" and other small centred lines.
+.auth_note {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: var(--text-sm);
+    color: var(--light-text-color);
+    text-align: center;
+
+    a,
+    .auth_note_action {
+        font-weight: 500;
+        color: var(--text-color);
+        background: none;
+        border: 0;
+        padding: 0;
+        font-size: inherit;
+        font-family: inherit;
+        cursor: pointer;
+        text-underline-offset: 3px;
+
+        @include hover {
+            text-decoration: underline;
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+}
+
+// Photo picker next to its note on the profile step. DropFile renders its
+// errors as a sibling, so they take the second row of the text column.
+.auth_avatar {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: center;
+
+    > p {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: var(--text-sm);
+        color: var(--light-text-color);
+    }
+
+    .drop_file_error_messages {
+        grid-column: 2;
+        grid-row: 2;
     }
 
     .drop_file {
+        grid-row: 1 / span 2;
+        width: 72px;
+        height: 72px;
         border-radius: 50%;
-        width: 150px;
-        height: 150px;
-
-        @include screen() {
-            width: 120px;
-            height: 120px;
-        }
 
         .remove_image {
             position: absolute;
+            bottom: 2px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            bottom: 5px;
             background-color: var(--sticky-button-background-color);
             border: 1px solid var(--line-color);
 
@@ -157,60 +184,37 @@
 
             .remove_image_button {
                 cursor: pointer;
-                padding: 6px 8px;
+                padding: 4px 6px;
 
                 svg {
-                    color: var(--red-button-third-color);
-                    height: 12px;
                     width: 12px;
-
-                    @include screen() {
-                        height: 16px;
-                        width: 16px;
-                    }
+                    height: 12px;
+                    color: var(--error-color);
                 }
             }
         }
 
         &_info {
-            gap: 6px;
             width: 100%;
             height: 100%;
             justify-content: flex-end;
 
-            @include screen() {
-                gap: 4px;
-            }
-
-            &_avatar_icon {
-                height: 70%;
-                width: 70%;
-                color: var(--avatar-icon-color);
-            }
-
             &_upload_icon {
-                width: 40px;
-                height: 40px;
-
-                @include screen() {
-                    height: 35px;
-                    width: 35px;
-                }
+                width: 22px;
+                height: 22px;
+                color: var(--fg-subtle);
             }
 
-            &_main_text {
-                display: none;
+            // Empty state: a silhouette standing on the bottom edge.
+            &_avatar_icon {
+                width: 62%;
+                height: 62%;
+                color: var(--fg-subtle);
+                opacity: 0.5;
             }
 
-            &_help_text {
-                font-size: 12px;
-                text-align: center;
-
-                @include screen() {
-                    font-size: 10px;
-                }
-            }
-
+            &_main_text,
+            &_help_text,
             &_select {
                 display: none;
             }
@@ -224,35 +228,6 @@
     .drop_file_error_messages {
         margin-bottom: 0;
     }
-
-    .otp_container {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-
-        &_title_email {
-            font-weight: 500;
-            word-break: break-all;
-        }
-
-        &_content {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            text-align: center;
-
-            .input_field_label_error_message {
-                display: none;
-            }
-
-            .input_field,
-            .incorrect_field {
-                width: var(--control-height);
-                padding: 0;
-                text-align: center;
-            }
-        }
-    }
 }
 
 @keyframes auth_form_enter {
@@ -262,8 +237,15 @@
     }
 }
 
+@keyframes auth_steps_fill {
+    from {
+        width: var(--auth-steps-from);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .auth_page .form_input {
-        animation: none;
+    .auth_form,
+    .auth_steps_bar span {
+        animation: none !important;
     }
 }

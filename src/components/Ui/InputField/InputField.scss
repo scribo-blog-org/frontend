@@ -34,6 +34,12 @@
         border: 1px solid var(--input-outline-active-color);
     }
 
+    // Edge/IE draw their own reveal and clear buttons; ours is the only one.
+    &::-ms-reveal,
+    &::-ms-clear {
+        display: none;
+    }
+
     &.input_field_blocked,
     &:disabled {
         cursor: not-allowed;
@@ -112,8 +118,56 @@ textarea.input_field[rows='1'] {
     cursor: not-allowed;
 }
 
-.incorrect_field {
-    border: 1px solid red !important;
+// Trailing slot: password reveal, units, inline actions.
+.input_field_end {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+}
+
+.input_field_wrapper_with_end {
+    .input_field,
+    input.input_field {
+        padding-right: 44px;
+    }
+}
+
+.input_field_reveal {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    color: var(--input-placeholder-color);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    @include hover {
+        color: var(--input-text-color);
+        background: var(--bg-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--input-outline-active-color);
+        outline-offset: -2px;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+}
+
+.incorrect_field,
+.incorrect_field:focus {
+    border: 1px solid var(--error-color) !important;
 }
 
 .input_confirmed_icon {

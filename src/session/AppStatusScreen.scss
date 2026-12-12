@@ -82,29 +82,6 @@
     }
 }
 
-.scribo-illustration {
-    &_rules,
-    &_outline {
-        stroke: var(--light-text-color);
-        fill: none;
-    }
-
-    &_margin {
-        stroke: var(--red-f5);
-        fill: none;
-    }
-
-    &_surface {
-        fill: var(--main-background);
-        stroke: currentColor;
-    }
-
-    &_type {
-        fill: currentColor;
-        font-family: inherit;
-    }
-}
-
 .app-boot-spinner {
     position: absolute;
     left: 49.04%;

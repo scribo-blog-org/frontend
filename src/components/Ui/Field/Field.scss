@@ -5,17 +5,64 @@
     &_content {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: var(--space-2);
 
         &_label {
             font-size: var(--text-md);
+            line-height: 20px;
             font-weight: 500;
             color: var(--text-color);
         }
+
+        &_head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--space-3);
+        }
+
+        &_hint {
+            font-size: var(--text-sm);
+            line-height: 1.4;
+            color: var(--fg-subtle);
+        }
     }
 
+    // Hint and error share one slot and cross-fade, so the field does not
+    // change height when an error comes or goes.
+    .field_note {
+        display: grid;
+
+        > * {
+            grid-area: 1 / 1;
+        }
+
+        .field_content_hint {
+            transition:
+                opacity 200ms ease,
+                transform 300ms ease;
+        }
+
+        .field_error_content {
+            align-items: flex-start;
+
+            > * {
+                margin-top: 0;
+            }
+
+            svg {
+                margin-top: 2px;
+            }
+        }
+    }
+
+    &.show .field_note .field_content_hint {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    // Collapsed to nothing until there is an error: the gap lives inside.
     .field_error {
-        margin-top: 10px;
         display: grid;
         grid-template-rows: 0fr;
         transition: grid-template-rows 300ms ease;
@@ -25,23 +72,30 @@
         overflow: hidden;
         display: flex;
         align-items: center;
+        min-height: 0;
         opacity: 0;
         transform: translateY(-6px);
         transition:
             opacity 300ms ease,
             transform 300ms ease;
+
+        > * {
+            margin-top: var(--space-2);
+        }
     }
 
     .field_error_content p {
-        color: red;
+        font-size: var(--text-sm);
+        line-height: 1.4;
+        color: var(--error-color);
     }
 
     .field_error_content svg {
-        width: 16px;
-        height: 16px;
-        min-width: 16px;
-        margin-right: 5px;
-        color: red;
+        width: 14px;
+        height: 14px;
+        min-width: 14px;
+        margin-right: 6px;
+        color: var(--error-color);
     }
 
     &.show .field_error {

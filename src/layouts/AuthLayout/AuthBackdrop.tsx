@@ -1,0 +1,386 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+/**
+ * Background of the auth pages: a dotted page and one large line drawing
+ * around the form. Each step has its own drawing; when the step changes the
+ * old one is erased along its stroke and the new one is drawn in, like a pen.
+ *
+ * The cursor bends the page: dots and lines near it are pushed outwards and
+ * the dots light up. Every offset (the push and the slow drift) is a smooth
+ * function of the point's position only, so points that meet (a corner, the
+ * two ends of a closed outline) always move together and lines never tear.
+ *
+ * Shapes are SVG paths in a 160 × 100 box centred on 0,0. The form covers
+ * roughly the middle quarter, so every shape keeps its outline outside it.
+ */
+export const AUTH_SHAPES = {
+    // Log in: handwriting running across the page.
+    write: [
+        'M-76,-30 C-66,-40 -60,-20 -50,-30 S-34,-40 -24,-30 S-8,-20 2,-30 S18,-40 28,-30 S44,-20 54,-30 S70,-40 76,-32',
+        'M-76,-8 C-66,-18 -60,2 -50,-8 S-34,-18 -24,-8 S-8,2 2,-8 S18,-18 28,-8 S44,2 54,-8 S70,-18 72,-10',
+        'M-76,14 C-66,4 -60,24 -50,14 S-34,4 -24,14 S-8,24 2,14 S18,4 28,14 S44,24 54,14 S70,4 76,12',
+        'M-76,36 C-66,26 -60,46 -50,36 S-34,26 -24,36 S-8,46 2,36 S18,26 28,36 S36,40 40,36',
+    ],
+    // Sign up, step 1: a paper plane taking off.
+    plane: [
+        'M-60,10 L66,-40 L14,40 L-2,18 Z',
+        'M66,-40 L-2,18 L-8,38 L8,28',
+        'M-80,34 C-72,42 -62,40 -58,30',
+    ],
+    // Sign up, step 2: an envelope with the code.
+    letter: [
+        'M-66,-40 L66,-40 L66,42 L-66,42 Z',
+        'M-66,-40 L0,10 L66,-40',
+        'M-66,42 L-16,4',
+        'M66,42 L16,4',
+    ],
+    // Sign up, step 3: a face, since this step is about you.
+    face: [
+        'M0,-46 A46,46 0 1 1 -0.01,-46 Z',
+        'M-30,-14 A4,4 0 1 1 -30.01,-14 Z',
+        'M30,-14 A4,4 0 1 1 29.99,-14 Z',
+        'M-30,16 Q0,44 30,16',
+    ],
+    // Forgot password: a padlock.
+    lock: [
+        'M-26,-10 L-26,-24 A26,26 0 0 1 26,-24 L26,-10',
+        'M-44,-10 L44,-10 L44,46 L-44,46 Z',
+    ],
+} as const;
+
+export type AuthShape = keyof typeof AUTH_SHAPES;
+
+const BOX_W = 180;
+const BOX_H = 112;
+const SAMPLE_STEP = 0.75; // box units between points of a stroke
+const GRID_STEP = 28;
+
+const DRAW_MS = 1100;
+const DRAW_DELAY_MS = 180;
+const ERASE_MS = 520;
+
+// Cursor lens: points are pushed out most at LENS_RADIUS from the cursor,
+// not at all under it or far away. LENS_PUSH stays small enough for the
+// mapping never to fold, so a line can bend but not kink.
+const LENS_RADIUS = 80;
+const LENS_PUSH = 22;
+
+type Stroke = { points: Float32Array; lengths: Float32Array; length: number };
+type Drawing = { strokes: Stroke[]; length: number };
+
+function sampleShape(shape: AuthShape): Drawing {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.style.position = 'absolute';
+    svg.style.visibility = 'hidden';
+    document.body.appendChild(svg);
+
+    const strokes = AUTH_SHAPES[shape].map((d) => {
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', d);
+        svg.appendChild(path);
+        const length = path.getTotalLength();
+        const count = Math.max(2, Math.ceil(length / SAMPLE_STEP) + 1);
+        const points = new Float32Array(count * 2);
+        const lengths = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+            const at = (length * i) / (count - 1);
+            const point = path.getPointAtLength(at);
+            points[i * 2] = point.x;
+            points[i * 2 + 1] = point.y;
+            lengths[i] = at;
+        }
+        return { points, lengths, length };
+    });
+
+    svg.remove();
+    return {
+        strokes,
+        length: strokes.reduce((sum, s) => sum + s.length, 0),
+    };
+}
+
+const easeInOut = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+export default function AuthBackdrop({ shape }: { shape: AuthShape }) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const shapeRef = useRef(shape);
+    const setShapeRef = useRef<(next: AuthShape) => void>(() => {});
+
+    useEffect(() => {
+        shapeRef.current = shape;
+        setShapeRef.current(shape);
+    }, [shape]);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext('2d');
+        if (!canvas || !ctx) {
+            return;
+        }
+
+        const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+
+        let width = 0;
+        let height = 0;
+        let scale = 1;
+        let color = '#fff';
+        let colorCheckedAt = 0;
+        let now = performance.now();
+
+        // Where the pointer is, and a softened copy the lens follows, so the
+        // page eases after the cursor instead of snapping to it.
+        const pointer = { x: 0, y: 0, active: false };
+        const lens = { x: 0, y: 0, strength: 0 };
+
+        let current = {
+            drawing: sampleShape(shapeRef.current),
+            name: shapeRef.current,
+            since: now,
+        };
+        let leaving: { drawing: Drawing; since: number; from: number } | null =
+            null;
+
+        const drawnShare = (since: number) =>
+            reduceMotion
+                ? 1
+                : easeInOut(clamp01((now - since - DRAW_DELAY_MS) / DRAW_MS));
+
+        setShapeRef.current = (next) => {
+            if (next === current.name) {
+                return;
+            }
+            // Erase whatever part of the old drawing is on the page.
+            const shown = drawnShare(current.since);
+            leaving =
+                reduceMotion || shown <= 0
+                    ? null
+                    : { drawing: current.drawing, since: now, from: shown };
+            current = { drawing: sampleShape(next), name: next, since: now };
+        };
+
+        const resize = () => {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = rect.width;
+            height = rect.height;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            scale = Math.min(width / BOX_W, height / BOX_H);
+        };
+
+        const onPointerMove = (event: PointerEvent) => {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = event.clientX - rect.left;
+            pointer.y = event.clientY - rect.top;
+            pointer.active =
+                event.pointerType === 'mouse' &&
+                pointer.x >= 0 &&
+                pointer.y >= 0 &&
+                pointer.x <= rect.width &&
+                pointer.y <= rect.height;
+            if (lens.strength < 0.01) {
+                lens.x = pointer.x;
+                lens.y = pointer.y;
+            }
+        };
+        const onPointerLeave = () => {
+            pointer.active = false;
+        };
+
+        // Offset of a screen point: the cursor lens plus a slow drift. Both
+        // depend on the position only. `out[2]` is how close the lens is.
+        const out = new Float32Array(3);
+        const offset = (x: number, y: number, t: number) => {
+            let dx = 0;
+            let dy = 0;
+            let near = 0;
+            if (lens.strength > 0.001) {
+                const ox = x - lens.x;
+                const oy = y - lens.y;
+                const falloff = Math.exp(
+                    -(ox * ox + oy * oy) / (2 * LENS_RADIUS * LENS_RADIUS),
+                );
+                const push =
+                    ((LENS_PUSH * Math.SQRT2 * 1.1658) / LENS_RADIUS) *
+                    falloff *
+                    lens.strength;
+                dx += ox * push;
+                dy += oy * push;
+                near = falloff * lens.strength;
+            }
+            if (!reduceMotion) {
+                dx += Math.sin(y * 0.011 + t * 0.5) * 1.6;
+                dy += Math.sin(x * 0.009 - t * 0.4) * 1.6;
+            }
+            out[0] = x + dx;
+            out[1] = y + dy;
+            out[2] = near;
+            return out;
+        };
+
+        const drawGrid = (t: number) => {
+            const startX = (width % GRID_STEP) / 2;
+            const startY = (height % GRID_STEP) / 2;
+            ctx.fillStyle = color;
+            for (let x = startX; x <= width; x += GRID_STEP) {
+                for (let y = startY; y <= height; y += GRID_STEP) {
+                    const [px, py, near] = offset(x, y, t);
+                    const size = 1.2 + near * 1.2;
+                    ctx.globalAlpha = 0.07 + near * 0.35;
+                    ctx.fillRect(px - size / 2, py - size / 2, size, size);
+                }
+            }
+        };
+
+        // Draws the part of a drawing between two shares of its total
+        // length, stroke after stroke, so it is drawn and erased in order.
+        const drawRange = (
+            drawing: Drawing,
+            from: number,
+            to: number,
+            t: number,
+        ) => {
+            if (to <= from) {
+                return null;
+            }
+            const cx = width / 2;
+            const cy = height / 2;
+            const start = from * drawing.length;
+            const end = to * drawing.length;
+            let tip: [number, number] | null = null;
+            let offsetLength = 0;
+
+            ctx.beginPath();
+            for (const stroke of drawing.strokes) {
+                const a = start - offsetLength;
+                const b = end - offsetLength;
+                offsetLength += stroke.length;
+                if (b <= 0 || a >= stroke.length) {
+                    continue;
+                }
+                const { points, lengths } = stroke;
+                let moved = false;
+                for (let i = 0; i < lengths.length; i++) {
+                    if (lengths[i] < a && i < lengths.length - 1) {
+                        if (lengths[i + 1] <= a) {
+                            continue;
+                        }
+                    }
+                    if (lengths[i] > b && i > 0 && lengths[i - 1] >= b) {
+                        break;
+                    }
+                    const [x, y] = offset(
+                        points[i * 2] * scale + cx,
+                        points[i * 2 + 1] * scale + cy,
+                        t,
+                    );
+                    if (moved) {
+                        ctx.lineTo(x, y);
+                    } else {
+                        ctx.moveTo(x, y);
+                        moved = true;
+                    }
+                    tip = [x, y];
+                }
+            }
+            ctx.stroke();
+            return tip;
+        };
+
+        const readColor = () => {
+            if (now - colorCheckedAt > 500) {
+                color = getComputedStyle(canvas).color;
+                colorCheckedAt = now;
+            }
+        };
+
+        let frame = 0;
+        const render = (time: number) => {
+            now = time;
+            const t = time / 1000;
+            readColor();
+
+            const follow = 0.14;
+            lens.x += (pointer.x - lens.x) * follow;
+            lens.y += (pointer.y - lens.y) * follow;
+            lens.strength += ((pointer.active ? 1 : 0) - lens.strength) * 0.06;
+
+            ctx.clearRect(0, 0, width, height);
+            drawGrid(t);
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.4;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            if (leaving) {
+                const erased = easeInOut(
+                    clamp01((now - leaving.since) / ERASE_MS),
+                );
+                ctx.globalAlpha = 0.5;
+                drawRange(
+                    leaving.drawing,
+                    erased * leaving.from,
+                    leaving.from,
+                    t,
+                );
+                if (erased >= 1) {
+                    leaving = null;
+                }
+            }
+
+            const drawn = drawnShare(current.since);
+            ctx.globalAlpha = 0.5;
+            const tip = drawRange(current.drawing, 0, drawn, t);
+
+            // The pen: a dot at the head of the line while it is drawn.
+            if (tip && drawn > 0 && drawn < 1) {
+                ctx.globalAlpha = 0.9 * Math.sin(drawn * Math.PI) ** 0.5;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(tip[0], tip[1], 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+            frame = requestAnimationFrame(render);
+        };
+
+        const observer = new ResizeObserver(resize);
+        observer.observe(canvas);
+        resize();
+        window.addEventListener('pointermove', onPointerMove, {
+            passive: true,
+        });
+        document.documentElement.addEventListener(
+            'pointerleave',
+            onPointerLeave,
+        );
+        frame = requestAnimationFrame(render);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener('pointermove', onPointerMove);
+            document.documentElement.removeEventListener(
+                'pointerleave',
+                onPointerLeave,
+            );
+            setShapeRef.current = () => {};
+        };
+    }, []);
+
+    return (
+        <canvas ref={canvasRef} className="auth-backdrop" aria-hidden="true" />
+    );
+}

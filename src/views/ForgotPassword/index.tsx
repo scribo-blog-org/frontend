@@ -6,7 +6,6 @@ import { Link, useNavigate } from '@/navigation';
 
 import InputField from '../../components/Ui/InputField/index';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
-import ActionButton from '../../components/Ui/ActionButton';
 import Field from '../../components/Ui/Field/index';
 import OtpInput from '../../components/Ui/OtpInput/index';
 
@@ -18,6 +17,8 @@ import {
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { setAccessToken } from '../../api/http';
 
+import AuthLayout, { type AuthDirection } from '../../layouts/AuthLayout';
+
 import '../Auth/Auth.scss';
 
 const CODE_LENGTH = 6;
@@ -26,6 +27,13 @@ const ForgotPassword = () => {
     const navigate = useNavigate();
     const { showToast, setProfile } = useContext(AppContext);
     const [step, setStep] = useState<any>('email');
+    const [direction, setDirection] = useState<AuthDirection | undefined>();
+    // Each step is a page: going on slides it in from the right, going
+    // back from the left.
+    const turnTo = (next: string, towards: AuthDirection) => {
+        setDirection(towards);
+        setStep(next);
+    };
     const [pendingAction, setPendingAction] = useState<any>(null);
     const [email, setEmail] = useState<any>('');
     const [code, setCode] = useState<any>(Array(CODE_LENGTH).fill(''));
@@ -87,7 +95,7 @@ const ForgotPassword = () => {
 
         if (result?.status === true) {
             setCode(Array(CODE_LENGTH).fill(''));
-            setStep('code');
+            turnTo('code', 'forward');
             showToast({
                 message: 'If the account exists, we sent a code to the email',
                 type: 'success',
@@ -129,7 +137,7 @@ const ForgotPassword = () => {
         if (result?.status === true) {
             setPasswords({ newPassword: '', newPasswordConfirm: '' });
             setErrors({});
-            setStep('password');
+            turnTo('password', 'forward');
             return;
         }
 
@@ -204,48 +212,52 @@ const ForgotPassword = () => {
         showToast({ message: 'Error!', type: 'error' });
     };
 
+    const codeError =
+        typeof errors?.emailCode === 'string' && errors.emailCode.trim()
+            ? errors.emailCode
+            : null;
+
     return (
-        <div className="auth_page">
+        <AuthLayout art="lock" direction={direction}>
             {step === 'email' ? (
                 <form
-                    className="form_input"
+                    className="auth_form"
+                    noValidate
                     onSubmit={(event: any) => {
                         event.preventDefault();
                         sendCode();
                     }}
                 >
-                    <div className="auth_page_stack">
-                        <h1 className="auth_page_title">Password reset</h1>
-                        <div className="auth_page_group section app-transition">
-                            <Field
-                                title="Email"
-                                error={errors?.userEmail ?? null}
-                            >
-                                <InputField
-                                    type="email"
-                                    autoComplete="email"
-                                    onChange={(e: any) =>
-                                        setEmail(e.target.value)
-                                    }
-                                    onFocus={() => handleFocus('userEmail')}
-                                    placeholder="Email"
-                                    value={email}
-                                    error={errors?.userEmail ?? null}
-                                    length={FIELD_LIMITS.email.max}
-                                    disabled={locked}
-                                />
-                            </Field>
-                            <PrimaryButton
-                                type="submit"
-                                isLoading={pendingAction === 'submit'}
-                                disabled={locked}
-                            >
-                                Send code
-                            </PrimaryButton>
-                        </div>
+                    <div className="auth_form_head">
+                        <h1>Reset password</h1>
+                        <p>
+                            If the account exists, we will send a code to its
+                            email.
+                        </p>
                     </div>
-                    <p className="redirect_object">
-                        Remembered your password?
+                    <Field title="Email" error={errors?.userEmail ?? null}>
+                        <InputField
+                            type="email"
+                            autoComplete="email"
+                            onChange={(e: any) => setEmail(e.target.value)}
+                            onFocus={() => handleFocus('userEmail')}
+                            placeholder="you@example.com"
+                            value={email}
+                            error={errors?.userEmail ?? null}
+                            length={FIELD_LIMITS.email.max}
+                            disabled={locked}
+                        />
+                    </Field>
+                    <PrimaryButton
+                        type="submit"
+                        size="lg"
+                        isLoading={pendingAction === 'submit'}
+                        disabled={locked}
+                    >
+                        Send the code
+                    </PrimaryButton>
+                    <p className="auth_note">
+                        Remembered it?
                         <Link
                             href="/auth/login"
                             aria-disabled={locked}
@@ -259,52 +271,54 @@ const ForgotPassword = () => {
 
             {step === 'code' ? (
                 <form
-                    className="form_input"
+                    className="auth_form"
                     onSubmit={(event: any) => {
                         event.preventDefault();
                         confirmCode();
                     }}
                 >
-                    <div className="auth_page_stack">
-                        <h1 className="auth_page_title">Code from the email</h1>
-                        <div className="auth_page_group section app-transition">
-                            <div className="otp_container">
-                                <div className="otp_container_content">
-                                    <OtpInput
-                                        length={CODE_LENGTH}
-                                        value={code}
-                                        onChange={setCode}
-                                        error={errors?.emailCode}
-                                        onFocus={() => handleFocus('emailCode')}
-                                        disabled={locked}
-                                    />
-                                </div>
-                            </div>
-                            <PrimaryButton
-                                type="submit"
-                                isLoading={pendingAction === 'submit'}
-                                disabled={locked}
-                            >
-                                Continue
-                            </PrimaryButton>
-                            <ActionButton
+                    <div className="auth_form_head">
+                        <h1>Check your email</h1>
+                        <p>
+                            We sent a code to <b>{email.trim()}</b>.{' '}
+                            <button
                                 type="button"
-                                onClick={() => sendCode(true)}
-                                isLoading={pendingAction === 'resend'}
+                                className="link"
                                 disabled={locked}
+                                onClick={() => turnTo('email', 'back')}
                             >
-                                Send the code again
-                            </ActionButton>
-                        </div>
+                                Change
+                            </button>
+                        </p>
                     </div>
-                    <p className="redirect_object">
+                    <Field error={codeError}>
+                        <OtpInput
+                            length={CODE_LENGTH}
+                            value={code}
+                            onChange={setCode}
+                            error={errors?.emailCode}
+                            onFocus={() => handleFocus('emailCode')}
+                            disabled={locked}
+                        />
+                    </Field>
+                    <PrimaryButton
+                        type="submit"
+                        size="lg"
+                        isLoading={pendingAction === 'submit'}
+                        disabled={locked}
+                    >
+                        Continue
+                    </PrimaryButton>
+                    <p className="auth_note">
                         <button
                             type="button"
-                            className="auth_text_button"
+                            className="auth_note_action"
                             disabled={locked}
-                            onClick={() => setStep('email')}
+                            onClick={() => sendCode(true)}
                         >
-                            Change email
+                            {pendingAction === 'resend'
+                                ? 'Sending…'
+                                : 'Send the code again'}
                         </button>
                     </p>
                 </form>
@@ -312,80 +326,83 @@ const ForgotPassword = () => {
 
             {step === 'password' ? (
                 <form
-                    className="form_input"
+                    className="auth_form"
                     onSubmit={(event: any) => {
                         event.preventDefault();
                         submitPassword();
                     }}
                 >
-                    <div className="auth_page_stack">
-                        <h1 className="auth_page_title">New password</h1>
-                        <div className="auth_page_group section app-transition">
-                            <Field
-                                title="New password"
-                                error={errors?.newPassword ?? null}
-                            >
-                                <InputField
-                                    type="password"
-                                    autoComplete="new-password"
-                                    length={FIELD_LIMITS.password.max}
-                                    onChange={(e: any) =>
-                                        setPasswords({
-                                            ...passwords,
-                                            newPassword: e.target.value,
-                                        })
-                                    }
-                                    onFocus={() => handleFocus('newPassword')}
-                                    placeholder="New password"
-                                    value={passwords.newPassword}
-                                    error={errors?.newPassword ?? null}
-                                    disabled={locked}
-                                />
-                            </Field>
-                            <Field
-                                title="Repeat the password"
-                                error={errors?.newPasswordConfirm ?? null}
-                            >
-                                <InputField
-                                    type="password"
-                                    autoComplete="new-password"
-                                    length={FIELD_LIMITS.password.max}
-                                    onChange={(e: any) =>
-                                        setPasswords({
-                                            ...passwords,
-                                            newPasswordConfirm: e.target.value,
-                                        })
-                                    }
-                                    onFocus={() =>
-                                        handleFocus('newPasswordConfirm')
-                                    }
-                                    placeholder="Repeat the password"
-                                    value={passwords.newPasswordConfirm}
-                                    error={errors?.newPasswordConfirm ?? null}
-                                    disabled={locked}
-                                />
-                            </Field>
-                            <PrimaryButton
-                                type="submit"
-                                isLoading={pendingAction === 'submit'}
-                                disabled={locked}
-                            >
-                                Change password
-                            </PrimaryButton>
-                        </div>
+                    <div className="auth_form_head">
+                        <h1>New password</h1>
+                        <p>You will log in with it from now on.</p>
                     </div>
-                    <p className="redirect_object">
+                    <div className="auth_form_fields">
+                        <Field
+                            title="New password"
+                            hint={`At least ${FIELD_LIMITS.password.min} characters`}
+                            error={errors?.newPassword ?? null}
+                        >
+                            <InputField
+                                type="password"
+                                autoComplete="new-password"
+                                length={FIELD_LIMITS.password.max}
+                                onChange={(e: any) =>
+                                    setPasswords({
+                                        ...passwords,
+                                        newPassword: e.target.value,
+                                    })
+                                }
+                                onFocus={() => handleFocus('newPassword')}
+                                placeholder="New password"
+                                value={passwords.newPassword}
+                                error={errors?.newPassword ?? null}
+                                disabled={locked}
+                            />
+                        </Field>
+                        <Field
+                            title="Repeat the password"
+                            error={errors?.newPasswordConfirm ?? null}
+                        >
+                            <InputField
+                                type="password"
+                                autoComplete="new-password"
+                                length={FIELD_LIMITS.password.max}
+                                onChange={(e: any) =>
+                                    setPasswords({
+                                        ...passwords,
+                                        newPasswordConfirm: e.target.value,
+                                    })
+                                }
+                                onFocus={() =>
+                                    handleFocus('newPasswordConfirm')
+                                }
+                                placeholder="Repeat the password"
+                                value={passwords.newPasswordConfirm}
+                                error={errors?.newPasswordConfirm ?? null}
+                                disabled={locked}
+                            />
+                        </Field>
+                    </div>
+                    <PrimaryButton
+                        type="submit"
+                        size="lg"
+                        isLoading={pendingAction === 'submit'}
+                        disabled={locked}
+                    >
+                        Change password
+                    </PrimaryButton>
+                    <p className="auth_note">
                         <Link
                             href="/auth/login"
                             aria-disabled={locked}
                             onClick={guardLink}
                         >
-                            Back to sign-in
+                            Back to log in
                         </Link>
                     </p>
                 </form>
             ) : null}
-        </div>
+        </AuthLayout>
     );
 };
 

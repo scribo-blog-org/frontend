@@ -1,11 +1,19 @@
 'use client';
 
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
 
 import './InputField.scss';
 
 import ConfirmedIcon from '../../../assets/svg/confirmed-icon.svg';
+import EyeIcon from '../../../assets/svg/eye.svg';
+import EyeSlashIcon from '../../../assets/svg/eye-slash.svg';
 
+/**
+ * Text input or textarea.
+ * - `icon`: decorative icon on the left.
+ * - `end`: content on the right inside the field (a button, a unit).
+ * - `type="password"` adds the show/hide button on the right by itself.
+ */
 const InputField = forwardRef(
     (
         {
@@ -26,18 +34,43 @@ const InputField = forwardRef(
             multilineRows = 1,
             length = 120,
             icon = null,
+            end = null,
+            wrapperClassName = '',
             ...props
         }: any,
         ref: any,
     ) => {
+        const [revealed, setRevealed] = useState(false);
         const isBlocked = blocked || disabled;
         const InputComponent = isMultiline ? 'textarea' : 'input';
+        const isPassword = type === 'password' && !isMultiline;
+        // A read-only mask (e.g. the "********" preview) has nothing to reveal.
+        const canReveal = isPassword && !props.readOnly && !confirmed;
+
+        const endContent =
+            end ??
+            (canReveal ? (
+                <button
+                    type="button"
+                    className="input_field_reveal"
+                    aria-label={revealed ? 'Hide password' : 'Show password'}
+                    aria-pressed={revealed}
+                    disabled={isBlocked}
+                    // Keep the caret in the field while toggling.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setRevealed((shown) => !shown)}
+                >
+                    {revealed ? <EyeSlashIcon /> : <EyeIcon />}
+                </button>
+            ) : null);
 
         return (
             <div
                 className={`input_field_wrapper${
                     isBlocked ? ' input_field_wrapper_blocked' : ''
-                }${icon ? ' input_field_wrapper_with_icon' : ''}`}
+                }${icon ? ' input_field_wrapper_with_icon' : ''}${
+                    endContent || confirmed ? ' input_field_wrapper_with_end' : ''
+                }${wrapperClassName ? ` ${wrapperClassName}` : ''}`}
             >
                 {icon ? (
                     <span className="input_field_icon" aria-hidden="true">
@@ -47,7 +80,7 @@ const InputField = forwardRef(
                 <InputComponent
                     ref={ref}
                     className={`input_field ${error ? 'incorrect_field' : ''} app-transition ${className ?? ''} ${confirmed ? 'confirmed' : ''}${isBlocked ? ' input_field_blocked' : ''}`}
-                    type={type}
+                    type={canReveal && revealed ? 'text' : type}
                     onChange={onChange}
                     onFocus={onFocus}
                     onMouseDown={onMouseDown}
@@ -61,10 +94,15 @@ const InputField = forwardRef(
                     readOnly={confirmed && !isBlocked}
                     disabled={isBlocked}
                     aria-disabled={isBlocked}
+                    aria-invalid={error ? true : undefined}
                     {...props}
                 />
 
-                {confirmed && (
+                {endContent ? (
+                    <span className="input_field_end">{endContent}</span>
+                ) : null}
+
+                {confirmed && !endContent && (
                     <ConfirmedIcon className="input_confirmed_icon app-transition" />
                 )}
             </div>

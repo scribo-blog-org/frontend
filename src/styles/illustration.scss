@@ -1,0 +1,43 @@
+// Site drawings: notebook rules, the red margin, objects in a thin line.
+// Shared by the status screens (loading, 404, errors) and the auth panel.
+.scribo-illustration {
+    // The fill that hides what lies behind an object; set it to the
+    // background the drawing sits on.
+    --illustration-surface: var(--main-background);
+
+    &_rules,
+    &_outline {
+        stroke: var(--light-text-color);
+        fill: none;
+    }
+
+    &_margin {
+        stroke: var(--red-f5);
+        fill: none;
+    }
+
+    &_surface {
+        fill: var(--illustration-surface);
+        stroke: currentColor;
+    }
+
+    // A sheet lying under another one.
+    &_back {
+        fill: var(--illustration-surface);
+        stroke: var(--light-text-color);
+    }
+
+    &_surface#{&}_margin {
+        stroke: var(--red-f5);
+    }
+
+    &_type,
+    &_ink {
+        fill: currentColor;
+        font-family: inherit;
+    }
+
+    &_ink {
+        stroke: none;
+    }
+}
