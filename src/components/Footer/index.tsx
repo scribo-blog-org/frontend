@@ -38,7 +38,7 @@ function Footer() {
                         </Link>
                     </div>
                     <div className="footer_links">
-                        <Link href={'/api'}>
+                        <Link href={'/api-docs'}>
                             <p>Api</p>
                         </Link>
                     </div>

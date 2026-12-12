@@ -55,7 +55,7 @@ Design tokens live in `src/styles/theme.scss`.
 | `/messages`, `/messages/:conversationId` | client, socket |
 | `/chats/:id` | legacy group invite landing page |
 | `/admin-panel` | client |
-| `/api` | a page that documents the API, not the API itself |
+| `/api-docs` | a page that documents the API. `/api` itself belongs to the backend |
 
 The `(default)` and `(full)` route groups select the shell: the normal site column, or a full-width screen such as the messenger.
 

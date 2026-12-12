@@ -4,7 +4,7 @@ import { buildMetadata } from '@/lib/metadata';
 export const metadata = buildMetadata({
     title: 'API',
     description: 'Scribo API documentation.',
-    path: '/api',
+    path: '/api-docs',
     noindex: true,
 });
 
