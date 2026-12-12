@@ -15,6 +15,16 @@ import {
     resetPassword,
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
+import {
+    THROTTLED_MESSAGE,
+    codeExpired,
+    cooldownOf,
+    fieldMessages,
+    formatCountdown,
+    sentCooldownOf,
+    throttled,
+    useCountdown,
+} from '../../utils/emailCode';
 import { setAccessToken } from '../../api/http';
 
 import AuthLayout, { type AuthDirection } from '../../layouts/AuthLayout';
@@ -42,6 +52,9 @@ const ForgotPassword = () => {
         newPasswordConfirm: '',
     });
     const [errors, setErrors] = useState<any>({});
+    const [resendIn, setResendIn] = useCountdown(0);
+    // Shown under the code: "new code sent" or why it was not.
+    const [note, setNote] = useState<string | null>(null);
 
     const locked = Boolean(pendingAction);
     const guardLink = (e: any) => {
@@ -56,17 +69,6 @@ const ForgotPassword = () => {
         setErrors(other);
     };
 
-    const applyBodyErrors = (result: any) => {
-        if (result?.errors?.body) {
-            setErrors(
-                Object.fromEntries(
-                    Object.entries(result.errors.body).map(
-                        ([field, obj]: any) => [field, obj.message],
-                    ),
-                ),
-            );
-        }
-    };
 
     const sendCode = async (fromResend: any = false) => {
         if (locked) {
@@ -77,7 +79,12 @@ const ForgotPassword = () => {
             return;
         }
 
+        if (fromResend && resendIn > 0) {
+            return;
+        }
+
         setPendingAction(fromResend ? 'resend' : 'submit');
+        setNote(null);
         let result;
         try {
             result = await requestPasswordReset(email.trim());
@@ -85,26 +92,37 @@ const ForgotPassword = () => {
             setPendingAction(null);
         }
 
-        if (result?.statusCode === 429) {
-            showToast({
-                message: 'Too many requests. Please wait a moment.',
-                type: 'error',
-            });
-            return;
-        }
-
         if (result?.status === true) {
             setCode(Array(CODE_LENGTH).fill(''));
-            turnTo('code', 'forward');
-            showToast({
-                message: 'If the account exists, we sent a code to the email',
-                type: 'success',
-            });
+            setErrors({});
+            setResendIn(sentCooldownOf(result));
+            if (fromResend) {
+                setNote('We sent a new code');
+            } else {
+                turnTo('code', 'forward');
+            }
             return;
         }
 
-        applyBodyErrors(result);
-        showToast({ message: 'Error!', type: 'error' });
+        // A code went out less than a minute ago and is still valid: show
+        // its step with the time left instead of an error.
+        const wait = cooldownOf(result);
+        if (wait) {
+            setResendIn(wait);
+            if (!fromResend) {
+                turnTo('code', 'forward');
+            }
+            return;
+        }
+
+        const message = throttled(result)
+            ? THROTTLED_MESSAGE
+            : fieldMessages(result).userEmail || 'Could not send the code';
+        if (fromResend) {
+            setNote(message);
+        } else {
+            setErrors({ userEmail: message });
+        }
     };
 
     const confirmCode = async () => {
@@ -119,19 +137,12 @@ const ForgotPassword = () => {
         }
 
         setPendingAction('submit');
+        setNote(null);
         let result;
         try {
             result = await confirmPasswordReset(email.trim(), emailCode);
         } finally {
             setPendingAction(null);
-        }
-
-        if (result?.statusCode === 429) {
-            showToast({
-                message: 'Too many attempts. Please wait a moment.',
-                type: 'error',
-            });
-            return;
         }
 
         if (result?.status === true) {
@@ -141,10 +152,15 @@ const ForgotPassword = () => {
             return;
         }
 
+        if (codeExpired(result)) {
+            setCode(Array(CODE_LENGTH).fill(''));
+            setResendIn(0);
+        }
         setErrors({
-            emailCode: result?.errors?.body?.emailCode?.message || ' ',
+            emailCode: throttled(result)
+                ? THROTTLED_MESSAGE
+                : fieldMessages(result).emailCode || ' ',
         });
-        showToast({ message: 'Invalid code', type: 'error' });
     };
 
     const submitPassword = async () => {
@@ -189,14 +205,6 @@ const ForgotPassword = () => {
             setPendingAction(null);
         }
 
-        if (result?.statusCode === 429) {
-            showToast({
-                message: 'Too many attempts. Please wait a moment.',
-                type: 'error',
-            });
-            return;
-        }
-
         if (result?.status === true) {
             setAccessToken(null);
             setProfile(null);
@@ -208,8 +216,26 @@ const ForgotPassword = () => {
             return;
         }
 
-        applyBodyErrors(result);
-        showToast({ message: 'Error!', type: 'error' });
+        if (throttled(result)) {
+            setErrors({ newPasswordConfirm: THROTTLED_MESSAGE });
+            return;
+        }
+        const messages = fieldMessages(result);
+        // The code died meanwhile (expired): back to its step, with why.
+        if (messages.emailCode) {
+            if (codeExpired(result)) {
+                setCode(Array(CODE_LENGTH).fill(''));
+                setResendIn(0);
+            }
+            setErrors({ emailCode: messages.emailCode });
+            turnTo('code', 'back');
+            return;
+        }
+        setErrors(
+            Object.keys(messages).length
+                ? messages
+                : { newPasswordConfirm: 'Could not change the password' },
+        );
     };
 
     const codeError =
@@ -230,10 +256,7 @@ const ForgotPassword = () => {
                 >
                     <div className="auth_form_head">
                         <h1>Reset password</h1>
-                        <p>
-                            If the account exists, we will send a code to its
-                            email.
-                        </p>
+                        <p>We will send a code to the email of your account.</p>
                     </div>
                     <Field title="Email" error={errors?.userEmail ?? null}>
                         <InputField
@@ -285,7 +308,10 @@ const ForgotPassword = () => {
                                 type="button"
                                 className="link"
                                 disabled={locked}
-                                onClick={() => turnTo('email', 'back')}
+                                onClick={() => {
+                                    setNote(null);
+                                    turnTo('email', 'back');
+                                }}
                             >
                                 Change
                             </button>
@@ -309,17 +335,22 @@ const ForgotPassword = () => {
                     >
                         Continue
                     </PrimaryButton>
-                    <p className="auth_note">
-                        <button
-                            type="button"
-                            className="auth_note_action"
-                            disabled={locked}
-                            onClick={() => sendCode(true)}
-                        >
-                            {pendingAction === 'resend'
-                                ? 'Sending…'
-                                : 'Send the code again'}
-                        </button>
+                    <p className="auth_note" aria-live="polite">
+                        {note ? `${note}. ` : null}
+                        {resendIn > 0 ? (
+                            `Send again in ${formatCountdown(resendIn)}`
+                        ) : (
+                            <button
+                                type="button"
+                                className="auth_note_action"
+                                disabled={locked}
+                                onClick={() => sendCode(true)}
+                            >
+                                {pendingAction === 'resend'
+                                    ? 'Sending…'
+                                    : 'Send the code again'}
+                            </button>
+                        )}
                     </p>
                 </form>
             ) : null}

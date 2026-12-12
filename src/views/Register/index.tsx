@@ -13,6 +13,17 @@ import {
     verificationEmail,
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
+import {
+    RESEND_SECONDS,
+    THROTTLED_MESSAGE,
+    codeExpired,
+    cooldownOf,
+    fieldMessages,
+    formatCountdown,
+    sentCooldownOf,
+    throttled,
+    useCountdown,
+} from '../../utils/emailCode';
 
 import InputField from '../../components/Ui/InputField/index';
 import DropFile from '../../components/Ui/DropFile/index';
@@ -156,8 +167,8 @@ const RegisterForm = ({
         }
 
         if (result.status === true) {
-            navigate('/auth/login');
-            showToast({ message: 'Signed up!', type: 'success' });
+            navigate('/');
+            showToast({ message: 'Welcome to Scribo!', type: 'success' });
         } else {
             if (result?.errors?.body) {
                 setErrors(
@@ -306,26 +317,17 @@ const RegisterForm = ({
     );
 };
 
-const RESEND_SECONDS = 60;
-
-const VerifyGmailCode = ({ email, onChangeEmail }: any) => {
+const VerifyGmailCode = ({ email, resendAfter, onChangeEmail }: any) => {
     const CODE_LENGTH = 6;
 
     const [code, setCode] = useState<any>(Array(CODE_LENGTH).fill(''));
     const [errors, setErrors] = useState<any>({});
     const [redigrectToForm, setRedigrectToForm] = useState<any>(false);
     const [isLoading, setIsLoading] = useState<any>(false);
-    const [resendIn, setResendIn] = useState(RESEND_SECONDS);
+    const [resendIn, setResendIn] = useCountdown(resendAfter ?? RESEND_SECONDS);
     const [isResending, setIsResending] = useState(false);
-    const { showToast } = useContext(AppContext);
-
-    useEffect(() => {
-        if (resendIn <= 0) {
-            return;
-        }
-        const timer = setTimeout(() => setResendIn((s) => s - 1), 1000);
-        return () => clearTimeout(timer);
-    }, [resendIn]);
+    // Shown under the button: "new code sent" or why it was not.
+    const [note, setNote] = useState<string | null>(null);
 
     if (!email) return null;
 
@@ -334,22 +336,27 @@ const VerifyGmailCode = ({ email, onChangeEmail }: any) => {
             return;
         }
         setIsResending(true);
+        setNote(null);
         try {
             const result = await verificationEmail(email);
             if (result?.status === true) {
                 setCode(Array(CODE_LENGTH).fill(''));
                 setErrors({});
-                setResendIn(RESEND_SECONDS);
-                showToast({ message: 'We sent a new code', type: 'success' });
-            } else {
-                showToast({
-                    message:
-                        result?.statusCode === 429
-                            ? 'Too many requests. Please wait a moment.'
-                            : 'Could not send the code',
-                    type: 'error',
-                });
+                setResendIn(sentCooldownOf(result));
+                setNote('We sent a new code');
+                return;
             }
+            const wait = cooldownOf(result);
+            if (wait) {
+                setResendIn(wait);
+                return;
+            }
+            setNote(
+                throttled(result)
+                    ? THROTTLED_MESSAGE
+                    : fieldMessages(result).userEmail ||
+                          'Could not send the code',
+            );
         } finally {
             setIsResending(false);
         }
@@ -368,6 +375,7 @@ const VerifyGmailCode = ({ email, onChangeEmail }: any) => {
             return;
         }
 
+        setNote(null);
         try {
             const result = await veriticationEmailConfirm(email, fullCode);
 
@@ -375,19 +383,16 @@ const VerifyGmailCode = ({ email, onChangeEmail }: any) => {
                 setRedigrectToForm(true);
                 return;
             }
-            if (result?.errors?.body) {
-                setErrors(
-                    Object.fromEntries(
-                        Object.entries(result.errors.body).map(
-                            ([field, obj]: any) => [field, obj.message],
-                        ),
-                    ),
-                );
+            if (codeExpired(result)) {
+                setCode(Array(CODE_LENGTH).fill(''));
+                setResendIn(0);
+            }
+            if (throttled(result)) {
+                setErrors({ emailCode: THROTTLED_MESSAGE });
                 return;
             }
-            if (result.statusCode === 401 || result.statusCode === 400) {
-                setErrors({ emailCode: ' ' });
-            }
+            const messages = fieldMessages(result);
+            setErrors(Object.keys(messages).length ? messages : { emailCode: ' ' });
         } finally {
             setIsLoading(false);
         }
@@ -442,9 +447,10 @@ const VerifyGmailCode = ({ email, onChangeEmail }: any) => {
                 <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
                     Continue
                 </PrimaryButton>
-                <p className="auth_note">
+                <p className="auth_note" aria-live="polite">
+                    {note ? `${note}. ` : null}
                     {resendIn > 0 ? (
-                        `Send again in 0:${String(resendIn).padStart(2, '0')}`
+                        `Send again in ${formatCountdown(resendIn)}`
                     ) : (
                         <button
                             type="button"
@@ -510,6 +516,7 @@ const Register = () => {
     const { showToast } = useContext(AppContext);
     const [googleToken, setGoogleToken] = useState<any>();
     const [gmailCodeSedned, setGmailCodeSedned] = useState<any>(false);
+    const [resendAfter, setResendAfter] = useState(RESEND_SECONDS);
     // Set once the user steps back from the code to the email.
     const [direction, setDirection] = useState<AuthDirection | undefined>();
     const [pendingAuth, setPendingAuth] = useState<any>(null);
@@ -608,29 +615,34 @@ const Register = () => {
         }
 
         if (result?.status === true) {
+            setResendAfter(sentCooldownOf(result));
             setGmailCodeSedned(true);
             return;
         }
-        if (result?.errors?.body) {
-            setErrors(
-                Object.fromEntries(
-                    Object.entries(result.errors.body).map(
-                        ([field, obj]: any) => [field, obj.message],
-                    ),
-                ),
-            );
+        // A code went to this email less than a minute ago: it is still
+        // valid, so go on to it instead of failing.
+        const wait = cooldownOf(result);
+        if (wait) {
+            setResendAfter(wait);
+            setGmailCodeSedned(true);
             return;
         }
-        if (result.statusCode === 409) {
-            setErrors({
-                userEmail: result.message,
-            });
+        if (throttled(result)) {
+            setErrors({ userEmail: THROTTLED_MESSAGE });
+            return;
         }
+        const messages = fieldMessages(result);
+        setErrors(
+            Object.keys(messages).length
+                ? messages
+                : { userEmail: result?.message || 'Could not send the code' },
+        );
     };
 
     return gmailCodeSedned ? (
         <VerifyGmailCode
             email={fields.email}
+            resendAfter={resendAfter}
             onChangeEmail={() => {
                 setDirection('back');
                 setGmailCodeSedned(false);

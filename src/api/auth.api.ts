@@ -93,10 +93,11 @@ const emailRegister = async (data: any) => {
     const code = response.status;
     const result = await response.json();
 
-    return {
+    // A new account comes back signed in.
+    return applyAuthResult({
         statusCode: code,
         ...result,
-    };
+    });
 };
 
 const googleRegister = async (data: any) => {
@@ -108,10 +109,10 @@ const googleRegister = async (data: any) => {
     const code = response.status;
     const result = await response.json();
 
-    return {
+    return applyAuthResult({
         statusCode: code,
         ...result,
-    };
+    });
 };
 
 const veriticationEmailConfirm = async (email: any, fullCode: any) => {
