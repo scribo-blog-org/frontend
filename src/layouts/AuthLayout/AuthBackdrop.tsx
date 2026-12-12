@@ -12,43 +12,100 @@ import { useEffect, useRef } from 'react';
  * function of the point's position only, so points that meet (a corner, the
  * two ends of a closed outline) always move together and lines never tear.
  *
- * Shapes are SVG paths in a 160 × 100 box centred on 0,0. The form covers
- * roughly the middle quarter, so every shape keeps its outline outside it.
+ * Shapes are SVG paths in a 180 × 112 box centred on 0,0 (the panel is
+ * scaled to fit it). The form card covers about x ±34 and y ±40, so each
+ * drawing sits off-centre and keeps its recognisable parts outside the card:
+ * one object at a slant, not a symmetric frame around the form.
+ *
+ * A drawing is a list of groups; a group's paths are drawn in its own frame,
+ * then turned by `rotate` degrees and moved by `x`, `y`. Paths are drawn in
+ * order, so list them in the order a hand would draw them.
  */
+type ShapeGroup = {
+    paths: readonly string[];
+    rotate?: number;
+    x?: number;
+    y?: number;
+};
+
 export const AUTH_SHAPES = {
     // Log in: handwriting running across the page.
     write: [
-        'M-76,-30 C-66,-40 -60,-20 -50,-30 S-34,-40 -24,-30 S-8,-20 2,-30 S18,-40 28,-30 S44,-20 54,-30 S70,-40 76,-32',
-        'M-76,-8 C-66,-18 -60,2 -50,-8 S-34,-18 -24,-8 S-8,2 2,-8 S18,-18 28,-8 S44,2 54,-8 S70,-18 72,-10',
-        'M-76,14 C-66,4 -60,24 -50,14 S-34,4 -24,14 S-8,24 2,14 S18,4 28,14 S44,24 54,14 S70,4 76,12',
-        'M-76,36 C-66,26 -60,46 -50,36 S-34,26 -24,36 S-8,46 2,36 S18,26 28,36 S36,40 40,36',
+        {
+            paths: [
+                'M-76,-30 C-66,-40 -60,-20 -50,-30 S-34,-40 -24,-30 S-8,-20 2,-30 S18,-40 28,-30 S44,-20 54,-30 S70,-40 76,-32',
+                'M-76,-8 C-66,-18 -60,2 -50,-8 S-34,-18 -24,-8 S-8,2 2,-8 S18,-18 28,-8 S44,2 54,-8 S70,-18 72,-10',
+                'M-76,14 C-66,4 -60,24 -50,14 S-34,4 -24,14 S-8,24 2,14 S18,4 28,14 S44,24 54,14 S70,4 76,12',
+                'M-76,36 C-66,26 -60,46 -50,36 S-34,26 -24,36 S-8,46 2,36 S18,26 28,36 S36,40 40,36',
+            ],
+        },
     ],
     // Sign up, step 1: a paper plane taking off.
     plane: [
-        'M-60,10 L66,-40 L14,40 L-2,18 Z',
-        'M66,-40 L-2,18 L-8,38 L8,28',
-        'M-80,34 C-72,42 -62,40 -58,30',
+        {
+            paths: [
+                'M-60,10 L66,-40 L14,40 L-2,18 Z',
+                'M66,-40 L-2,18 L-8,38 L8,28',
+                'M-80,34 C-72,42 -62,40 -58,30',
+            ],
+        },
     ],
-    // Sign up, step 2: an envelope with the code.
+    // Sign up, step 2: the letter with the code has landed, top right; its
+    // flight path comes in from the bottom left behind the form.
     letter: [
-        'M-66,-40 L66,-40 L66,42 L-66,42 Z',
-        'M-66,-40 L0,10 L66,-40',
-        'M-66,42 L-16,4',
-        'M66,42 L16,4',
+        {
+            paths: ['M-86,42 C-72,52 -54,42 -42,30 S6,2 36,4'],
+        },
+        {
+            rotate: -12,
+            x: 62,
+            y: -22,
+            paths: [
+                'M-26,-17 L26,-17 L26,17 L-26,17 Z',
+                'M-26,-17 L0,4 L26,-17',
+                'M-26,17 L-7,2',
+                'M26,17 L7,2',
+            ],
+        },
     ],
-    // Sign up, step 3: a face, since this step is about you.
-    face: [
-        'M0,-46 A46,46 0 1 1 -0.01,-46 Z',
-        'M-30,-14 A4,4 0 1 1 -30.01,-14 Z',
-        'M30,-14 A4,4 0 1 1 29.99,-14 Z',
-        'M-30,16 Q0,44 30,16',
+    // Sign up, step 3: a pencil signing your name, since this step is about
+    // you. The signature is bottom left, the pencil runs up behind the form.
+    profile: [
+        {
+            paths: [
+                'M-88,32 C-84,22 -77,22 -79,30 C-81,38 -76,41 -72,33 C-70,28 -66,29 -66,34 C-66,39 -62,37 -59,33',
+            ],
+        },
+        {
+            rotate: -28,
+            x: 4,
+            y: 2,
+            paths: [
+                'M-64,-1.6 L-70,0 L-64,1.6',
+                'M-52,-4.5 L-70,0 L-52,4.5',
+                'M-52,-4.5 L62,-4.5 L62,4.5 L-52,4.5 Z',
+                'M54,-4.5 L54,4.5',
+                'M62,-4.5 L68,-4.5 Q72,0 68,4.5 L62,4.5',
+            ],
+        },
     ],
-    // Forgot password: a padlock.
-    lock: [
-        'M-26,-10 L-26,-24 A26,26 0 0 1 26,-24 L26,-10',
-        'M-44,-10 L44,-10 L44,46 L-44,46 Z',
+    // Forgot password: a key across the page, its bow bottom left and the
+    // bit top right, with a little shine by the bow.
+    key: [
+        {
+            rotate: -22,
+            y: 4,
+            paths: [
+                'M-49.35,-3 A13,13 0 1 0 -49.35,3',
+                'M-49.35,3 L48,3 L48,10 L54,10 L54,6 L60,6 L60,10 L66,10 L66,3 L70,3 L70,-3 L-49.35,-3',
+                'M-62,0 A4,4 0 1 1 -70,0 A4,4 0 1 1 -62,0',
+            ],
+        },
+        {
+            paths: ['M-73,44 L-77,49', 'M-78,36 L-84,38', 'M-65,47 L-66,53'],
+        },
     ],
-} as const;
+} as const satisfies Record<string, readonly ShapeGroup[]>;
 
 export type AuthShape = keyof typeof AUTH_SHAPES;
 
@@ -79,23 +136,33 @@ function sampleShape(shape: AuthShape): Drawing {
     svg.style.visibility = 'hidden';
     document.body.appendChild(svg);
 
-    const strokes = AUTH_SHAPES[shape].map((d) => {
-        const path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', d);
-        svg.appendChild(path);
-        const length = path.getTotalLength();
-        const count = Math.max(2, Math.ceil(length / SAMPLE_STEP) + 1);
-        const points = new Float32Array(count * 2);
-        const lengths = new Float32Array(count);
-        for (let i = 0; i < count; i++) {
-            const at = (length * i) / (count - 1);
-            const point = path.getPointAtLength(at);
-            points[i * 2] = point.x;
-            points[i * 2 + 1] = point.y;
-            lengths[i] = at;
-        }
-        return { points, lengths, length };
-    });
+    const strokes = (AUTH_SHAPES[shape] as readonly ShapeGroup[]).flatMap(
+        (group) => {
+            const angle = ((group.rotate ?? 0) * Math.PI) / 180;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const dx = group.x ?? 0;
+            const dy = group.y ?? 0;
+
+            return group.paths.map((d) => {
+                const path = document.createElementNS(ns, 'path');
+                path.setAttribute('d', d);
+                svg.appendChild(path);
+                const length = path.getTotalLength();
+                const count = Math.max(2, Math.ceil(length / SAMPLE_STEP) + 1);
+                const points = new Float32Array(count * 2);
+                const lengths = new Float32Array(count);
+                for (let i = 0; i < count; i++) {
+                    const at = (length * i) / (count - 1);
+                    const { x, y } = path.getPointAtLength(at);
+                    points[i * 2] = x * cos - y * sin + dx;
+                    points[i * 2 + 1] = x * sin + y * cos + dy;
+                    lengths[i] = at;
+                }
+                return { points, lengths, length };
+            });
+        },
+    );
 
     svg.remove();
     return {

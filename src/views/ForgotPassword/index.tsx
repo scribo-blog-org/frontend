@@ -218,7 +218,7 @@ const ForgotPassword = () => {
             : null;
 
     return (
-        <AuthLayout art="lock" direction={direction}>
+        <AuthLayout art="key" direction={direction}>
             {step === 'email' ? (
                 <form
                     className="auth_form"

@@ -181,7 +181,7 @@ const RegisterForm = ({
     };
 
     return (
-        <AuthLayout art="face" direction={direction}>
+        <AuthLayout art="profile" direction={direction}>
             <form
                 className="auth_form"
                 onSubmit={(e: any) => {
