@@ -1166,6 +1166,9 @@ const DesignSystem = () => {
                     <Pill tone="success" icon={<TickCircleIcon />}>
                         Reviewed
                     </Pill>
+                    <Pill tone="success" dot>
+                        Current
+                    </Pill>
                     <Pill tone="warning">In review</Pill>
                     <Pill tone="danger">Rejected</Pill>
                 </Demo>
@@ -1293,6 +1296,20 @@ const DesignSystem = () => {
                         rows={TABLE_ROWS}
                         rowKey={(row) => row.id}
                         defaultSort={{ key: 'views', order: 'desc' }}
+                    />
+                </Demo>
+                <Demo
+                    title="Table, loading"
+                    note="loading · skeletonRows"
+                    stack
+                >
+                    <DataTable
+                        ariaLabel="Posts, loading"
+                        columns={TABLE_COLUMNS}
+                        rows={[]}
+                        rowKey={(row) => row.id}
+                        loading
+                        skeletonRows={3}
                     />
                 </Demo>
                 <Demo title="Pagination" note="Pagination limit={4}" stack>

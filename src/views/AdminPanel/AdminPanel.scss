@@ -21,7 +21,7 @@
     &_copy {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: var(--space-1);
         min-width: 0;
     }
 }
@@ -29,14 +29,12 @@
 .admin_section_subtitle {
     min-height: 20px;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--text-ui);
     line-height: 20px;
     color: var(--fg-muted);
 
     &_skeleton {
-        width: 260px;
-        height: 12px;
-        margin-top: 4px;
+        margin-top: var(--space-1);
     }
 }
 
@@ -44,7 +42,7 @@
 .admin_details {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .admin_detail {
@@ -53,7 +51,7 @@
     align-items: center;
     gap: var(--space-3);
     min-height: 20px;
-    font-size: 13px;
+    font-size: var(--text-ui);
 
     &_label {
         align-self: start;

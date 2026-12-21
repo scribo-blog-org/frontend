@@ -34,8 +34,8 @@ import { LEVELS, levelOf, typeOf } from './logTypes';
 const Changes = ({ changes }: any) => (
     <>
         {describeChanges(changes).map((row: any, index: any) => (
-            <span key={index} className="log_change">
-                <span className="log_change_label">{row.label}</span>
+            <Pill key={index} className="log_change">
+                <span>{row.label}</span>
                 {row.from !== null ? (
                     <>
                         <span className="log_change_from">{row.from}</span>
@@ -43,7 +43,7 @@ const Changes = ({ changes }: any) => (
                     </>
                 ) : null}
                 <span className="log_change_to">{row.to}</span>
-            </span>
+            </Pill>
         ))}
     </>
 );

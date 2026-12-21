@@ -17,7 +17,8 @@ import { formatDateTime } from './DashboardParts/format';
 
 import DropDown from '../../components/Ui/DropDown';
 import Pagination from '../../components/Ui/Pagination';
-import Loading from '../../components/Ui/Loading';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
 import Tooltip from '../../components/Ui/Tooltip';
 import { Pill } from '../../components/Ui/Panel';
 
@@ -51,6 +52,7 @@ const RequestsPage = () => {
         let cancelled = false;
 
         const fetchRequests = async () => {
+            setLoading(true);
             const [sort, order] = sortValue.split(':');
             const result = await getSupportRequests({
                 page,
@@ -88,13 +90,61 @@ const RequestsPage = () => {
         };
     }, [page, status, kind, sortValue, showToast]);
 
-    if (loading) {
-        return <Loading size={40} />;
-    }
+    const columns: DataTableColumn<any>[] = [
+        {
+            key: 'status',
+            header: 'Status',
+            width: '96px',
+            render: (item) => (
+                <Pill tone={statusTone(item.status)}>
+                    {statusLabel(item.status)}
+                </Pill>
+            ),
+        },
+        {
+            key: 'kind',
+            header: 'Type',
+            width: '96px',
+            mobileWidth: null,
+            render: (item) => <Pill>{kindLabel(item.kind)}</Pill>,
+        },
+        {
+            key: 'email',
+            header: 'From',
+            width: 'minmax(0, 1fr)',
+            mobileWidth: null,
+            className: 'admin_requests_cell_strong',
+            render: (item) => (
+                <span className="admin_requests_text">{item.email}</span>
+            ),
+        },
+        {
+            key: 'message',
+            header: 'Message',
+            width: 'minmax(0, 2fr)',
+            mobileWidth: 'minmax(0, 1fr)',
+            render: (item) => (
+                <span className="admin_requests_text">
+                    {item.message_preview}
+                </span>
+            ),
+        },
+        {
+            key: 'created',
+            header: 'Sent',
+            width: '112px',
+            align: 'end',
+            render: (item) => (
+                <Tooltip text={formatDateTime(item.created_date)}>
+                    <span>{format_back(item.created_date)}</span>
+                </Tooltip>
+            ),
+        },
+    ];
 
     return (
-        <div className="admin_panel_content_requests_page">
-            <div className="admin_panel_content_requests_page_filters">
+        <div className="admin_requests">
+            <div className="admin_requests_filters">
                 <DropDown
                     options={STATUS_OPTIONS}
                     value={status}
@@ -129,48 +179,23 @@ const RequestsPage = () => {
                 pagesCount={pagesCount}
                 onPageChange={(index: any) => setPage(index + 1)}
             >
-                {(visibleContent: any) =>
-                    visibleContent.length ? (
-                        visibleContent.map((item: any) => (
-                            <button
-                                type="button"
-                                key={item._id}
-                                className="admin_panel_content_requests_page_item app-transition"
-                                onClick={() =>
-                                    navigate(
-                                        item.access_key
-                                            ? `/support/${item.access_key}`
-                                            : `/admin-panel/requests/${item._id}`,
-                                    )
-                                }
-                            >
-                                <div className="admin_panel_content_requests_page_item_meta">
-                                    <Pill tone={statusTone(item.status)}>
-                                        {statusLabel(item.status)}
-                                    </Pill>
-                                    <Pill>{kindLabel(item.kind)}</Pill>
-                                </div>
-                                <p className="admin_panel_content_requests_page_item_email">
-                                    {item.email}
-                                </p>
-                                <p className="admin_panel_content_requests_page_item_preview">
-                                    {item.message_preview}
-                                </p>
-                                <Tooltip
-                                    text={formatDateTime(item.created_date)}
-                                >
-                                    <p className="admin_panel_content_requests_page_item_time">
-                                        {format_back(item.created_date)}
-                                    </p>
-                                </Tooltip>
-                            </button>
-                        ))
-                    ) : (
-                        <p className="admin_panel_content_requests_page_empty">
-                            No requests
-                        </p>
-                    )
-                }
+                {(visible: any) => (
+                    <DataTable
+                        ariaLabel="Support requests"
+                        columns={columns}
+                        rows={visible}
+                        rowKey={(item: any) => String(item._id)}
+                        loading={loading}
+                        empty="No requests"
+                        onRowClick={(item: any) =>
+                            navigate(
+                                item.access_key
+                                    ? `/support/${item.access_key}`
+                                    : `/admin-panel/requests/${item._id}`,
+                            )
+                        }
+                    />
+                )}
             </Pagination>
         </div>
     );

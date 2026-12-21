@@ -72,10 +72,14 @@ export const PanelRow = ({
     );
 };
 
-/** `mono` for codes: HTTP methods, counters, ids. */
+/**
+ * `mono` for codes: HTTP methods, counters, ids. `dot` marks the one live
+ * item among quiet pills ("Current").
+ */
 export const Pill = ({
     tone = 'neutral',
     icon,
+    dot = false,
     mono = false,
     title,
     children,
@@ -87,6 +91,7 @@ export const Pill = ({
         }`}
         title={title}
     >
+        {dot ? <i className="pill_dot" aria-hidden="true" /> : null}
         {icon ? <span className="pill_icon">{icon}</span> : null}
         {children}
     </span>

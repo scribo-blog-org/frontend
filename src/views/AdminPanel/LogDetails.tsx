@@ -4,12 +4,11 @@ import { useContext, useState } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
-import CopyIcon from '../../assets/svg/copy.svg';
-
 import { Arrow, RoleChange, StatusChange } from './LogEntities';
 import { describeDetails, type DetailRow } from './logFormat';
-import { Pill } from '../../components/Ui';
+import ActionButton from '../../components/Ui/ActionButton';
+import { Pill } from '../../components/Ui/Panel';
+import { EntryActions, EntryId } from './LogEntryHeader';
 
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS } from './logTypes';
@@ -139,48 +138,20 @@ const LogDetails = ({
                 {isError && log.data?.status ? (
                     <Pill tone="danger">{log.data.status}</Pill>
                 ) : null}
-                {recordId ? (
-                    <button
-                        type="button"
-                        className="log_id_chip"
-                        title="Copy the ID"
-                        onClick={copyId}
-                    >
-                        <span>{recordId}</span>
-                        <CopyIcon />
-                    </button>
-                ) : null}
+                {recordId ? <EntryId id={recordId} onCopy={copyId} /> : null}
 
-                <span className="log_details_actions">
-                    {position ? (
-                        <span className="log_details_counter">
-                            {position} of {total}
-                            {hasMore ? '+' : ''}
-                        </span>
-                    ) : null}
-                    <button
-                        type="button"
-                        className="log_icon_button log_icon_button_up"
-                        title="Previous entry"
-                        disabled={!onPrev}
-                        onClick={onPrev}
-                    >
-                        <ChevronDownIcon />
-                    </button>
-                    <button
-                        type="button"
-                        className="log_icon_button"
-                        title="Next entry"
-                        disabled={!onNext}
-                        onClick={onNext}
-                    >
-                        <ChevronDownIcon />
-                    </button>
-                    <span className="log_details_divider" />
+                <EntryActions
+                    position={position}
+                    total={total}
+                    hasMore={hasMore}
+                    onPrev={onPrev}
+                    onNext={onNext}
+                    onCopy={copy}
+                >
                     {details.requestId && setFilter ? (
-                        <button
-                            type="button"
-                            className="log_text_button"
+                        <ActionButton
+                            variant="quiet"
+                            size="sm"
                             onClick={() =>
                                 setFilter({
                                     type: 'request',
@@ -189,17 +160,9 @@ const LogDetails = ({
                             }
                         >
                             All events of this request
-                        </button>
+                        </ActionButton>
                     ) : null}
-                    <button
-                        type="button"
-                        className="log_text_button"
-                        onClick={copy}
-                    >
-                        <CopyIcon />
-                        Copy
-                    </button>
-                </span>
+                </EntryActions>
             </div>
 
             <div className="log_steps">
@@ -268,13 +231,13 @@ const LogDetails = ({
             </div>
 
             <div className="log_details_footer">
-                <button
-                    type="button"
-                    className="log_text_button"
+                <ActionButton
+                    variant="quiet"
+                    size="sm"
                     onClick={() => setShowRaw((value: any) => !value)}
                 >
                     {showRaw ? 'Hide raw data' : 'Raw data'}
-                </button>
+                </ActionButton>
             </div>
             {showRaw ? <pre className="log_pre log_pre_raw">{raw}</pre> : null}
         </div>

@@ -46,12 +46,31 @@
     @include empty-note;
 }
 
+// Fades in late, so a quick first answer shows no placeholder at all.
+.logs_skeleton {
+    opacity: 0;
+    animation: skeleton_appear var(--dur-hover) var(--ease-out) 150ms forwards;
+
+    &_row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        height: var(--control-lg);
+        padding: 0 var(--space-4);
+        border-bottom: 1px solid var(--border);
+    }
+
+    &_time {
+        margin-left: auto;
+    }
+}
+
 .logs_day {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 6px 14px;
-    font-size: 12px;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-meta);
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--fg-muted);
@@ -78,8 +97,8 @@
         16px;
     align-items: center;
     column-gap: var(--space-3);
-    min-height: 38px;
-    padding: 10px 14px;
+    min-height: var(--control-lg);
+    padding: var(--space-2) var(--space-4);
     cursor: pointer;
     @include use-transition();
 
@@ -108,8 +127,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px 8px;
-        padding: 8px 12px;
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-2) var(--space-3);
         max-width: 100%;
         overflow-x: auto;
         scrollbar-width: none;
@@ -170,13 +189,13 @@
     }
 
     &_details {
-        gap: 6px;
-        font-size: 13px;
+        gap: var(--space-2);
+        font-size: var(--text-ui);
         white-space: nowrap;
     }
 
     &_verb {
-        font-size: 14px;
+        font-size: var(--text-ui);
         color: var(--fg-muted);
         white-space: nowrap;
         overflow: hidden;
@@ -201,7 +220,7 @@
         justify-self: end;
         justify-content: flex-end;
         min-width: max-content;
-        font-size: 12px;
+        font-size: var(--text-meta);
         color: var(--fg-muted);
         white-space: nowrap;
 
@@ -219,18 +238,15 @@
 .log_entity {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-2);
     min-width: 0;
     max-width: 100%;
     cursor: pointer;
 
     &_muted {
         cursor: default;
-        font-size: 14px;
+        font-size: var(--text-ui);
         color: var(--fg-muted);
-    }
-
-    &_user {
-        gap: 6px;
     }
 
     &_deleted .user_badge_info_name {
@@ -239,71 +255,39 @@
     }
 }
 
+// Entity in a row: the kit's Pill that may shrink and end in an ellipsis.
 .log_chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     min-width: 0;
     max-width: 100%;
-    padding: 6px 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    line-height: 1.2;
-    color: var(--fg);
-    background: rgb(from var(--fg) r g b / 0.07);
     @include use-transition();
-
-    &_glyph {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-        color: var(--fg-subtle);
-        @include use-transition();
-    }
 
     &_label {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &_deleted &_label {
-        color: var(--fg-muted);
         text-decoration: line-through;
     }
 }
 
 .log_change {
     flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     max-width: 100%;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: rgb(from var(--fg) r g b / 0.07);
-
-    &_label {
-        font-size: 12px;
-        color: var(--fg-muted);
-        white-space: nowrap;
-    }
 
     &_from {
         max-width: 160px;
-        color: var(--fg-muted);
         text-decoration: line-through;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     &_to {
         max-width: 220px;
+        color: var(--fg);
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
     }
 }
 
@@ -315,22 +299,8 @@
     white-space: nowrap;
     color: var(--fg-muted);
 
-    &_hint {
-        margin-left: 6px;
-        font-size: 12px;
-    }
-
     &_error {
         color: var(--danger);
-    }
-}
-
-.logs_option {
-    &_type {
-        margin-left: auto;
-        flex-shrink: 0;
-        font-size: 12px;
-        color: var(--fg-muted);
     }
 }
 
@@ -375,12 +345,12 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-3) 14px var(--space-4) 50px;
+    padding: var(--space-3) var(--space-4) var(--space-4) 50px;
     border-top: 1px dashed var(--border);
     cursor: default;
 
     @include screen() {
-        padding-left: 14px;
+        padding-left: var(--space-4);
     }
 
     &_header {
@@ -397,14 +367,14 @@
         max-width: 100%;
         min-width: 80px;
         overflow: hidden;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 13px;
+        font-family: var(--font-mono);
+        font-size: var(--text-ui);
         text-overflow: ellipsis;
         white-space: nowrap;
 
         &_plain {
             font-family: inherit;
-            font-size: 14px;
+            font-size: var(--text-ui);
             font-weight: 500;
         }
     }
@@ -412,9 +382,19 @@
     &_actions {
         display: flex;
         align-items: center;
-        gap: 2px;
+        gap: var(--space-1);
         margin-left: auto;
         flex-shrink: 0;
+    }
+
+    &_id {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+
+    &_previous svg {
+        transform: rotate(180deg);
     }
 
     &_divider {
@@ -427,66 +407,6 @@
     &_footer {
         display: flex;
         gap: var(--space-4);
-    }
-}
-
-
-.log_icon_button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--fg-muted);
-    @include use-transition();
-
-    svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    &_up svg {
-        transform: rotate(180deg);
-    }
-
-    &:disabled {
-        opacity: 0.3;
-        cursor: default;
-    }
-
-    &:not(:disabled) {
-        @include hover {
-            color: var(--fg);
-            background: var(--bg-hover);
-        }
-    }
-}
-
-.log_text_button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    font-size: 12px;
-    color: var(--fg-muted);
-    @include use-transition();
-
-    svg {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-    }
-
-    @include hover {
-        color: var(--fg);
-        background: var(--bg-hover);
     }
 }
 
@@ -518,7 +438,7 @@
         margin-bottom: var(--space-2);
 
         h4 {
-            font-size: 14px;
+            font-size: var(--text-ui);
             font-weight: 600;
             color: var(--fg);
         }
@@ -526,7 +446,7 @@
 
     &_meta {
         margin-left: auto;
-        font-size: 12px;
+        font-size: var(--text-meta);
         color: var(--fg-muted);
     }
 
@@ -554,15 +474,15 @@
 .log_card {
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--bg-elevated);
 
     &_row {
         display: grid;
         grid-template-columns: minmax(110px, 34%) minmax(0, 1fr);
         gap: var(--space-3);
-        padding: 9px 14px;
-        font-size: 13px;
+        padding: var(--space-2) var(--space-4);
+        font-size: var(--text-ui);
         line-height: 1.4;
 
         & + & {
@@ -591,8 +511,8 @@
     }
 
     &_mono {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
     }
 
     &_change {
@@ -600,7 +520,7 @@
         flex-wrap: wrap;
         align-items: baseline;
         justify-content: flex-end;
-        gap: 6px;
+        gap: var(--space-2);
 
         @include screen() {
             justify-content: flex-start;
@@ -616,10 +536,10 @@
 .log_pre {
     max-height: 280px;
     margin: 0;
-    padding: var(--space-3) 14px;
+    padding: var(--space-3) var(--space-4);
     overflow: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -632,17 +552,13 @@
 
     &_raw {
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: var(--radius);
         background: var(--bg-elevated);
     }
 }
 
 .log_entity:not(.log_entity_muted):hover .log_chip {
-    background: rgb(from var(--fg) r g b / 0.16);
-}
-
-.log_entity:not(.log_entity_muted):hover .log_chip_glyph {
-    color: var(--fg);
+    --pill-color: var(--fg);
 }
 
 .log_arrow {
@@ -656,13 +572,13 @@
 .log_role_change {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     min-width: 0;
 }
 
 .log_role .role_badge {
     margin-top: 0;
-    padding: 3px 8px;
+    padding: 3px var(--space-2);
 }
 
 .action_button.logs_live_active {
@@ -671,7 +587,7 @@
 }
 
 .logs_reload {
-    width: var(--control-lg);
+    width: var(--control-md);
     padding: 0;
 }
 
@@ -701,12 +617,12 @@
 
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 2px 8px;
+    gap: var(--space-2);
+    padding: 2px var(--space-2);
     border: 1px solid rgb(from var(--timing-color) r g b / 0.4);
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     background: rgb(from var(--timing-color) r g b / 0.08);
-    font-size: 12px;
+    font-size: var(--text-meta);
     line-height: 1.4;
     white-space: nowrap;
     cursor: default;
@@ -721,7 +637,7 @@
     }
 
     &_value {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: var(--font-mono);
         color: var(--timing-color);
     }
 
@@ -754,16 +670,16 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--bg-elevated);
 
     &_total {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        font-size: 13px;
+        font-size: var(--text-ui);
     }
 
     &_label {
@@ -771,7 +687,7 @@
     }
 
     &_value {
-        font-size: 20px;
+        font-size: var(--text-title);
         font-weight: 600;
 
         &_warn {
@@ -816,13 +732,13 @@
     &_item {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 5px 8px;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--space-2);
         margin: 0 -8px;
         border: 0;
-        border-radius: 6px;
+        border-radius: var(--radius-xs);
         background: none;
-        font-size: 13px;
+        font-size: var(--text-ui);
         text-align: left;
         color: var(--fg);
         cursor: pointer;
@@ -848,8 +764,8 @@
     }
 
     &_value {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12px;
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
     }
 
     &_share {
@@ -876,18 +792,18 @@
 
 .log_timing_hint {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--text-meta);
     color: var(--fg-muted);
 }
 
 .log_timing_queries_row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
     margin: 0 -8px;
-    border-radius: 6px;
-    font-size: 13px;
+    border-radius: var(--radius-xs);
+    font-size: var(--text-ui);
     @include use-transition();
 
     @include hover {
@@ -904,34 +820,9 @@
     }
 }
 
-.log_id_chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 8px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    color: var(--fg-muted);
-    cursor: pointer;
-    @include use-transition();
-
-    svg {
-        width: 12px;
-        height: 12px;
-    }
-
-    @include hover {
-        color: var(--fg);
-        background: var(--bg-hover);
-    }
-}
-
 .log_details_counter {
     margin-right: 4px;
-    font-size: 12px;
+    font-size: var(--text-meta);
     font-variant-numeric: tabular-nums;
     color: var(--fg-muted);
     white-space: nowrap;

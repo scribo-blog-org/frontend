@@ -20,7 +20,8 @@ import UserAvatar from '../../components/UserBadge/UserAvatar';
 import DangerButton from '../../components/Ui/DangerButton';
 import DataTable from '../../components/Ui/DataTable';
 import type { DataTableColumn } from '../../components/Ui/DataTable';
-import Loading from '../../components/Ui/Loading';
+import { Pill } from '../../components/Ui/Panel';
+import { Skeleton, UserSkeleton } from '../../components/Ui/Skeleton';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
 import ModalFooter from '../../components/Ui/ModalFooter';
@@ -351,10 +352,14 @@ const AdminsPage = () => {
             sortable: true,
             width: 'minmax(0, 1.6fr)',
             sortValue: (user) => user.nick_name,
+            skeleton: <UserSkeleton />,
+            // The row opens the role editor, so the name does not look like
+            // a link; the profile is one click away in the hover card.
             render: (user) => (
                 <UserBadge
                     data={user}
                     asLink={false}
+                    interactive={false}
                     online={Boolean(presence[user._id]?.online)}
                 />
             ),
@@ -407,9 +412,15 @@ const AdminsPage = () => {
             <header className="admin_section_head">
                 <div className="admin_section_head_copy">
                     <p className="admin_section_subtitle">
-                        {isLoading
-                            ? null
-                            : `${staff.length} ${pluralize(staff.length, 'person', 'people')} with a role.`}
+                        {isLoading ? (
+                            <Skeleton
+                                className="admin_section_subtitle_skeleton"
+                                width={260}
+                                height={12}
+                            />
+                        ) : (
+                            `${staff.length} ${pluralize(staff.length, 'person', 'people')} with a role.`
+                        )}
                     </p>
                 </div>
                 {canGrant ? (
@@ -421,7 +432,27 @@ const AdminsPage = () => {
             </header>
 
             {isLoading ? (
-                <Loading size={40} />
+                <div className="admin_staff_groups" aria-busy="true">
+                    {[0, 1].map((index) => (
+                        <section key={index} className="admin_staff_group">
+                            <div className="admin_staff_group_head">
+                                <Skeleton width={32} height={32} />
+                                <div className="admin_staff_group_copy">
+                                    <Skeleton width={160} height={20} />
+                                    <Skeleton width={220} height={16} />
+                                </div>
+                            </div>
+                            <DataTable
+                                ariaLabel="Administrators"
+                                columns={columns}
+                                rows={[]}
+                                rowKey={(user: any) => String(user._id)}
+                                loading
+                                skeletonRows={3}
+                            />
+                        </section>
+                    ))}
+                </div>
             ) : groups.length ? (
                 <div className="admin_staff_groups">
                     {groups.map((group) => (
@@ -433,9 +464,7 @@ const AdminsPage = () => {
                                 <div className="admin_staff_group_copy">
                                     <h3>
                                         {roleLabel(group.role)}
-                                        <span className="admin_staff_group_count">
-                                            {group.people.length}
-                                        </span>
+                                        <Pill>{group.people.length}</Pill>
                                     </h3>
                                     <p>{roleDescription(group.role)}</p>
                                 </div>

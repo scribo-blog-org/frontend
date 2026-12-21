@@ -24,7 +24,6 @@ import EmptyState from '../../components/Ui/EmptyState';
 import SupportIcon from '../../assets/svg/support.svg';
 
 import './Support.scss';
-import '../AdminPanel/Requests.scss';
 
 const SupportMine = () => {
     const navigate = useNavigate();
@@ -213,14 +212,14 @@ const SupportMine = () => {
                                     <button
                                         type="button"
                                         key={item._id}
-                                        className="admin_panel_content_requests_page_item app-transition"
+                                        className="support_page_item app-transition"
                                         onClick={() =>
                                             navigate(
                                                 `/support/${item.access_key}`,
                                             )
                                         }
                                     >
-                                        <div className="admin_panel_content_requests_page_item_meta">
+                                        <div className="support_page_item_meta">
                                             <Pill
                                                 tone={statusTone(item.status)}
                                             >
@@ -228,7 +227,7 @@ const SupportMine = () => {
                                             </Pill>
                                             <Pill>{kindLabel(item.kind)}</Pill>
                                         </div>
-                                        <p className="admin_panel_content_requests_page_item_preview">
+                                        <p className="support_page_item_preview">
                                             {item.message_preview}
                                         </p>
                                         <Tooltip
@@ -236,7 +235,7 @@ const SupportMine = () => {
                                                 item.created_date,
                                             )}
                                         >
-                                            <p className="admin_panel_content_requests_page_item_time">
+                                            <p className="support_page_item_time">
                                                 {format_back(item.created_date)}
                                             </p>
                                         </Tooltip>

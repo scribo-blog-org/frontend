@@ -37,14 +37,16 @@ export const EntityView = ({ kind, name, deleted = false, title }: any) => {
     const Glyph = GLYPHS[kind];
 
     return (
-        <span
-            className={`log_chip${deleted ? ' log_chip_deleted' : ''}`}
-            title={title ?? (typeof name === 'string' ? name : undefined)}
-        >
-            {Glyph ? <Glyph className="log_chip_glyph" /> : null}
-            <span className="log_chip_label">{name}</span>
+        <>
+            <Pill
+                className={`log_chip${deleted ? ' log_chip_deleted' : ''}`}
+                icon={Glyph ? <Glyph /> : null}
+                title={title ?? (typeof name === 'string' ? name : undefined)}
+            >
+                <span className="log_chip_label">{name}</span>
+            </Pill>
             {deleted ? <Pill tone="danger">deleted</Pill> : null}
-        </span>
+        </>
     );
 };
 
@@ -279,11 +281,7 @@ export const RoleChip = ({ role, setFilter }: any) => {
             <RoleBadge user={{ role }} />
         </span>
     ) : (
-        <span className="log_chip">
-            <span className="log_chip_label">
-                {PLAIN_ROLES[role] ?? role ?? '—'}
-            </span>
-        </span>
+        <Pill>{PLAIN_ROLES[role] ?? role ?? '—'}</Pill>
     );
 
     if (!setFilter || !role) {

@@ -168,6 +168,7 @@ Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loade
 | --- | --- |
 | `Tabs` | the one tab control. `items: { key, title?, icon?, content?, label?, badge?, dot? }[]`, `activeKey`, `onChange(key)`. `variant="underline"` (default) for sections of a page, `"segmented"` for a view, mode or period switch; `fill` stretches the tabs to the full width |
 | `CountBadge` | unread counter; nothing for 0, `99+` above 99 |
+| `DataTable` | rows on a grid with sortable columns; `loading` shows skeleton rows (`skeletonRows`, `skeleton` of a column) |
 | `Pagination` | client-side (`content` + `limit`) or server (`page`, `pagesCount`, `onPageChange`) |
 | `Panel`, `PanelRow` | the card for lists: titled list of rows with icon, title, description and trailing content; `danger`, `onClick` |
 | `MetaGrid` | label / value grid that drops empty values |
@@ -178,12 +179,12 @@ Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loade
 
 | Component | Notes |
 | --- | --- |
-| `Pill` | `tone`: `neutral` · `info` · `success` · `warning` · `danger`; `mono` for codes (HTTP method, counters). Every status, type or "current" label is a Pill, never a one-off badge |
+| `Pill` | `tone`: `neutral` · `info` · `success` · `warning` · `danger`; `mono` for codes (HTTP method, counters); `dot` marks the one live item among quiet pills ("Current"). Every status, type or "current" label is a Pill, never a one-off badge |
 | `Banner` | inline notice with the same tones, optional `icon` and `action` |
 | `Toast` | global, through `showToast({ type, message })` from `AppContext`; `type`: `info` · `success` · `error` · `warning` |
-| `Tooltip` | `text`, opens on hover and on keyboard focus |
+| `Tooltip` | `text`, opens on hover and on keyboard focus; long texts wrap at 420px; `disabled` keeps it closed |
 | `Loading` | ring loader, `size` in px |
-| `Skeleton`, `SkeletonLines`, `PostSkeleton`… (`Ui/Skeleton`) | placeholders; wrap in `SkeletonGate` so fast loads do not flash |
+| `Skeleton`, `SkeletonLines`, `PostSkeleton`… (`Ui/Skeleton`) | placeholders; wrap in `SkeletonGate` so fast loads do not flash. Loading never dims a page or replaces it with a spinner: skeletons sit inside each block, headers and tabs stay. When data is already on screen, `useSlow(loading)` keeps it for the first 250 ms |
 | `EmptyState` | `icon`, `title`, `hint`, `action`, `size`; `fill` for a page-level empty list: it takes the free area and sits centered a quarter of the way down |
 
 ### Overlays

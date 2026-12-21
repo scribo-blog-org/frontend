@@ -51,6 +51,16 @@ export function SkeletonLines({
     );
 }
 
+/** Avatar and name of a `UserBadge` in a table row. */
+export function UserSkeleton() {
+    return (
+        <span className="skeleton_user">
+            <Skeleton width={28} height={28} circle />
+            <Skeleton width={96} height={12} />
+        </span>
+    );
+}
+
 // Appears only if loading takes longer than ~150ms, so fast navigations
 // don't flash a placeholder.
 export function SkeletonGate({ children }: { children: ReactNode }) {

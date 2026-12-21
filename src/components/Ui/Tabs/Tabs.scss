@@ -29,6 +29,9 @@
     background: var(--fg);
     pointer-events: none;
     z-index: 1;
+}
+
+.tabs_placed > .tabs_indicator {
     transition:
         transform var(--dur-panel) var(--ease-out),
         width var(--dur-panel) var(--ease-out),
@@ -134,7 +137,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tabs > .tabs_indicator {
+    .tabs_placed > .tabs_indicator {
         transition: opacity var(--dur-hover) var(--ease-out);
     }
 }

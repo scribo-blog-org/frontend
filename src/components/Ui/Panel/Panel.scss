@@ -205,6 +205,14 @@
         }
     }
 
+    &_dot {
+        flex-shrink: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: var(--radius-pill);
+        background: currentColor;
+    }
+
     &_success {
         --pill-color: var(--success);
     }

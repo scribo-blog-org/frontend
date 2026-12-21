@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 
 import ActionButton from '../../components/Ui/ActionButton';
 import ChipButton from '../../components/Ui/ChipButton';
+import CountBadge from '../../components/Ui/CountBadge';
 import Tabs from '../../components/Ui/Tabs';
 
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
@@ -41,9 +42,7 @@ export const LogsAside = () => {
                 onClick={() => setOpen((value) => !value)}
             >
                 <span>Filters</span>
-                {activeCount ? (
-                    <span className="logs_filters_count">{activeCount}</span>
-                ) : null}
+                <CountBadge value={activeCount} />
                 <ChevronDownIcon />
             </button>
             <div className="logs_filters_body" ref={setSlot} />
@@ -92,7 +91,6 @@ export const LogsActions = ({
 }) => (
     <div className="logs_actions">
         <ActionButton
-            size="lg"
             className={live ? 'logs_live_active' : ''}
             onClick={() => setLive((value: boolean) => !value)}
         >
@@ -100,10 +98,10 @@ export const LogsActions = ({
             Live
         </ActionButton>
         <ActionButton
-            size="lg"
             onClick={onReload}
             isLoading={busy || live}
             className="logs_reload"
+            aria-label="Reload"
         >
             <RefreshIcon />
         </ActionButton>

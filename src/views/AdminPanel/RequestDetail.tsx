@@ -38,7 +38,7 @@ const RequestDetailPage = () => {
                     type: 'error',
                     message: result.message || 'Request not found',
                 });
-                navigate('/admin-panel?tab=requests', { replace: true });
+                navigate('/admin-panel?tab=support', { replace: true });
                 return;
             }
 

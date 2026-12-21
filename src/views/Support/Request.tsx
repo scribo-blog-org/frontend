@@ -211,7 +211,7 @@ const SupportRequestPage = () => {
                     onClick={() =>
                         navigate(
                             isStaff
-                                ? '/admin-panel?tab=requests'
+                                ? '/admin-panel?tab=support'
                                 : item.is_owner
                                   ? '/support/mine'
                                   : '/support',

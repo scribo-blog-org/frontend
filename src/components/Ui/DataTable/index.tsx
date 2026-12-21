@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 
 import ChevronDownIcon from '../../../assets/svg/chevron-down.svg';
+import { useSlow } from '../../../hooks/useSlow';
+import { Skeleton } from '../Skeleton';
 
 import './DataTable.scss';
 
@@ -29,6 +31,8 @@ export type DataTableColumn<T> = {
     /** Clicks inside the cell do not open the row (menus, checkboxes). */
     interactive?: boolean;
     render: (row: T, index: number) => ReactNode;
+    /** Placeholder of the cell while loading; a short bar by default. */
+    skeleton?: ReactNode;
 };
 
 type DataTableProps<T> = {
@@ -44,7 +48,13 @@ type DataTableProps<T> = {
     manualSort?: boolean;
     onRowClick?: (row: T) => void;
     isRowSelected?: (row: T) => boolean;
+    /**
+     * Shows skeleton rows: at once while there is nothing to show, and only
+     * for a slow answer when rows are already on screen.
+     */
     loading?: boolean;
+    /** How many skeleton rows to show before the first answer. */
+    skeletonRows?: number;
     empty?: ReactNode;
     className?: string;
 };
@@ -76,11 +86,14 @@ function DataTable<T>({
     onRowClick,
     isRowSelected,
     loading = false,
+    skeletonRows = 6,
     empty = 'Nothing here yet',
     className = '',
 }: DataTableProps<T>) {
     const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort);
     const sort = sortProp !== undefined ? sortProp : ownSort;
+    const slow = useSlow(loading);
+    const showSkeleton = loading && (slow || !rows.length);
 
     const toggleSort = (column: DataTableColumn<T>) => {
         const next: DataTableSort =
@@ -140,7 +153,7 @@ function DataTable<T>({
 
     return (
         <div
-            className={`data_table${loading ? ' data_table_loading' : ''} ${className}`.trim()}
+            className={`data_table ${className}`.trim()}
             role="table"
             aria-label={ariaLabel}
             aria-busy={loading}
@@ -188,7 +201,34 @@ function DataTable<T>({
                 })}
             </div>
 
-            {sorted.length ? (
+            {showSkeleton ? (
+                Array.from(
+                    { length: rows.length || skeletonRows },
+                    (_, index) => (
+                        <div
+                            key={index}
+                            className="data_table_row data_table_skeleton"
+                            aria-hidden="true"
+                        >
+                            {columns.map((column) => (
+                                <span
+                                    key={column.key}
+                                    className={cellClass(
+                                        column,
+                                        'data_table_td',
+                                    )}
+                                >
+                                    {column.skeleton !== undefined ? (
+                                        column.skeleton
+                                    ) : (
+                                        <Skeleton width="60%" height={12} />
+                                    )}
+                                </span>
+                            ))}
+                        </div>
+                    ),
+                )
+            ) : sorted.length ? (
                 sorted.map((row, index) => {
                     const clickable = Boolean(onRowClick);
                     return (
@@ -237,7 +277,7 @@ function DataTable<T>({
                 })
             ) : (
                 <div className="data_table_empty" role="row">
-                    <span role="cell">{loading ? '' : empty}</span>
+                    <span role="cell">{empty}</span>
                 </div>
             )}
         </div>

@@ -20,11 +20,11 @@ import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 
 import SearchSelect from '../../components/Ui/SearchSelect';
 import DateTimeField from '../../components/Ui/DateTimeField';
-import Loading from '../../components/Ui/Loading';
 import InfiniteScroll from '../../components/Ui/InfiniteScroll';
 import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
 
 import LogSearch from './LogSearch';
+import LogsSkeleton from './LogsSkeleton';
 import {
     FilterField,
     LogsActions,
@@ -582,7 +582,7 @@ const RuntimeLogs = () => {
                     <span />
                 </div>
                 {loading && !items.length ? (
-                    <Loading size={40} />
+                    <LogsSkeleton />
                 ) : items.length ? (
                     <InfiniteScroll
                         hasNext={Boolean(next)}

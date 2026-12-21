@@ -131,7 +131,11 @@ const TypePills = ({ item, current }: any) => (
         <Pill tone={item.kind === 'pre_restore' ? 'warning' : 'neutral'}>
             {kindLabel(item)}
         </Pill>
-        {current ? <Pill tone="info">Current</Pill> : null}
+        {current ? (
+            <Pill tone="success" dot>
+                Current
+            </Pill>
+        ) : null}
     </span>
 );
 
@@ -599,20 +603,20 @@ const BackupsPage = () => {
         });
     };
 
-    if (loading) {
-        return <Loading size={40} />;
-    }
-
     const last = info?.last_restore;
-    const newestId = items.reduce(
-        (newest: any, item: any) =>
-            !newest ||
-            new Date(item.started_at).getTime() >
-                new Date(newest.started_at).getTime()
-                ? item
-                : newest,
-        null,
-    )?._id;
+    // Newest first, so only the first page can hold the current backup.
+    const newestId =
+        page === 1
+            ? items.reduce(
+                  (newest: any, item: any) =>
+                      !newest ||
+                      new Date(item.started_at).getTime() >
+                          new Date(newest.started_at).getTime()
+                          ? item
+                          : newest,
+                  null,
+              )?._id
+            : undefined;
     const job = info?.restore_job;
     const busy = running || restoring || starting || uploading;
 
@@ -806,6 +810,7 @@ const BackupsPage = () => {
                         columns={columns}
                         rows={visible}
                         rowKey={(item: any) => String(item._id)}
+                        loading={loading}
                         empty="No backups yet"
                         onRowClick={(item: any) =>
                             setDrawer({ item, open: true })
@@ -821,7 +826,7 @@ const BackupsPage = () => {
                 }
                 info={info}
                 open={drawer.open}
-                current={drawer.item?._id === newestId}
+                current={Boolean(drawer.item) && drawer.item._id === newestId}
                 busy={busy}
                 downloading={
                     Boolean(drawer.item) && downloadingId === drawer.item._id

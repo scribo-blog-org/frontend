@@ -11,11 +11,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--bg-subtle);
-    transition: opacity var(--dur-hover) var(--ease-out);
-
-    &_loading {
-        opacity: 0.5;
-    }
 
     &_row {
         display: grid;
@@ -42,7 +37,7 @@
         min-height: var(--control-md);
         background: var(--bg-subtle);
         border-bottom: 1px solid var(--border);
-        font-size: var(--text-meta, 12px);
+        font-size: var(--text-meta);
         font-weight: 500;
         letter-spacing: 0.02em;
     }
@@ -74,6 +69,18 @@
         &_selected,
         &_selected:hover {
             background: var(--bg-active);
+        }
+    }
+
+    // Fades in late, so a quick first answer shows no placeholder at all.
+    &_skeleton {
+        border-bottom: 1px solid var(--border);
+        opacity: 0;
+        animation: skeleton_appear var(--dur-hover) var(--ease-out) 150ms
+            forwards;
+
+        &:last-child {
+            border-bottom-width: 0;
         }
     }
 

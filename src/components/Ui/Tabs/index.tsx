@@ -37,6 +37,9 @@ const Tabs = ({
     const barRef = useRef<any>(null);
     const tabsRef = useRef<any[]>([]);
     const [indicator, setIndicator] = useState<any>({ left: 0, width: 0 });
+    // Until the first placement is painted the indicator does not animate, or
+    // it would slide in from the first tab on every page load.
+    const [placed, setPlaced] = useState(false);
 
     const look = variant === 'pill' ? 'segmented' : variant;
     const found = items.findIndex((item: any) => item.key === activeKey);
@@ -77,6 +80,16 @@ const Tabs = ({
         updateIndicator();
         revealActiveTab();
     }, [updateIndicator, revealActiveTab, items]);
+
+    useEffect(() => {
+        if (placed || !indicator.width) {
+            return;
+        }
+
+        const frame = requestAnimationFrame(() => setPlaced(true));
+
+        return () => cancelAnimationFrame(frame);
+    }, [placed, indicator.width]);
 
     useEffect(() => {
         window.addEventListener('resize', updateIndicator);
@@ -140,7 +153,7 @@ const Tabs = ({
     return (
         <div
             ref={barRef}
-            className={`tabs tabs_${look}${fill ? ' tabs_fill' : ''} ${className}`.trim()}
+            className={`tabs tabs_${look}${fill ? ' tabs_fill' : ''}${placed ? ' tabs_placed' : ''} ${className}`.trim()}
             role="tablist"
             aria-label={label}
         >

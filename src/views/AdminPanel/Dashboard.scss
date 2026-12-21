@@ -3,13 +3,9 @@
 .analytics {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-6) * 1.5);
+    gap: var(--space-7);
     width: 100%;
     min-width: 0;
-
-    .loader {
-        margin: 32px auto;
-    }
 
     &_section {
         display: flex;
@@ -83,7 +79,7 @@
 
         &_error {
             margin: 0;
-            font-size: 13px;
+            font-size: var(--text-ui);
             color: var(--danger);
         }
     }
@@ -93,14 +89,6 @@
         flex-direction: column;
         gap: var(--space-6);
         min-width: 0;
-        transition: opacity 300ms ease;
-
-        // Only a slow answer dims the numbers.
-        &_loading {
-            opacity: 0.5;
-            pointer-events: none;
-            transition-delay: 250ms;
-        }
     }
 
     &_group {
@@ -113,7 +101,7 @@
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3);
             flex-wrap: wrap;
         }
 
@@ -124,28 +112,21 @@
         }
 
         &_hint {
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
     }
 
     &_group_note {
         margin: 0;
-        font-size: 12px;
+        font-size: var(--text-meta);
         color: var(--fg-muted);
     }
 
-    // One light panel split by hairlines instead of a row of heavy tiles.
     &_stats {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--bg-subtle);
-        transition:
-            background-color 300ms ease,
-            border-color 300ms ease;
+        gap: var(--space-4);
 
         @include screen() {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -155,26 +136,17 @@
     &_stat {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 20px 24px 22px;
+        gap: var(--space-2);
         min-width: 0;
-        // Right and bottom hairlines; the panel clips the outer ones.
-        box-shadow:
-            1px 0 0 var(--border),
-            0 1px 0 var(--border);
-
-        @include screen() {
-            padding: 16px 18px;
-        }
+        @include card;
 
         &_label {
-            font-size: 13px;
+            font-size: var(--text-ui);
             font-weight: 400;
             color: var(--fg-muted);
         }
 
         &_value {
-            margin-top: 2px;
             font-size: var(--text-heading);
             font-weight: 600;
             letter-spacing: -0.03em;
@@ -184,7 +156,7 @@
 
         &_hint,
         &_delta {
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
 
@@ -214,7 +186,7 @@
     &_grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-5);
+        gap: var(--space-4);
 
         @include screen() {
             grid-template-columns: 1fr;
@@ -224,16 +196,9 @@
     &_block {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--space-3);
         min-width: 0;
-        padding: 24px 28px;
-        background: var(--bg-subtle);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-
-        @include screen() {
-            padding: 16px 20px;
-        }
+        @include card;
 
         h2,
         h3 {
@@ -241,28 +206,28 @@
         }
 
         &_title {
-            font-size: 14px;
+            font-size: var(--text-ui);
             font-weight: 500;
             color: var(--fg);
         }
 
         &_hint {
             margin: 0;
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
     }
 
     &_legend {
         display: flex;
-        gap: 12px;
+        gap: var(--space-3);
         flex-wrap: wrap;
 
         &_item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 12px;
+            gap: var(--space-2);
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
 
@@ -277,7 +242,7 @@
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--space-3);
     }
 
     &_chart {
@@ -331,17 +296,17 @@
         &_ytick,
         &_tick {
             fill: var(--fg-muted);
-            font-size: 11px;
+            font-size: var(--text-meta);
         }
 
         &_tooltip {
             position: absolute;
             z-index: 2;
-            padding: 8px 10px;
-            border-radius: 8px;
+            padding: var(--space-2) var(--space-2);
+            border-radius: var(--radius-sm);
             background: var(--bg-subtle);
             box-shadow: 0 0 0 1px var(--border);
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg);
             pointer-events: none;
             white-space: nowrap;
@@ -360,12 +325,12 @@
     &_bars {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: var(--space-2);
 
         &_row {
             display: grid;
             grid-template-columns: 168px minmax(0, 1fr) 88px;
-            gap: 10px;
+            gap: var(--space-2);
             align-items: center;
         }
 
@@ -381,7 +346,7 @@
         @include screen() {
             &_wide &_row {
                 grid-template-columns: minmax(0, 1fr) max-content;
-                row-gap: 4px;
+                row-gap: var(--space-1);
             }
 
             &_wide &_track {
@@ -390,9 +355,26 @@
             }
         }
 
+        // No bars: the label and its number share a line.
+        &_plain &_row {
+            grid-template-columns: minmax(0, 1fr) max-content;
+        }
+
+        &_skeleton {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 32px;
+        }
+
+        &_tip {
+            width: auto;
+            min-width: 0;
+        }
+
         &_label,
         &_value {
-            font-size: 12px;
+            font-size: var(--text-ui);
             min-width: 0;
         }
 
@@ -415,7 +397,7 @@
 
         &_track {
             height: 8px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             background: var(--bg-hover);
             overflow: hidden;
             transition: background-color 300ms ease;
@@ -423,7 +405,7 @@
 
         &_fill {
             height: 100%;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             background: var(--fg);
             transition:
                 background-color 300ms ease,
@@ -436,9 +418,9 @@
     }
 
     &_empty {
-        font-size: 13px;
+        font-size: var(--text-ui);
         color: var(--fg-muted);
-        padding: 12px 0;
+        padding: var(--space-3) 0;
     }
 }
 
@@ -456,7 +438,7 @@
 
 .analytics_grid .analytics_bars_wide .analytics_bars_row {
     grid-template-columns: minmax(0, 1fr) max-content;
-    row-gap: 4px;
+    row-gap: var(--space-1);
 }
 
 .analytics_grid .analytics_bars_wide .analytics_bars_track {

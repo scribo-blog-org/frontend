@@ -4,9 +4,10 @@ import { useContext, useState } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
-import CopyIcon from '../../assets/svg/copy.svg';
-import { Pill } from '../../components/Ui';
+import ActionButton from '../../components/Ui/ActionButton';
+import { Pill } from '../../components/Ui/Panel';
+import Tooltip from '../../components/Ui/Tooltip';
+import { EntryActions, EntryId } from './LogEntryHeader';
 
 import { formatDuration } from './logFormat';
 import { TimingBreakdown } from './LogTiming';
@@ -240,62 +241,32 @@ const RuntimeLogDetails = ({
                     </Pill>
                 ) : null}
                 {requestId ? (
-                    <button
-                        type="button"
-                        className="log_id_chip"
-                        title="Copy the ID"
-                        onClick={() => copy(requestId, 'ID copied')}
-                    >
-                        <span>{requestId}</span>
-                        <CopyIcon />
-                    </button>
+                    <EntryId
+                        id={requestId}
+                        onCopy={() => copy(requestId, 'ID copied')}
+                    />
                 ) : null}
 
-                <span className="log_details_actions">
-                    {position ? (
-                        <span className="log_details_counter">
-                            {position} of {total}
-                            {hasMore ? '+' : ''}
-                        </span>
-                    ) : null}
-                    <button
-                        type="button"
-                        className="log_icon_button log_icon_button_up"
-                        title="Previous entry"
-                        disabled={!onPrev}
-                        onClick={onPrev}
-                    >
-                        <ChevronDownIcon />
-                    </button>
-                    <button
-                        type="button"
-                        className="log_icon_button"
-                        title="Next entry"
-                        disabled={!onNext}
-                        onClick={onNext}
-                    >
-                        <ChevronDownIcon />
-                    </button>
-                    <span className="log_details_divider" />
+                <EntryActions
+                    position={position}
+                    total={total}
+                    hasMore={hasMore}
+                    onPrev={onPrev}
+                    onNext={onNext}
+                    onCopy={() => copy(raw, 'Copied')}
+                >
                     {chainId ? (
-                        <button
-                            type="button"
-                            className="log_text_button"
-                            title="Every log entry of the frontend, backend and socket that carries this id"
-                            onClick={() => onFindTrace(chainId)}
-                        >
-                            Follow this request
-                        </button>
+                        <Tooltip text="Every log entry of the frontend, backend and socket that carries this id">
+                            <ActionButton
+                                variant="quiet"
+                                size="sm"
+                                onClick={() => onFindTrace(chainId)}
+                            >
+                                Follow this request
+                            </ActionButton>
+                        </Tooltip>
                     ) : null}
-                    <button
-                        type="button"
-                        className="log_text_button"
-                        onClick={() => copy(raw, 'Copied')}
-                    >
-                        <CopyIcon />
-                        Copy
-                    </button>
-                </span>
+                </EntryActions>
             </div>
 
             <div className="log_steps">
@@ -355,13 +326,13 @@ const RuntimeLogDetails = ({
             </div>
 
             <div className="log_details_footer">
-                <button
-                    type="button"
-                    className="log_text_button"
+                <ActionButton
+                    variant="quiet"
+                    size="sm"
                     onClick={() => setShowRaw((value) => !value)}
                 >
                     {showRaw ? 'Hide raw data' : 'Raw data'}
-                </button>
+                </ActionButton>
             </div>
             {showRaw ? <pre className="log_pre log_pre_raw">{raw}</pre> : null}
         </div>

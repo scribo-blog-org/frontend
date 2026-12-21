@@ -92,7 +92,7 @@
 
         &_count {
             margin-right: var(--space-2);
-            font-size: 13px;
+            font-size: var(--text-ui);
             color: var(--fg-muted);
         }
     }
@@ -117,7 +117,7 @@
     &_role {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-2);
 
         svg {
             width: 14px;
@@ -147,7 +147,7 @@
 
             h4 {
                 margin: 0;
-                font-size: 13px;
+                font-size: var(--text-ui);
                 font-weight: 500;
                 color: var(--fg);
             }
@@ -156,20 +156,7 @@
         &_list {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-        }
-    }
-
-    &_link {
-        padding: 0;
-        border: 0;
-        background: none;
-        font-size: 12px;
-        color: var(--fg-muted);
-        cursor: pointer;
-
-        @include hover {
-            color: var(--fg);
+            gap: var(--space-2);
         }
     }
 
@@ -179,9 +166,9 @@
         justify-content: space-between;
         gap: var(--space-3);
         min-height: 56px;
-        padding: 12px 14px;
+        padding: var(--space-3) var(--space-4);
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm, 8px);
+        border-radius: var(--radius-sm);
         box-sizing: border-box;
         animation: admin_users_enter 220ms ease backwards;
 
@@ -193,7 +180,7 @@
         }
 
         &_title {
-            font-size: 13px;
+            font-size: var(--text-ui);
             color: var(--fg);
         }
 
@@ -201,20 +188,20 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
 
         &_time {
             flex-shrink: 0;
-            font-size: 12px;
+            font-size: var(--text-meta);
             color: var(--fg-muted);
         }
 
         &_skeleton {
             flex-direction: column;
             justify-content: center;
-            gap: 6px;
+            gap: var(--space-2);
             animation: none;
 
             .skeleton {
@@ -229,7 +216,7 @@
     }
 
     &_empty {
-        font-size: 13px;
+        font-size: var(--text-ui);
         color: var(--fg-muted);
     }
 }

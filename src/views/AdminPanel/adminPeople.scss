@@ -3,15 +3,15 @@
 .admin_role_radio {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
 
     &_item {
         position: relative;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        border-radius: var(--radius-sm, 8px);
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-sm);
         cursor: pointer;
 
         input {
@@ -89,43 +89,12 @@
     }
 
     &_title {
-        font-size: var(--text-ui, 14px);
+        font-size: var(--text-ui);
         color: var(--fg);
     }
 
     &_description {
-        font-size: var(--text-meta, 12px);
-        color: var(--fg-muted);
-    }
-}
-
-// Select-like trigger for role and filter menus.
-.admin_select_trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 10px 0 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm, 8px);
-    background: transparent;
-    font-size: 13px;
-    color: var(--fg);
-    white-space: nowrap;
-    cursor: pointer;
-    @include use-transition();
-
-    @include hover {
-        background: var(--bg-hover);
-    }
-
-    &_prefix {
-        color: var(--fg-muted);
-    }
-
-    > svg {
-        width: 12px;
-        height: 12px;
+        font-size: var(--text-meta);
         color: var(--fg-muted);
     }
 }
