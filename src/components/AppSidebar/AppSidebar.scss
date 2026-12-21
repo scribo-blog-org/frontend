@@ -79,24 +79,14 @@
         justify-content: center;
     }
 
+    // The product's main action: the filled primary button at 44.
     &_create {
         margin-top: var(--space-4);
         width: 100%;
-        justify-content: center;
-        background: transparent;
-        color: var(--fg);
-        border: 1px solid var(--border-strong);
-        box-shadow: none;
 
         svg,
         svg * {
             fill: currentColor;
-        }
-
-        @include hover {
-            background: var(--bg-hover);
-            border-color: var(--fg-muted);
-            color: var(--fg);
         }
     }
 }

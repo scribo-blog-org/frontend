@@ -85,6 +85,7 @@ Font: **Geist** 400/500/600 (`@fontsource/geist`) through `--font-sans`; Cyrilli
 | `--text-meta` | 12px | time, counters, hints, pills, `small` |
 | `--text-ui` | 14px | menus, buttons, fields, tables, `p` (fields 16px on phones so iOS does not zoom) |
 | `--text-body` | 16px | posts, comments, messages, `h2` |
+| `--text-lead` | 18px | the bold first line of a post, which reads as its title (weight 600) |
 | `--text-title` | 20px | section and dialog titles |
 | `--text-heading` | 24px | `h1`, big numbers, auth screens |
 | `--text-display` | 80px | the 404 code only |
@@ -171,6 +172,7 @@ Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loade
 | `Panel`, `PanelRow` | the card for lists: titled list of rows with icon, title, description and trailing content; `danger`, `onClick` |
 | `MetaGrid` | label / value grid that drops empty values |
 | `PageHeader` (`@/components/PageHeader`) | title and description for the Design system page only: app pages have no title |
+| `MessageBubble` (`@/components/MessageBubble`) | one chat message: reply quote, text with embeds, time, "updated", status, reactions; padding 10×14, radius 16. In a chat 4 between messages of one author, 16 between authors; incoming messages show the name over the first of a run and the avatar by the last |
 
 ### Feedback
 

@@ -227,10 +227,56 @@ svg {
     -o-user-select: none;
 }
 
+// Nav icons carry their active state in their own SVG, so the change
+// animates instead of swapping files:
+// - `.nav_fill`: the filled silhouette, with the inner details cut out;
+// - `.nav_detail`: those inner lines, which fade out as the fill comes in;
+// - `.nav_bold`: strokes that thicken (search has no area to fill).
+// SVGO turns the file's transparent fill into fill="none" and then drops
+// fill-rule as unused, so both live here. evenodd cuts the details out.
+.nav_fill {
+    fill: currentColor;
+    fill-rule: evenodd;
+    fill-opacity: 0;
+    transition: fill-opacity var(--dur-hover) var(--ease-out);
+}
+
+.nav_detail {
+    transition: stroke-opacity var(--dur-hover) var(--ease-out);
+}
+
+.nav_bold {
+    transition: stroke-width var(--dur-hover) var(--ease-out);
+}
+
+:is(.side_nav_item_active, .tabs_tab_active) {
+    .nav_fill {
+        fill-opacity: 1;
+    }
+
+    .nav_detail {
+        stroke-opacity: 0;
+    }
+
+    .nav_bold {
+        stroke-width: 2.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav_fill,
+    .nav_detail,
+    .nav_bold {
+        transition: none;
+    }
+}
+
+// No will-change here: a layer per icon makes Chromium re-layer every icon
+// when an overlay (menu, modal) with backdrop-filter opens or closes, and
+// the icons blink.
 svg {
     min-width: 0;
     min-height: 0;
-    will-change: transform;
 }
 
 textarea:focus-visible {

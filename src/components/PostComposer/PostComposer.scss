@@ -3,14 +3,14 @@
 // One look for the composer page and the composer modal: header, avatar +
 // editor, and a full-width bottom bar with the tools and Publish.
 .composer {
-    --composer-pad: 20px;
+    --composer-pad: var(--space-4);
     --composer-indent: 48px;
 
     display: flex;
     flex-direction: column;
 
     @include screen() {
-        --composer-pad: 10px;
+        --composer-pad: var(--space-3);
     }
 
     &_page {
@@ -26,7 +26,7 @@
     &_page &_card {
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: var(--radius-lg);
         background: var(--bg-elevated);
         box-shadow: var(--shadow-modal);
     }
@@ -35,7 +35,7 @@
         display: flex;
         align-items: center;
         gap: var(--space-3);
-        padding: 16px var(--composer-pad) 4px;
+        padding: var(--space-4) var(--composer-pad) var(--space-1);
     }
 
     &_title {
@@ -52,7 +52,7 @@
     &_body {
         position: relative;
         display: flex;
-        gap: 12px;
+        gap: var(--space-3);
         min-width: 0;
     }
 
@@ -127,7 +127,7 @@
         margin: var(--space-4) calc(-1 * var(--composer-pad))
             calc(-1 * var(--composer-pad))
             calc(-1 * (var(--composer-indent) + var(--composer-pad)));
-        padding: 10px var(--composer-pad);
+        padding: var(--space-2) var(--composer-pad);
         border-top: 1px solid var(--border);
         background: var(--bg-elevated);
     }
@@ -145,20 +145,22 @@
         margin-left: auto;
     }
 
-    // Beats the editor's toolbar button rules (icon-sized, muted colour).
+    // Publish is the system primary at 36 (size md). The editor's toolbar
+    // rules shrink every button in the bar to an icon, so the button's own
+    // size, shape and colours are restated here.
     .composer_actions .composer_publish.primary_button {
         width: auto;
         min-width: 84px;
-        height: 34px;
-        padding: 0 16px;
-        border-radius: 999px;
+        height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
         color: var(--bg);
         font-size: var(--text-ui);
-        font-weight: 600;
+        font-weight: 500;
 
         svg {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
         }
 
         @include hover {
@@ -197,7 +199,7 @@
         max-height: 280px;
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: var(--radius);
         background: var(--bg-subtle);
         scroll-snap-align: start;
         animation: composer_tile_in 300ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -330,10 +332,10 @@
             input {
                 flex: 1;
                 min-width: 0;
-                height: 36px;
-                padding: 0 10px;
+                height: var(--control-md);
+                padding: 0 var(--space-3);
                 border: 1px solid var(--border-strong);
-                border-radius: 6px;
+                border-radius: var(--radius-sm);
                 background: var(--bg);
                 color: var(--fg);
                 font: inherit;
@@ -347,7 +349,7 @@
 
             button {
                 flex-shrink: 0;
-                height: 36px;
+                height: var(--control-md);
             }
         }
 

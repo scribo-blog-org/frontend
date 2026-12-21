@@ -326,9 +326,10 @@ export function CreateGroupForm({
                         asLink={false}
                         status={false}
                         trailing={
-                            <button
-                                type="button"
-                                className="messages_panel_text_button app-transition"
+                            <ActionButton
+                                variant="quiet"
+                                size="sm"
+                                className="messages_panel_text_button"
                                 disabled={isSaving}
                                 onClick={() =>
                                     setMembers((current) =>
@@ -341,7 +342,7 @@ export function CreateGroupForm({
                                 }
                             >
                                 Remove
-                            </button>
+                            </ActionButton>
                         }
                     />
                 ))}

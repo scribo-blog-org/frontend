@@ -393,7 +393,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    // 4 inside one author's run; a new author or a note adds 12 more (16).
+    gap: var(--space-1);
 }
 
 // Fade the history in once, when a chat has just loaded.
@@ -437,16 +438,16 @@
     width: 100%;
     min-height: 36px;
     padding: 14px 0;
-    margin-top: -4px;
+    margin-top: var(--space-1);
     pointer-events: none;
 }
 
 .messages_system {
     align-self: center;
     max-width: min(80%, 420px);
-    margin: 0;
-    padding: 4px 12px;
-    border-radius: 999px;
+    margin: var(--space-3) 0 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--bg) 94%, var(--fg) 6%);
     color: var(--fg-muted);
     font-size: 12px;
@@ -457,13 +458,13 @@
 .messages_date_label {
     flex-shrink: 0;
     margin: 0;
-    padding: 4px 16px;
+    padding: var(--space-1) var(--space-4);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     // A pill of its own, like the system notes: set off from the chat, and
     // still opaque, since it stays pinned over the messages scrolling by.
     background: color-mix(in srgb, var(--bg) 92%, var(--fg) 8%);
-    font-size: 12px;
+    font-size: var(--text-meta);
     line-height: 1.2;
     font-weight: 400;
     color: var(--fg-muted);
@@ -488,20 +489,25 @@
     gap: 0;
     max-width: 100%;
     min-height: 0;
+    margin-top: var(--run-gap, 0px);
+
+    &_run_start {
+        --run-gap: var(--space-3);
+    }
 
     &_enter {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 0fr;
         width: 100%;
-        margin-top: -12px;
+        margin-top: calc(-1 * var(--space-1));
         opacity: 0;
         overflow: hidden;
     }
 
     &_enter#{&}_enter_open {
         grid-template-rows: 1fr;
-        margin-top: 0;
+        margin-top: var(--run-gap, 0px);
         opacity: 1;
         transition:
             grid-template-rows 300ms ease,
@@ -655,16 +661,16 @@
 
 .messages_selection_bar {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: var(--control-md) minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
     box-sizing: border-box;
     height: 48px;
     min-height: 48px;
-    padding: 3px;
+    padding: 0 var(--space-1);
     border: 1px solid var(--border-strong);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     background: var(--bg);
     pointer-events: auto;
     @include use-transition();
@@ -673,7 +679,7 @@
 .messages_selection_count {
     margin: 0;
     text-align: center;
-    font-size: 15px;
+    font-size: var(--text-ui);
     font-weight: 500;
     line-height: 1.2;
     color: var(--fg-muted);
@@ -686,41 +692,15 @@
     justify-content: flex-end;
 }
 
-.messages_selection_close,
-.messages_selection_action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: 20px;
-    background: transparent;
+// IconButton md (36) inside the 48 bar.
+.messages_selection_close {
     color: var(--fg);
-    cursor: pointer;
-    @include use-transition();
-
-    svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    @include hover {
-        background: var(--bg-hover);
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
 }
 
-.messages_selection_action_danger {
+.messages_selection_action_danger.icon_button {
     color: var(--danger);
 
     @include hover {
-        background-color: var(--bg-hover);
         color: var(--danger);
     }
 }
@@ -729,14 +709,14 @@
     from {
         max-height: var(--leave-height);
         opacity: 1;
-        margin-top: 0;
+        margin-top: var(--run-gap, 0px);
         transform: translateY(0);
     }
 
     to {
         max-height: 0;
         opacity: 0;
-        margin-top: -12px;
+        margin-top: calc(-1 * var(--space-1));
         transform: translateY(6px);
     }
 }
@@ -753,7 +733,7 @@
     height: 36px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--inverse-bg);
     color: var(--bg);
     opacity: 0;
@@ -786,7 +766,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     max-width: 75%;
     margin-left: 0;
     transition:
@@ -811,125 +791,7 @@
     flex-direction: row-reverse;
 }
 
-.messages_bubble {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-sizing: border-box;
-    width: 100%;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subtle);
-    color: var(--fg);
-    min-width: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    @include use-transition();
-}
-
-.messages_item_own .messages_bubble {
-    background: color-mix(in srgb, var(--fg) 10%, var(--bg-subtle));
-}
-
-.messages_quote {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 100%;
-    padding: 0 0 0 10px;
-    border: 0;
-    border-left: 2px solid color-mix(in srgb, var(--fg) 22%, transparent);
-    border-radius: 0;
-    background: transparent;
-    text-align: left;
-    box-sizing: border-box;
-    cursor: pointer;
-
-    @include hover {
-        border-left-color: var(--fg);
-    }
-
-    &_author {
-        font-size: var(--text-ui);
-        font-weight: 500;
-        color: var(--fg);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &_text {
-        font-size: var(--text-ui);
-        line-height: 1.4;
-        color: var(--fg-muted);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &_deleted {
-        cursor: default;
-
-        @include hover {
-            border-left-color: color-mix(in srgb, var(--fg) 22%, transparent);
-        }
-    }
-}
-
-.messages_text {
-    font-size: 14px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    color: var(--fg);
-    min-width: 0;
-    flex: 1;
-    user-select: text;
-    -webkit-user-select: text;
-
-    @media (hover: none) and (pointer: coarse) {
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-    }
-
-    &_deleted {
-        color: var(--fg-muted);
-    }
-
-    .hashtag,
-    a.hashtag {
-        color: var(--accent-blue);
-    }
-
-    .mention,
-    a.mention {
-        color: var(--accent-blue);
-    }
-}
-
-.messages_body {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    min-width: 0;
-
-    &_with_post {
-        flex-direction: column;
-        align-items: stretch;
-
-        .messages_meta {
-            align-self: flex-end;
-        }
-    }
-}
-
-.messages_bubble:has(.messages_body_with_post) {
-    width: 360px;
-    max-width: 100%;
-}
+// Bubble, quote, text, body and meta: components/MessageBubble.
 
 .messages_caption {
     margin-bottom: 0;
@@ -937,22 +799,6 @@
 
 .messages_post_share {
     width: 100%;
-}
-
-.messages_meta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    flex-shrink: 0;
-    margin-left: auto;
-    padding-top: 2px;
-    font-size: 11px;
-    line-height: 1.2;
-    color: var(--fg-muted);
-    white-space: nowrap;
-    user-select: none;
-    -webkit-user-select: none;
 }
 
 // With a mouse, text stays selectable while the menu is open. Not on
@@ -1126,20 +972,6 @@
     }
 }
 
-.messages_time,
-.messages_edited {
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    color: var(--fg-muted);
-}
-
-.messages_edited::before {
-    content: '·';
-    margin-right: 6px;
-    color: var(--fg-muted);
-}
-
 .messages_composer_dock {
     position: absolute;
     z-index: 4;
@@ -1167,7 +999,7 @@
     min-height: 48px;
     padding: 0;
     border: 1px solid var(--border-strong);
-    border-radius: 24px;
+    border-radius: var(--radius-pill);
     background: var(--bg);
     pointer-events: auto;
     overflow: hidden;
@@ -1209,7 +1041,7 @@
         margin: 8px 8px 4px;
         padding: 6px 6px 6px 12px;
         border: 0;
-        border-radius: 14px;
+        border-radius: var(--radius-lg);
         background: color-mix(in srgb, var(--fg) 7%, var(--bg));
         flex-shrink: 0;
         text-align: left;
@@ -1256,29 +1088,7 @@
         color: var(--fg-muted);
     }
 
-    &_reply_close {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        border: 0;
-        border-radius: 16px;
-        background: transparent;
-        color: var(--fg);
-        cursor: pointer;
-        flex-shrink: 0;
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        @include hover {
-            background: color-mix(in srgb, var(--fg) 12%, transparent);
-        }
-    }
+    // &_reply_close is an IconButton sm (32).
 
     &_body {
         display: grid;
@@ -1292,15 +1102,23 @@
         border-radius: 0;
         background: transparent;
 
+        // Primary (white in the dark theme) only once there is something to
+        // send; until then a quiet icon, not a dimmed white disc.
         .messages_composer_send {
-            border-radius: 20px;
-            height: 40px;
             width: 40px;
+            height: 40px;
             padding: 0;
+            border-radius: var(--radius-pill);
 
             svg {
                 width: 18px;
                 height: 18px;
+            }
+
+            &.ui_button_disabled:not(.ui_button_loading) {
+                background-color: transparent;
+                color: var(--fg-muted);
+                opacity: 1;
             }
         }
     }
@@ -1522,10 +1340,10 @@
 }
 
 .messages_sender {
-    font-size: 13px;
+    padding-left: 14px;
+    font-size: var(--text-meta);
     font-weight: 600;
     line-height: 1.2;
-    padding-left: 2px;
 }
 
 .messages_group_form {
@@ -1704,21 +1522,12 @@
     z-index: 2;
 }
 
-.messages_panel_text_button {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font-size: var(--text-ui);
-    color: var(--fg-muted);
-    cursor: pointer;
-
+// Quiet sm ActionButton; removing someone reads as a danger on hover.
+.messages_panel_text_button.action_button {
     @include hover {
-        color: var(--danger);
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+        &:not(:disabled) {
+            color: var(--danger);
+        }
     }
 }
 
@@ -2284,17 +2093,19 @@
 .messages_reaction {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
     height: 26px;
-    padding: 0 8px;
+    padding: 0 var(--space-2);
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--fg) 8%, transparent);
     color: var(--fg);
-    font-size: 12px;
+    font-size: var(--text-meta);
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
+    @include use-transition();
+    @include pressable(0.94);
 
     @include hover {
         background: color-mix(in srgb, var(--fg) 14%, transparent);
@@ -2311,7 +2122,7 @@
     }
 
     &_enter {
-        animation: messages_reaction_in 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: messages_reaction_in 320ms var(--ease-spring);
     }
 
     &_leaving {

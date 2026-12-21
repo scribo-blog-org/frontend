@@ -956,7 +956,7 @@ const PostComposer = ({
                                     ) : null}
                                     <PrimaryButton
                                         className="composer_publish"
-                                        size="sm"
+                                        size="md"
                                         onClick={publish}
                                         disabled={!ready}
                                         isLoading={submitting}

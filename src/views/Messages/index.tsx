@@ -53,7 +53,6 @@ import {
     notifyTyping,
     notifyTypingStop,
 } from '../../sockets/typing';
-import MessageStatus from '../../components/MessageStatus';
 import ActionButton from '../../components/Ui/ActionButton';
 import { Banner } from '../../components/Ui/Panel';
 import DangerButton from '../../components/Ui/DangerButton';
@@ -61,7 +60,7 @@ import Popup from '../../components/Ui/Popup';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import InputField from '../../components/Ui/InputField';
 import RichInputField from '../../components/RichInputField';
-import MessageContent from '../../components/MessageContent';
+import MessageBubble from '../../components/MessageBubble';
 import Loading from '../../components/Ui/Loading';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { messagePreviewText, quotePreviewText } from '../../utils/chatMessage';
@@ -818,6 +817,7 @@ const MessageItem = memo(
         message,
         motionKey,
         groupChat,
+        peer,
         runFirst = true,
         runLast = true,
         leaveHeight,
@@ -831,7 +831,12 @@ const MessageItem = memo(
         const isLeaving = leaveHeight !== undefined;
         const isOwn = message.is_own;
         const isDeleted = Boolean(message.deleted_at);
-        const hasEmbeds = !isDeleted && /https?:\/\//.test(message.text || '');
+        // Incoming messages carry who sent them, in groups and direct chats:
+        // the name over the first message of a run, the avatar by the last.
+        const showSender = !isOwn && !isDeleted;
+        const sender = message.sender?.nick_name
+            ? message.sender
+            : (peer ?? message.sender);
         const replyTargetId = message.reply_to || message.reply_preview?._id;
         const onLayoutChange = useCallback(
             () => ui.current.scrollIfPinned(),
@@ -844,7 +849,7 @@ const MessageItem = memo(
                 data-motion-key={motionKey}
                 className={`messages_item app-transition${
                     isOwn ? ' messages_item_own' : ''
-                }${isLeaving ? ' messages_item_leaving' : ''}${
+                }${runFirst ? ' messages_item_run_start' : ''}${isLeaving ? ' messages_item_leaving' : ''}${
                     motion ? ' messages_item_enter' : ''
                 }${motion === 'to' ? ' messages_item_enter_open' : ''}${
                     isMenuTarget ? ' messages_item_menu_target' : ''
@@ -956,15 +961,13 @@ const MessageItem = memo(
                     ) : null}
                     <div
                         className={`messages_bubble_wrap${
-                            groupChat && !isOwn
-                                ? ' messages_bubble_wrap_incoming'
-                                : ''
+                            showSender ? ' messages_bubble_wrap_incoming' : ''
                         }`}
                     >
-                        {groupChat && !isOwn && !isDeleted ? (
+                        {showSender ? (
                             runLast ? (
                                 <UserBadge
-                                    data={message.sender}
+                                    data={sender}
                                     avatarOnly
                                     size={32}
                                     className="messages_group_avatar"
@@ -977,87 +980,39 @@ const MessageItem = memo(
                             )
                         ) : null}
                         <div className="messages_bubble_column">
-                            {groupChat && !isOwn && !isDeleted && runFirst ? (
+                            {showSender && runFirst ? (
                                 <span
                                     className="messages_sender"
                                     style={{
-                                        color: senderColor(message.sender?._id),
+                                        color: senderColor(sender?._id),
                                     }}
                                 >
-                                    {message.sender?.nick_name || 'User'}
+                                    {sender?.nick_name || 'User'}
                                 </span>
                             ) : null}
-                            <div className="messages_bubble">
-                                {replyQuote ? (
-                                    replyQuote.deleted ? (
-                                        <div className="messages_quote messages_quote_deleted app-transition">
-                                            <span className="messages_quote_author">
-                                                {replyQuote.author}
-                                            </span>
-                                            <span className="messages_quote_text">
-                                                {replyQuote.text}
-                                            </span>
-                                        </div>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="messages_quote app-transition"
-                                            onClick={() =>
-                                                ui.current.handleReplyPreviewClick(
-                                                    {
-                                                        _id: replyTargetId,
-                                                        deleted:
-                                                            replyQuote.deleted,
-                                                    },
-                                                )
-                                            }
-                                        >
-                                            <span className="messages_quote_author">
-                                                {replyQuote.author}
-                                            </span>
-                                            <span className="messages_quote_text">
-                                                {replyQuote.text}
-                                            </span>
-                                        </button>
-                                    )
-                                ) : null}
-
-                                <div
-                                    className={`messages_body${
-                                        hasEmbeds
-                                            ? ' messages_body_with_post'
-                                            : ''
-                                    }`}
-                                >
-                                    <MessageContent
-                                        text={message.text}
-                                        className="messages_text"
-                                        deleted={isDeleted}
-                                        onLayoutChange={onLayoutChange}
+                            <MessageBubble
+                                text={message.text}
+                                time={format_time(message.created_at)}
+                                own={isOwn}
+                                deleted={isDeleted}
+                                edited={Boolean(message.edited_at)}
+                                status={message.status}
+                                quote={replyQuote}
+                                onQuoteClick={() =>
+                                    ui.current.handleReplyPreviewClick({
+                                        _id: replyTargetId,
+                                        deleted: replyQuote?.deleted,
+                                    })
+                                }
+                                onLayoutChange={onLayoutChange}
+                                reactions={
+                                    <MessageReactions
+                                        message={message}
+                                        ui={ui}
+                                        hold={isMenuSource}
                                     />
-
-                                    <div className="messages_meta">
-                                        <span className="messages_time">
-                                            {format_time(message.created_at)}
-                                        </span>
-                                        {message.edited_at ? (
-                                            <span className="messages_edited">
-                                                updated
-                                            </span>
-                                        ) : null}
-                                        {isOwn ? (
-                                            <MessageStatus
-                                                status={message.status}
-                                            />
-                                        ) : null}
-                                    </div>
-                                </div>
-                                <MessageReactions
-                                    message={message}
-                                    ui={ui}
-                                    hold={isMenuSource}
-                                />
-                            </div>
+                                }
+                            />
                         </div>
                     </div>
                 </div>
@@ -1068,6 +1023,7 @@ const MessageItem = memo(
         prev.message === next.message &&
         prev.motionKey === next.motionKey &&
         prev.groupChat === next.groupChat &&
+        prev.peer === next.peer &&
         prev.runFirst === next.runFirst &&
         prev.runLast === next.runLast &&
         prev.leaveHeight === next.leaveHeight &&
@@ -5027,6 +4983,11 @@ const MessagesPage = () => {
                                                                             groupChat={Boolean(
                                                                                 groupChat,
                                                                             )}
+                                                                            peer={
+                                                                                groupChat
+                                                                                    ? null
+                                                                                    : participant
+                                                                            }
                                                                             runFirst={
                                                                                 !sameRunSender(
                                                                                     group
@@ -5116,24 +5077,22 @@ const MessagesPage = () => {
                                                 className="messages_selection_bar app-transition"
                                                 role="status"
                                             >
-                                                <button
-                                                    type="button"
-                                                    className="messages_selection_close app-transition"
+                                                <IconButton
+                                                    label="Cancel selection"
+                                                    className="messages_selection_close"
                                                     onClick={clearSelection}
-                                                    aria-label="Cancel selection"
                                                 >
                                                     <CrossIcon />
-                                                </button>
+                                                </IconButton>
                                                 <p className="messages_selection_count">
                                                     {selectionIds.length === 1
                                                         ? '1 message selected'
                                                         : `${selectionIds.length} messages selected`}
                                                 </p>
                                                 <div className="messages_selection_actions">
-                                                    <button
-                                                        type="button"
-                                                        className="messages_selection_action app-transition"
-                                                        aria-label="Copy selected messages"
+                                                    <IconButton
+                                                        label="Copy selected messages"
+                                                        className="messages_selection_action"
                                                         disabled={
                                                             !selectedMessages.length
                                                         }
@@ -5142,11 +5101,10 @@ const MessagesPage = () => {
                                                         }
                                                     >
                                                         <CopyIcon />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="messages_selection_action messages_selection_action_danger app-transition"
-                                                        aria-label="Delete selected messages"
+                                                    </IconButton>
+                                                    <IconButton
+                                                        label="Delete selected messages"
+                                                        className="messages_selection_action messages_selection_action_danger"
                                                         disabled={
                                                             !selectedMessages.length ||
                                                             isDeletingSelection
@@ -5156,7 +5114,7 @@ const MessagesPage = () => {
                                                         }
                                                     >
                                                         <DeleteIcon />
-                                                    </button>
+                                                    </IconButton>
                                                 </div>
                                             </div>
                                         ) : (
@@ -5214,24 +5172,24 @@ const MessagesPage = () => {
                                                                         }
                                                                     </span>
                                                                 </div>
-                                                                <button
-                                                                    type="button"
-                                                                    className="messages_composer_reply_close app-transition"
+                                                                <IconButton
+                                                                    size="sm"
+                                                                    label={
+                                                                        contextFrame.closeLabel
+                                                                    }
+                                                                    className="messages_composer_reply_close"
                                                                     onClick={(
                                                                         event: any,
                                                                     ) => {
                                                                         event.stopPropagation();
                                                                         contextFrame.onClose();
                                                                     }}
-                                                                    aria-label={
-                                                                        contextFrame.closeLabel
-                                                                    }
                                                                     disabled={
                                                                         isChatLoading
                                                                     }
                                                                 >
                                                                     <CrossIcon />
-                                                                </button>
+                                                                </IconButton>
                                                             </div>
                                                         ) : null}
                                                     </div>

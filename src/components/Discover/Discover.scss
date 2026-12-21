@@ -23,7 +23,7 @@
 .discover_people {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -35,7 +35,6 @@
     justify-content: space-between;
     gap: var(--space-3);
     min-width: 0;
-    min-height: 48px;
 
     &_follow {
         flex-shrink: 0;
@@ -45,7 +44,7 @@
 .discover_tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: var(--space-2) var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;

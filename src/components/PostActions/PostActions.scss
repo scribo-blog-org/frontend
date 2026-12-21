@@ -19,9 +19,14 @@
         user-select: none;
         font-variant-numeric: tabular-nums;
 
+        // A counter, not a button: no hover, no press.
         @include hover {
             color: var(--fg-muted);
+        }
+
+        &:active {
             background: transparent;
+            transform: none;
         }
     }
 }

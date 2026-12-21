@@ -15,10 +15,6 @@ import NotificationsIcon from '../../assets/svg/notification.svg';
 import MessageIcon from '../../assets/svg/message.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 import DashboardIcon from '../../assets/svg/dashboard.svg';
-import HomeFilledIcon from '../../assets/svg/home-filled.svg';
-import SearchBoldIcon from '../../assets/svg/search-bold.svg';
-import NotificationsFilledIcon from '../../assets/svg/notification-filled.svg';
-import MessageFilledIcon from '../../assets/svg/message-filled.svg';
 
 import Tabs from '../Ui/Tabs';
 import CountBadge from '../Ui/CountBadge';
@@ -49,7 +45,6 @@ const MobileNavigationBar = () => {
             id: 'home',
             path: '/',
             node: <HomeIcon />,
-            activeNode: <HomeFilledIcon />,
             onClick: () =>
                 navigateOrScrollTop(navigate, location.pathname, '/'),
         };
@@ -58,7 +53,6 @@ const MobileNavigationBar = () => {
             id: 'search',
             path: '/search',
             node: <SearchIcon />,
-            activeNode: <SearchBoldIcon />,
             onClick: () =>
                 navigateOrScrollTop(navigate, location.pathname, '/search'),
         };
@@ -74,16 +68,6 @@ const MobileNavigationBar = () => {
                         className="navigation_bar_count_badge"
                     />
                     <NotificationsIcon />
-                </>
-            ),
-            activeNode: (
-                <>
-                    <CountBadge
-                        overlay
-                        value={unreadNotifications}
-                        className="navigation_bar_count_badge"
-                    />
-                    <NotificationsFilledIcon />
                 </>
             ),
             onClick: () =>
@@ -105,16 +89,6 @@ const MobileNavigationBar = () => {
                         className="navigation_bar_count_badge"
                     />
                     <MessageIcon />
-                </>
-            ),
-            activeNode: (
-                <>
-                    <CountBadge
-                        overlay
-                        value={unreadMessages}
-                        className="navigation_bar_count_badge"
-                    />
-                    <MessageFilledIcon />
                 </>
             ),
             onClick: () =>
@@ -253,10 +227,7 @@ const MobileNavigationBar = () => {
                 items={slots.map((item: any) => ({
                     key: item.id,
                     label: item.id,
-                    content:
-                        isSlotActive(item) && item.activeNode
-                            ? item.activeNode
-                            : item.node,
+                    content: item.node,
                 }))}
                 activeKey={slots[activeIndex]?.id ?? null}
                 onChange={(key: string) => {
