@@ -1,12 +1,18 @@
+// Color changes on hover: the shared 300ms fade.
 @mixin use-transition() {
-    transition:
-        color 300ms ease,
-        background-color 300ms ease,
-        background 300ms ease,
-        border-color 300ms ease,
-        box-shadow 300ms ease,
-        fill 300ms ease,
-        stroke 300ms ease;
+    transition-property:
+        color, background-color, border-color, box-shadow, fill, stroke,
+        opacity, transform;
+    transition-duration: var(--dur-color);
+    transition-timing-function: var(--ease-color);
+}
+
+// Press feedback for anything clickable: a quick shrink while held.
+@mixin pressable($scale: 0.97) {
+    &:active:not(:disabled):not([aria-disabled='true']) {
+        transform: scale($scale);
+        transition-duration: var(--dur-press);
+    }
 }
 
 @mixin screen($size: 'sm') {
@@ -15,7 +21,8 @@
     }
 }
 
-@mixin page-column($width: var(--page-width-narrow)) {
+// The one page column. Pages in the default container already get it; full-panel pages (Settings) opt in.
+@mixin page-column($width: var(--page-width)) {
     width: 100%;
     max-width: $width;
     margin-left: auto;
@@ -23,11 +30,11 @@
 }
 
 @mixin empty-note {
-    padding: 40px 16px;
+    padding: var(--space-7) var(--space-4);
     text-align: center;
-    font-size: var(--text-md);
+    font-size: var(--text-ui);
     line-height: 1.5;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
 }
 
 // Like / Reply / Save… under posts and comments.
@@ -43,13 +50,13 @@
 @mixin action-button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     height: 28px;
-    padding: 0 6px;
-    border-radius: 8px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
     box-sizing: border-box;
-    color: var(--light-text-color);
-    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    font-size: var(--text-ui);
     line-height: 1;
     cursor: pointer;
 
@@ -68,8 +75,20 @@
     }
 
     @include hover {
-        color: var(--text-color);
+        color: var(--fg);
         background: var(--bg-hover);
+    }
+}
+
+// The one card surface: grouped settings, dashboard blocks, side panels.
+@mixin card {
+    background: var(--bg-subtle);
+    border: 0;
+    border-radius: var(--radius);
+    padding: var(--space-5);
+
+    @include screen() {
+        padding: var(--space-4);
     }
 }
 
@@ -89,21 +108,43 @@
     box-sizing: border-box;
     min-width: 20px;
     height: 20px;
-    padding: 0 5px;
-    border-radius: 6px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-xs);
     background: var(--nav-badge-background);
-    color: var(--nav-badge-color);
-    font-size: 11px;
+    color: var(--accent-blue);
+    font-size: var(--text-meta);
     font-style: normal;
     font-weight: 600;
     line-height: 1;
 }
 
+// Press feedback for rows and menu items: a darker fill while held. Buttons
+// shrink instead (pressable).
+@mixin row-press {
+    &:active:not(:disabled):not([aria-disabled='true']) {
+        background-color: var(--bg-active);
+        transition-duration: var(--dur-press);
+    }
+}
+
+// The same counter over an icon: solid, so the icon does not show through.
+@mixin count-badge-overlay {
+    @include count-badge;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--accent-blue);
+    color: var(--gray-18);
+    pointer-events: none;
+}
+
+// Phones get 16px so iOS does not zoom into a focused field.
 @mixin field-font {
-    font-size: 14px;
+    font-size: var(--text-ui);
 
     @include screen() {
-        font-size: 16px;
+        font-size: var(--text-body);
     }
 }
 

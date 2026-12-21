@@ -115,10 +115,10 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
 
         a {
-            color: var(--link-text-color);
+            color: var(--accent-blue);
             text-decoration: none;
             overflow-wrap: anywhere;
 

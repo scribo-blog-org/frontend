@@ -15,22 +15,19 @@
 
 .tooltip {
     white-space: nowrap;
-    background-color: var(--tooltip-background-color);
-    border: 1px solid var(--tooltip-border-color);
-    font-family:
-        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-        Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    padding: 6px 12px;
-    border-radius: 6px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-menu);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-xs);
     box-sizing: border-box;
     will-change: opacity, transform;
     transition:
-        opacity 300ms ease,
-        transform 300ms ease;
+        opacity var(--dur-color) var(--ease-color),
+        transform var(--dur-color) var(--ease-color);
 
     &_text {
-        font-size: 12px;
-        color: var(--tooltip-text-color);
+        font-size: var(--text-meta);
+        color: var(--fg-muted);
     }
 }

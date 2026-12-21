@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import ActionButton from '../../components/Ui/ActionButton';
-import Checkbox from '../../components/Ui/Checkbox';
+import ChipButton from '../../components/Ui/ChipButton';
 import Tabs from '../../components/Ui/Tabs';
 
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
@@ -103,7 +103,6 @@ export const LogsActions = ({
             size="lg"
             onClick={onReload}
             isLoading={busy || live}
-            loaderVariant="segments"
             className="logs_reload"
         >
             <RefreshIcon />
@@ -129,12 +128,10 @@ export const ServiceChecks = ({
             const checked = value.includes(service);
 
             return (
-                <Checkbox
+                <ChipButton
                     key={service}
-                    className="logs_check"
-                    checked={checked}
-                    label={SERVICE_LABELS[service]}
-                    onChange={() => {
+                    isActive={checked}
+                    onClick={() => {
                         onChange(
                             checked
                                 ? value.filter((item) => item !== service)
@@ -145,7 +142,9 @@ export const ServiceChecks = ({
                                   ),
                         );
                     }}
-                />
+                >
+                    {SERVICE_LABELS[service]}
+                </ChipButton>
             );
         })}
     </div>

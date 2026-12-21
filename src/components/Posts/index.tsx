@@ -245,7 +245,9 @@ const Posts = ({
                     <PostListSkeleton count={4} />
                 </SkeletonGate>
             ) : feed.items.length === 0 ? (
-                (empty ?? <EmptyState icon={PostIcon} title="No posts yet" />)
+                (empty ?? (
+                    <EmptyState fill icon={PostIcon} title="No posts yet" />
+                ))
             ) : (
                 <InfiniteScroll
                     hasNext={feed.hasNext}

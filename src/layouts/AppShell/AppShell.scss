@@ -29,9 +29,9 @@
     &_main {
         position: relative;
         box-sizing: border-box;
-        border: var(--shell-border) solid var(--line-color);
+        border: var(--shell-border) solid var(--border);
         border-radius: var(--radius-lg);
-        background: var(--main-background);
+        background: var(--bg);
 
         @include screen() {
             border-radius: 0;

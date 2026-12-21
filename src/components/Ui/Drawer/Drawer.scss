@@ -15,11 +15,11 @@
         padding: 0;
         border: 0;
         cursor: default;
-        background: var(--modal-window-background-color);
+        background: var(--overlay);
         -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
         backdrop-filter: var(--modal-window-backdrop-filter);
         opacity: 0;
-        transition: opacity 300ms ease;
+        transition: opacity var(--dur-hover) var(--ease-out);
     }
 
     &_panel {
@@ -29,10 +29,10 @@
         width: 420px;
         max-width: calc(100vw - 24px);
         margin: 12px;
-        border: 1px solid var(--line-color);
-        border-radius: 16px;
-        background: var(--modal-window-body-background-color);
-        box-shadow: var(--modal-window-shadow);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--bg-elevated);
+        box-shadow: var(--shadow-modal);
         outline: none;
         // Slides in from behind the edge, its margin included; no fading.
         transform: translateX(calc(100% + 12px));
@@ -51,8 +51,8 @@
             width: 100%;
             max-width: 100%;
             margin: 0;
-            margin-top: 48px;
-            border-radius: 16px 16px 0 0;
+            margin-top: var(--space-7);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             transform: translateY(100%);
             transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
         }
@@ -63,12 +63,12 @@
         align-items: flex-start;
         gap: var(--space-3);
         flex-shrink: 0;
-        padding: 20px 20px 12px;
+        padding: var(--space-5) var(--space-5) var(--space-3);
 
         // The whole top of the sheet can be pulled, not just the handle.
         @include screen() {
             position: relative;
-            padding-top: 28px;
+            padding-top: var(--space-6);
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
@@ -86,7 +86,7 @@
             width: 36px;
             height: 5px;
             margin-left: -18px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill);
             background: var(--fg-subtle);
             opacity: 0.6;
         }
@@ -102,8 +102,8 @@
 
     &_title {
         margin: 0;
-        color: var(--text-color);
-        font-size: var(--text-lg);
+        color: var(--fg);
+        font-size: var(--text-title);
         font-weight: 600;
         letter-spacing: -0.01em;
         line-height: 1.3;
@@ -112,8 +112,8 @@
 
     &_subtitle {
         margin: 0;
-        color: var(--light-text-color);
-        font-size: var(--text-sm);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
     }
 
     &_body {
@@ -122,7 +122,7 @@
         flex-direction: column;
         gap: var(--space-5);
         min-height: 0;
-        padding: 8px 20px 20px;
+        padding: var(--space-2) var(--space-5) var(--space-5);
         overflow-y: auto;
         overscroll-behavior: contain;
     }
@@ -131,8 +131,8 @@
         display: flex;
         gap: var(--space-2);
         flex-shrink: 0;
-        padding: 16px 20px;
-        border-top: 1px solid var(--line-color);
+        padding: var(--space-4) var(--space-5);
+        border-top: 1px solid var(--border);
 
         > * {
             flex: 1;

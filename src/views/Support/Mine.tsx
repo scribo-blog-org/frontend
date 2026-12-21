@@ -12,7 +12,6 @@ import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { SUPPORT_KINDS, kindLabel, statusLabel, statusTone } from './constants';
 import { format_back, format_date_time } from '../../utils/format';
 
-import PageHeader from '../../components/PageHeader';
 import { Pill } from '../../components/Ui/Panel';
 import Field from '../../components/Ui/Field/index';
 import RichInputField from '../../components/RichInputField';
@@ -155,7 +154,6 @@ const SupportMine = () => {
 
     return (
         <div className="support_page support_page_mine">
-            <PageHeader description="Requests from your account. Replies and statuses arrive in notifications on the site." />
             <form
                 className="form_input app-transition"
                 onSubmit={(event: any) => {
@@ -199,7 +197,7 @@ const SupportMine = () => {
             </form>
 
             <div className="support_page_list">
-                <h1 className="kicker">History</h1>
+                <h2 className="kicker">History</h2>
                 {listLoading ? (
                     <Loading size={40} />
                 ) : (

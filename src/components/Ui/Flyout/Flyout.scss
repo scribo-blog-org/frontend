@@ -10,32 +10,34 @@
 .flyout {
     min-width: 160px;
     max-width: min(320px, calc(100vw - 16px));
-    padding: 4px;
+    padding: var(--space-1);
     pointer-events: auto;
 
-    &.float_section {
-        @include menu-surface;
+    &.overlay_surface {
+        @include overlay-surface;
     }
 
     &_item {
         display: flex;
         align-items: center;
         width: 100%;
-        min-height: 34px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        font-size: 13px;
+        min-height: var(--control-sm);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-sm);
+        font-size: var(--text-ui);
         font-weight: 500;
-        color: var(--text-color);
+        color: var(--fg);
         text-align: start;
         @include use-transition();
 
         @include hover {
-            background-color: var(--section-item-hover-background-color);
+            background-color: var(--bg-hover);
         }
 
+        @include row-press;
+
         &_active {
-            background-color: var(--section-item-hover-background-color);
+            background-color: var(--bg-hover);
         }
     }
 }

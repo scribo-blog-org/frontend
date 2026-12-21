@@ -125,7 +125,7 @@ const Flyout = ({
                         {...getFloatingProps()}
                     >
                         <div
-                            className={`flyout float_section blurred ${surfaceClassName}`}
+                            className={`flyout overlay_surface ${surfaceClassName}`}
                             style={transitionStyles}
                         >
                             {content}

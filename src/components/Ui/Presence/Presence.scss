@@ -4,7 +4,7 @@
 
 .presence_leaving {
     pointer-events: none;
-    animation: presence_out 220ms ease forwards;
+    animation: presence_out var(--dur-hover) var(--ease-out) forwards;
 }
 
 @keyframes presence_in {

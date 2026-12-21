@@ -45,6 +45,8 @@ import PostIcon from '../../assets/svg/post.svg';
 import TagIcon from '../../assets/svg/tag.svg';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
 import Verified from '../../assets/svg/verified.svg';
+import CodeIcon from '../../assets/svg/code-block.svg';
+import SwatchesIcon from '../../assets/svg/swatches.svg';
 
 import './CommandPalette.scss';
 
@@ -315,6 +317,24 @@ function PaletteWindow({ active }: { active: boolean }) {
                 run: () => go('/admin-panel?tab=dashboard'),
             });
         }
+
+        // Former footer links: there is no footer, so they live here too.
+        list.push(
+            {
+                id: 'api',
+                label: 'API',
+                keywords: 'docs swagger developers endpoints',
+                icon: CodeIcon,
+                run: () => go('/api-docs'),
+            },
+            {
+                id: 'design-system',
+                label: 'Design system',
+                keywords: 'tokens components colors ui',
+                icon: SwatchesIcon,
+                run: () => go('/design-system'),
+            },
+        );
 
         return list;
     }, [canCreate, isAdmin, profile, go, openComposer]);

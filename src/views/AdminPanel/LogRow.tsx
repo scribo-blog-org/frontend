@@ -1,6 +1,7 @@
 'use client';
 
 import Tooltip from '../../components/Ui/Tooltip';
+import { Pill } from '../../components/Ui/Panel';
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 import { format_back } from '../../utils/format';
 import { formatDateTime } from './DashboardParts/format';
@@ -388,12 +389,13 @@ const LogRow = ({
                 <div className="log_row_details" title={details.title}>
                     {details.node}
                     {data.repeats ? (
-                        <span
-                            className="log_badge log_badge_mono log_repeats"
+                        <Pill
+                            mono
+                            className="log_repeats"
                             title={`${data.repeats} similar events were skipped`}
                         >
                             +{data.repeats}
-                        </span>
+                        </Pill>
                     ) : null}
                 </div>
                 <Tooltip

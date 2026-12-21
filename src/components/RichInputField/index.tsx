@@ -161,7 +161,7 @@ const RichInputField = ({
                     <div
                         ref={refs.setFloating}
                         style={floatingStyles}
-                        className="rich_input_field_suggest flyout float_section blurred"
+                        className="rich_input_field_suggest flyout overlay_surface"
                     >
                         {items.map((item: any, index: any) => (
                             <button

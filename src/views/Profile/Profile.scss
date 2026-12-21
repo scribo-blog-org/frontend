@@ -84,13 +84,13 @@
             min-height: 28px;
 
             &_name {
-                font-size: var(--text-2xl);
+                font-size: var(--text-heading);
                 font-weight: 600;
                 letter-spacing: -0.04em;
                 line-height: 1.15;
 
                 @include screen() {
-                    font-size: var(--text-xl);
+                    font-size: var(--text-title);
                 }
             }
 
@@ -109,13 +109,13 @@
             margin-left: 4px;
 
             p {
-                color: var(--light-text-color);
-                font-size: var(--text-xs);
+                color: var(--fg-muted);
+                font-size: var(--text-meta);
                 font-weight: 400;
             }
 
             svg {
-                color: var(--light-text-color);
+                color: var(--fg-muted);
                 height: 14px;
                 width: 14px;
                 flex-shrink: 0;
@@ -135,7 +135,7 @@
         }
 
         &_description {
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             min-height: 16px;
             overflow-wrap: anywhere;
         }
@@ -149,13 +149,13 @@
 
             p {
                 min-width: 0;
-                color: var(--light-text-color);
-                font-size: var(--text-xs);
+                color: var(--fg-muted);
+                font-size: var(--text-meta);
                 overflow-wrap: anywhere;
             }
 
             svg {
-                color: var(--light-text-color);
+                color: var(--fg-muted);
                 height: 14px;
                 width: 14px;
                 flex-shrink: 0;
@@ -206,31 +206,34 @@
                 background: transparent;
                 .profile_info_stat_value,
                 .profile_info_stat_label {
-                    color: var(--text-color);
+                    color: var(--fg);
                     text-underline-offset: 3px;
                 }
             }
 
             &_value {
                 @include use-transition();
-                font-size: var(--text-md);
+                font-size: var(--text-ui);
                 font-weight: 600;
                 letter-spacing: 0;
                 line-height: 1.4;
-                color: var(--text-color);
+                color: var(--fg);
             }
 
             &_label {
                 @include use-transition();
-                font-size: var(--text-md);
-                color: var(--light-text-color);
+                font-size: var(--text-ui);
+                color: var(--fg-muted);
             }
         }
     }
 
+    // Feed and posts grow to the page bottom, so an empty tab centers its
+    // empty state in the free area.
     &_feed {
         display: flex;
         flex-direction: column;
+        flex: 1 0 auto;
         gap: 0;
     }
 
@@ -241,7 +244,14 @@
     }
 
     &_posts {
+        display: flex;
+        flex-direction: column;
+        flex: 1 0 auto;
         padding-top: var(--space-5);
+
+        > .posts {
+            flex: 1 0 auto;
+        }
     }
 }
 

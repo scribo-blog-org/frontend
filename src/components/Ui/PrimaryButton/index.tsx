@@ -2,12 +2,11 @@
 
 import './PrimaryButton.scss';
 import Loader from '../Loading';
-
-const buttonSize = (size: any) =>
-    size === 'sm' || size === 'lg' ? size : 'md';
-
-const loaderSize = (size: any) =>
-    size === 'sm' ? 12 : size === 'lg' ? 16 : 14;
+import {
+    buttonClass,
+    buttonLoaderSize,
+    resolveButtonSize,
+} from '../buttonClass';
 
 export default function PrimaryButton({
     children,
@@ -24,12 +23,17 @@ export default function PrimaryButton({
     'aria-label': ariaLabel,
 }: any) {
     const isDisabled = disabled || isLoading;
-    const resolvedSize = buttonSize(size);
+    const resolvedSize = resolveButtonSize(size);
 
     return (
         <button
             id={id}
-            className={`primary_button ui_button_${resolvedSize} app-transition ${className} ${isLoading ? 'primary_button_loading' : ''} ${isDisabled && !isLoading ? 'primary_button_disabled' : ''}`}
+            className={buttonClass('primary_button', {
+                size: resolvedSize,
+                isLoading,
+                disabled: isDisabled,
+                className,
+            })}
             onClick={isDisabled ? undefined : onClick}
             onMouseDown={onMouseDown}
             onTouchStart={onTouchStart}
@@ -37,8 +41,9 @@ export default function PrimaryButton({
             type={type}
             disabled={isDisabled}
             aria-label={ariaLabel}
+            aria-busy={isLoading || undefined}
         >
-            <Loader size={loaderSize(resolvedSize)} />
+            <Loader size={buttonLoaderSize(resolvedSize)} />
             {children}
         </button>
     );

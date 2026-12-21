@@ -10,11 +10,11 @@
     min-height: var(--shell-view-height, 100dvh);
     --page-padding-top: 24px;
     padding-top: var(--page-padding-top);
-    padding-bottom: 48px;
+    padding-bottom: var(--space-7);
 
     @include screen() {
         --page-padding-top: 20px;
-        padding-bottom: 32px;
+        padding-bottom: var(--space-6);
         min-height: var(--shell-view-height, 100dvh);
     }
 }

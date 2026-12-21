@@ -10,6 +10,7 @@ import {
     SUPPORT_STATUSES,
     kindLabel,
     statusLabel,
+    statusTone,
 } from '../Support/constants';
 import { format_back } from '../../utils/format';
 import { formatDateTime } from './DashboardParts/format';
@@ -18,6 +19,7 @@ import DropDown from '../../components/Ui/DropDown';
 import Pagination from '../../components/Ui/Pagination';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
+import { Pill } from '../../components/Ui/Panel';
 
 import './Requests.scss';
 
@@ -143,14 +145,10 @@ const RequestsPage = () => {
                                 }
                             >
                                 <div className="admin_panel_content_requests_page_item_meta">
-                                    <span
-                                        className={`support_status support_status_${item.status}`}
-                                    >
+                                    <Pill tone={statusTone(item.status)}>
                                         {statusLabel(item.status)}
-                                    </span>
-                                    <span className="support_kind">
-                                        {kindLabel(item.kind)}
-                                    </span>
+                                    </Pill>
+                                    <Pill>{kindLabel(item.kind)}</Pill>
                                 </div>
                                 <p className="admin_panel_content_requests_page_item_email">
                                     {item.email}

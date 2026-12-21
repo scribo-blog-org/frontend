@@ -448,7 +448,7 @@ const SearchPage = () => {
                     <Tabs
                         className="search_page_tabs"
                         label="Search results"
-                        variant="pill"
+                        variant="segmented"
                         items={[
                             {
                                 key: 'posts',

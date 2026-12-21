@@ -14,7 +14,7 @@ import {
 } from '../../utils/push';
 
 import PrimaryButton from '../Ui/PrimaryButton';
-import CancelButton from '../Ui/CancelButton';
+import ActionButton from '../Ui/ActionButton';
 import { Panel, PanelRow, Pill, Banner } from '../Ui';
 
 import NotificationIcon from '../../assets/svg/notification.svg';
@@ -111,9 +111,9 @@ const PromptFooter = ({
         <>
             <span>You can turn it off any time in Settings</span>
             <div className="modal_window_body_footer_actions">
-                <CancelButton disabled={loading} onClick={requestCloseModal}>
+                <ActionButton disabled={loading} onClick={requestCloseModal}>
                     Not now
-                </CancelButton>
+                </ActionButton>
                 <PrimaryButton onClick={accept} isLoading={loading}>
                     Enable
                 </PrimaryButton>

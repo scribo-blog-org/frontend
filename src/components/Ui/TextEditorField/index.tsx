@@ -54,7 +54,7 @@ import MentionPlugin from './MentionPlugin';
 import MentionSuggestPlugin from './MentionSuggestPlugin';
 
 import './TextEditorField.scss';
-import SwitchBar from '../SwitchBar';
+import Tabs from '../Tabs';
 import Tooltip from '../Tooltip/index';
 import DropDown from '../DropDown';
 
@@ -682,10 +682,15 @@ export default function TextEditor({
                     {compose ? null : (
                         <div className="text_editor_body_top_side app-transition">
                             {toolbar}
-                            <SwitchBar
-                                activeIndex={switcherActiveIndex}
-                                setActiveIndex={setSwitcherActiveIndex}
-                                items={['Edit', 'Preview']}
+                            <Tabs
+                                variant="segmented"
+                                label="Editor mode"
+                                activeKey={switcherActiveIndex}
+                                onChange={setSwitcherActiveIndex}
+                                items={[
+                                    { key: 0, title: 'Edit' },
+                                    { key: 1, title: 'Preview' },
+                                ]}
                             />
                         </div>
                     )}

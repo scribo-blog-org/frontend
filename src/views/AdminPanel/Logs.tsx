@@ -21,7 +21,8 @@ import FilterIcon from '../../assets/svg/filter.svg';
 import SearchSelect from '../../components/Ui/SearchSelect';
 import LogSearch from './LogSearch';
 import { FilterField, LogsActions, LogsFilters } from './LogsFilters';
-import CancelButton from '../../components/Ui/CancelButton';
+import ActionButton from '../../components/Ui/ActionButton';
+import CrossIcon from '../../assets/svg/cross-icon.svg';
 import DateTimeField from '../../components/Ui/DateTimeField';
 import Loading from '../../components/Ui/Loading';
 import InfiniteScroll from '../../components/Ui/InfiniteScroll';
@@ -397,14 +398,16 @@ const LogsPage = () => {
                                 </span>
                             </span>
                         )}
-                        <CancelButton
+                        <ActionButton
+                            variant="quiet"
                             size="sm"
                             onClick={() =>
                                 applyFilter({ type: null, id: null })
                             }
                         >
+                            <CrossIcon />
                             Reset
-                        </CancelButton>
+                        </ActionButton>
                     </div>
                 </FilterField>
             ) : null}

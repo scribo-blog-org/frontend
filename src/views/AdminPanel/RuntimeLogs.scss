@@ -17,8 +17,8 @@
 }
 
 .action_button.logs_source_active {
-    color: var(--accent-color);
-    border-color: var(--accent-color);
+    color: var(--fg);
+    border-color: var(--fg);
 }
 
 .action_button.logs_live_active {
@@ -44,7 +44,7 @@
         width: 24px;
         height: 24px;
         padding: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         border-radius: var(--radius-sm);
         transform: translateY(-50%);
         @include use-transition();
@@ -55,8 +55,8 @@
         }
 
         @include hover {
-            color: var(--text-color);
-            background: var(--section-item-hover-background-color);
+            color: var(--fg);
+            background: var(--bg-hover);
         }
     }
 }
@@ -88,9 +88,9 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--light-text-color);
-    background: var(--panel-frame-color);
-    border-bottom: 1px solid var(--line-color);
+    color: var(--fg-muted);
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
 
     span:nth-child(n + 5):not(:last-child) {
         text-align: right;
@@ -108,7 +108,7 @@
 .rt_time {
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 12px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
     white-space: nowrap;
 }
 
@@ -123,7 +123,7 @@
 .rt_note {
     margin-left: var(--space-2);
     font-size: 13px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
 }
 
 .rt_status,
@@ -131,28 +131,28 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
     font-size: 12px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
     white-space: nowrap;
 }
 
 .rt_status_ok,
 .rt_took_fast {
-    color: var(--log-create-color);
+    color: var(--success);
 }
 
 .rt_status_warn,
 .rt_took_warn {
-    color: var(--log-update-color);
+    color: var(--warning);
 }
 
 .rt_status_error,
 .rt_took_slow {
-    color: var(--log-error-color);
+    color: var(--danger);
 }
 
 .rt_query {
     font-size: 13px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
 }
 
 .rt_values {
@@ -186,12 +186,12 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--space-2);
-        height: var(--control-height);
+        height: var(--control-md);
         padding: 0 12px;
         font-size: 14px;
-        color: var(--text-color);
-        background: var(--input-background-color);
-        border: 1px solid var(--input-outline-color);
+        color: var(--fg);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
 
         svg {
@@ -247,7 +247,7 @@
         font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 }
 
@@ -262,23 +262,12 @@
 
 .logs_checks {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 }
 
-// Row-style checkbox (the box itself comes from Ui/Checkbox).
-.checkbox.logs_check {
-    display: flex;
-    padding: 9px 10px;
-    border-radius: var(--radius-sm);
-    @include use-transition();
-
-    @include hover {
-        background: var(--section-item-hover-background-color);
-    }
-}
 .rt_source {
     font-size: 12px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
     white-space: nowrap;
 }

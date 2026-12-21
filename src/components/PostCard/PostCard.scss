@@ -6,7 +6,7 @@
     gap: 12px;
     position: relative;
     padding: var(--space-6) 0;
-    border-bottom: 1px solid var(--line-color);
+    border-bottom: 1px solid var(--border);
     animation: posts_item_enter 260ms ease backwards;
     transition:
         color 300ms ease,
@@ -30,7 +30,7 @@
         min-height: 0;
 
         &_left_date {
-            font-size: var(--text-xs);
+            font-size: var(--text-meta);
         }
     }
 
@@ -47,7 +47,7 @@
         overflow: hidden;
         font-size: 15px;
         line-height: 1.55;
-        color: var(--post-text-color);
+        color: var(--fg);
         cursor: pointer;
         transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -67,12 +67,12 @@
         background: none;
         font-family: inherit;
         cursor: pointer;
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         font-weight: 500;
         color: var(--fg-muted);
 
         &:hover {
-            color: var(--text-color);
+            color: var(--fg);
         }
     }
 }

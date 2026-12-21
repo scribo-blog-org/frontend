@@ -1,68 +1,19 @@
 @use '../../../styles/helpers' as *;
-@use '../buttonSizes' as *;
+@use '../button' as *;
 
+// The one main action of a view.
 .primary_button {
-    display: flex;
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background-color: var(--submit-button-primary-color);
-    color: var(--submit-button-secondary-color);
-    @include button-sizes;
-
-    svg {
-        flex-shrink: 0;
-    }
+    @include ui-button;
+    background-color: var(--inverse-bg);
+    color: var(--inverse-fg);
 
     .loader {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 300ms;
-    }
-
-    .loader,
-    .loader-segment {
-        animation-play-state: paused;
+        color: var(--inverse-fg);
     }
 
     @include hover {
-        background-color: var(--submit-button-primary-hover-color);
-    }
-
-    &.primary_button_loading {
-        color: transparent;
-        background-color: var(--submit-button-loading-background-color);
-        cursor: not-allowed;
-
-        svg {
-            visibility: hidden;
-        }
-
-        .loader {
-            opacity: 1;
-            color: var(--submit-button-primary-color);
-        }
-
-        .loader,
-        .loader-segment {
-            animation-play-state: running;
-        }
-
-        @include hover {
-            background-color: var(--submit-button-loading-background-color);
-        }
-    }
-
-    &.primary_button_disabled {
-        cursor: not-allowed;
-        background-color: var(--submit-button-disabled-background-color);
-        color: var(--submit-button-disabled-color);
-
-        @include hover {
-            background-color: var(--submit-button-disabled-background-color);
-            color: var(--submit-button-disabled-color);
+        &:not(.ui_button_disabled):not(.ui_button_loading) {
+            background-color: var(--inverse-bg-hover);
         }
     }
 }

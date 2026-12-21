@@ -502,6 +502,7 @@ const Profile = ({
                         empty={
                             activeTab === 1 ? (
                                 <EmptyState
+                                    fill
                                     icon={BookmarkOutline}
                                     title="No saved posts"
                                     hint={
@@ -512,6 +513,7 @@ const Profile = ({
                                 />
                             ) : (
                                 <EmptyState
+                                    fill
                                     icon={PostIcon}
                                     title="No posts yet"
                                     hint={

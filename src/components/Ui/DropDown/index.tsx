@@ -121,7 +121,7 @@ const DropDown = ({
 
             {listMounted && !disabled ? (
                 <div
-                    className={`dropdown_list blurred float_section${listVisible ? ' dropdown_list_visible' : ''}`}
+                    className={`dropdown_list overlay_surface${listVisible ? ' dropdown_list_visible' : ''}`}
                 >
                     {options.flatMap((entry: any, groupIndex: number) =>
                         isGroup(entry)

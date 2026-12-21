@@ -4471,7 +4471,6 @@ const MessagesPage = () => {
     if (!profile) {
         return (
             <div className="messages_page">
-                <h1 className="messages_title">Messages</h1>
                 <div className="messages_empty_state">
                     <p>Log in to open messages.</p>
                     <ActionButton onClick={() => navigate('/auth/login')}>
@@ -4537,7 +4536,17 @@ const MessagesPage = () => {
             >
                 <SplitLayout.Aside className="messages_sidebar">
                     <div className="messages_sidebar_head">
-                        <h1 className="messages_title">Messages</h1>
+                        <InputField
+                            className="messages_sidebar_search"
+                            type="search"
+                            icon={<SearchIcon />}
+                            placeholder="Search"
+                            aria-label="Search chats"
+                            value={conversationFilter}
+                            onChange={(event: any) =>
+                                setConversationFilter(event.target.value)
+                            }
+                        />
                         <Popup
                             className="messages_new_trigger"
                             body={[
@@ -4560,18 +4569,8 @@ const MessagesPage = () => {
                             </IconButton>
                         </Popup>
                     </div>
-                    <InputField
-                        className="messages_sidebar_search"
-                        type="search"
-                        icon={<SearchIcon />}
-                        placeholder="Search"
-                        value={conversationFilter}
-                        onChange={(event: any) =>
-                            setConversationFilter(event.target.value)
-                        }
-                    />
                     <Tabs
-                        variant="pill"
+                        variant="segmented"
                         className="messages_list_tabs"
                         label="Conversation type"
                         items={listTabs}

@@ -14,7 +14,7 @@
         margin: 0;
         font-size: 28px;
         line-height: 1.2;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     &_photo {
@@ -26,13 +26,13 @@
 
     &_muted {
         margin: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         font-size: 14px;
     }
 
     &_description {
         margin: 0;
-        color: var(--text-color);
+        color: var(--fg);
         font-size: 15px;
         line-height: 1.4;
         white-space: pre-wrap;

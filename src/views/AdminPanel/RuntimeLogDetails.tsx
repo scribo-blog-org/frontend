@@ -213,9 +213,7 @@ const RuntimeLogDetails = ({
             <div className="log_details_header">
                 {isRequest ? (
                     <>
-                        <span className="log_badge log_badge_mono">
-                            {data.method}
-                        </span>
+                        <Pill mono>{data.method}</Pill>
                         <span className="log_details_path">{data.path}</span>
                     </>
                 ) : (

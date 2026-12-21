@@ -50,7 +50,7 @@
         cursor: pointer;
 
         @include hover {
-            background: var(--section-item-hover-background-color);
+            background: var(--bg-hover);
         }
 
         @include screen() {
@@ -74,7 +74,7 @@
 
         &_preview {
             font-size: 14px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -82,53 +82,10 @@
 
         &_time {
             font-size: 13px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             white-space: nowrap;
         }
     }
-}
-
-.support_status {
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
-    @include use-transition();
-
-    &_new {
-        color: var(--warning-color);
-        background: rgb(from var(--warning-color) r g b / 0.12);
-    }
-
-    &_in_review {
-        color: var(--accent-color);
-        background: rgb(from var(--accent-color) r g b / 0.12);
-    }
-
-    &_reviewed {
-        color: var(--success-color);
-        background: rgb(from var(--success-color) r g b / 0.12);
-    }
-
-    &_open {
-        color: var(--warning-color);
-        background: rgb(from var(--warning-color) r g b / 0.12);
-    }
-
-    &_answered {
-        color: var(--success-color);
-        background: rgb(from var(--success-color) r g b / 0.12);
-    }
-}
-
-.support_kind {
-    font-size: 12px;
-    color: var(--light-text-color);
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--section-item-hover-background-color);
-    white-space: nowrap;
 }
 
 @keyframes admin_requests_enter {

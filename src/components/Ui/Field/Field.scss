@@ -8,10 +8,10 @@
         gap: var(--space-2);
 
         &_label {
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             line-height: 20px;
             font-weight: 500;
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         &_head {
@@ -22,7 +22,7 @@
         }
 
         &_hint {
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             line-height: 1.4;
             color: var(--fg-subtle);
         }
@@ -39,8 +39,8 @@
 
         .field_content_hint {
             transition:
-                opacity 200ms ease,
-                transform 300ms ease;
+                opacity var(--dur-hover) var(--ease-out),
+                transform var(--dur-hover) var(--ease-out);
         }
 
         .field_error_content {
@@ -65,7 +65,7 @@
     .field_error {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 300ms ease;
+        transition: grid-template-rows var(--dur-hover) var(--ease-out);
     }
 
     .field_error_content {
@@ -76,8 +76,8 @@
         opacity: 0;
         transform: translateY(-6px);
         transition:
-            opacity 300ms ease,
-            transform 300ms ease;
+            opacity var(--dur-hover) var(--ease-out),
+            transform var(--dur-hover) var(--ease-out);
 
         > * {
             margin-top: var(--space-2);
@@ -85,9 +85,9 @@
     }
 
     .field_error_content p {
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         line-height: 1.4;
-        color: var(--error-color);
+        color: var(--danger);
     }
 
     .field_error_content svg {
@@ -95,7 +95,7 @@
         height: 14px;
         min-width: 14px;
         margin-right: 6px;
-        color: var(--error-color);
+        color: var(--danger);
     }
 
     &.show .field_error {

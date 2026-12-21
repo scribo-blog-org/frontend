@@ -72,8 +72,21 @@ export const PanelRow = ({
     );
 };
 
-export const Pill = ({ tone = 'neutral', icon, children, className }: any) => (
-    <span className={`pill pill_${tone}${className ? ` ${className}` : ''}`}>
+/** `mono` for codes: HTTP methods, counters, ids. */
+export const Pill = ({
+    tone = 'neutral',
+    icon,
+    mono = false,
+    title,
+    children,
+    className,
+}: any) => (
+    <span
+        className={`pill pill_${tone}${mono ? ' pill_mono' : ''}${
+            className ? ` ${className}` : ''
+        }`}
+        title={title}
+    >
         {icon ? <span className="pill_icon">{icon}</span> : null}
         {children}
     </span>

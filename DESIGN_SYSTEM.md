@@ -8,11 +8,12 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 
 | File | What it holds |
 | --- | --- |
-| `src/styles/variables.scss` | theme-independent tokens on `:root`: gray scale, fonts, spacing, radii, type sizes, control heights, page widths, z-index |
+| `src/styles/variables.scss` | theme-independent tokens on `:root`: gray scale, fonts, spacing, radii, type sizes, control heights, motion, page widths, z-index |
 | `src/styles/theme.scss` | semantic colors on `body`, overridden on `body.dark-theme` |
-| `src/styles/helpers.scss` | mixins: `screen`, `hover`, `page-column`, `empty-note`, `action-row`, `action-button`, `glass-bar`, `count-badge`, `field-font`, `use-transition` |
-| `src/styles/overlaySurface.scss` | `menu-surface` and `overlay-surface-enter` for menus, popovers, dropdowns |
-| `src/styles/common.scss` | resets, base typography, `.section`, `.float_section`, `.link`, `.hashtag`, `.mention` |
+| `src/styles/helpers.scss` | mixins: `screen`, `hover`, `page-column`, `empty-note`, `action-row`, `action-button`, `glass-bar`, `count-badge`, `field-font`, `use-transition`, `pressable`, `card` |
+| `src/styles/overlaySurface.scss` | `overlay-surface` and `overlay-surface-enter` for menus, popovers, dropdowns, toasts |
+| `src/styles/common.scss` | resets, base typography, `.card` (old name `.section`), `.overlay_surface`, `.link`, `.hashtag`, `.mention` |
+| `src/components/Ui/button.scss` | `ui-button`: the shared base of every text button (sizes, press, focus, loader) |
 | `src/components/Ui` | the component kit, re-exported from `src/components/Ui/index.ts` |
 | `src/layouts` | page shells: `AppShell`, `DefaultContainer`, `FullContainer`, `PageLayout`, `SplitLayout`, `PageAside` |
 
@@ -21,12 +22,13 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 1. **Use a semantic token, never a raw value.** Colors come from `--bg*`, `--fg*`, `--border*`, `--inverse-*` and the status tokens. Hex values belong only in `variables.scss` and `theme.scss`.
 2. **Both themes or none.** A new color token gets a light value on `body` and, if the derived value does not work on dark, an override on `body.dark-theme`.
 3. **Outer spacing belongs to layouts.** Pages never set their own outer margins, `max-width` or bottom inset for the mobile nav. Vertical rhythm comes from `PageLayout` (24/48 desktop, 20/32 mobile), horizontal from `DefaultContainer` (60 desktop, 16 mobile). A cramped page is fixed in `src/layouts`, not in that page.
-4. **Page width is picked, not invented.** A page either fills the container (`--page-width`, 872) or narrows itself with `@include page-column(var(--page-width-medium))` (720) or `page-column()` (560).
-5. **Fields and secondary buttons share one surface.** Inputs, dropdowns, search selects, date pickers, text editors and secondary buttons use `--input-background-color` with `--input-outline-color`.
+4. **One page frame.** Every page uses one content width, `--page-width` 872 (`DefaultContainer`; a full-panel page such as Settings opts in with `@include page-column`); only the admin panel and messages fill the panel. Pages have no title: the active sidebar item (main text color, 500, filled icon) says where the user is. Inside a page only section titles, where there are several blocks. There is no footer: API, Design system, Dev blog and socials (`SITE_LINKS`) sit under the right column, in Settings → About below 1280px, and in Cmd+K.
+5. **Fields and secondary buttons share one surface.** Inputs, dropdowns, search selects, date pickers, text editors and secondary buttons use `--bg-elevated` with `--border-strong`.
 6. **No one-off highlighted cards.** If a block gets a card surface, its siblings of the same kind get it too.
 7. **Cancel is neutral, red is destructive.** Cancel is an `ActionButton` placed left of the primary. `DangerButton` only for removing or discarding.
-8. **One control scale.** A button never sits lower than the field next to it: buttons 30/36/40, fields 32/40/48.
-9. **Motion is short and respects reduced motion.** 300 ms ease for color changes, `cubic-bezier(0.16, 1, 0.3, 1)` for surfaces that enter. Every animation has a `prefers-reduced-motion` fallback.
+8. **One control scale for buttons and fields together:** `--control-sm` 32, `--control-md` 36 (default), `--control-lg` 44. A button and the field next to it take the same step, so they line up.
+9. **Motion comes from tokens.** Durations `--dur-press` 80, `--dur-focus` 120, `--dur-hover` 150, `--dur-color` 300, `--dur-panel` 240 ms; curves `--ease-color` (`ease`, the shared hover color fade on buttons, links and rows), `--ease-out` (focus, menus, small fades), `--ease-panel` (modals, drawers, toasts), `--ease-spring` (online dot and reactions only). Everything that can be pressed uses `@include pressable`. Reduced motion sets every duration to 0 in `variables.scss`, so components need no fallback of their own.
+10. **One component per job.** One tab control (`Tabs`), one card surface (`.card` / `Panel`), one overlay surface, one counter (`CountBadge`). A second look for the same job is a variant of the first, not a new component.
 
 ## Color
 
@@ -51,11 +53,11 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--bg-shell` | `#f4f4f4` | `#111111` | behind the rounded main panel; the sidebar sits on it |
-| `--bg` | `#ffffff` | `#1a1a1a` | the main panel, pages, modals |
-| `--bg-subtle` | `#fafafa` | `#242424` | sections, icon tiles, skeletons |
-| `--bg-raised` | `#ffffff` | `#2a2a2a` | rows lifted above `--bg` |
-| `--bg-hover` | `rgba(0,0,0,.04)` | `rgba(255,255,255,.06)` | hover fill |
-| `--bg-active` | `rgba(0,0,0,.07)` | `rgba(255,255,255,.1)` | pressed / selected fill |
+| `--bg` | `#ffffff` | `#1a1a1a` | the main panel, pages |
+| `--bg-elevated` | `--bg` | `#1f1f1f` | fields, secondary buttons, modals, drawers; menus and popovers at 78 % with a blur |
+| `--bg-subtle` | `#fafafa` | `#242424` | cards, icon tiles, skeletons, tooltips |
+| `--bg-hover` | `rgba(0,0,0,.04)` | `rgba(255,255,255,.06)` | state: hover, laid over any fill |
+| `--bg-active` | `rgba(0,0,0,.07)` | `rgba(255,255,255,.1)` | state: pressed / selected, laid over any fill |
 | `--border` | `#ededed` | `#292929` | dividers, quiet outlines |
 | `--border-strong` | `#dedede` | `#363636` | field outlines, menus |
 | `--fg` | `#0a0a0a` | `#ededed` | text, icons |
@@ -65,14 +67,14 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--inverse-fg` | `#ffffff` | `#161616` | text on `--inverse-bg` |
 | `--accent-blue` | `#1b73fb` | `#5b9bff` | links, hashtags, mentions, unread badges |
 | `--danger` | `#e5484d` | `#ff6369` | errors, destructive actions |
+| `--danger-fill` | `--danger` | `#c44444` | filled destructive button (`DangerButton isActive`), with `--danger-fill-hover` and `--danger-fg` |
 | `--success` | `#2f9e44` | `#5ccf75` | confirmations |
 | `--warning` | `#d97706` | `#f5a524` | warnings |
-| `--input-background-color` | `--bg` | `#1f1f1f` | every field and secondary button |
 | `--overlay` | `rgba(0,0,0,.4)` | `rgba(0,0,0,.45)` | modal backdrop, with `blur(8px)` |
 
-Status colors have tinted backgrounds: `--success-background-color`, `--warning-background-color`, `--error-background-color` (10–12 % alpha). `Pill` and `Banner` derive their tint from the tone color with relative color syntax, so they need no extra tokens.
+`Pill` and `Banner` derive their tint from the tone color with relative color syntax, so they need no extra tokens.
 
-The long tail of component tokens in `theme.scss` (`--submit-button-*`, `--switcher-bar-*`, `--toggle-*`, `--popup-*`…) maps back to the tokens above. Prefer the base token in new code; add a component token only when the two themes need different mappings.
+Component tokens in `theme.scss` stay only where the two themes need different mappings: `--segment-*` (segmented tabs), `--toggle-*`, `--modal-window-backdrop-filter`, `--swagger-*`. A component token that only repeats a base token is removed; use the base token.
 
 ## Typography
 
@@ -80,13 +82,12 @@ Font: **Geist** 400/500/600 (`@fontsource/geist`) through `--font-sans`; Cyrilli
 
 | Token | Size | Use |
 | --- | --- | --- |
-| `--text-kicker` | 11px | count badges, overlines |
-| `--text-xs` | 12px | `small`, hints, pills, meta |
-| `--text-sm` | 13px | small buttons, panel titles, banners |
-| `--text-md` | 14px | body, `p`, buttons, fields (16px on phones so iOS does not zoom) |
-| `--text-lg` | 16px | `h2`, `.kicker`, empty state title |
-| `--text-xl` | 22px | large numbers |
-| `--text-2xl` | 24px | `h1`, page titles |
+| `--text-meta` | 12px | time, counters, hints, pills, `small` |
+| `--text-ui` | 14px | menus, buttons, fields, tables, `p` (fields 16px on phones so iOS does not zoom) |
+| `--text-body` | 16px | posts, comments, messages, `h2` |
+| `--text-title` | 20px | section and dialog titles |
+| `--text-heading` | 24px | `h1`, big numbers, auth screens |
+| `--text-display` | 80px | the 404 code only |
 
 | Element | Size | Weight | Tracking | Line height |
 | --- | --- | --- | --- | --- |
@@ -102,14 +103,17 @@ Buttons and labels are weight 500. Text links use the `.link` class: accent blue
 
 | Spacing | | Radius | | Control height | |
 | --- | --- | --- | --- | --- | --- |
-| `--space-1` | 4px | `--radius-sm` | 8px | `--control-height-sm` | 32px |
-| `--space-2` | 8px | `--radius` | 12px | `--control-height` | 40px |
-| `--space-3` | 12px | `--radius-lg` | 16px | `--control-height-lg` | 48px |
-| `--space-4` | 16px | pill | 999px | `--button-height-sm` | 30px |
-| `--space-5` | 24px | | | `--button-height` | 36px |
-| `--space-6` | 32px | | | `--button-height-lg` | 40px |
+| `--space-1` | 4px | `--radius-xs` | 6px: tags, badges, small tiles | `--control-sm` | 32px: rows, tables, toolbars |
+| `--space-2` | 8px | `--radius-sm` | 8px: buttons, fields, menu items | `--control-md` | 36px: default button and field |
+| `--space-3` | 12px | `--radius` | 12px: cards, menus, segmented tracks | `--control-lg` | 44px: main action, auth forms |
+| `--space-4` | 16px | `--radius-lg` | 16px: main panel, modals, drawers | | |
+| `--space-5` | 24px | `--radius-pill` | 999px: pills, avatars, round buttons | | |
+| `--space-6` | 32px | | | | |
+| `--space-7` | 48px | | | | |
 
-Layout constants: `--page-width` 872, `--page-width-medium` 720, `--page-width-narrow` 560, `--page-aside-width` 288, `--page-aside-gap` 48, `--app-sidebar-width` 240, `--header-height` 80 / 60 mobile, `--mobile-nav-height` 78.
+Inside a group 8–12, between groups 24, between sections 48. Off-scale values (1–3px insets and hairlines aside) are a bug.
+
+Layout constants: `--page-width` 872, `--page-aside-width` 288, `--page-aside-gap` 48, `--app-sidebar-width` 240, `--mobile-nav-height` 78.
 
 Breakpoint: one, `@include screen()` = `max-width: 768px`. Hover styles go through `@include hover`, so touch screens never get sticky hover.
 
@@ -118,11 +122,9 @@ Breakpoint: one, `@include screen()` = `max-width: 768px`. Hover styles go throu
 | Surface | How | Use |
 | --- | --- | --- |
 | Page | `--bg` | default |
-| Section | `.section`: `--bg-subtle`, `--radius`, 24×28 padding (16×20 on phones) | grouped settings, cards |
-| Float section | `.float_section`: translucent `--float-section-background-color`, 1px `--border-strong`, `--radius-sm` | toasts, dropdown lists |
-| Menu | `@include menu-surface`: translucent, `blur(48px) saturate(180%)`, `--shadow-menu`, 12px radius | context menus, popovers |
+| Card | `.card` or `@include card` (`Panel` for lists of rows): `--bg-subtle`, `--radius`, 24 padding (16 on phones) | grouped settings, dashboard blocks, side panels |
+| Floating | `--bg-elevated` + 1px `--border`. Menus: `.overlay_surface` or `@include overlay-surface` (78 %, blur, `--shadow-menu`, `--radius`). Modals and drawers: solid, `--shadow-modal` (none on dark), `--radius-lg`, over `--overlay` + `blur(8px)` | menus, popovers, dropdown lists, toasts, the mobile nav, dialogs, drawers |
 | Glass bar | `@include glass-bar`: 72 % `--bg`, `blur(16px)` | sticky headers |
-| Modal | `--modal-window-body-background-color`, `--shadow-modal` (none on dark), over `--overlay` + `blur(8px)` | dialogs |
 
 Shadows: `--shadow-menu` and `--shadow-modal`. Nothing else casts a shadow; separation comes from fill and 1px borders.
 
@@ -136,13 +138,13 @@ All from `@/components/Ui` unless noted.
 | --- | --- | --- |
 | `PrimaryButton` | filled `--inverse-bg` | the one main action of a view |
 | `ActionButton` | input fill + outline | secondary actions, Cancel |
-| `CancelButton` | quiet, with a cross icon | clearing a filter or a selection |
-| `DangerButton` | red | delete, discard, leave |
-| `IconButton` | round, icon only, needs `label` | close, menus, header actions |
-| `ChipButton` | pill; `isActive` turns it inverse; `variant="quiet"` | filters, tags |
+| `ActionButton variant="quiet"` | no fill, no outline | clearing a filter, low-key toolbar actions |
+| `DangerButton` | red outline; `isActive` fills it | delete, discard, leave |
+| `IconButton` | round, icon only, needs `label`; `size` md 36 (headers, toolbars, modals) · sm 32 (inside rows and tables) | close, menus, header actions |
+| `ChipButton` | pill, 32 high; `isActive` turns it inverse (and sets `aria-pressed`) | toggle filters, e.g. the services in runtime logs |
 | `CopyButton` | `ActionButton` that turns green with a drawn tick | copying links and codes |
 
-Shared props: `size` (`sm` · `md` · `lg`), `isLoading` (shows a loader, keeps the width), `disabled`, `type`.
+Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loader, keeps the width, sets `aria-busy`), `disabled`, `type`. All text buttons share the `ui-button` mixin and `buttonClass()`, so a new button kind is a color variant, not a new set of sizes.
 
 ### Form controls
 
@@ -153,7 +155,6 @@ Shared props: `size` (`sm` · `md` · `lg`), `isLoading` (shows a loader, keeps 
 | `DropDown` | `options: { value, name, icon? }[]`, `value`, `onChange` |
 | `SearchSelect`, `MultiSelect` | searchable single / multiple choice |
 | `DateTimeField` (`Ui/DateTimeField`) | date and time with the app's own calendar popover |
-| `DateTimePicker` | native date and time input in the input surface |
 | `TextEditorField` | Lexical editor with hashtags and mentions |
 | `Toggle` | switch; `checked`, `onChange(checked)` |
 | `Checkbox` | rounded box with a tick; `label` or `aria-label` |
@@ -164,30 +165,30 @@ Shared props: `size` (`sm` · `md` · `lg`), `isLoading` (shows a loader, keeps 
 
 | Component | Notes |
 | --- | --- |
-| `Tabs` | `items: { key, title, icon?, badge?, dot? }[]`; `variant="underline"` (default) or `"pill"` |
-| `SwitchBar` | segmented control with a sliding indicator; `items`, `activeIndex`, `onChange(index)` |
+| `Tabs` | the one tab control. `items: { key, title?, icon?, content?, label?, badge?, dot? }[]`, `activeKey`, `onChange(key)`. `variant="underline"` (default) for sections of a page, `"segmented"` for a view, mode or period switch; `fill` stretches the tabs to the full width |
+| `CountBadge` | unread counter; nothing for 0, `99+` above 99 |
 | `Pagination` | client-side (`content` + `limit`) or server (`page`, `pagesCount`, `onPageChange`) |
-| `Panel`, `PanelRow` | titled list of rows with icon, title, description and trailing content; `danger`, `onClick` |
+| `Panel`, `PanelRow` | the card for lists: titled list of rows with icon, title, description and trailing content; `danger`, `onClick` |
 | `MetaGrid` | label / value grid that drops empty values |
-| `PageHeader` (`@/components/PageHeader`) | page title, description, actions; omit the title when it only repeats the sidebar item |
+| `PageHeader` (`@/components/PageHeader`) | title and description for the Design system page only: app pages have no title |
 
 ### Feedback
 
 | Component | Notes |
 | --- | --- |
-| `Pill` | `tone`: `neutral` · `info` · `success` · `warning` · `danger` |
+| `Pill` | `tone`: `neutral` · `info` · `success` · `warning` · `danger`; `mono` for codes (HTTP method, counters). Every status, type or "current" label is a Pill, never a one-off badge |
 | `Banner` | inline notice with the same tones, optional `icon` and `action` |
 | `Toast` | global, through `showToast({ type, message })` from `AppContext`; `type`: `info` · `success` · `error` · `warning` |
 | `Tooltip` | `text`, opens on hover and on keyboard focus |
 | `Loading` | ring loader, `size` in px |
 | `Skeleton`, `SkeletonLines`, `PostSkeleton`… (`Ui/Skeleton`) | placeholders; wrap in `SkeletonGate` so fast loads do not flash |
-| `EmptyState` | `icon`, `title`, `hint`, `action`, `size` |
+| `EmptyState` | `icon`, `title`, `hint`, `action`, `size`; `fill` for a page-level empty list: it takes the free area and sits centered a quarter of the way down |
 
 ### Overlays
 
 | Component | Notes |
 | --- | --- |
-| `Popup` | menu on the menu surface; `body` is an array of sections, each an array of `{ title, icon, onClick, type? }`; `type: 'danger'` is red |
+| `Popup` | menu on the overlay surface; `body` is an array of sections, each an array of `{ title, icon, onClick, type? }`; `type: 'danger'` is red |
 | `Flyout` | hover card: `children` is the trigger, `content` the card |
 | `ModalWindow` | the global modal, opened with `showModalWindow({ title, subtitle, content, footer, size })` from `AppContext` and closed with `requestCloseModal()` |
 | `Drawer` | side panel on desktop, bottom sheet on phones; `open`, `onClose`, `title`, `footer` |
@@ -212,3 +213,19 @@ Sentence case everywhere: "Create post", not "Create Post". Buttons name the act
 1. Look for an existing component in `src/components/Ui` first.
 2. Style it with tokens and the mixins above; give it a `.scss` next to the component, with BEM-ish `block_element` class names.
 3. Add a demo to `/design-system` and a row to this file.
+
+## Exceptions
+
+These are drawn by hand on purpose; everything else uses the kit.
+
+| Where | Why |
+| --- | --- |
+| Swagger at /api-docs | third-party UI, themed only through --swagger-* |
+| ThemePicker previews | miniatures of the app in each theme, not real controls |
+| MediaViewer and post media arrows | sit on photos and video, so they need their own contrast |
+| Google sign-in button | its look is set by Google's brand rules |
+| 404 code | the only --text-display text |
+| Dashboard charts, LogTiming | data visualisation, not interface controls |
+| Chat bubbles and composer | the message layout has its own rules; they still use the tokens |
+| Auth illustrations | artwork |
+| Color swatches on /design-system | they show the raw values |

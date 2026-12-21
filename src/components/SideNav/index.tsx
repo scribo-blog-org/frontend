@@ -12,6 +12,8 @@ export type SideNavItem = {
     hint?: string;
     href?: string;
     icon?: any;
+    /** Filled icon for the active row; the outline icon otherwise. */
+    activeIcon?: any;
     avatar?: any;
     active?: boolean;
     badge?: number;
@@ -24,7 +26,8 @@ export type SideNavItem = {
 export const SideNavList = ({ items }: { items: SideNavItem[] }) => (
     <>
         {items.map((item) => {
-            const Icon = item.icon;
+            const Icon =
+                item.active && item.activeIcon ? item.activeIcon : item.icon;
             const className =
                 'side_nav_item app-transition' +
                 (item.active ? ' side_nav_item_active' : '');

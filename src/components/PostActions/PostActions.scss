@@ -20,7 +20,7 @@
         font-variant-numeric: tabular-nums;
 
         @include hover {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             background: transparent;
         }
     }

@@ -15,6 +15,12 @@ $aside-breakpoint: 1280px;
         flex: 1;
         flex-direction: column;
         min-width: 0;
+
+        // The page root takes the full height, so a page-level empty state
+        // (EmptyState fill) can sit in the free area instead of at the top.
+        > * {
+            flex-grow: 1;
+        }
     }
 
     &_aside {
@@ -38,7 +44,9 @@ $aside-breakpoint: 1280px;
             top: var(--page-padding-top, 24px);
             // Above the full-width bar of the feed tabs.
             z-index: 6;
-            display: block;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
             min-width: 0;
         }
     }
@@ -57,7 +65,7 @@ $aside-breakpoint: 1280px;
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    animation: page_aside_in 320ms ease backwards;
+    animation: page_aside_in var(--dur-hover) var(--ease-out) backwards;
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;

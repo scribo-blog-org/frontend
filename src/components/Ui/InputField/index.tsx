@@ -4,7 +4,7 @@ import { forwardRef, useState } from 'react';
 
 import './InputField.scss';
 
-import ConfirmedIcon from '../../../assets/svg/confirmed-icon.svg';
+import TickIcon from '../../../assets/svg/tick.svg';
 import EyeIcon from '../../../assets/svg/eye.svg';
 import EyeSlashIcon from '../../../assets/svg/eye-slash.svg';
 
@@ -60,7 +60,13 @@ const InputField = forwardRef(
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setRevealed((shown) => !shown)}
                 >
-                    {revealed ? <EyeSlashIcon /> : <EyeIcon />}
+                    {/* Both icons stay mounted and cross-fade in one cell. */}
+                    <EyeIcon
+                        className={`input_field_reveal_icon${revealed ? '' : ' input_field_reveal_icon_shown'}`}
+                    />
+                    <EyeSlashIcon
+                        className={`input_field_reveal_icon${revealed ? ' input_field_reveal_icon_shown' : ''}`}
+                    />
                 </button>
             ) : null);
 
@@ -105,7 +111,10 @@ const InputField = forwardRef(
                 ) : null}
 
                 {confirmed && !endContent && (
-                    <ConfirmedIcon className="input_confirmed_icon app-transition" />
+                    <TickIcon
+                        className="input_confirmed_icon"
+                        aria-hidden="true"
+                    />
                 )}
             </div>
         );

@@ -6,7 +6,7 @@ import { AppContext } from '@/providers/AppProviders';
 import { getDashboard } from '../../api/analytics.api';
 import { hashtagSearchPath } from '../../utils/hashtags';
 
-import SwitchBar from '../../components/Ui/SwitchBar';
+import Tabs from '../../components/Ui/Tabs';
 import DateTimeField from '../../components/Ui/DateTimeField';
 import Loading from '../../components/Ui/Loading';
 
@@ -268,9 +268,14 @@ const DashboardPage = () => {
                 sticky
                 aside={
                     <div className="analytics_period">
-                        <SwitchBar
-                            items={PERIODS.map((item) => item.title)}
-                            activeIndex={periodIndex}
+                        <Tabs
+                            variant="segmented"
+                            label="Period"
+                            items={PERIODS.map((item, index) => ({
+                                key: index,
+                                title: item.title,
+                            }))}
+                            activeKey={periodIndex}
                             onChange={pickPeriod}
                         />
                         <div className="analytics_period_dates">

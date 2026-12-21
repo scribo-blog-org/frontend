@@ -36,11 +36,9 @@ export default function FeedLayout({
         return () => query.removeEventListener('change', update);
     }, []);
 
+    // Scrolled: the mobile top bar and the stuck desktop feed tabs show their
+    // bottom hairline.
     useEffect(() => {
-        if (!isMobile) {
-            return;
-        }
-
         const scroller =
             document.querySelector<HTMLElement>('.app-shell_content');
 
@@ -54,7 +52,7 @@ export default function FeedLayout({
         scroller.addEventListener('scroll', sync, { passive: true });
 
         return () => scroller.removeEventListener('scroll', sync);
-    }, [isMobile]);
+    }, []);
 
     const value = useMemo(
         () => ({ tabsSlot: isMobile ? slot : null }),
@@ -70,7 +68,9 @@ export default function FeedLayout({
 
     return (
         <FeedHeaderContext.Provider value={value}>
-            <div className="feed-layout">
+            <div
+                className={`feed-layout${scrolled ? ' feed-layout_scrolled' : ''}`}
+            >
                 <header className={barClassName}>
                     <Link
                         href="/"

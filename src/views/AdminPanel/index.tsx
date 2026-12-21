@@ -108,7 +108,7 @@ const AdminPanel = () => {
         <div className="admin_panel_page">
             <TabsPage
                 label="Admin panel"
-                variant="pill"
+                variant="segmented"
                 pages={pages}
                 aside={version ? <Pill tone="neutral">v{version}</Pill> : null}
             />

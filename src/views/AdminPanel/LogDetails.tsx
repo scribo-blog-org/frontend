@@ -118,9 +118,7 @@ const LogDetails = ({
             <div className="log_details_header">
                 {details.route ? (
                     <>
-                        <span className="log_badge log_badge_mono">
-                            {details.route.method}
-                        </span>
+                        <Pill mono>{details.route.method}</Pill>
                         <span className="log_details_path">
                             {details.route.path}
                         </span>

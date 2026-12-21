@@ -21,7 +21,7 @@
     }
 
     a:not(.hashtag):not(.mention) {
-        color: var(--link-text-color);
+        color: var(--accent-blue);
         text-decoration: none;
 
         &:hover {
@@ -62,7 +62,7 @@
 
         &:hover {
             background: var(--bg-hover);
-            color: var(--text-color);
+            color: var(--fg);
         }
     }
 
@@ -75,7 +75,7 @@
         line-height: 1.55;
         tab-size: 4;
         white-space: pre;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     :not(pre) > code {

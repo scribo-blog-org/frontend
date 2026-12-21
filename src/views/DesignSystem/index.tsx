@@ -11,14 +11,13 @@ import ThemePicker from '../../components/ThemePicker';
 import {
     ActionButton,
     Banner,
-    CancelButton,
     Checkbox,
     ChipButton,
     ConfirmDialog,
     CopyButton,
+    CountBadge,
     DangerButton,
     DataTable,
-    DateTimePicker,
     Drawer,
     DropDown,
     EmptyState,
@@ -37,7 +36,6 @@ import {
     Popup,
     PrimaryButton,
     SearchSelect,
-    SwitchBar,
     Tabs,
     Toggle,
     Tooltip,
@@ -69,6 +67,7 @@ const SECTIONS = [
     { id: 'color', title: 'Color' },
     { id: 'type', title: 'Typography' },
     { id: 'space', title: 'Spacing' },
+    { id: 'motion', title: 'Motion' },
     { id: 'surface', title: 'Surfaces' },
     { id: 'buttons', title: 'Buttons' },
     { id: 'forms', title: 'Forms' },
@@ -76,12 +75,14 @@ const SECTIONS = [
     { id: 'overlays', title: 'Overlays' },
     { id: 'feedback', title: 'Feedback' },
     { id: 'data', title: 'Data' },
-    { id: 'icons', title: 'Icons' },
 ];
+
+const QuietButton = (props: any) => <ActionButton variant="quiet" {...props} />;
 
 const BUTTON_KINDS = [
     ['Primary', PrimaryButton],
-    ['Action', ActionButton],
+    ['Secondary', ActionButton],
+    ['Quiet', QuietButton],
     ['Danger', DangerButton],
 ] as const;
 
@@ -200,12 +201,16 @@ const COLOR_GROUPS = [
         title: 'Background',
         tokens: [
             ['--bg-shell', 'Behind the main panel'],
-            ['--bg', 'Main panel, pages, modals'],
-            ['--bg-subtle', 'Sections, icon tiles'],
-            ['--bg-raised', 'Lifted rows'],
-            ['--bg-hover', 'Hover fill'],
+            ['--bg', 'Main panel, pages'],
+            ['--bg-elevated', 'Fields, secondary buttons, menus, modals'],
+            ['--bg-subtle', 'Cards, icon tiles, tooltips'],
+        ],
+    },
+    {
+        title: 'States',
+        tokens: [
+            ['--bg-hover', 'Hover, laid over any fill'],
             ['--bg-active', 'Pressed, selected'],
-            ['--input-background-color', 'Fields, secondary buttons'],
         ],
     },
     {
@@ -232,6 +237,7 @@ const COLOR_GROUPS = [
             ['--success', 'Confirmations'],
             ['--warning', 'Warnings'],
             ['--danger', 'Errors, destructive actions'],
+            ['--danger-fill', 'Filled destructive button'],
             ['--overlay', 'Modal backdrop'],
         ],
     },
@@ -240,13 +246,11 @@ const COLOR_GROUPS = [
 const GRAYS = Array.from({ length: 18 }, (_, index) => `--gray-${index + 1}`);
 
 const TYPE_SCALE = [
-    ['--text-2xl', '24', 'Page title'],
-    ['--text-xl', '22', 'Large numbers'],
-    ['--text-lg', '16', 'Section title'],
-    ['--text-md', '14', 'Body, buttons, fields'],
-    ['--text-sm', '13', 'Small buttons, banners'],
-    ['--text-xs', '12', 'Hints, pills, meta'],
-    ['--text-kicker', '11', 'Counters, overlines'],
+    ['--text-heading', '24', 'Big numbers, auth screens'],
+    ['--text-title', '20', 'Section and dialog titles'],
+    ['--text-body', '16', 'Posts, comments, messages'],
+    ['--text-ui', '14', 'Menus, buttons, fields, tables'],
+    ['--text-meta', '12', 'Time, counters, hints, pills'],
 ];
 
 const SPACES = [
@@ -256,48 +260,47 @@ const SPACES = [
     ['--space-4', 16],
     ['--space-5', 24],
     ['--space-6', 32],
+    ['--space-7', 48],
 ];
 
 const RADII = [
-    ['--radius-sm', '8'],
-    ['--radius', '12'],
-    ['--radius-lg', '16'],
-    ['999px', 'pill'],
+    ['--radius-xs', '6', 'Tags, badges, small tiles'],
+    ['--radius-sm', '8', 'Buttons, fields, menu items'],
+    ['--radius', '12', 'Cards, menus, segmented tracks'],
+    ['--radius-lg', '16', 'Main panel, modals, drawers'],
+    ['--radius-pill', '999', 'Pills, avatars, round buttons'],
 ];
 
+// One scale for buttons and fields together.
 const HEIGHTS = [
-    ['--button-height-sm', '30', 'Button sm'],
-    ['--button-height', '36', 'Button md'],
-    ['--button-height-lg', '40', 'Button lg'],
-    ['--control-height-sm', '32', 'Field sm'],
-    ['--control-height', '40', 'Field'],
-    ['--control-height-lg', '48', 'Field lg'],
+    ['--control-sm', '32', 'Rows, tables, toolbars'],
+    ['--control-md', '36', 'Default button and field'],
+    ['--control-lg', '44', 'Main action, auth forms'],
+];
+
+const MOTION = [
+    ['--dur-press', '80 ms', 'Press: buttons shrink while held'],
+    ['--dur-focus', '120 ms', 'Field focus'],
+    ['--dur-hover', '150 ms', 'Small fades and enter animations'],
+    [
+        '--dur-color',
+        '300 ms',
+        'Hover color on buttons, links, rows; tooltips (ease)',
+    ],
+    ['--dur-panel', '240 ms', 'Menus, modals, drawers, toasts, tabs'],
+];
+
+const EASINGS = [
+    ['--ease-color', 'Hover color, tooltips (ease)'],
+    ['--ease-out', 'Focus, menus, small fades, tab indicator'],
+    ['--ease-panel', 'Modals, drawers, toasts'],
+    ['--ease-spring', 'Online dot and reactions only'],
 ];
 
 const PAGE_WIDTHS = [
-    ['--page-width', '872', 'Default container'],
-    ['--page-width-medium', '720', 'Forms, support'],
-    ['--page-width-narrow', '560', 'page-column()'],
+    ['--page-width', '872', 'Every page, one width'],
+    ['--page-aside-width', '288', 'Right column, 1280+'],
 ];
-
-const ICONS = [
-    ['plus-icon', PlusIcon],
-    ['edit', EditIcon],
-    ['delete', DeleteIcon],
-    ['search', SearchIcon],
-    ['share', ShareIcon],
-    ['settings', SettingsIcon],
-    ['notification', NotificationIcon],
-    ['post', PostIcon],
-    ['tag', TagIcon],
-    ['calendar-icon', CalendarIcon],
-    ['security', SecurityIcon],
-    ['info', InfoIcon],
-    ['warning-icon', WarningIcon],
-    ['tick-circle', TickCircleIcon],
-    ['three-dots', ThreeDotsIcon],
-    ['cross-icon', CrossIcon],
-] as const;
 
 const DROPDOWN_OPTIONS = [
     { value: 'request', name: 'Question' },
@@ -457,7 +460,6 @@ const DesignSystem = () => {
     const [topics, setTopics] = useState<string[]>([]);
     const [tags, setTags] = useState<string[]>(['design']);
     const [dateTime, setDateTime] = useState('');
-    const [nativeDate, setNativeDate] = useState('');
 
     const emailError =
         email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -591,7 +593,7 @@ const DesignSystem = () => {
             <Section
                 id="type"
                 title="Typography"
-                description="Geist 400 / 500 / 600 through --font-sans. One scale, seven steps."
+                description="Geist 400 / 500 / 600 through --font-sans. Five sizes, one per role."
             >
                 <Demo title="Elements" stack>
                     <div className="ds_type_samples">
@@ -667,7 +669,7 @@ const DesignSystem = () => {
             <Section
                 id="space"
                 title="Spacing and size"
-                description="A 4px grid, three radii and one control scale, so buttons and fields line up."
+                description="A 4px grid, five radii and one control scale, so buttons and fields line up. Inside a group 8–12, between groups 24, between sections 48."
             >
                 <Demo title="Spacing" stack>
                     <div className="ds_spaces">
@@ -684,18 +686,16 @@ const DesignSystem = () => {
                     </div>
                 </Demo>
                 <Demo title="Radius">
-                    {RADII.map(([token, label]) => (
+                    {RADII.map(([token, size, label]) => (
                         <div className="ds_radius" key={token}>
                             <span
                                 className="ds_radius_box"
-                                style={{
-                                    borderRadius: token.startsWith('--')
-                                        ? `var(${token})`
-                                        : token,
-                                }}
+                                style={{ borderRadius: `var(${token})` }}
                             />
                             <code>{token}</code>
-                            <span className="ds_scale_meta">{label}</span>
+                            <span className="ds_scale_meta">
+                                {size}px · {label}
+                            </span>
                         </div>
                     ))}
                 </Demo>
@@ -712,11 +712,7 @@ const DesignSystem = () => {
                         </div>
                     ))}
                 </Demo>
-                <Demo
-                    title="Page width"
-                    note="@include page-column($width)"
-                    stack
-                >
+                <Demo title="Page width" note="@include page-column" stack>
                     <div className="ds_widths">
                         {PAGE_WIDTHS.map(([token, size, label]) => (
                             <div className="ds_width" key={token}>
@@ -739,34 +735,61 @@ const DesignSystem = () => {
             </Section>
 
             <Section
+                id="motion"
+                title="Motion"
+                description="Hover is quick so the color keeps up with the pointer; anything that opens and closes runs the same path both ways. Reduced motion sets every duration to 0."
+            >
+                <Demo title="Durations" stack>
+                    <div className="ds_scale">
+                        {MOTION.map(([token, value, use]) => (
+                            <div className="ds_scale_row" key={token}>
+                                <code>{token}</code>
+                                <span className="ds_scale_meta">
+                                    {value} · {use}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </Demo>
+                <Demo title="Curves" stack>
+                    <div className="ds_scale">
+                        {EASINGS.map(([token, use]) => (
+                            <div className="ds_scale_row" key={token}>
+                                <code>{token}</code>
+                                <span className="ds_scale_meta">{use}</span>
+                            </div>
+                        ))}
+                    </div>
+                </Demo>
+                <Demo
+                    title="Press"
+                    note="@include pressable · every button, chip, tab"
+                >
+                    <PrimaryButton>Hold me</PrimaryButton>
+                    <ActionButton>Hold me</ActionButton>
+                    <IconButton label="Settings">
+                        <SettingsIcon />
+                    </IconButton>
+                </Demo>
+            </Section>
+
+            <Section
                 id="surface"
                 title="Surfaces"
-                description="Separation comes from fill and 1px borders. Only menus and modals cast a shadow."
+                description="Three surfaces. Separation comes from fill and 1px borders. Floating is --bg-elevated with a border: menus at 78% with a blur and --shadow-menu, modals and drawers solid with --shadow-modal."
             >
                 <div className="ds_surfaces">
                     <div className="ds_surface ds_surface_page">
                         <h3>Page</h3>
                         <small>--bg</small>
                     </div>
-                    <div className="ds_surface section">
-                        <h3>Section</h3>
-                        <small>.section · --bg-subtle</small>
+                    <div className="ds_surface card">
+                        <h3>Card</h3>
+                        <small>.card · @include card · --bg-subtle</small>
                     </div>
-                    <div className="ds_surface float_section blurred">
-                        <h3>Float section</h3>
-                        <small>.float_section</small>
-                    </div>
-                    <div className="ds_surface ds_surface_menu">
-                        <h3>Menu</h3>
-                        <small>@include menu-surface</small>
-                    </div>
-                    <div className="ds_surface ds_surface_modal">
-                        <h3>Modal</h3>
-                        <small>--shadow-modal</small>
-                    </div>
-                    <div className="ds_surface ds_surface_inverse">
-                        <h3>Inverse</h3>
-                        <small>--inverse-bg</small>
+                    <div className="ds_surface ds_surface_floating">
+                        <h3>Floating</h3>
+                        <small>.overlay_surface · menus, modals, toasts</small>
                     </div>
                 </div>
             </Section>
@@ -774,13 +797,17 @@ const DesignSystem = () => {
             <Section
                 id="buttons"
                 title="Buttons"
-                description="One primary per view. Cancel is neutral and sits left of the primary; red only for destructive actions."
+                description="Three kinds: primary (one per view), secondary and quiet. Cancel is secondary and sits left of the primary; red only for destructive actions."
             >
                 <Demo title="Variants">
                     <PrimaryButton>Publish</PrimaryButton>
                     <ActionButton>Cancel</ActionButton>
+                    <ActionButton variant="quiet">
+                        <CrossIcon />
+                        Clear filter
+                    </ActionButton>
                     <DangerButton>Delete post</DangerButton>
-                    <CancelButton>Clear filter</CancelButton>
+                    <DangerButton isActive>Delete</DangerButton>
                 </Demo>
                 <Demo title="Sizes" note="size: sm · md · lg">
                     <PrimaryButton size="sm">Small</PrimaryButton>
@@ -825,24 +852,37 @@ const DesignSystem = () => {
                         Copy link
                     </CopyButton>
                 </Demo>
-                <Demo title="Icon buttons" note="IconButton label=…">
-                    <IconButton label="More" size="sm">
-                        <ThreeDotsIcon />
-                    </IconButton>
+                <Demo
+                    title="Icon buttons"
+                    note="IconButton label=… size: md · sm"
+                >
                     <IconButton label="Settings">
                         <SettingsIcon />
                     </IconButton>
                     <IconButton label="Notifications" active>
                         <NotificationIcon />
                     </IconButton>
+                    <IconButton label="More">
+                        <ThreeDotsIcon />
+                    </IconButton>
                     <IconButton label="Close">
                         <CrossIcon />
                     </IconButton>
+                    <span className="ds_demo_divider" aria-hidden="true" />
+                    <IconButton label="Settings" size="sm">
+                        <SettingsIcon />
+                    </IconButton>
+                    <IconButton label="Notifications" size="sm" active>
+                        <NotificationIcon />
+                    </IconButton>
+                    <IconButton label="More" size="sm">
+                        <ThreeDotsIcon />
+                    </IconButton>
+                    <IconButton label="Close" size="sm">
+                        <CrossIcon />
+                    </IconButton>
                 </Demo>
-                <Demo
-                    title="Chips"
-                    note="ChipButton isActive · variant='quiet'"
-                >
+                <Demo title="Chips" note="ChipButton isActive">
                     {['design', 'frontend', 'release', 'notes'].map((chip) => (
                         <ChipButton
                             key={chip}
@@ -852,7 +892,6 @@ const DesignSystem = () => {
                             {`#${chip}`}
                         </ChipButton>
                     ))}
-                    <ChipButton variant="quiet">Quiet</ChipButton>
                     <ChipButton disabled>Disabled</ChipButton>
                 </Demo>
                 <Demo title="Dialog footer" note="Cancel left, action right">
@@ -870,7 +909,7 @@ const DesignSystem = () => {
             <Section
                 id="forms"
                 title="Forms"
-                description="Every field and the secondary button share --input-background-color and --input-outline-color."
+                description="Every field and the secondary button share --bg-elevated and --border-strong."
             >
                 <Demo title="Field and input" stack>
                     <div className="ds_form">
@@ -1007,12 +1046,6 @@ const DesignSystem = () => {
                                 placeholder="Pick a date"
                             />
                         </Field>
-                        <Field title="Native picker" hint="DateTimePicker">
-                            <DateTimePicker
-                                value={nativeDate}
-                                onChange={setNativeDate}
-                            />
-                        </Field>
                     </div>
                 </Demo>
             </Section>
@@ -1073,7 +1106,7 @@ const DesignSystem = () => {
             <Section
                 id="navigation"
                 title="Navigation"
-                description="Tabs switch views of one page; SwitchBar switches a mode in place."
+                description="One Tabs component. Underline switches sections of a page; segmented switches a view, a mode or a period in place."
             >
                 <Demo title="Tabs" note="variant='underline'" stack>
                     <Tabs
@@ -1087,10 +1120,10 @@ const DesignSystem = () => {
                         ]}
                     />
                 </Demo>
-                <Demo title="Pill tabs" note="variant='pill'" stack>
+                <Demo title="Segmented" note="variant='segmented'" stack>
                     <Tabs
                         label="Filter"
-                        variant="pill"
+                        variant="segmented"
                         activeKey={pillTab}
                         onChange={setPillTab}
                         items={[
@@ -1100,12 +1133,25 @@ const DesignSystem = () => {
                         ]}
                     />
                 </Demo>
-                <Demo title="Switch bar">
-                    <SwitchBar
-                        items={['Day', 'Week', 'Month']}
-                        activeIndex={segment}
+                <Demo title="Segmented, full width" note="fill" stack>
+                    <Tabs
+                        label="Period"
+                        variant="segmented"
+                        fill
+                        activeKey={segment}
                         onChange={setSegment}
+                        items={['Day', 'Week', 'Month'].map((title, index) => ({
+                            key: index,
+                            title,
+                        }))}
                     />
+                </Demo>
+                <Demo title="Count badge" note="CountBadge value · overlay">
+                    <CountBadge value={3} />
+                    <CountBadge value={42} />
+                    <CountBadge value={150} />
+                    <CountBadge value={3} overlay />
+                    <CountBadge value={150} overlay />
                 </Demo>
             </Section>
 
@@ -1260,21 +1306,6 @@ const DesignSystem = () => {
                         )}
                     </Pagination>
                 </Demo>
-            </Section>
-
-            <Section
-                id="icons"
-                title="Icons"
-                description="SVGs in src/assets/svg, imported as components. They draw in currentColor; 16px in buttons and rows."
-            >
-                <div className="ds_icons">
-                    {ICONS.map(([name, Icon]) => (
-                        <div className="ds_icon" key={name}>
-                            <Icon />
-                            <code>{name}</code>
-                        </div>
-                    ))}
-                </div>
             </Section>
 
             <Drawer

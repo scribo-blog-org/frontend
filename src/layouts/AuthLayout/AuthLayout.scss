@@ -19,7 +19,7 @@
     z-index: -1;
     width: 100%;
     height: 100%;
-    color: var(--text-color);
+    color: var(--fg);
     pointer-events: none;
     animation: auth_backdrop_in 900ms ease backwards;
 
@@ -45,7 +45,7 @@
         flex: 1;
         align-items: center;
         justify-content: center;
-        padding: 40px 24px;
+        padding: var(--space-7) var(--space-5);
         // The sliding step must not widen the page.
         overflow-x: clip;
 
@@ -60,9 +60,9 @@
         position: relative;
         width: 100%;
         max-width: calc(var(--auth-form-width) + 2 * 36px);
-        padding: 36px;
+        padding: var(--space-6);
         background: var(--bg);
-        border: 1px solid var(--line-color);
+        border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         // The shadow hugs the card; under it, a ring of the panel colour keeps
         // the drawing off the card's edge. Ring first would make the shadow

@@ -37,19 +37,19 @@
 }
 
 .role_author {
-    --role-color: var(--author-color);
+    --role-color: var(--fg-muted);
 }
 .role_moderator {
-    --role-color: var(--moderator-color);
+    --role-color: var(--fg-muted);
 }
 .role_admin {
-    --role-color: var(--admin-color);
+    --role-color: var(--fg-muted);
 }
 .role_tech_admin {
-    --role-color: var(--tech-admin-color);
+    --role-color: var(--fg-muted);
 }
 .role_user {
-    --role-color: var(--light-text-color);
+    --role-color: var(--fg-muted);
 }
 
 .popup_menu_item .role_badge {

@@ -5,7 +5,7 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
-    animation: page_transition_in 240ms ease backwards;
+    animation: page_transition_in var(--dur-hover) var(--ease-out) backwards;
 }
 
 @keyframes page_transition_in {

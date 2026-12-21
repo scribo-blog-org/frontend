@@ -61,7 +61,7 @@
 
         &_text {
             font-size: 14px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
     }
 
@@ -114,9 +114,9 @@
 
         &_name {
             overflow: hidden;
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             font-weight: 500;
-            color: var(--text-color);
+            color: var(--fg);
             white-space: nowrap;
             text-overflow: ellipsis;
 
@@ -134,17 +134,17 @@
 
         &_time {
             flex-shrink: 0;
-            font-size: var(--text-sm);
-            color: var(--light-text-color);
+            font-size: var(--text-ui);
+            color: var(--fg-muted);
             cursor: default;
         }
 
         &_text {
             margin-top: 4px;
             border-radius: 4px;
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             line-height: 1.5;
-            color: var(--post-text-color);
+            color: var(--fg);
             word-break: break-word;
             transition:
                 background-color 300ms ease,
@@ -152,12 +152,12 @@
 
             .hashtag,
             a.hashtag {
-                color: var(--hashtag-color);
+                color: var(--accent-blue);
             }
 
             .mention,
             a.mention {
-                color: var(--mention-color);
+                color: var(--accent-blue);
             }
         }
 
@@ -176,7 +176,7 @@
 
             &_liked {
                 // Same as post likes: a filled heart in the text colour.
-                color: var(--text-color);
+                color: var(--fg);
 
                 .comment_like_icon {
                     animation: comment_like_pop 320ms
@@ -200,8 +200,8 @@
     }
 
     .comment_highlight {
-        color: var(--main-text-selection-color);
-        background-color: var(--main-text-selection-background-color);
+        color: var(--inverse-fg);
+        background-color: var(--inverse-bg);
     }
 }
 

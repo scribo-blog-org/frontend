@@ -28,6 +28,13 @@ import DashboardIcon from '../../assets/svg/dashboard.svg';
 import SettingsIcon from '../../assets/svg/settings.svg';
 import SupportIcon from '../../assets/svg/support.svg';
 import LoginIcon from '../../assets/svg/login.svg';
+import HomeFilledIcon from '../../assets/svg/home-filled.svg';
+import SearchBoldIcon from '../../assets/svg/search-bold.svg';
+import MessageFilledIcon from '../../assets/svg/message-filled.svg';
+import NotificationFilledIcon from '../../assets/svg/notification-filled.svg';
+import DashboardFilledIcon from '../../assets/svg/dashboard-filled.svg';
+import SettingsFilledIcon from '../../assets/svg/settings-filled.svg';
+import SupportFilledIcon from '../../assets/svg/support-filled.svg';
 
 import './AppSidebar.scss';
 
@@ -63,9 +70,13 @@ function AppSidebar() {
     };
 
     const mainItems: SideNavItem[] = [
-        link('home', 'Home', '/', { icon: HomeIcon }),
+        link('home', 'Home', '/', {
+            icon: HomeIcon,
+            activeIcon: HomeFilledIcon,
+        }),
         link('search', 'Search', '/search', {
             icon: SearchIcon,
+            activeIcon: SearchBoldIcon,
             trailing: (
                 <ShortcutHint
                     keyName="K"
@@ -82,14 +93,17 @@ function AppSidebar() {
             ? [
                   link('messages', 'Messages', '/messages', {
                       icon: MessageIcon,
+                      activeIcon: MessageFilledIcon,
                       badge: unreadMessages,
                   }),
                   link('notifications', 'Notifications', '/notifications', {
                       icon: NotificationIcon,
+                      activeIcon: NotificationFilledIcon,
                       badge: unreadNotifications,
                   }),
                   link('support', 'Support', '/support/mine', {
                       icon: SupportIcon,
+                      activeIcon: SupportFilledIcon,
                   }),
               ]
             : []),
@@ -106,6 +120,7 @@ function AppSidebar() {
                   link('admin', 'Admin panel', '/admin-panel?tab=dashboard', {
                       path: '/admin-panel',
                       icon: DashboardIcon,
+                      activeIcon: DashboardFilledIcon,
                       dot: adminAttention.any,
                   }),
               ]
@@ -114,6 +129,7 @@ function AppSidebar() {
             ? [
                   link('settings', 'Settings', '/settings', {
                       icon: SettingsIcon,
+                      activeIcon: SettingsFilledIcon,
                   }),
               ]
             : []),

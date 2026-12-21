@@ -1,0 +1,10 @@
+@use '../../../styles/helpers' as *;
+
+// Unread counter: inline next to a label, or `overlay` over an icon.
+.count_badge {
+    @include count-badge;
+
+    &.count_badge_overlay {
+        @include count-badge-overlay;
+    }
+}

@@ -15,8 +15,13 @@ import NotificationsIcon from '../../assets/svg/notification.svg';
 import MessageIcon from '../../assets/svg/message.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 import DashboardIcon from '../../assets/svg/dashboard.svg';
+import HomeFilledIcon from '../../assets/svg/home-filled.svg';
+import SearchBoldIcon from '../../assets/svg/search-bold.svg';
+import NotificationsFilledIcon from '../../assets/svg/notification-filled.svg';
+import MessageFilledIcon from '../../assets/svg/message-filled.svg';
 
-import SwitchBar from '../Ui/SwitchBar';
+import Tabs from '../Ui/Tabs';
+import CountBadge from '../Ui/CountBadge';
 import { useOpenPostComposer } from '../PostComposerModal';
 import CurrentUserBadge from '../CurrentUserBadge/index';
 import { countUnreadNotifications } from '../../utils/notifications';
@@ -44,6 +49,7 @@ const MobileNavigationBar = () => {
             id: 'home',
             path: '/',
             node: <HomeIcon />,
+            activeNode: <HomeFilledIcon />,
             onClick: () =>
                 navigateOrScrollTop(navigate, location.pathname, '/'),
         };
@@ -52,6 +58,7 @@ const MobileNavigationBar = () => {
             id: 'search',
             path: '/search',
             node: <SearchIcon />,
+            activeNode: <SearchBoldIcon />,
             onClick: () =>
                 navigateOrScrollTop(navigate, location.pathname, '/search'),
         };
@@ -61,14 +68,22 @@ const MobileNavigationBar = () => {
             path: '/notifications',
             node: (
                 <>
-                    {unreadNotifications > 0 ? (
-                        <span className="navigation_bar_count_badge">
-                            {unreadNotifications > 99
-                                ? '99+'
-                                : unreadNotifications}
-                        </span>
-                    ) : null}
+                    <CountBadge
+                        overlay
+                        value={unreadNotifications}
+                        className="navigation_bar_count_badge"
+                    />
                     <NotificationsIcon />
+                </>
+            ),
+            activeNode: (
+                <>
+                    <CountBadge
+                        overlay
+                        value={unreadNotifications}
+                        className="navigation_bar_count_badge"
+                    />
+                    <NotificationsFilledIcon />
                 </>
             ),
             onClick: () =>
@@ -84,12 +99,22 @@ const MobileNavigationBar = () => {
             path: '/messages',
             node: (
                 <>
-                    {unreadMessages > 0 ? (
-                        <span className="navigation_bar_count_badge">
-                            {unreadMessages > 99 ? '99+' : unreadMessages}
-                        </span>
-                    ) : null}
+                    <CountBadge
+                        overlay
+                        value={unreadMessages}
+                        className="navigation_bar_count_badge"
+                    />
                     <MessageIcon />
+                </>
+            ),
+            activeNode: (
+                <>
+                    <CountBadge
+                        overlay
+                        value={unreadMessages}
+                        className="navigation_bar_count_badge"
+                    />
+                    <MessageFilledIcon />
                 </>
             ),
             onClick: () =>
@@ -156,7 +181,7 @@ const MobileNavigationBar = () => {
                   onClick: () => navigate('/auth/login'),
               };
 
-        const slots = [home, search];
+        const slots: any[] = [home, search];
 
         if (profile) {
             slots.push(messages, notifications);
@@ -211,7 +236,7 @@ const MobileNavigationBar = () => {
                         <button
                             key={item.id}
                             type="button"
-                            className={`navigation_bar_fab float_section blurred app-transition${isSlotActive(item) ? ' navigation_bar_fab_active' : ''}`}
+                            className={`navigation_bar_fab overlay_surface app-transition${isSlotActive(item) ? ' navigation_bar_fab_active' : ''}`}
                             aria-label={item.id}
                             onClick={item.onClick}
                         >
@@ -220,12 +245,22 @@ const MobileNavigationBar = () => {
                     ))}
                 </div>
             ) : null}
-            <SwitchBar
-                className="float_section blurred"
-                items={slots.map((item: any) => item.node)}
-                activeIndex={activeIndex}
-                setActiveIndex={(index: any) => {
-                    slots[index]?.onClick?.();
+            <Tabs
+                variant="segmented"
+                fill
+                label="Navigation"
+                className="overlay_surface"
+                items={slots.map((item: any) => ({
+                    key: item.id,
+                    label: item.id,
+                    content:
+                        isSlotActive(item) && item.activeNode
+                            ? item.activeNode
+                            : item.node,
+                }))}
+                activeKey={slots[activeIndex]?.id ?? null}
+                onChange={(key: string) => {
+                    slots.find((item: any) => item.id === key)?.onClick?.();
                 }}
             />
         </nav>
