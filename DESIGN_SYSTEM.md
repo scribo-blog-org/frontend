@@ -11,7 +11,7 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `src/styles/variables.scss` | theme-independent tokens on `:root`: gray scale, fonts, spacing, radii, type sizes, control heights, motion, page widths, z-index |
 | `src/styles/theme.scss` | semantic colors on `body`, overridden on `body.dark-theme` |
 | `src/styles/helpers.scss` | mixins: `screen`, `hover`, `page-column`, `empty-note`, `action-row`, `action-button`, `glass-bar`, `count-badge`, `field-font`, `use-transition`, `pressable`, `card` |
-| `src/styles/overlaySurface.scss` | `overlay-surface` and `overlay-surface-enter` for menus, popovers, dropdowns, toasts |
+| `src/styles/overlaySurface.scss` | `overlay-surface` and `overlay-surface-enter` for menus, popovers, dropdowns, toasts; `modal-backdrop`, `modal-window-hidden` and `modal-window-shown` for everything modal |
 | `src/styles/common.scss` | resets, base typography, `.card` (old name `.section`), `.overlay_surface`, `.link`, `.hashtag`, `.mention` |
 | `src/components/Ui/button.scss` | `ui-button`: the shared base of every text button (sizes, press, focus, loader) |
 | `src/components/Ui` | the component kit, re-exported from `src/components/Ui/index.ts` |
@@ -27,7 +27,7 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 6. **No one-off highlighted cards.** If a block gets a card surface, its siblings of the same kind get it too.
 7. **Cancel is neutral, red is destructive.** Cancel is an `ActionButton` placed left of the primary. `DangerButton` only for removing or discarding. Clearing a filter is not: it stays quiet and gray.
 8. **Two control heights for buttons and fields together:** `--control-sm` 32 and `--control-md` 36 (default). A button and the field next to it take the same step, so they line up. There is no large button: the main action stands out by its fill.
-9. **Motion comes from tokens.** Durations `--dur-press` 80, `--dur-focus` 120, `--dur-hover` 150, `--dur-color` 300, `--dur-panel` 240 ms; curves `--ease-color` (`ease`, the shared hover color fade on buttons, links and rows), `--ease-out` (focus, menus, small fades), `--ease-panel` (modals, drawers, toasts), `--ease-spring` (online dot and reactions only). Everything that can be pressed uses `@include pressable`. Reduced motion sets every duration to 0 in `variables.scss`, so components need no fallback of their own.
+9. **Motion comes from tokens.** Durations `--dur-press` 80, `--dur-focus` 120, `--dur-hover` 150, `--dur-color` 300, `--dur-panel` 240 ms; curves `--ease-color` (`ease`, the shared hover color fade on buttons, links and rows), `--ease-out` (focus, menus, small fades), `--ease-panel` (modals, drawers, toasts), `--ease-spring` (online dot and reactions only). Everything that can be pressed uses `@include pressable`, rows `@include row-press`. What opens and closes takes `--dur-panel` both ways, along the same path. Never `transition: all`. A timer in a component that waits for a transition outlasts its token by a few frames (300 for `--dur-panel`): it starts before the transition. Raw times are left only for loops (loaders, skeletons, carets), delays and the dashboard bars. Reduced motion sets every duration to 0 in `variables.scss`, so components need no fallback of their own.
 10. **One component per job.** One tab control (`Tabs`), one card surface (`.card` / `Panel`), one overlay surface, one counter (`CountBadge`). A second look for the same job is a variant of the first, not a new component.
 
 ## Color
@@ -72,7 +72,7 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--danger-fill` | `--danger` | `#c44444` | filled destructive button (`DangerButton isActive`), with `--danger-fill-hover` and `--danger-fg` |
 | `--success` | `#2f9e44` | `#5ccf75` | confirmations |
 | `--warning` | `#d97706` | `#f5a524` | warnings |
-| `--overlay` | `rgba(0,0,0,.4)` | `rgba(0,0,0,.45)` | modal backdrop, with `blur(8px)` |
+| `--overlay` | `rgba(0,0,0,.6)` | same | modal backdrop, with `blur(8px)`; use `@include modal-backdrop` |
 
 `Pill` and `Banner` derive their tint from the tone color with relative color syntax, so they need no extra tokens.
 
@@ -203,6 +203,10 @@ Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps th
 | `ModalWindow` | the global modal, opened with `showModalWindow({ title, subtitle, content, footer, size })` from `AppContext` and closed with `requestCloseModal()` |
 | `Drawer` | side panel on desktop, bottom sheet on phones; `open`, `onClose`, `title`, `footer` |
 | `ConfirmDialog` | confirmation on top of anything; `tone="danger"` (default) or `"primary"` |
+
+Every modal layer (`ModalWindow`, `ConfirmDialog`, `Drawer`, Cmd+K, the media viewer, the message menu) has one backdrop, `@include modal-backdrop`: `--overlay` and an 8px blur. Menus and dropdowns have none.
+
+Centered windows open and close along one path: `translateY(12px) scale(0.97)` ↔ none, 240 ms. Opening runs on `--ease-panel` and the window turns opaque in the first 80 ms. Closing, the shrink, the fade and the backdrop all run on `--ease-color`, so they end together. The drawer slides from its edge by the same rules.
 
 Footers: Cancel (`ActionButton`) on the left, the action on the right.
 

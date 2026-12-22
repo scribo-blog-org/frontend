@@ -34,7 +34,7 @@
 .posts_prompt {
     display: grid;
     grid-template-rows: 1fr;
-    animation: posts_prompt_open 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: posts_prompt_open var(--dur-panel) var(--ease-out) both;
 
     &_inner {
         min-height: 0;

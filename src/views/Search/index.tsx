@@ -44,7 +44,7 @@ const SETTLE_DELAY = 1200;
 const SUGGESTED_TAGS = 4;
 const SUGGESTED_PEOPLE = 4;
 const IDLE_PEOPLE = 5;
-const LEAVE_MS = 200;
+const LEAVE_MS = 240;
 
 type ResultTab = 'posts' | 'people';
 

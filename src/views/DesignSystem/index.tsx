@@ -286,7 +286,7 @@ const HEIGHTS = [
 ];
 
 const MOTION = [
-    ['--dur-press', '80 ms', 'Press: buttons shrink while held'],
+    ['--dur-press', '80 ms', 'Press: buttons shrink, rows darken'],
     ['--dur-focus', '120 ms', 'Field focus'],
     ['--dur-hover', '150 ms', 'Small fades and enter animations'],
     [
@@ -744,7 +744,7 @@ const DesignSystem = () => {
             <Section
                 id="motion"
                 title="Motion"
-                description="Hover is quick so the color keeps up with the pointer; anything that opens and closes runs the same path both ways. Reduced motion sets every duration to 0."
+                description="Hover is one soft color fade; anything that opens and closes runs the same path in the same time both ways. Reduced motion sets every duration to 0."
             >
                 <Demo title="Durations" stack>
                     <div className="ds_scale">
@@ -1070,7 +1070,7 @@ const DesignSystem = () => {
             <Section
                 id="overlays"
                 title="Overlays"
-                description="Menus and popovers float on the menu surface; modals and drawers dim the page with --overlay and a blur."
+                description="Menus and popovers float on the menu surface; modals, drawers, Cmd+K and the media viewer share one backdrop: --overlay and a blur."
             >
                 <Demo title="Popup menu" note="Popup body=[[…], […]]">
                     <Popup body={popupBody}>

@@ -61,7 +61,7 @@
     &::placeholder {
         font-size: inherit;
         color: var(--fg-subtle);
-        transition: 300ms;
+        transition: color var(--dur-focus) var(--ease-out);
     }
 }
 

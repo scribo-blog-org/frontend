@@ -40,3 +40,42 @@
         }
     }
 }
+
+// What every modal layer (modals, drawers, Cmd+K, the media viewer, the
+// message menu) puts over the page. Only its opacity moves, on the curve
+// the window closes with, so the two go away as one.
+@mixin modal-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    cursor: default;
+    background: var(--overlay);
+    -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
+    backdrop-filter: var(--modal-window-backdrop-filter);
+    opacity: 0;
+    transition: opacity var(--dur-panel) var(--ease-color);
+}
+
+// The one way a centered window opens and closes: the same path and time both
+// ways. It turns opaque at once when opening, so the motion is seen. Closing,
+// the shrink and the fade share a soft curve: on --ease-panel the shrink is over
+// in a third of the time and the window then hangs there, fading.
+@mixin modal-window-hidden {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    will-change: transform, opacity;
+    transition:
+        transform var(--dur-panel) var(--ease-color),
+        opacity var(--dur-panel) var(--ease-color);
+}
+
+@mixin modal-window-shown {
+    opacity: 1;
+    transform: none;
+    transition:
+        transform var(--dur-panel) var(--ease-panel),
+        opacity var(--dur-press) linear;
+}

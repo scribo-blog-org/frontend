@@ -11,7 +11,7 @@
     &_hint {
         font-size: var(--text-ui);
         color: var(--fg-muted);
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
     }
 
     &_field {
@@ -49,7 +49,7 @@
     }
 
     &_section {
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
     }
 
     // Lets a whole section fold away (and give back its gap) before unmount.
@@ -57,9 +57,9 @@
         display: grid;
         grid-template-rows: 1fr;
         transition:
-            grid-template-rows 200ms ease,
-            margin-bottom 200ms ease,
-            opacity 160ms ease;
+            grid-template-rows var(--dur-panel) var(--ease-panel),
+            margin-bottom var(--dur-panel) var(--ease-panel),
+            opacity var(--dur-hover) var(--ease-out);
 
         > * {
             min-height: 0;
@@ -86,11 +86,13 @@
             gap: var(--space-2);
             max-height: 48px;
             border-bottom: 1px solid var(--border);
-            animation: search_group_enter 200ms ease backwards;
+            animation: search_group_enter var(--dur-panel) var(--ease-out)
+                backwards;
 
             &_leaving {
                 overflow: hidden;
-                animation: search_row_leave 200ms ease forwards;
+                animation: search_row_leave var(--dur-panel) var(--ease-out)
+                    forwards;
             }
         }
 
@@ -138,7 +140,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
-        transition: opacity 160ms ease;
+        transition: opacity var(--dur-hover) var(--ease-out);
 
         &_stale {
             opacity: 0.6;
@@ -155,7 +157,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
     }
 
     // Post cards are bordered, so they need air between them.
@@ -168,7 +170,7 @@
         height: 14px;
         flex-shrink: 0;
         color: var(--fg-muted);
-        transition: transform 300ms ease;
+        transition: transform var(--dur-panel) var(--ease-out);
     }
 }
 
@@ -185,23 +187,23 @@
     transform-origin: center top;
     pointer-events: none;
     transition:
-        opacity 140ms ease,
-        transform 160ms ease;
+        opacity var(--dur-hover) var(--ease-out),
+        transform var(--dur-hover) var(--ease-out);
 
     &_visible {
         opacity: 1;
         transform: none;
         pointer-events: auto;
         transition:
-            opacity 180ms ease,
-            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+            opacity var(--dur-panel) var(--ease-out),
+            transform var(--dur-panel) var(--ease-out);
     }
 
     &_body {
         max-height: min(360px, 50vh);
         overflow-y: auto;
         overscroll-behavior: contain;
-        transition: height 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: height var(--dur-panel) var(--ease-panel);
     }
 
     &_list {
@@ -236,8 +238,12 @@
         font-size: var(--text-ui);
         cursor: pointer;
         user-select: none;
-        animation: search_group_enter 160ms ease backwards;
-        transition: background-color 120ms ease;
+        animation: search_group_enter var(--dur-hover) var(--ease-out) backwards;
+        transition:
+            background-color var(--dur-hover) var(--ease-out),
+            transform var(--dur-hover) var(--ease-out);
+        // The row under the pointer already has the pressed fill.
+        @include pressable(0.99);
 
         &_active {
             background: var(--bg-active);

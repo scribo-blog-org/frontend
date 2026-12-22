@@ -40,7 +40,7 @@
         display: grid;
         grid-template-rows: 0fr;
         min-height: 0;
-        transition: grid-template-rows 300ms ease;
+        transition: grid-template-rows var(--dur-panel) var(--ease-panel);
 
         &_open {
             grid-template-rows: 1fr;

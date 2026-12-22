@@ -65,7 +65,7 @@
         background: var(--bg-active);
         color: var(--fg);
         font-size: var(--text-ui);
-        animation: multi_select_chip_in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        animation: multi_select_chip_in var(--dur-panel) var(--ease-out);
         transition:
             opacity var(--dur-hover) var(--ease-out),
             transform var(--dur-hover) var(--ease-out);
@@ -130,7 +130,7 @@
         transform: translateY(-4px);
         transition:
             opacity var(--dur-hover) var(--ease-out),
-            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+            transform var(--dur-panel) var(--ease-out);
 
         &_floating {
             box-sizing: border-box;

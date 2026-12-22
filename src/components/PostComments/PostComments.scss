@@ -170,8 +170,7 @@
                 color: var(--fg);
 
                 .comment_like_icon {
-                    animation: comment_like_pop 320ms
-                        cubic-bezier(0.16, 1, 0.3, 1);
+                    animation: comment_like_pop var(--dur-panel) var(--ease-out);
                 }
             }
         }

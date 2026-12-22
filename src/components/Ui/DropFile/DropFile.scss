@@ -115,7 +115,10 @@
     visibility: hidden;
     opacity: 0;
     height: 0;
-    transition: var(--dur-hover) var(--ease-out);
+    transition:
+        opacity var(--dur-panel) var(--ease-out),
+        transform var(--dur-panel) var(--ease-out),
+        height var(--dur-panel) var(--ease-out);
     transform: translateY(10px);
 }
 

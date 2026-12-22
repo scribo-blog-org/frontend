@@ -251,7 +251,7 @@ const groupReactions = (reactions: any[] = [], profileId: any) => {
     return groups;
 };
 
-const REACTIONS_MOTION_MS = 280;
+const REACTIONS_MOTION_MS = 240;
 
 // The row of chips grows open when the first reaction lands and folds shut
 // when the last one goes; single chips pop in and shrink away. Reactions a
@@ -1085,7 +1085,7 @@ const MessagesPage = () => {
         setMenuSourceId((current) =>
             current && leavingIdsRef.current.has(current) ? null : current,
         );
-        const timer = window.setTimeout(() => setMenuSourceId(null), 280);
+        const timer = window.setTimeout(() => setMenuSourceId(null), 240);
         return () => window.clearTimeout(timer);
     }, [messageMenu]);
     const [onlineByUserId, setOnlineByUserId] = useState<any>({});
@@ -4420,7 +4420,7 @@ const MessagesPage = () => {
             () => navigate('/messages'),
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
                 ? 0
-                : 300,
+                : 240,
         );
     };
 

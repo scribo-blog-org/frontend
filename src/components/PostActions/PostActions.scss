@@ -33,11 +33,11 @@
 }
 
 .post_actions_pop {
-    animation: post_actions_pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: post_actions_pop var(--dur-panel) var(--ease-spring);
 }
 
 .post_actions_count_pop {
-    animation: post_actions_count_in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: post_actions_count_in var(--dur-panel) var(--ease-out);
 }
 
 @keyframes post_actions_pop {

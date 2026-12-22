@@ -94,11 +94,13 @@
         border-radius: var(--radius-sm);
         text-align: left;
         cursor: pointer;
-        animation: support_page_enter 260ms ease backwards;
+        animation: support_page_enter var(--dur-panel) var(--ease-out) backwards;
 
         @include hover {
             background: var(--bg-hover);
         }
+
+        @include row-press;
 
         @include screen() {
             grid-template-columns: 1fr;

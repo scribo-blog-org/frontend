@@ -23,7 +23,7 @@
         flex-direction: column;
         gap: var(--space-5);
         min-width: 0;
-        animation: settings_enter 200ms ease backwards;
+        animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
     }
 
     .settings_panel {
@@ -92,8 +92,8 @@
         opacity: 0;
         visibility: hidden;
         transition:
-            opacity 200ms ease,
-            visibility 0s linear 200ms;
+            opacity var(--dur-panel) var(--ease-out),
+            visibility 0s linear var(--dur-panel);
 
         svg {
             width: 16px;
@@ -105,7 +105,7 @@
             opacity: 1;
             visibility: visible;
             transition:
-                opacity 200ms ease,
+                opacity var(--dur-panel) var(--ease-out),
                 visibility 0s linear 0s;
         }
     }
@@ -123,7 +123,7 @@
     }
 
     .settings_password {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
@@ -131,7 +131,7 @@
     }
 
     .settings_password_preview {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -198,7 +198,7 @@
     }
 
     .settings_push_blocked {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -225,14 +225,14 @@
         width: 100%;
 
         &_empty {
-            animation: settings_enter 260ms ease backwards;
+            animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
             font-size: var(--text-ui);
             color: var(--fg-muted);
             padding: var(--space-1) 0;
         }
 
         &_item {
-            animation: settings_enter 260ms ease backwards;
+            animation: settings_enter var(--dur-panel) var(--ease-out) backwards;
             display: flex;
             flex-direction: row;
             align-items: center;

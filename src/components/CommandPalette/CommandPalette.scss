@@ -1,4 +1,5 @@
 @use '../../styles/helpers' as *;
+@use '../../styles/overlaySurface' as *;
 
 .command_palette {
     position: fixed;
@@ -11,16 +12,7 @@
     pointer-events: none;
 
     &_backdrop {
-        position: absolute;
-        inset: 0;
-        padding: 0;
-        border: 0;
-        cursor: default;
-        background: var(--overlay);
-        -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
-        backdrop-filter: var(--modal-window-backdrop-filter);
-        opacity: 0;
-        transition: opacity 240ms ease;
+        @include modal-backdrop;
     }
 
     &_window {
@@ -34,13 +26,7 @@
         background: var(--bg-elevated);
         box-shadow: var(--shadow-modal);
         overflow: hidden;
-        opacity: 0;
-        transform: translateY(-8px) scale(0.98);
-        transform-origin: center top;
-        will-change: transform, opacity;
-        transition:
-            transform 200ms cubic-bezier(0.4, 0, 1, 1),
-            opacity 160ms ease;
+        @include modal-window-hidden;
     }
 
     &_visible {
@@ -51,11 +37,7 @@
         }
 
         .command_palette_window {
-            opacity: 1;
-            transform: none;
-            transition:
-                transform 380ms cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 200ms ease;
+            @include modal-window-shown;
         }
     }
 
@@ -105,7 +87,7 @@
         height: 1px;
         overflow: hidden;
         opacity: 0;
-        transition: opacity 200ms ease;
+        transition: opacity var(--dur-panel) var(--ease-out);
 
         &::after {
             content: '';
@@ -127,7 +109,7 @@
         max-height: min(440px, 60vh);
         overflow-y: auto;
         overscroll-behavior: contain;
-        transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: height var(--dur-panel) var(--ease-panel);
     }
 
     &_list {
@@ -135,7 +117,7 @@
         flex-direction: column;
         gap: var(--space-2);
         padding: var(--space-2);
-        transition: opacity 160ms ease;
+        transition: opacity var(--dur-hover) var(--ease-out);
 
         &_stale {
             opacity: 0.6;
@@ -147,14 +129,14 @@
         padding: var(--space-2) var(--space-2) 0;
         color: var(--fg-muted);
         font-size: var(--text-ui);
-        animation: command_palette_in 180ms ease backwards;
+        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
     }
 
     &_section {
         display: flex;
         flex-direction: column;
         gap: 2px;
-        animation: command_palette_in 180ms ease backwards;
+        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
 
         &_title {
             display: flex;
@@ -186,8 +168,12 @@
         font-size: var(--text-ui);
         cursor: pointer;
         user-select: none;
-        animation: command_palette_in 180ms ease backwards;
-        transition: background-color 120ms ease;
+        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
+        transition:
+            background-color var(--dur-hover) var(--ease-out),
+            transform var(--dur-hover) var(--ease-out);
+        // The row under the pointer already has the pressed fill.
+        @include pressable(0.99);
 
         &_active {
             background: var(--bg-active);
@@ -245,7 +231,7 @@
             font-size: var(--text-meta);
             line-height: 1.3;
             opacity: 0;
-            transition: opacity 120ms ease;
+            transition: opacity var(--dur-hover) var(--ease-out);
         }
 
         &_active &_enter,
@@ -317,7 +303,7 @@
     .command_palette_window,
     .command_palette_visible .command_palette_window {
         transform: none;
-        transition: opacity 150ms ease;
+        transition: opacity var(--dur-hover) var(--ease-out);
     }
 
     .command_palette_body {

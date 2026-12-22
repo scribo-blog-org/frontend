@@ -98,12 +98,12 @@
     // Step changes turn the page: the new form slides in from the side it
     // comes from. Each step is its own <form>, so the animation replays.
     &_column_forward > form {
-        animation: auth_page_from_right 320ms cubic-bezier(0.2, 0.7, 0.2, 1)
+        animation: auth_page_from_right var(--dur-panel) var(--ease-panel)
             backwards;
     }
 
     &_column_back > form {
-        animation: auth_page_from_left 320ms cubic-bezier(0.2, 0.7, 0.2, 1)
+        animation: auth_page_from_left var(--dur-panel) var(--ease-panel)
             backwards;
     }
 }

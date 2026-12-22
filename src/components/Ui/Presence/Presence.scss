@@ -1,5 +1,5 @@
 .presence_enter {
-    animation: presence_in 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: presence_in var(--dur-panel) var(--ease-spring);
 }
 
 .presence_leaving {

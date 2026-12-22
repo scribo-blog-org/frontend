@@ -370,7 +370,7 @@ const MessageContextMenu = ({
                 ?.querySelector('.messages_bubble');
 
             if (bubble) {
-                const progress = Math.min(1, (now - startedAt) / 280);
+                const progress = Math.min(1, (now - startedAt) / 240);
                 const eased = 1 - Math.pow(1 - progress, 4);
                 el.style.transform = `translateY(${
                     (bubble.getBoundingClientRect().top - liftTop) * eased

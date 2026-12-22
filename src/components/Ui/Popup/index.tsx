@@ -106,7 +106,7 @@ function useFloatingPosition(refs: any, x: any, y: any) {
     }, [refs, x, y]);
 }
 
-const MENU_SLIDE_MS = 300;
+const MENU_SLIDE_MS = 240;
 
 const MenuNavContext = createContext<any>(null);
 

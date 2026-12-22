@@ -6,6 +6,7 @@
         border-radius: var(--radius-sm);
         border: 1px solid var(--border-strong);
         background: var(--bg-elevated);
+        transition: border-color var(--dur-focus) var(--ease-out);
 
         &_top_side {
             display: flex;

@@ -36,7 +36,7 @@
     gap: var(--space-4);
     padding: 18px 14px;
     border-radius: var(--radius);
-    animation: notifications_entry_in 280ms ease backwards;
+    animation: notifications_entry_in var(--dur-panel) var(--ease-out) backwards;
 
     &::after {
         content: '';
@@ -46,7 +46,7 @@
         left: 14px;
         height: 1px;
         background: var(--border);
-        transition: opacity 200ms ease;
+        transition: opacity var(--dur-panel) var(--ease-out);
         pointer-events: none;
     }
 
@@ -64,6 +64,8 @@
                 opacity: 0;
             }
         }
+
+        @include row-press;
 
         &:focus-visible {
             outline: 2px solid var(--fg);

@@ -1,4 +1,5 @@
 @use '../../../styles/helpers' as *;
+@use '../../../styles/overlaySurface' as *;
 
 .modal_window {
     position: fixed;
@@ -15,24 +16,11 @@
     // The real value comes from the layer stack (inline style).
     z-index: 2000;
     pointer-events: none;
-    opacity: 0;
     visibility: hidden;
-    transition:
-        opacity var(--dur-hover) var(--ease-out),
-        visibility var(--dur-hover) var(--ease-out);
-    -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
-    backdrop-filter: var(--modal-window-backdrop-filter);
+    transition: visibility 0s linear var(--dur-panel);
 
     &_background {
-        cursor: default;
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 100%;
-        background: var(--overlay);
-        border: none;
-        padding: 0;
+        @include modal-backdrop;
     }
 
     &_body {
@@ -50,16 +38,9 @@
         background-color: var(--bg-elevated);
         border: 1px solid var(--border);
         box-shadow: var(--shadow-modal);
-        opacity: 0;
-        transform: translateY(18px) scale(0.95);
-        transform-origin: center 60%;
-        will-change: transform, opacity;
-        transition:
-            transform 260ms cubic-bezier(0.4, 0, 1, 1),
-            opacity var(--dur-hover) var(--ease-out);
+        @include modal-window-hidden;
 
         @include screen() {
-            transform: translateY(40px) scale(0.98);
             max-width: 90%;
             max-height: 90%;
         }
@@ -161,7 +142,7 @@
             // loading inside an open modal resizes it at once.
             &_resizing {
                 overflow-y: hidden;
-                transition: height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+                transition: height var(--dur-panel) var(--ease-panel);
             }
 
             &_inner {
@@ -204,23 +185,15 @@
 
     &.visible {
         pointer-events: all;
-        opacity: 1;
         visibility: visible;
+        transition: none;
+
+        .modal_window_background {
+            opacity: 1;
+        }
 
         .modal_window_body {
-            opacity: 1;
-            transform: none;
-            transition:
-                transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
-                opacity var(--dur-hover) var(--ease-out);
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .modal_window_body,
-        &.visible .modal_window_body {
-            transform: none;
-            transition: opacity var(--dur-hover) var(--ease-out);
+            @include modal-window-shown;
         }
     }
 }

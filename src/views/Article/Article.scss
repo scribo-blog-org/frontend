@@ -1,7 +1,7 @@
 @use '../../styles/helpers.scss' as *;
 
 .article {
-    animation: article_enter 260ms ease backwards;
+    animation: article_enter var(--dur-panel) var(--ease-out) backwards;
 
     .article_topic {
         display: flex;

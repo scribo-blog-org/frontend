@@ -89,6 +89,8 @@
         border: 1px solid var(--border-strong);
         pointer-events: auto;
         cursor: pointer;
+        @include use-transition();
+        @include pressable(0.92);
 
         svg {
             width: 24px;
