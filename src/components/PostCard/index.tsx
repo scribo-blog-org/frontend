@@ -44,7 +44,7 @@ const PostCard = ({ post, setPosts }: any) => {
             }
 
             setIsLeaving(true);
-            window.setTimeout(remove, 240);
+            window.setTimeout(remove, 340);
         },
         [setPosts],
     );

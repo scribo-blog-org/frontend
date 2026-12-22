@@ -18,6 +18,8 @@ const ComposerPrompt = () => {
     const { submitting, submit } = useSubmitPost();
     // A new key gives an empty composer after publishing.
     const [draft, setDraft] = useState(0);
+    // Known already on every visit but the first: then it is simply there.
+    const [cameLate] = useState(!profile);
 
     if (!profile?.permissions?.includes('create_post')) {
         return null;
@@ -32,7 +34,7 @@ const ComposerPrompt = () => {
     };
 
     return (
-        <div className="posts_prompt">
+        <div className={`posts_prompt${cameLate ? ' posts_prompt_late' : ''}`}>
             <div className="posts_prompt_inner">
                 <PostComposer
                     key={draft}

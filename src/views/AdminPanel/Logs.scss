@@ -42,14 +42,14 @@
 }
 
 .logs_empty {
-    animation: logs_fade_in var(--dur-panel) var(--ease-out) backwards;
+    animation: logs_fade_in var(--dur) var(--ease) backwards;
     @include empty-note;
 }
 
 // Fades in late, so a quick first answer shows no placeholder at all.
 .logs_skeleton {
     opacity: 0;
-    animation: skeleton_appear var(--dur-hover) var(--ease-out) 150ms forwards;
+    animation: skeleton_appear var(--dur) var(--ease) 150ms forwards;
 
     &_row {
         display: flex;
@@ -212,7 +212,7 @@
         width: 16px;
         height: 16px;
         color: var(--fg-muted);
-        transition: transform var(--dur-panel) var(--ease-out);
+        transition: transform var(--dur) var(--ease);
         @include screen() {
             display: none;
         }
@@ -307,7 +307,7 @@
 }
 
 .log_item {
-    animation: logs_fade_in var(--dur-panel) var(--ease-out) backwards;
+    animation: logs_fade_in var(--dur) var(--ease) backwards;
     border-bottom: 1px solid var(--border);
     @include use-transition();
 
@@ -318,7 +318,7 @@
     &_collapse {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--dur-panel) var(--ease-panel);
+        transition: grid-template-rows var(--dur) var(--ease);
 
         &_open {
             grid-template-rows: 1fr;

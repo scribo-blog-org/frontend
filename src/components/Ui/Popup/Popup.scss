@@ -54,8 +54,8 @@
     pointer-events: none;
     will-change: opacity, transform;
     transition:
-        opacity var(--dur-panel) var(--ease-out),
-        transform var(--dur-panel) var(--ease-out);
+        opacity var(--dur) var(--ease-out),
+        transform var(--dur) var(--ease-out);
 
     .popup_menu[data-popup-placement^='bottom'] &:not(&_visible) {
         transform: scale(0.96) translateY(-8px);
@@ -111,8 +111,8 @@
         font-weight: 500;
         line-height: 1.2;
         transition:
-            background-color var(--dur-hover) var(--ease-out),
-            color var(--dur-hover) var(--ease-out);
+            background-color var(--dur) var(--ease),
+            color var(--dur) var(--ease);
 
         &::before {
             content: '';
@@ -155,8 +155,8 @@
         height: 12px;
         opacity: 0.45;
         transition:
-            opacity var(--dur-hover) var(--ease-out),
-            transform var(--dur-hover) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
     }
 
     .popup_menu_item_flyout {
@@ -193,8 +193,8 @@
         overflow: hidden;
         flex-shrink: 0;
         transition:
-            height var(--dur-panel) var(--ease-panel),
-            width var(--dur-panel) var(--ease-panel);
+            height var(--dur) var(--ease-panel),
+            width var(--dur) var(--ease-panel);
     }
 
     .popup_menu_panel {
@@ -209,7 +209,7 @@
         gap: 2px;
         // Levels only slide, like a drawer; the stack clips the one that
         // is off to the side, so no fade is needed.
-        transition: transform var(--dur-panel) var(--ease-panel);
+        transition: transform var(--dur) var(--ease-panel);
 
         &[aria-hidden='true'] {
             pointer-events: none;

@@ -426,6 +426,7 @@ const UsersPage = () => {
                         onChange={(event: any) =>
                             setSearchText(event.target.value)
                         }
+                        onClear={() => setSearchText('')}
                     />
                 </div>
                 <SearchSelect

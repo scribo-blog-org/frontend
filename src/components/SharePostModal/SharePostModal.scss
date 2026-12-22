@@ -81,7 +81,7 @@
             // Selected: a ring with a gap, so it reads on light avatars too.
             outline: 2px solid transparent;
             outline-offset: 3px;
-            transition: outline-color var(--dur-color) var(--ease-color);
+            transition: outline-color var(--dur) var(--ease);
         }
 
         &_check {
@@ -100,8 +100,8 @@
             opacity: 0;
             transform: scale(0.6);
             transition:
-                opacity var(--dur-color) var(--ease-color),
-                transform var(--dur-color) var(--ease-color);
+                opacity var(--dur) var(--ease),
+                transform var(--dur) var(--ease);
 
             svg {
                 width: 12px;

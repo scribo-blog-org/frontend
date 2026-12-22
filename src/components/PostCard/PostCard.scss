@@ -9,11 +9,11 @@
     position: relative;
     padding: var(--space-5) 0;
     border-bottom: 1px solid var(--border);
-    animation: posts_item_enter var(--dur-panel) var(--ease-out) backwards;
+    animation: posts_item_enter var(--dur) var(--ease) backwards;
     transition:
-        border-color var(--dur-color) var(--ease-color),
-        opacity var(--dur-panel) var(--ease-out),
-        transform var(--dur-panel) var(--ease-out);
+        border-color var(--dur) var(--ease),
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
 
     > .posts_item_media,
     > .post_actions {
@@ -54,7 +54,7 @@
         line-height: 1.55;
         color: var(--fg);
         cursor: pointer;
-        transition: max-height var(--dur-panel) var(--ease-panel);
+        transition: max-height var(--dur) var(--ease-panel);
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;

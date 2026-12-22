@@ -30,7 +30,7 @@
         transform: translateX(calc(100% + 12px));
         will-change: transform;
         // Closes together with the backdrop; opens on --ease-panel below.
-        transition: transform var(--dur-panel) var(--ease-color);
+        transition: transform var(--dur) var(--ease);
 
         &_small {
             width: 360px;

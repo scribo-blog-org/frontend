@@ -8,7 +8,7 @@
         color: var(--fg-muted);
         font-size: var(--text-meta);
         font-weight: 400;
-        transition: color var(--dur-color) var(--ease-color);
+        transition: color var(--dur) var(--ease);
     }
 
     svg {
@@ -24,8 +24,7 @@
         border-radius: 50%;
         background: #22c55e;
         flex-shrink: 0;
-        animation: user_activity_dot_in var(--dur-panel) var(--ease-out)
-            backwards;
+        animation: user_activity_dot_in var(--dur) var(--ease) backwards;
     }
 
     &--online p {

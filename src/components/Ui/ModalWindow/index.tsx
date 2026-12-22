@@ -15,14 +15,14 @@ import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
 import './ModalWindow.scss';
 
-// --dur-hover.
-const SWAP_MS = 150;
-// --dur-panel and a few frames: the timer starts before the transition does.
-const CLOSE_MS = 300;
+// The content is swapped once it has mostly faded out.
+const SWAP_MS = 180;
+// --dur and a few frames: the timer starts before the transition does.
+const CLOSE_MS = 340;
 // Height changes animate only right after one modal is swapped for another.
 // Content that loads inside an open modal resizes it at once, so the window
 // never "stretches" while a list is loading.
-const SWAP_RESIZE_WINDOW_MS = 340;
+const SWAP_RESIZE_WINDOW_MS = 420;
 
 const SIZES = new Set(['small', 'medium', 'large']);
 

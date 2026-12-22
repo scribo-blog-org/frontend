@@ -54,7 +54,7 @@ type MultiSelectProps = {
     className?: string;
 };
 
-const CHIP_EXIT_MS = 180;
+const CHIP_EXIT_MS = 340;
 
 /**
  * Text field that suggests matches while typing. A picked option becomes a

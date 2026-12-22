@@ -23,12 +23,12 @@
     height: var(--avatar-size, 28px);
     border-radius: 50%;
     user-select: none;
-    transition: --avatar-online var(--dur-panel) var(--ease-out);
+    transition: --avatar-online var(--dur) var(--ease);
 
     &_online {
         --avatar-online: 1;
 
-        transition: --avatar-online var(--dur-panel) 120ms var(--ease-spring);
+        transition: --avatar-online var(--dur) 120ms var(--ease-spring);
 
         // Also when the avatar itself has just appeared.
         @starting-style {

@@ -45,8 +45,7 @@
         min-height: 0;
         min-width: 0;
         overflow-y: auto;
-        animation: tabs_page_content_in var(--dur-panel) var(--ease-out)
-            backwards;
+        animation: tabs_page_content_in var(--dur) var(--ease) backwards;
 
         @media (prefers-reduced-motion: reduce) {
             animation: none;

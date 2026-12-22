@@ -145,7 +145,7 @@
             width: 16px;
             height: 16px;
             margin-left: auto;
-            transition: transform var(--dur-panel) var(--ease-out);
+            transition: transform var(--dur) var(--ease);
         }
 
         @include screen() {

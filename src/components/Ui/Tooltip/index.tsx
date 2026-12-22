@@ -49,7 +49,7 @@ const Tooltip = ({
                 typeof window !== 'undefined' &&
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches
                     ? 0
-                    : 150,
+                    : 300,
             initial: ({ side }: any) => ({
                 opacity: 0,
                 transform: getSlideTransform(side),

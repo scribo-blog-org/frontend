@@ -116,9 +116,9 @@
     opacity: 0;
     height: 0;
     transition:
-        opacity var(--dur-panel) var(--ease-out),
-        transform var(--dur-panel) var(--ease-out),
-        height var(--dur-panel) var(--ease-out);
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease),
+        height var(--dur) var(--ease);
     transform: translateY(10px);
 }
 

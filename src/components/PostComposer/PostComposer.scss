@@ -74,7 +74,7 @@
         font-size: var(--text-ui);
         font-weight: 500;
         pointer-events: none;
-        animation: composer_fade_in var(--dur-hover) var(--ease-out) both;
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     &_page &_drop {
@@ -202,12 +202,11 @@
         border-radius: var(--radius);
         background: var(--bg-subtle);
         scroll-snap-align: start;
-        animation: composer_tile_in var(--dur-panel) var(--ease-out);
+        animation: composer_tile_in var(--dur) var(--ease-out);
 
         &_leaving {
             pointer-events: none;
-            animation: composer_tile_out var(--dur-panel) var(--ease-out)
-                forwards;
+            animation: composer_tile_out var(--dur) var(--ease) forwards;
         }
 
         &_openable {
@@ -220,7 +219,7 @@
             height: 100%;
             object-fit: cover;
             filter: blur(0);
-            transition: filter var(--dur-panel) var(--ease-out);
+            transition: filter var(--dur) var(--ease);
         }
 
         &_busy img {
@@ -317,7 +316,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--bg-subtle);
-        animation: composer_pop_in var(--dur-panel) var(--ease-out) both;
+        animation: composer_pop_in var(--dur) var(--ease-out) both;
 
         &_title {
             margin: 0;
@@ -391,7 +390,7 @@
         margin: var(--space-2) 0 0;
         font-size: var(--text-ui);
         color: var(--fg-subtle);
-        animation: composer_fade_in var(--dur-panel) var(--ease-out) both;
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     // In the feed: one line until it gets the focus or some content.
@@ -411,7 +410,7 @@
 
     &_inline .text_editor_compose .text_editor_body_input {
         min-height: 24px;
-        transition: min-height var(--dur-panel) var(--ease-out);
+        transition: min-height var(--dur) var(--ease-out);
     }
 
     &_inline .text_editor_compose .text_editor_compose_toolbar {
@@ -425,10 +424,10 @@
         opacity: 0;
         visibility: hidden;
         transition:
-            grid-template-rows var(--dur-panel) var(--ease-out),
-            margin-top var(--dur-panel) var(--ease-out),
-            opacity var(--dur-panel) var(--ease-out),
-            visibility var(--dur-panel);
+            grid-template-rows var(--dur) var(--ease-out),
+            margin-top var(--dur) var(--ease-out),
+            opacity var(--dur) var(--ease),
+            visibility var(--dur);
 
         > * {
             min-height: 0;
@@ -438,8 +437,8 @@
 
     &_inline &_actions {
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            visibility var(--dur-panel);
+            opacity var(--dur) var(--ease),
+            visibility var(--dur);
 
         &_idle {
             opacity: 0;

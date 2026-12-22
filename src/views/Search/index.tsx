@@ -44,7 +44,7 @@ const SETTLE_DELAY = 1200;
 const SUGGESTED_TAGS = 4;
 const SUGGESTED_PEOPLE = 4;
 const IDLE_PEOPLE = 5;
-const LEAVE_MS = 240;
+const LEAVE_MS = 340;
 
 type ResultTab = 'posts' | 'people';
 
@@ -288,6 +288,10 @@ const SearchPage = () => {
                         setValue(event.target.value);
                         setDismissedFor(null);
                     }}
+                    onClear={() => {
+                        setValue('');
+                        setSearchParams({}, { replace: true });
+                    }}
                     onKeyDown={handleKeyDown}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
@@ -304,20 +308,7 @@ const SearchPage = () => {
                     }
                     autoComplete="off"
                 />
-                {value ? (
-                    <IconButton
-                        size="sm"
-                        className="search_page_clear"
-                        label="Clear"
-                        onClick={() => {
-                            setValue('');
-                            setSearchParams({}, { replace: true });
-                            inputRef.current?.focus();
-                        }}
-                    >
-                        <CrossIcon />
-                    </IconButton>
-                ) : (
+                {value ? null : (
                     <ShortcutHint
                         keyName="K"
                         className="search_page_kbd"

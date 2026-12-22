@@ -172,7 +172,7 @@
         border-radius: 999px;
         background: rgba(0, 0, 0, 0.62);
         color: #fff;
-        transition: transform var(--dur-hover) var(--ease-out);
+        transition: transform var(--dur) var(--ease);
     }
 
     &_poster:hover &_play {
@@ -199,7 +199,6 @@
 
         &:active {
             transform: translateY(-50%) scale(0.92);
-            transition-duration: var(--dur-press);
         }
 
         &_prev {

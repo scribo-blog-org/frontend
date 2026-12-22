@@ -8,7 +8,7 @@
     gap: var(--space-5);
     width: 100%;
     margin: 0;
-    animation: auth_form_enter var(--dur-panel) var(--ease-out) backwards;
+    animation: auth_form_enter var(--dur) var(--ease) backwards;
 
     &_head {
         display: flex;
@@ -80,14 +80,13 @@
             display: block;
             height: 100%;
             background: var(--fg);
-            transition: width var(--dur-panel) var(--ease-panel);
+            transition: width var(--dur) var(--ease);
         }
     }
 
     // Arriving from another step: start where that step's bar ended.
     &[style*='--auth-steps-from'] .auth_steps_bar span {
-        animation: auth_steps_fill var(--dur-panel) var(--ease-panel) 120ms
-            backwards;
+        animation: auth_steps_fill var(--dur) var(--ease-panel) 120ms backwards;
     }
 }
 

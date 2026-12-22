@@ -45,7 +45,6 @@
 
     &:active .theme_preview {
         transform: scale(0.97);
-        transition-duration: var(--dur-press);
     }
 
     &_input:focus-visible ~ .theme_preview {

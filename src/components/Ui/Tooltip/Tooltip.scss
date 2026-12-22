@@ -25,8 +25,8 @@
     box-sizing: border-box;
     will-change: opacity, transform;
     transition:
-        opacity var(--dur-color) var(--ease-color),
-        transform var(--dur-color) var(--ease-color);
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
 
     &_text {
         font-size: var(--text-meta);

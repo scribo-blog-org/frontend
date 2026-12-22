@@ -19,8 +19,8 @@
     pointer-events: none;
     will-change: opacity, transform;
     transition:
-        opacity var(--dur-panel) var(--ease-out),
-        transform var(--dur-panel) var(--ease-out);
+        opacity var(--dur) var(--ease-out),
+        transform var(--dur) var(--ease-out);
 
     &.#{$visible-class} {
         opacity: 1;
@@ -56,26 +56,25 @@
     -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
     backdrop-filter: var(--modal-window-backdrop-filter);
     opacity: 0;
-    transition: opacity var(--dur-panel) var(--ease-color);
+    transition: opacity var(--dur) var(--ease);
 }
 
 // The one way a centered window opens and closes: the same path and time both
-// ways. It turns opaque at once when opening, so the motion is seen. Closing,
-// the shrink and the fade share a soft curve: on --ease-panel the shrink is over
-// in a third of the time and the window then hangs there, fading.
+// ways. Closing, the shrink and the fade share a soft curve: on --ease-panel the
+// shrink is over in a third of the time and the window then hangs there, fading.
 @mixin modal-window-hidden {
     opacity: 0;
     transform: translateY(12px) scale(0.97);
     will-change: transform, opacity;
     transition:
-        transform var(--dur-panel) var(--ease-color),
-        opacity var(--dur-panel) var(--ease-color);
+        transform var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
 }
 
 @mixin modal-window-shown {
     opacity: 1;
     transform: none;
     transition:
-        transform var(--dur-panel) var(--ease-panel),
-        opacity var(--dur-press) linear;
+        transform var(--dur) var(--ease-panel),
+        opacity var(--dur) var(--ease);
 }

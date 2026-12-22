@@ -111,8 +111,7 @@
 
     > li {
         width: 100%;
-        animation: messages_list_enter var(--dur-panel) var(--ease-out)
-            backwards;
+        animation: messages_list_enter var(--dur) var(--ease) backwards;
     }
 }
 
@@ -233,7 +232,7 @@
 }
 
 .messages_conversation_unread {
-    animation: messages_unread_pop var(--dur-panel) var(--ease-out) backwards;
+    animation: messages_unread_pop var(--dur) var(--ease) backwards;
 }
 
 .messages_people_head {
@@ -382,8 +381,7 @@
         justify-content: center;
         min-height: 120px;
         // Short loads switch chats without flashing the spinner.
-        animation: messages_fade_in var(--dur-panel) var(--ease-out) 180ms
-            backwards;
+        animation: messages_fade_in var(--dur) var(--ease) 180ms backwards;
     }
 
     &_spacer {
@@ -404,11 +402,11 @@
 
 // Fade the history in once, when a chat has just loaded.
 .messages_list_reveal .messages_day_group {
-    animation: messages_chat_in var(--dur-panel) var(--ease-out);
+    animation: messages_chat_in var(--dur) var(--ease-out);
 }
 
 .messages_chat_head_main {
-    animation: messages_fade_in var(--dur-panel) var(--ease-out);
+    animation: messages_fade_in var(--dur) var(--ease);
 }
 
 @keyframes messages_fade_in {
@@ -515,9 +513,9 @@
         margin-top: var(--run-gap, 0px);
         opacity: 1;
         transition:
-            grid-template-rows var(--dur-panel) var(--ease-panel),
-            margin-top var(--dur-panel) var(--ease-panel),
-            opacity var(--dur-panel) var(--ease-out);
+            grid-template-rows var(--dur) var(--ease-panel),
+            margin-top var(--dur) var(--ease-panel),
+            opacity var(--dur) var(--ease);
     }
 
     &_own {
@@ -548,7 +546,7 @@
     &_leaving {
         overflow: hidden;
         pointer-events: none;
-        animation: messages_item_leave var(--dur-panel) var(--ease-out) forwards;
+        animation: messages_item_leave var(--dur) var(--ease) forwards;
     }
 }
 
@@ -607,10 +605,10 @@
     opacity: 0;
     visibility: hidden;
     transition:
-        opacity var(--dur-color) var(--ease-color),
-        visibility var(--dur-color) var(--ease-color),
-        background-color var(--dur-color) var(--ease-color),
-        border-color var(--dur-color) var(--ease-color);
+        opacity var(--dur) var(--ease),
+        visibility var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease);
 
     svg {
         width: 14px;
@@ -618,8 +616,8 @@
         opacity: 0;
         transform: scale(0.6);
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            transform var(--dur-panel) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
     }
 
     &_on {
@@ -745,10 +743,10 @@
     transform: translateY(calc(100% + 18px));
     pointer-events: none;
     transition:
-        transform var(--dur-panel) var(--ease-out),
-        opacity var(--dur-panel) var(--ease-out),
-        background-color var(--dur-color) var(--ease-color),
-        color var(--dur-color) var(--ease-color);
+        transform var(--dur) var(--ease-out),
+        opacity var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        color var(--dur) var(--ease);
 
     &_visible {
         opacity: 1;
@@ -777,8 +775,8 @@
     max-width: 75%;
     margin-left: 0;
     transition:
-        transform var(--dur-panel) var(--ease-out),
-        margin-left var(--dur-panel) var(--ease-panel);
+        transform var(--dur) var(--ease-out),
+        margin-left var(--dur) var(--ease);
 
     &_incoming {
         align-items: flex-end;
@@ -850,12 +848,12 @@
     }
 
     &_touch .popup_menu {
-        animation: messages_menu_lift_in var(--dur-panel) var(--ease-out);
+        animation: messages_menu_lift_in var(--dur) var(--ease-out);
     }
 
     // Placed under its message: moves in step with the size of the levels.
     .popup_menu[style*='--lift-from'] {
-        transition: top var(--dur-panel) var(--ease-panel);
+        transition: top var(--dur) var(--ease-panel);
     }
 }
 
@@ -878,9 +876,9 @@
     pointer-events: none;
     // The copy is opaque from its first frame and starts exactly on the
     // original, so the original can hide at once: one object that rises.
-    animation: messages_menu_lift_in var(--dur-panel) var(--ease-out);
+    animation: messages_menu_lift_in var(--dur) var(--ease-out);
     // Rises along with the menu when a taller level needs more room.
-    transition: top var(--dur-panel) var(--ease-panel);
+    transition: top var(--dur) var(--ease-panel);
 
     // Closing: glide back to the message's place fully opaque, and only then
     // drop out, so it lands on the original instead of fading above it.
@@ -891,9 +889,9 @@
         // circle, so the copy never sits over it.
         translate: var(--select-shift, 0px) 0;
         transition:
-            transform var(--dur-panel) var(--ease-out),
-            translate var(--dur-panel) var(--ease-panel),
-            opacity 60ms linear var(--dur-panel);
+            transform var(--dur) var(--ease-out),
+            translate var(--dur) var(--ease),
+            opacity 60ms linear var(--dur);
     }
 
     // Closed by Delete: the original takes over at once to play its leave
@@ -926,15 +924,15 @@
         box-shadow:
             0 0 0 0 transparent,
             0 0 0 0 transparent;
-        transition: box-shadow var(--dur-panel) var(--ease-out);
+        transition: box-shadow var(--dur) var(--ease);
     }
 
     // In select mode the vertical glide is driven from script (it follows the
     // original), so only the sideways slide and the hand-over are transitions.
     &.messages_menu_lift_closing.messages_menu_lift_selecting {
         transition:
-            translate var(--dur-panel) var(--ease-panel),
-            opacity 60ms linear var(--dur-panel);
+            translate var(--dur) var(--ease),
+            opacity 60ms linear var(--dur);
     }
 
     // Select mode keeps the white ring on the chosen message, so the ring
@@ -1000,10 +998,10 @@
     pointer-events: auto;
     overflow: hidden;
     transition:
-        background-color var(--dur-color) var(--ease-color),
-        background var(--dur-color) var(--ease-color),
-        border-color var(--dur-focus) var(--ease-out),
-        border-radius var(--dur-panel) var(--ease-out);
+        background-color var(--dur) var(--ease),
+        background var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        border-radius var(--dur) var(--ease);
 
     &:focus-within:not(.messages_composer_loading) {
         border-color: var(--fg);
@@ -1013,7 +1011,7 @@
         display: grid;
         grid-template-rows: 0fr;
         min-height: 0;
-        transition: grid-template-rows var(--dur-panel) var(--ease-panel);
+        transition: grid-template-rows var(--dur) var(--ease);
     }
 
     &_context_slot_open {
@@ -1154,7 +1152,7 @@
 
 .messages_empty_state,
 .messages_empty_hint {
-    animation: messages_list_enter var(--dur-panel) var(--ease-out) backwards;
+    animation: messages_list_enter var(--dur) var(--ease) backwards;
     color: var(--fg-muted);
     font-size: 14px;
 }
@@ -1321,7 +1319,7 @@
 }
 
 .messages_page path {
-    transition: fill var(--dur-color) var(--ease-color);
+    transition: fill var(--dur) var(--ease);
 }
 
 .messages_group_open {
@@ -1471,7 +1469,7 @@
         gap: 6px;
         color: var(--fg-muted);
         font-size: var(--text-meta);
-        transition: color var(--dur-color) var(--ease-color);
+        transition: color var(--dur) var(--ease);
 
         svg {
             width: 14px;
@@ -1525,7 +1523,7 @@
 }
 
 .messages_group_member {
-    animation: messages_list_enter var(--dur-panel) var(--ease-out) backwards;
+    animation: messages_list_enter var(--dur) var(--ease) backwards;
 
     .panel_row_trailing {
         display: flex;
@@ -1570,11 +1568,11 @@
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
-    transition: opacity var(--dur-panel) var(--ease-out);
+    transition: opacity var(--dur) var(--ease);
 }
 
 .messages_chat_head_main {
-    transition: opacity var(--dur-panel) var(--ease-out);
+    transition: opacity var(--dur) var(--ease);
 }
 
 .messages_chat_head_searching {
@@ -1649,7 +1647,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    animation: messages_fade_in var(--dur-panel) var(--ease-out);
+    animation: messages_fade_in var(--dur) var(--ease);
 
     > span {
         min-width: 0;
@@ -1681,9 +1679,9 @@
     opacity: 0;
     transform: translateY(-6px);
     transition:
-        opacity var(--dur-panel) var(--ease-out),
-        transform var(--dur-panel) var(--ease-panel),
-        background-color var(--dur-color) var(--ease-color);
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease-panel),
+        background-color var(--dur) var(--ease);
 
     &_visible {
         opacity: 1;
@@ -1780,8 +1778,8 @@
     box-sizing: content-box;
     border-left: 1px solid transparent;
     transition:
-        width var(--dur-panel) var(--ease-panel),
-        border-color var(--dur-panel) var(--ease-out);
+        width var(--dur) var(--ease-panel),
+        border-color var(--dur) var(--ease);
 
     &_open {
         width: 300px;
@@ -1795,12 +1793,12 @@
         box-sizing: border-box;
         padding: var(--space-4);
         opacity: 0;
-        transition: opacity var(--dur-panel) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
     }
 
     &_open &_inner {
         opacity: 1;
-        transition: opacity var(--dur-panel) var(--ease-out) 80ms;
+        transition: opacity var(--dur) var(--ease) 80ms;
     }
 }
 
@@ -1894,8 +1892,8 @@
         grid-template-rows: 0fr;
         opacity: 0;
         transition:
-            grid-template-rows var(--dur-panel) var(--ease-panel),
-            opacity var(--dur-panel) var(--ease-out);
+            grid-template-rows var(--dur) var(--ease-panel),
+            opacity var(--dur) var(--ease);
 
         &_open {
             grid-template-rows: 1fr;
@@ -1938,11 +1936,10 @@
         min-width: 0;
         padding-right: 6px;
         border-radius: var(--radius-sm);
-        animation: messages_list_enter var(--dur-panel) var(--ease-out)
-            backwards;
+        animation: messages_list_enter var(--dur) var(--ease) backwards;
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            background-color var(--dur-color) var(--ease-color);
+            opacity var(--dur) var(--ease),
+            background-color var(--dur) var(--ease);
 
         @include hover {
             background: var(--bg-hover);
@@ -2050,8 +2047,8 @@
     grid-template-rows: 0fr;
     margin-top: -8px;
     transition:
-        grid-template-rows var(--dur-panel) var(--ease-panel),
-        margin-top var(--dur-panel) var(--ease-panel);
+        grid-template-rows var(--dur) var(--ease-panel),
+        margin-top var(--dur) var(--ease-panel);
 
     &_open {
         grid-template-rows: 1fr;
@@ -2117,14 +2114,13 @@
     }
 
     &_enter {
-        animation: messages_reaction_in var(--dur-panel) var(--ease-spring);
+        animation: messages_reaction_in var(--dur) var(--ease-spring);
     }
 
     &_leaving {
         overflow: hidden;
         pointer-events: none;
-        animation: messages_reaction_out var(--dur-panel) var(--ease-panel)
-            forwards;
+        animation: messages_reaction_out var(--dur) var(--ease-panel) forwards;
     }
 }
 
@@ -2156,8 +2152,8 @@
         line-height: 1;
         cursor: pointer;
         transition:
-            background-color var(--dur-color) var(--ease-color),
-            transform var(--dur-panel) var(--ease-out);
+            background-color var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
 
         @include hover {
             background-color: var(--bg-hover);

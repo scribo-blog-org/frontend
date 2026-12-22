@@ -11,7 +11,7 @@
     &_hint {
         font-size: var(--text-ui);
         color: var(--fg-muted);
-        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     &_field {
@@ -35,13 +35,6 @@
         }
     }
 
-    &_clear {
-        position: absolute;
-        top: 50%;
-        right: 6px;
-        transform: translateY(-50%);
-    }
-
     &_idle {
         display: flex;
         flex-direction: column;
@@ -49,7 +42,7 @@
     }
 
     &_section {
-        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Lets a whole section fold away (and give back its gap) before unmount.
@@ -57,9 +50,9 @@
         display: grid;
         grid-template-rows: 1fr;
         transition:
-            grid-template-rows var(--dur-panel) var(--ease-panel),
-            margin-bottom var(--dur-panel) var(--ease-panel),
-            opacity var(--dur-hover) var(--ease-out);
+            grid-template-rows var(--dur) var(--ease),
+            margin-bottom var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
 
         > * {
             min-height: 0;
@@ -86,13 +79,11 @@
             gap: var(--space-2);
             max-height: 48px;
             border-bottom: 1px solid var(--border);
-            animation: search_group_enter var(--dur-panel) var(--ease-out)
-                backwards;
+            animation: search_group_enter var(--dur) var(--ease) backwards;
 
             &_leaving {
                 overflow: hidden;
-                animation: search_row_leave var(--dur-panel) var(--ease-out)
-                    forwards;
+                animation: search_row_leave var(--dur) var(--ease) forwards;
             }
         }
 
@@ -140,7 +131,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
-        transition: opacity var(--dur-hover) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
 
         &_stale {
             opacity: 0.6;
@@ -157,7 +148,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
-        animation: search_group_enter var(--dur-panel) var(--ease-out) backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Post cards are bordered, so they need air between them.
@@ -170,7 +161,7 @@
         height: 14px;
         flex-shrink: 0;
         color: var(--fg-muted);
-        transition: transform var(--dur-panel) var(--ease-out);
+        transition: transform var(--dur) var(--ease);
     }
 }
 
@@ -187,23 +178,23 @@
     transform-origin: center top;
     pointer-events: none;
     transition:
-        opacity var(--dur-hover) var(--ease-out),
-        transform var(--dur-hover) var(--ease-out);
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
 
     &_visible {
         opacity: 1;
         transform: none;
         pointer-events: auto;
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            transform var(--dur-panel) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
     }
 
     &_body {
         max-height: min(360px, 50vh);
         overflow-y: auto;
         overscroll-behavior: contain;
-        transition: height var(--dur-panel) var(--ease-panel);
+        transition: height var(--dur) var(--ease-panel);
     }
 
     &_list {
@@ -238,10 +229,10 @@
         font-size: var(--text-ui);
         cursor: pointer;
         user-select: none;
-        animation: search_group_enter var(--dur-hover) var(--ease-out) backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
         transition:
-            background-color var(--dur-hover) var(--ease-out),
-            transform var(--dur-hover) var(--ease-out);
+            background-color var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
         // The row under the pointer already has the pressed fill.
         @include pressable(0.99);
 

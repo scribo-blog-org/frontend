@@ -87,7 +87,7 @@
         height: 1px;
         overflow: hidden;
         opacity: 0;
-        transition: opacity var(--dur-panel) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
 
         &::after {
             content: '';
@@ -109,7 +109,7 @@
         max-height: min(440px, 60vh);
         overflow-y: auto;
         overscroll-behavior: contain;
-        transition: height var(--dur-panel) var(--ease-panel);
+        transition: height var(--dur) var(--ease-panel);
     }
 
     &_list {
@@ -117,7 +117,7 @@
         flex-direction: column;
         gap: var(--space-2);
         padding: var(--space-2);
-        transition: opacity var(--dur-hover) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
 
         &_stale {
             opacity: 0.6;
@@ -129,14 +129,14 @@
         padding: var(--space-2) var(--space-2) 0;
         color: var(--fg-muted);
         font-size: var(--text-ui);
-        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
+        animation: command_palette_in var(--dur) var(--ease) backwards;
     }
 
     &_section {
         display: flex;
         flex-direction: column;
         gap: 2px;
-        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
+        animation: command_palette_in var(--dur) var(--ease) backwards;
 
         &_title {
             display: flex;
@@ -168,10 +168,10 @@
         font-size: var(--text-ui);
         cursor: pointer;
         user-select: none;
-        animation: command_palette_in var(--dur-panel) var(--ease-out) backwards;
+        animation: command_palette_in var(--dur) var(--ease) backwards;
         transition:
-            background-color var(--dur-hover) var(--ease-out),
-            transform var(--dur-hover) var(--ease-out);
+            background-color var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
         // The row under the pointer already has the pressed fill.
         @include pressable(0.99);
 
@@ -231,7 +231,7 @@
             font-size: var(--text-meta);
             line-height: 1.3;
             opacity: 0;
-            transition: opacity var(--dur-hover) var(--ease-out);
+            transition: opacity var(--dur) var(--ease);
         }
 
         &_active &_enter,
@@ -303,7 +303,7 @@
     .command_palette_window,
     .command_palette_visible .command_palette_window {
         transform: none;
-        transition: opacity var(--dur-hover) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
     }
 
     .command_palette_body {

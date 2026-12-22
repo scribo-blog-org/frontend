@@ -29,12 +29,15 @@
     }
 }
 
-// The prompt shows up once the profile is known; it unfolds instead of
-// pushing the feed down in one jump.
+// When the profile loads after the feed, the prompt unfolds instead of pushing
+// the feed down in one jump. Otherwise it must not move the posts at all.
 .posts_prompt {
     display: grid;
     grid-template-rows: 1fr;
-    animation: posts_prompt_open var(--dur-panel) var(--ease-out) both;
+
+    &_late {
+        animation: posts_prompt_open var(--dur) var(--ease) both;
+    }
 
     &_inner {
         min-height: 0;
@@ -50,7 +53,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .posts_prompt {
+    .posts_prompt_late {
         animation: none;
     }
 }

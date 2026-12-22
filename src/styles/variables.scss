@@ -72,13 +72,9 @@
     --row-height: 44px; // rows of tables and logs, not a control
 
     // Motion
-    --dur-press: 80ms;
-    --dur-focus: 120ms;
-    --dur-hover: 150ms;
-    --dur-color: 300ms; // the shared hover color fade on buttons, links, rows
-    --dur-panel: 240ms;
+    --dur: 300ms; // the one duration: controls, menus, windows, pages
+    --ease: ease; // the default curve
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-color: ease;
     --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -93,10 +89,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     :root {
-        --dur-press: 0ms;
-        --dur-focus: 0ms;
-        --dur-hover: 0ms;
-        --dur-color: 0ms;
-        --dur-panel: 0ms;
+        --dur: 0ms;
     }
 }

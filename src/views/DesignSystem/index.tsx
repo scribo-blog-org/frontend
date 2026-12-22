@@ -287,21 +287,13 @@ const HEIGHTS = [
 ];
 
 const MOTION = [
-    ['--dur-press', '80 ms', 'Press: buttons shrink, rows darken'],
-    ['--dur-focus', '120 ms', 'Field focus'],
-    ['--dur-hover', '150 ms', 'Small fades and enter animations'],
-    [
-        '--dur-color',
-        '300 ms',
-        'Hover color on buttons, links, rows; tooltips (ease)',
-    ],
-    ['--dur-panel', '240 ms', 'Menus, modals, drawers, toasts, tabs'],
+    ['--dur', '300 ms', 'Everything: controls, menus, windows, pages'],
 ];
 
 const EASINGS = [
-    ['--ease-color', 'Hover color, tooltips (ease)'],
-    ['--ease-out', 'Focus, menus, small fades, tab indicator'],
-    ['--ease-panel', 'Modals, drawers, toasts'],
+    ['--ease', 'Default (ease): hover, focus, toggles, fades, pages'],
+    ['--ease-out', 'Menus and toasts popping in'],
+    ['--ease-panel', 'Modals, drawers, sliding heights'],
     ['--ease-spring', 'Online dot and reactions only'],
 ];
 
@@ -403,6 +395,7 @@ const DesignSystem = () => {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('secret-pass');
+    const [search, setSearch] = useState('design');
     const [kind, setKind] = useState('request');
     const [toggle, setToggle] = useState(true);
     const [checked, setChecked] = useState(true);
@@ -957,6 +950,11 @@ const DesignSystem = () => {
                             <InputField
                                 icon={<SearchIcon />}
                                 placeholder="Search posts and people"
+                                value={search}
+                                onChange={(event: any) =>
+                                    setSearch(event.target.value)
+                                }
+                                onClear={() => setSearch('')}
                             />
                         </Field>
                         <Field title="Subject">

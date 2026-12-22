@@ -13,8 +13,8 @@
         align-items: center;
         gap: var(--space-2);
         transition:
-            opacity var(--dur-hover) var(--ease-out),
-            transform var(--dur-panel) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
     }
 
     &_done {
@@ -24,7 +24,7 @@
         path {
             stroke-dasharray: 1;
             stroke-dashoffset: 1;
-            transition: stroke-dashoffset var(--dur-hover) var(--ease-out);
+            transition: stroke-dashoffset var(--dur) var(--ease);
         }
     }
 
@@ -41,8 +41,7 @@
 
         .copy_button_done path {
             stroke-dashoffset: 0;
-            transition: stroke-dashoffset var(--dur-panel) 120ms
-                var(--ease-panel);
+            transition: stroke-dashoffset var(--dur) 120ms var(--ease-panel);
         }
     }
 

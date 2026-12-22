@@ -169,6 +169,7 @@ export function NewChatForm({
                 aria-label="Search by nickname"
                 value={search.query}
                 onChange={(event: any) => search.setQuery(event.target.value)}
+                onClear={() => search.setQuery('')}
                 onKeyDown={(event: any) => {
                     if (event.key === 'Enter' && !loading && people.length) {
                         event.preventDefault();

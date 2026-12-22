@@ -17,7 +17,7 @@
     z-index: 2000;
     pointer-events: none;
     visibility: hidden;
-    transition: visibility 0s linear var(--dur-panel);
+    transition: visibility 0s linear var(--dur);
 
     &_background {
         @include modal-backdrop;
@@ -86,7 +86,7 @@
                 letter-spacing: -0.02em;
                 line-height: 1.25;
                 overflow-wrap: anywhere;
-                transition: opacity var(--dur-hover) var(--ease-out);
+                transition: opacity var(--dur) var(--ease);
             }
 
             &_subtitle {
@@ -142,7 +142,7 @@
             // loading inside an open modal resizes it at once.
             &_resizing {
                 overflow-y: hidden;
-                transition: height var(--dur-panel) var(--ease-panel);
+                transition: height var(--dur) var(--ease-panel);
             }
 
             &_inner {
@@ -155,7 +155,7 @@
                 // width (and height) never changes when the bar appears.
                 width: 100cqw;
                 padding: var(--space-5);
-                transition: opacity var(--dur-hover) var(--ease-out);
+                transition: opacity var(--dur) var(--ease);
 
                 @include screen() {
                     padding: var(--space-3);

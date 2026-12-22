@@ -61,7 +61,7 @@
     &::placeholder {
         font-size: inherit;
         color: var(--fg-subtle);
-        transition: color var(--dur-focus) var(--ease-out);
+        transition: color var(--dur) var(--ease);
     }
 }
 
@@ -88,7 +88,7 @@ textarea.input_field[rows='1'] {
     color: var(--fg-subtle);
     transform: translateY(-50%);
     pointer-events: none;
-    transition: color var(--dur-hover) var(--ease-out);
+    transition: color var(--dur) var(--ease);
 
     svg {
         width: 100%;
@@ -153,8 +153,8 @@ textarea.input_field[rows='1'] {
         opacity: 0;
         transform: scale(0.6) rotate(-30deg);
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            transform var(--dur-panel) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
 
         &_shown {
             opacity: 1;
@@ -175,6 +175,53 @@ textarea.input_field[rows='1'] {
     &:disabled {
         cursor: not-allowed;
         opacity: 0.55;
+    }
+}
+
+// Clear: the whole end of the field is the target, the mark is what shows.
+.input_field_clear {
+    display: grid;
+    place-items: center;
+    width: var(--control-sm);
+    height: 100%;
+    padding: 0;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease),
+        visibility 0s var(--dur);
+
+    &_shown {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        transition-delay: 0s;
+    }
+
+    &_mark {
+        @include clear-mark;
+    }
+
+    @include hover {
+        .input_field_clear_mark {
+            @include clear-mark-hover;
+        }
+    }
+
+    &:active .input_field_clear_mark {
+        transform: scale(0.9);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        .input_field_clear_mark {
+            outline: 2px solid var(--fg);
+            outline-offset: 1px;
+        }
     }
 }
 

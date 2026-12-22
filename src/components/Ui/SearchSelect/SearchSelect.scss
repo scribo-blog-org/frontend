@@ -86,12 +86,16 @@
 
     &_close {
         cursor: pointer;
+        @include clear-mark;
+        // 2px smaller than the chevron it replaces: keep the center in place.
+        margin: 1px 1px 1px auto;
 
         @include hover {
-            background-color: var(--bg-hover);
+            @include clear-mark-hover;
         }
     }
 }
+
 .search_select_list.overlay_surface {
     position: absolute;
     left: 0;

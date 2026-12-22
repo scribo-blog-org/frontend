@@ -77,7 +77,6 @@
 
         &:active:not(:disabled) {
             opacity: 0.6;
-            transition-duration: var(--dur-press);
         }
 
         &:focus-visible {

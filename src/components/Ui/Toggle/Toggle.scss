@@ -17,7 +17,7 @@
     background: var(--bg-active);
     border-radius: var(--radius-pill);
     position: relative;
-    transition: background var(--dur-hover) var(--ease-out);
+    transition: background var(--dur) var(--ease);
 }
 
 .thumb {
@@ -29,8 +29,8 @@
     top: 2px;
     left: 2px;
     transition:
-        transform var(--dur-hover) var(--ease-out),
-        background var(--dur-hover) var(--ease-out);
+        transform var(--dur) var(--ease),
+        background var(--dur) var(--ease);
 }
 
 .toggle input:checked + .track .thumb {

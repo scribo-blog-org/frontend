@@ -73,7 +73,7 @@ $aside-breakpoint: 1280px;
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    animation: page_aside_in var(--dur-hover) var(--ease-out) backwards;
+    animation: page_aside_in var(--dur) var(--ease) backwards;
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;

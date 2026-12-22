@@ -58,23 +58,10 @@
     }
 
     &_clear {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 18px;
-        height: 18px;
-        padding: 0;
-        color: var(--fg-muted);
-        @include use-transition();
-
-        svg {
-            width: 12px;
-            height: 12px;
-        }
+        @include clear-mark;
 
         @include hover {
-            color: var(--fg);
+            @include clear-mark-hover;
         }
     }
 }

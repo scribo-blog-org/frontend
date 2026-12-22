@@ -1,10 +1,10 @@
 .presence_enter {
-    animation: presence_in var(--dur-panel) var(--ease-spring);
+    animation: presence_in var(--dur) var(--ease-spring);
 }
 
 .presence_leaving {
     pointer-events: none;
-    animation: presence_out var(--dur-hover) var(--ease-out) forwards;
+    animation: presence_out var(--dur) var(--ease) forwards;
 }
 
 @keyframes presence_in {

@@ -3,15 +3,14 @@
     transition-property:
         color, background-color, border-color, box-shadow, fill, stroke,
         opacity, transform;
-    transition-duration: var(--dur-color);
-    transition-timing-function: var(--ease-color);
+    transition-duration: var(--dur);
+    transition-timing-function: var(--ease);
 }
 
 // Press feedback for anything clickable: a quick shrink while held.
 @mixin pressable($scale: 0.97) {
     &:active:not(:disabled):not([aria-disabled='true']) {
         transform: scale($scale);
-        transition-duration: var(--dur-press);
     }
 }
 
@@ -142,7 +141,6 @@
 @mixin row-press {
     &:active:not(:disabled):not([aria-disabled='true']) {
         background-color: var(--bg-active);
-        transition-duration: var(--dur-press);
     }
 }
 
@@ -173,4 +171,29 @@
             @content;
         }
     }
+}
+
+// The "clear this field" mark: a small filled disc with a cross. One look for
+// text fields, date fields and selects.
+@mixin clear-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+    color: var(--fg-muted);
+    @include use-transition();
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@mixin clear-mark-hover {
+    background: color-mix(in srgb, var(--fg) 22%, transparent);
+    color: var(--fg);
 }

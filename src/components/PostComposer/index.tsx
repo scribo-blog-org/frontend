@@ -333,7 +333,7 @@ const PostComposer = ({
                 next.delete(key);
                 return next;
             });
-        }, 240);
+        }, 340);
     };
 
     useEffect(() => {

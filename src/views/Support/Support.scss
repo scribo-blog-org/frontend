@@ -94,7 +94,7 @@
         border-radius: var(--radius-sm);
         text-align: left;
         cursor: pointer;
-        animation: support_page_enter var(--dur-panel) var(--ease-out) backwards;
+        animation: support_page_enter var(--dur) var(--ease) backwards;
 
         @include hover {
             background: var(--bg-hover);

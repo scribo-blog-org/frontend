@@ -14,8 +14,8 @@ export type MediaViewerItem = {
     poster?: string;
 };
 
-// --dur-panel and a few frames: the timer starts before the transition does.
-const CLOSE_MS = 300;
+// --dur and a few frames: the timer starts before the transition does.
+const CLOSE_MS = 340;
 
 type MediaViewerProps = {
     items: MediaViewerItem[];

@@ -38,7 +38,7 @@ export function AuthContainer({ children }: { children: React.ReactNode }) {
 
 export type AuthDirection = 'forward' | 'back';
 
-const SWAP_MS = 240;
+const SWAP_MS = 300;
 const SWAP_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
 /** The step that just unmounted, waiting for the next one to animate it. */

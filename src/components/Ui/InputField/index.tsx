@@ -7,11 +7,14 @@ import './InputField.scss';
 import TickIcon from '../../../assets/svg/tick.svg';
 import EyeIcon from '../../../assets/svg/eye.svg';
 import EyeSlashIcon from '../../../assets/svg/eye-slash.svg';
+import CrossIcon from '../../../assets/svg/cross-icon.svg';
 
 /**
  * Text input or textarea.
  * - `icon`: decorative icon on the left.
  * - `end`: content on the right inside the field (a button, a unit).
+ * - `onClear`: adds the clear button on the right while there is a value; the
+ *   field keeps the focus. Takes the place of `end`.
  * - `type="password"` adds the show/hide button on the right by itself.
  */
 const InputField = forwardRef(
@@ -35,6 +38,7 @@ const InputField = forwardRef(
             length = 120,
             icon = null,
             end = null,
+            onClear,
             wrapperClassName = '',
             ...props
         }: any,
@@ -47,7 +51,34 @@ const InputField = forwardRef(
         // A read-only mask (e.g. the "********" preview) has nothing to reveal.
         const canReveal = isPassword && !props.readOnly && !confirmed;
 
+        const canClear = Boolean(value) && !isBlocked && !confirmed;
+
+        // Stays mounted while the field is empty, so it can fade both ways.
+        const clearButton = onClear ? (
+            <button
+                type="button"
+                className={`input_field_clear${canClear ? ' input_field_clear_shown' : ''}`}
+                aria-label="Clear"
+                aria-hidden={!canClear}
+                tabIndex={canClear ? undefined : -1}
+                // Keep the caret in the field while clearing.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                    onClear();
+                    e.currentTarget
+                        .closest('.input_field_wrapper')
+                        ?.querySelector<HTMLElement>('.input_field')
+                        ?.focus();
+                }}
+            >
+                <span className="input_field_clear_mark">
+                    <CrossIcon />
+                </span>
+            </button>
+        ) : null;
+
         const endContent =
+            clearButton ??
             end ??
             (canReveal ? (
                 <button

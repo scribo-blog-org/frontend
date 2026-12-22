@@ -27,7 +27,7 @@
         z-index: -1;
         border-bottom: 1px solid transparent;
         pointer-events: none;
-        transition: border-color var(--dur-hover) var(--ease-out);
+        transition: border-color var(--dur) var(--ease);
         @include glass-bar;
     }
 

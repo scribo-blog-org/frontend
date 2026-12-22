@@ -251,7 +251,7 @@ const groupReactions = (reactions: any[] = [], profileId: any) => {
     return groups;
 };
 
-const REACTIONS_MOTION_MS = 240;
+const REACTIONS_MOTION_MS = 340;
 
 // The row of chips grows open when the first reaction lands and folds shut
 // when the last one goes; single chips pop in and shrink away. Reactions a
@@ -1085,7 +1085,7 @@ const MessagesPage = () => {
         setMenuSourceId((current) =>
             current && leavingIdsRef.current.has(current) ? null : current,
         );
-        const timer = window.setTimeout(() => setMenuSourceId(null), 240);
+        const timer = window.setTimeout(() => setMenuSourceId(null), 300);
         return () => window.clearTimeout(timer);
     }, [messageMenu]);
     const [onlineByUserId, setOnlineByUserId] = useState<any>({});
@@ -3008,7 +3008,7 @@ const MessagesPage = () => {
 
     useEffect(() => {
         if (!contextSignature) {
-            const timer = window.setTimeout(() => setContextFrame(null), 320);
+            const timer = window.setTimeout(() => setContextFrame(null), 340);
             return () => window.clearTimeout(timer);
         }
 
@@ -4386,7 +4386,7 @@ const MessagesPage = () => {
         }
 
         setIsRevealingChat(true);
-        const timer = window.setTimeout(() => setIsRevealingChat(false), 320);
+        const timer = window.setTimeout(() => setIsRevealingChat(false), 340);
         return () => window.clearTimeout(timer);
     }, [isChatLoading, conversationId]);
 
@@ -4420,7 +4420,7 @@ const MessagesPage = () => {
             () => navigate('/messages'),
             window.matchMedia('(prefers-reduced-motion: reduce)').matches
                 ? 0
-                : 240,
+                : 300,
         );
     };
 
@@ -4502,6 +4502,7 @@ const MessagesPage = () => {
                             onChange={(event: any) =>
                                 setConversationFilter(event.target.value)
                             }
+                            onClear={() => setConversationFilter('')}
                         />
                         <Popup
                             className="messages_new_trigger"

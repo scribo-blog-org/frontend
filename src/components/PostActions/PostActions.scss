@@ -33,11 +33,11 @@
 }
 
 .post_actions_pop {
-    animation: post_actions_pop var(--dur-panel) var(--ease-spring);
+    animation: post_actions_pop var(--dur) var(--ease-spring);
 }
 
 .post_actions_count_pop {
-    animation: post_actions_count_in var(--dur-panel) var(--ease-out);
+    animation: post_actions_count_in var(--dur) var(--ease-out);
 }
 
 @keyframes post_actions_pop {
