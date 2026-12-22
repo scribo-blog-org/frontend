@@ -166,25 +166,24 @@ const ModalWindow = ({
         const timer = setTimeout(() => {
             setActiveModal(modalWindow);
             setIsSwapping(false);
+            setAnimateHeight(true);
         }, SWAP_MS);
 
         return () => clearTimeout(timer);
     }, [modalWindow, activeModal]);
 
     useEffect(() => {
-        if (!activeModal) {
-            setAnimateHeight(false);
+        if (!animateHeight) {
             return;
         }
 
-        setAnimateHeight(true);
         const timer = setTimeout(
             () => setAnimateHeight(false),
             SWAP_RESIZE_WINDOW_MS,
         );
 
         return () => clearTimeout(timer);
-    }, [activeModal]);
+    }, [activeModal, animateHeight]);
 
     useLayoutEffect(() => {
         const node = contentRef.current;
@@ -279,7 +278,9 @@ const ModalWindow = ({
                             : ''
                     }`}
                     style={
-                        contentHeight == null
+                        // Pinned only for the swap animation. Otherwise the
+                        // content sets the height, with no frame of delay.
+                        contentHeight == null || !(isSwapping || animateHeight)
                             ? undefined
                             : { height: `${contentHeight}px` }
                     }

@@ -105,7 +105,7 @@ const PostHeader = memo(({ post, onDeletePost, className }: any) => {
             {
                 title: 'Edit',
                 icon: <EditIcon />,
-                onClick: () => openComposer({ postId: post._id }),
+                onClick: () => openComposer({ postId: post._id, post }),
             },
         ],
         [
