@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 
-import { ActionButton } from '../Ui';
+import { ActionButton, DangerButton } from '../Ui';
 import UserAvatar from '../UserBadge/UserAvatar';
+
+import CrossIcon from '../../assets/svg/cross-icon.svg';
 
 import './AvatarField.scss';
 
@@ -100,13 +102,13 @@ const AvatarField = ({
                         {value ? 'Change photo' : 'Upload photo'}
                     </ActionButton>
                     {value ? (
-                        <ActionButton
-                            variant="quiet"
+                        <DangerButton
                             disabled={disabled}
                             onClick={() => onChange(null)}
                         >
+                            <CrossIcon />
                             Remove
-                        </ActionButton>
+                        </DangerButton>
                     ) : null}
                 </div>
                 <p
