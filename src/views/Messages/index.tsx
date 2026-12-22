@@ -4285,7 +4285,7 @@ const MessagesPage = () => {
             showModalWindow({
                 title: invite?.title || 'Join this chat?',
                 subtitle: `Invitation · ${Number(invite?.member_count) || 0} people`,
-                icon: <ModalAvatar src={invite?.photo} />,
+                icon: <ModalAvatar src={invite?.photo} title={invite?.title} />,
                 size: 'small',
                 showCloseButton: false,
                 closeFunc: () => {
@@ -4651,6 +4651,7 @@ const MessagesPage = () => {
                                             <UserAvatar
                                                 data={{
                                                     avatar: groupItem?.photo,
+                                                    title: groupItem?.title,
                                                 }}
                                                 size={40}
                                             />

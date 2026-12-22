@@ -17,6 +17,8 @@ import { AppContext } from '@/providers/AppProviders';
 import { isAdminRole } from '../AccountMenu/getAccountMenuBody';
 import { useOpenPostComposer } from '../PostComposerModal';
 import UserAvatar from '../UserBadge/UserAvatar';
+import ActionButton from '../Ui/ActionButton';
+import IconButton from '../Ui/IconButton';
 import { useLayer } from '../Ui/layers';
 import { lockPageScroll, unlockPageScroll } from '../Ui/scrollLock';
 import { useOverlayPresence } from '../Ui/useOverlayEnter';
@@ -385,12 +387,7 @@ function PaletteWindow({ active }: { active: boolean }) {
                     </span>
                 ),
                 meta: user.description || null,
-                icon: (
-                    <UserAvatar
-                        data={user}
-                        className="command_palette_avatar"
-                    />
-                ),
+                icon: <UserAvatar data={user} size={24} />,
                 run: () => {
                     remember();
                     go(`/users/${user.nick_name}`);
@@ -590,17 +587,18 @@ function PaletteWindow({ active }: { active: boolean }) {
                             <p
                                 className="command_palette_section_title"
                                 aria-hidden="true"
+                                onMouseDown={(event) => event.preventDefault()}
                             >
                                 {SECTION_TITLES[section.key]}
                                 {section.key === 'recent' ? (
-                                    <button
-                                        type="button"
-                                        tabIndex={-1}
-                                        className="command_palette_section_action app-transition"
+                                    <ActionButton
+                                        variant="quiet"
+                                        size="sm"
+                                        className="command_palette_section_action"
                                         onClick={() => recent.clear()}
                                     >
                                         Clear
-                                    </button>
+                                    </ActionButton>
                                 ) : null}
                             </p>
                             {section.items.map(({ item, index }) => (
@@ -639,18 +637,18 @@ function PaletteWindow({ active }: { active: boolean }) {
                                         ) : null}
                                     </span>
                                     {item.onRemove ? (
-                                        <button
-                                            type="button"
+                                        <IconButton
+                                            size="sm"
                                             tabIndex={-1}
-                                            className="command_palette_item_remove app-transition"
-                                            aria-label="Remove from recent searches"
+                                            className="command_palette_item_remove"
+                                            label="Remove from recent searches"
                                             onClick={(event) => {
                                                 event.stopPropagation();
                                                 item.onRemove?.();
                                             }}
                                         >
                                             <CrossIcon aria-hidden="true" />
-                                        </button>
+                                        </IconButton>
                                     ) : null}
                                     <span
                                         className="command_palette_item_enter"

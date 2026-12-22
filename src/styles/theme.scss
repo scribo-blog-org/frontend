@@ -46,9 +46,9 @@ body {
     --swagger-titles-color: #3b4151;
     --swagger-option-background-color: #f1f5f9;
 
-    --toggle-track-background: var(--gray-11);
-    --toggle-thumb-background: var(--gray-18);
-    --toggle-active-thumb-background: var(--gray-18);
+    // Avatar without a picture. Opaque: avatars overlap in stacks.
+    --avatar-bg: var(--gray-13);
+    --avatar-fg: var(--gray-7);
 
     --segment-track: rgba(0, 0, 0, 0.05);
     --segment-indicator: var(--bg);
@@ -104,7 +104,6 @@ body.dark-theme {
     --segment-indicator: rgba(255, 255, 255, 0.1);
     --segment-indicator-shadow: none;
 
-    --toggle-track-background: #3a3a3a;
-    --toggle-thumb-background: #161616;
-    --toggle-active-thumb-background: #161616;
+    --avatar-bg: #333333;
+    --avatar-fg: #c4c4c4;
 }

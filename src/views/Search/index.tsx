@@ -8,7 +8,12 @@ import { searchSite } from '../../api/search.api';
 import { useDiscover } from '../../hooks/useDiscover';
 import InputField from '../../components/Ui/InputField';
 import Tabs from '../../components/Ui/Tabs';
-import { ActionButton, IconButton, Panel } from '../../components/Ui';
+import {
+    ActionButton,
+    EmptyState,
+    IconButton,
+    Panel,
+} from '../../components/Ui';
 import {
     DiscoverPerson,
     DiscoverSection,
@@ -366,9 +371,9 @@ const SearchPage = () => {
                                                     : ''
                                             }`}
                                         >
-                                            <button
-                                                type="button"
-                                                className="search_page_recent_query app-transition"
+                                            <ActionButton
+                                                variant="quiet"
+                                                className="search_page_recent_query"
                                                 onClick={() => runSearch(query)}
                                             >
                                                 <ClockIcon
@@ -378,7 +383,7 @@ const SearchPage = () => {
                                                 <span className="search_page_recent_text">
                                                     {query}
                                                 </span>
-                                            </button>
+                                            </ActionButton>
                                             <IconButton
                                                 size="sm"
                                                 label={`Remove "${query}" from recent searches`}
@@ -437,7 +442,12 @@ const SearchPage = () => {
             ) : isLoading && total === 0 ? (
                 <p className="search_page_hint">Searching…</p>
             ) : total === 0 ? (
-                <p className="search_page_hint">Nothing found.</p>
+                <EmptyState
+                    fill
+                    icon={SearchIcon}
+                    title="Nothing found"
+                    hint="Try another word, a name or a #tag."
+                />
             ) : (
                 <div
                     className={`search_page_results${

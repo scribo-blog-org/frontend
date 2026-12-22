@@ -29,22 +29,11 @@
             }
         }
 
-        &_avatar {
-            width: 96px;
-            height: 96px;
-            overflow: hidden;
-            border-radius: 50%;
-            flex-shrink: 0;
+        &_avatar.user_badge_avatar {
+            --avatar-size: 96px;
 
             @include screen() {
-                width: 64px;
-                height: 64px;
-            }
-
-            img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
+                --avatar-size: 64px;
             }
         }
 
@@ -182,48 +171,21 @@
             }
         }
 
+        // Quiet buttons, pulled back so the first number lines up with the
+        // text above.
         &_stats {
             display: flex;
             flex-wrap: wrap;
-            align-items: baseline;
-            gap: 4px 16px;
-            padding: 0;
-            border: 0;
-            margin-top: 4px;
+            margin-left: calc(-1 * var(--space-3));
         }
 
-        &_stat {
-            display: flex;
-            flex-direction: row;
-            align-items: baseline;
-            gap: 6px;
-            padding: 0;
-            background: transparent;
-            cursor: pointer;
-            text-align: left;
+        &_stat.action_button {
+            gap: var(--space-1);
+            font-weight: 400;
 
-            @include hover {
-                background: transparent;
-                .profile_info_stat_value,
-                .profile_info_stat_label {
-                    color: var(--fg);
-                    text-underline-offset: 3px;
-                }
-            }
-
-            &_value {
-                @include use-transition();
-                font-size: var(--text-ui);
+            .profile_info_stat_value {
                 font-weight: 600;
-                letter-spacing: 0;
-                line-height: 1.4;
                 color: var(--fg);
-            }
-
-            &_label {
-                @include use-transition();
-                font-size: var(--text-ui);
-                color: var(--fg-muted);
             }
         }
     }

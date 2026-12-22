@@ -23,7 +23,7 @@ import { format_back, format_date_time } from '../../utils/format';
 import SideNav, { SideNavList } from '../../components/SideNav';
 import SplitLayout from '../../layouts/SplitLayout';
 import InputField from '../../components/Ui/InputField/index';
-import DropFile from '../../components/Ui/DropFile/index';
+import AvatarField from '../../components/AvatarField';
 import Toggle from '../../components/Ui/Toggle/index';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
@@ -36,7 +36,6 @@ import SiteLinks from '../../components/SiteLinks';
 
 import './Settings.scss';
 
-import AvatarIcon from '../../assets/svg/avatar-icon.svg';
 import LogoutIcon from '../../assets/svg/logout.svg';
 import TickIcon from '../../assets/svg/tick.svg';
 
@@ -342,29 +341,6 @@ const Settings = () => {
         };
     }, []);
 
-    const add_errors_to_image = (new_errors: any) => {
-        const updated_errors = { ...errors };
-
-        if (!updated_errors.userAvatar) {
-            updated_errors.userAvatar = [];
-        }
-
-        for (const new_error of new_errors) {
-            updated_errors.userAvatar.push(new_error);
-        }
-        setErrors(updated_errors);
-    };
-
-    const clear_errors_from_image = () => {
-        const updated_errors = { ...errors };
-
-        if (updated_errors.userAvatar) {
-            delete updated_errors.userAvatar;
-        }
-
-        setErrors(updated_errors);
-    };
-
     const handleFocus = (fieldName: any) => {
         const other = { ...errors };
         delete other[fieldName];
@@ -657,11 +633,9 @@ const Settings = () => {
         }
     };
 
-    const handleAvatarRemove = () => {
-        setFields((prev: any) => ({
-            ...prev,
-            userAvatar: null,
-        }));
+    const changeAvatar = (file: File | null) => {
+        setFields((prev: any) => ({ ...prev, userAvatar: file }));
+        handleFocus('userAvatar');
     };
 
     const openPasswordForm = () => {
@@ -712,30 +686,19 @@ const Settings = () => {
                             }}
                         >
                             <p className="kicker">Account</p>
-                            <div className="settings_avatar">
-                                <DropFile
-                                    value={fields.userAvatar}
-                                    setValue={(file: any) =>
-                                        setFields((prev: any) => ({
-                                            ...prev,
-                                            userAvatar: file,
-                                        }))
-                                    }
-                                    background={
-                                        <AvatarIcon className="drop_file_info_avatar_icon app-transition" />
-                                    }
-                                    dropFileType={'image/*'}
-                                    fileTypes={
-                                        'SVG, PNG, JPEG, JPG, and others'
-                                    }
-                                    errors={errors?.userAvatar}
-                                    addNewErrors={add_errors_to_image}
-                                    clearErrors={clear_errors_from_image}
-                                    onRemove={handleAvatarRemove}
-                                    previewUrl={profile?.avatar}
-                                    disabled={isLoading}
-                                />
-                            </div>
+                            <AvatarField
+                                value={fields.userAvatar}
+                                name={profile?.nick_name}
+                                onChange={changeAvatar}
+                                onError={(message) =>
+                                    setErrors((prev: any) => ({
+                                        ...prev,
+                                        userAvatar: message,
+                                    }))
+                                }
+                                error={errors?.userAvatar ?? null}
+                                disabled={isLoading}
+                            />
                             {profile?.email ? (
                                 <Field title="Email">
                                     <InputField
@@ -1098,12 +1061,6 @@ const Settings = () => {
                                         />
                                     </Field>
                                     <div className="settings_panel_actions">
-                                        <PrimaryButton
-                                            type="submit"
-                                            isLoading={passwordLoading}
-                                        >
-                                            Change password
-                                        </PrimaryButton>
                                         <ActionButton
                                             type="button"
                                             disabled={passwordLoading}
@@ -1111,6 +1068,12 @@ const Settings = () => {
                                         >
                                             Cancel
                                         </ActionButton>
+                                        <PrimaryButton
+                                            type="submit"
+                                            isLoading={passwordLoading}
+                                        >
+                                            Change password
+                                        </PrimaryButton>
                                     </div>
                                 </form>
                             ) : (
@@ -1185,6 +1148,7 @@ const Settings = () => {
                                             </div>
                                             <DangerButton
                                                 type="button"
+                                                size="sm"
                                                 isLoading={
                                                     endingSessionId ===
                                                     session._id

@@ -14,7 +14,7 @@
 .track {
     width: 36px;
     height: 20px;
-    background: var(--toggle-track-background);
+    background: var(--bg-active);
     border-radius: var(--radius-pill);
     position: relative;
     transition: background var(--dur-hover) var(--ease-out);
@@ -23,7 +23,7 @@
 .thumb {
     width: 16px;
     height: 16px;
-    background: var(--toggle-thumb-background);
+    background: var(--fg-muted);
     border-radius: var(--radius-pill);
     position: absolute;
     top: 2px;
@@ -31,20 +31,15 @@
     transition:
         transform var(--dur-hover) var(--ease-out),
         background var(--dur-hover) var(--ease-out);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .toggle input:checked + .track .thumb {
     transform: translateX(16px);
-    background: var(--toggle-active-thumb-background);
+    background: var(--inverse-fg);
 }
 
 .toggle input:checked + .track {
     background: var(--inverse-bg);
-}
-
-.toggle input:checked + .track .thumb {
-    transform: translateX(16px);
 }
 
 .toggle input:focus-visible + .track {

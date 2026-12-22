@@ -44,8 +44,6 @@ import Posts from '../../components/Posts/index';
 import { useOpenPostComposer } from '../../components/PostComposerModal';
 import EmptyState from '../../components/Ui/EmptyState';
 import UserRow from '../../components/UserRow';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
-import { imageSrc } from '../../utils/image';
 import FollowButton from '../../components/FollowButton';
 import { setIdPresent } from '../../utils/ids';
 import ActionButton from '../../components/Ui/ActionButton';
@@ -54,7 +52,7 @@ import Tooltip from '../../components/Ui/Tooltip/index';
 import RoleBadge from '../../components/RoleBadge/index';
 import PageSeo from '../../components/Seo/index';
 import UserActivityStatus from '../../components/UserActivityStatus/index';
-import FadeImage from '../../components/Ui/FadeImage';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 
 const Profile = ({
     initialUser = null,
@@ -286,6 +284,10 @@ const Profile = ({
         subtitle: (count: number) => string,
         source: any[],
     ) => {
+        if (isOpeningFollows) {
+            return;
+        }
+
         const ids = (source || [])
             .map((item: any) => ({ _id: item }))
             .filter((item: any) => item._id);
@@ -332,12 +334,7 @@ const Profile = ({
                 className={`profile_info app-transition${isProfileLoading ? ' profile_info_loading' : ''}`}
             >
                 <div className="profile_info_main">
-                    <div className="profile_info_avatar">
-                        <FadeImage
-                            src={imageSrc(user?.avatar, DefaultProfileAvatar)}
-                            alt="img"
-                        />
-                    </div>
+                    <UserAvatar data={user} className="profile_info_avatar" />
 
                     <div className="profile_info_bio">
                         <div className="profile_info_nick">
@@ -383,9 +380,10 @@ const Profile = ({
                         </div>
 
                         <div className="profile_info_stats">
-                            <button
-                                type="button"
-                                className="profile_info_stat app-transition"
+                            <ActionButton
+                                variant="quiet"
+                                size="sm"
+                                className="profile_info_stat"
                                 onClick={() =>
                                     scrollTo('posts_column', 'start')
                                 }
@@ -396,12 +394,12 @@ const Profile = ({
                                 <span className="profile_info_stat_label">
                                     posts
                                 </span>
-                            </button>
+                            </ActionButton>
 
-                            <button
-                                type="button"
-                                className="profile_info_stat app-transition"
-                                disabled={isOpeningFollows}
+                            <ActionButton
+                                variant="quiet"
+                                size="sm"
+                                className="profile_info_stat"
                                 onClick={open_followers}
                             >
                                 <span className="profile_info_stat_value">
@@ -410,12 +408,12 @@ const Profile = ({
                                 <span className="profile_info_stat_label">
                                     followers
                                 </span>
-                            </button>
+                            </ActionButton>
 
-                            <button
-                                type="button"
-                                className="profile_info_stat app-transition"
-                                disabled={isOpeningFollows}
+                            <ActionButton
+                                variant="quiet"
+                                size="sm"
+                                className="profile_info_stat"
                                 onClick={open_follows}
                             >
                                 <span className="profile_info_stat_value">
@@ -424,7 +422,7 @@ const Profile = ({
                                 <span className="profile_info_stat_label">
                                     following
                                 </span>
-                            </button>
+                            </ActionButton>
                         </div>
                     </div>
 
@@ -439,6 +437,7 @@ const Profile = ({
                     ) : (
                         <div className="profile_info_actions">
                             <FollowButton
+                                variant="primary"
                                 setNewData={setFollowThisUser}
                                 authorId={user?._id}
                                 onOptimisticChange={(isFollowing: boolean) =>

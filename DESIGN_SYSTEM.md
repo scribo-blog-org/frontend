@@ -76,7 +76,7 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 
 `Pill` and `Banner` derive their tint from the tone color with relative color syntax, so they need no extra tokens.
 
-Component tokens in `theme.scss` stay only where the two themes need different mappings: `--segment-*` (segmented tabs), `--toggle-*`, `--modal-window-backdrop-filter`, `--swagger-*`. A component token that only repeats a base token is removed; use the base token.
+Component tokens in `theme.scss` stay only where the two themes need different mappings: `--segment-*` (segmented tabs), `--avatar-*` (avatar without a picture), `--modal-window-backdrop-filter`, `--swagger-*`. A component token that only repeats a base token is removed; use the base token.
 
 ## Typography
 
@@ -159,10 +159,11 @@ Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps th
 | `SearchSelect`, `MultiSelect` | searchable single / multiple choice |
 | `DateTimeField` (`Ui/DateTimeField`) | date and time with the app's own calendar popover |
 | `TextEditorField` | Lexical editor with hashtags and mentions |
-| `Toggle` | switch; `checked`, `onChange(checked)` |
+| `Toggle` | switch; `checked`, `onChange(checked)`. Off: `--fg-muted` thumb on `--bg-active`; on: `--inverse-fg` on `--inverse-bg`; no shadow |
 | `Checkbox` | rounded box with a tick; `label` or `aria-label` |
 | `OtpInput` | split code input, pastes whole codes |
 | `DropFile` | file drop zone |
+| `AvatarField` (`@/components/AvatarField`) | account picture: preview, Upload / Change photo, Remove; a file can be dropped on it |
 
 ### Navigation and grouping
 
@@ -188,6 +189,8 @@ Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps th
 | `Tooltip` | `text`, opens on hover and on keyboard focus; long texts wrap at 420px; `disabled` keeps it closed |
 | `Loading` | ring loader, `size` in px |
 | `Skeleton`, `SkeletonLines`, `PostSkeleton`… (`Ui/Skeleton`) | placeholders; wrap in `SkeletonGate` so fast loads do not flash. Loading never dims a page or replaces it with a spinner: skeletons sit inside each block, headers and tabs stay. When data is already on screen, `useSlow(loading)` keeps it for the first 250 ms |
+| `UserAvatar` (`@/components/UserBadge/UserAvatar`) | the one round picture of a person or a group (`{ avatar, title }`); initials when there is no picture, a person icon when there is no name. Never a placeholder image |
+| `RoleBadge` (`@/components/RoleBadge`) | role as a neutral `Pill` with an icon; nothing for plain users |
 | `EmptyState` | `icon`, `title`, `hint`, `action`, `size`; `fill` for a page-level empty list: it takes the free area and sits centered a quarter of the way down |
 
 ### Overlays

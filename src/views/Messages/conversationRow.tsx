@@ -57,7 +57,7 @@ function ConversationRow({
             }`}
         >
             <UserAvatar
-                data={group ? { avatar: item.photo } : participant}
+                data={group ? { avatar: item.photo, title: name } : participant}
                 size={40}
                 online={!group && online && canShowPresence(participant)}
             />

@@ -16,17 +16,3 @@ export function mediaUrl(value: unknown) {
 
     return value;
 }
-
-export function imageSrc(value: any, fallback: any) {
-    const source = value || fallback;
-
-    if (typeof source === 'string') {
-        return mediaUrl(source);
-    }
-
-    if (source && typeof source.src === 'string') {
-        return source.src;
-    }
-
-    return '';
-}

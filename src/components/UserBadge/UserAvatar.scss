@@ -39,7 +39,8 @@
 
     // The gap around the dot is cut out of the picture instead of painted, so
     // it matches any background, hovered rows included.
-    img {
+    img,
+    &_empty {
         --cut: calc(var(--avatar-dot-inset) + var(--avatar-dot) / 2);
 
         display: block;
@@ -53,6 +54,29 @@
                 calc((var(--avatar-dot) / 2 + 1.5px) * var(--avatar-online)),
             #000 calc((var(--avatar-dot) / 2 + 2px) * var(--avatar-online))
         );
+    }
+
+    // No picture. The letters are sized from the circle itself, so any avatar
+    // size works, including the ones set in CSS.
+    &_empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        container-type: size;
+        background: var(--avatar-bg);
+        color: var(--avatar-fg);
+
+        svg {
+            width: 50cqw;
+            height: 50cqw;
+        }
+    }
+
+    &_letters {
+        font-size: 40cqw;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0;
     }
 
     &_dot {

@@ -408,7 +408,10 @@ export function GroupPanel({
             </div>
 
             <div className="messages_group_panel_hero">
-                <UserAvatar data={{ avatar: group.photo }} size={80} />
+                <UserAvatar
+                    data={{ avatar: group.photo, title: group.title }}
+                    size={80}
+                />
                 <p className="messages_group_panel_title">
                     {group.title || 'Group'}
                 </p>

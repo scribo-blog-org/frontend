@@ -44,6 +44,7 @@ import {
 import type { DataTableColumn } from '../../components/Ui';
 import DateTimeField from '../../components/Ui/DateTimeField';
 import { Skeleton, SkeletonLines } from '../../components/Ui/Skeleton';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 
 import CalendarIcon from '../../assets/svg/calendar-icon.svg';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
@@ -996,6 +997,15 @@ const DesignSystem = () => {
                         label="Disabled"
                         disabled
                     />
+                </Demo>
+                <Demo
+                    title="Avatar without a picture"
+                    note="UserAvatar · initials, or a person icon without a name"
+                >
+                    <UserAvatar data={{ nick_name: 'dev-admin' }} size={56} />
+                    <UserAvatar data={{ nick_name: 'maks' }} size={36} online />
+                    <UserAvatar data={{ title: 'Book club' }} size={24} />
+                    <UserAvatar data={null} size={36} />
                 </Demo>
                 <Demo title="Code" note="OtpInput">
                     <OtpInput value={otp} onChange={setOtp} />

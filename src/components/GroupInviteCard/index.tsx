@@ -6,8 +6,7 @@ import { useNavigate } from '@/navigation';
 import { AppContext } from '@/providers/AppProviders';
 import { joinGroup } from '../../api/chat.api';
 import PrimaryButton from '../Ui/PrimaryButton';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
-import { imageSrc } from '../../utils/image';
+import UserAvatar from '../UserBadge/UserAvatar';
 
 import './GroupInviteCard.scss';
 
@@ -54,10 +53,9 @@ const GroupInviteCard = ({ invite, className = '' }: any) => {
 
     return (
         <div className={`group_invite_card ${className}`.trim()}>
-            <img
-                className="group_invite_card_photo"
-                src={imageSrc(invite?.photo, DefaultProfileAvatar)}
-                alt=""
+            <UserAvatar
+                data={{ avatar: invite?.photo, title: invite?.title }}
+                size={40}
             />
             <div className="group_invite_card_info">
                 <span className="group_invite_card_title">
