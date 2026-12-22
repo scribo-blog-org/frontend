@@ -90,6 +90,7 @@ function LeaveGroupActions({
                     Cancel
                 </ActionButton>
                 <DangerButton
+                    isActive
                     isLoading={isLeaving}
                     onClick={() => void leave()}
                 >

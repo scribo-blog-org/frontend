@@ -81,11 +81,14 @@ const SECTIONS = [
 
 const QuietButton = (props: any) => <ActionButton variant="quiet" {...props} />;
 
+const FilledDangerButton = (props: any) => <DangerButton isActive {...props} />;
+
 const BUTTON_KINDS = [
     ['Primary', PrimaryButton],
     ['Secondary', ActionButton],
     ['Quiet', QuietButton],
     ['Danger', DangerButton],
+    ['Danger, filled', FilledDangerButton],
 ] as const;
 
 const VISIBILITY = ['Everyone', 'Followers', 'Only me'];
@@ -810,7 +813,10 @@ const DesignSystem = () => {
                         <CrossIcon />
                         Clear filter
                     </ActionButton>
-                    <DangerButton>Delete post</DangerButton>
+                    <DangerButton>
+                        <DeleteIcon />
+                        Delete post
+                    </DangerButton>
                     <DangerButton isActive>Delete</DangerButton>
                 </Demo>
                 <Demo title="Sizes" note="size: sm · md">

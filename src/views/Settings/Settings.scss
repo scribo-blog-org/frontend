@@ -252,10 +252,10 @@
                 padding-top: 0;
             }
 
+            // No outline: the label, not the padding, meets the card's
+            // content edge.
             .danger_button {
-                width: auto;
-                flex: 0 0 auto;
-                white-space: nowrap;
+                margin-right: calc(-1 * var(--space-3));
             }
 
             &_info {
@@ -297,11 +297,9 @@
     .settings_logout {
         display: flex;
         justify-content: flex-start;
-        padding-top: var(--space-2);
-
-        .danger_button {
-            width: fit-content;
-        }
+        // With the button's own padding the icon lines up with the content of
+        // the cards above.
+        padding: var(--space-2) 0 0 var(--space-2);
     }
 }
 

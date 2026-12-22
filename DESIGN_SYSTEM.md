@@ -25,7 +25,7 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 4. **One page frame.** Every page uses one content width, `--page-width` 872 (`DefaultContainer`; a full-panel page such as Settings opts in with `@include page-column`); only the admin panel and messages fill the panel. Pages have no title: the active sidebar item (main text color on `--bg-active`; same weight and outline icon as the rest, so nothing shifts) says where the user is. Inside a page only section titles, where there are several blocks. There is no footer: API, Design system, Dev blog and socials (`SITE_LINKS`) sit under the right column, in Settings → About below 1280px, and in Cmd+K.
 5. **Fields and secondary buttons share one surface.** Inputs, dropdowns, search selects, date pickers, text editors and secondary buttons use `--bg-elevated` with `--border-strong`.
 6. **No one-off highlighted cards.** If a block gets a card surface, its siblings of the same kind get it too.
-7. **Cancel is neutral, red is destructive.** Cancel is an `ActionButton` placed left of the primary. `DangerButton` only for removing or discarding.
+7. **Cancel is neutral, red is destructive.** Cancel is an `ActionButton` placed left of the primary. `DangerButton` only for removing or discarding. Clearing a filter is not: it stays quiet and gray.
 8. **Two control heights for buttons and fields together:** `--control-sm` 32 and `--control-md` 36 (default). A button and the field next to it take the same step, so they line up. There is no large button: the main action stands out by its fill.
 9. **Motion comes from tokens.** Durations `--dur-press` 80, `--dur-focus` 120, `--dur-hover` 150, `--dur-color` 300, `--dur-panel` 240 ms; curves `--ease-color` (`ease`, the shared hover color fade on buttons, links and rows), `--ease-out` (focus, menus, small fades), `--ease-panel` (modals, drawers, toasts), `--ease-spring` (online dot and reactions only). Everything that can be pressed uses `@include pressable`. Reduced motion sets every duration to 0 in `variables.scss`, so components need no fallback of their own.
 10. **One component per job.** One tab control (`Tabs`), one card surface (`.card` / `Panel`), one overlay surface, one counter (`CountBadge`). A second look for the same job is a variant of the first, not a new component.
@@ -142,7 +142,8 @@ All from `@/components/Ui` unless noted.
 | `PrimaryButton` | filled `--inverse-bg` | the one main action of a view |
 | `ActionButton` | input fill + outline | secondary actions, Cancel |
 | `ActionButton variant="quiet"` | no fill, no outline | clearing a filter, low-key toolbar actions |
-| `DangerButton` | red outline; `isActive` fills it | delete, discard, leave |
+| `DangerButton` | red text and icon, no outline, a red tint on hover | the way into a destructive action: end a session, log out, leave, remove a role |
+| `DangerButton isActive` | red fill, white text | the action itself in a confirmation: delete, restore, leave |
 | `IconButton` | round, icon only, needs `label`; `size` md 36 (headers, toolbars, modals) · sm 32 (inside rows and tables) | close, menus, header actions |
 | `ChipButton` | pill, 32 high; `isActive` turns it inverse (and sets `aria-pressed`) | toggle filters, e.g. the services in runtime logs |
 | `CopyButton` | `ActionButton` that turns green with a drawn tick | copying links and codes |

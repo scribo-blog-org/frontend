@@ -1,11 +1,10 @@
 @use '../../../styles/helpers' as *;
 @use '../button' as *;
 
-// Removing or discarding. Outlined by default, filled with `isActive` for
-// the confirming step.
+// Removing or discarding. By default red text on nothing, with a red tint on
+// hover; filled with `isActive` for the confirming step.
 .danger_button {
     @include ui-button;
-    border-color: var(--danger);
     background-color: transparent;
     color: var(--danger);
 
@@ -23,6 +22,10 @@
         }
     }
 
+    &:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--danger) 18%, transparent);
+    }
+
     &.danger_button_active {
         border-color: var(--danger-fill);
         background-color: var(--danger-fill);
@@ -37,6 +40,10 @@
                 border-color: var(--danger-fill-hover);
                 background-color: var(--danger-fill-hover);
             }
+        }
+
+        &:active:not(:disabled) {
+            background-color: var(--danger-fill-hover);
         }
     }
 }
