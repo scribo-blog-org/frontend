@@ -1,19 +1,24 @@
 @use '../../styles/helpers.scss' as *;
 
 .posts_item {
+    // Header → text 12, text → media and media → actions 16, 24 between
+    // posts around the divider.
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
     position: relative;
-    padding: var(--space-6) 0;
-    border-bottom: 1px solid var(--line-color);
-    animation: posts_item_enter 260ms ease backwards;
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--border);
+    animation: posts_item_enter var(--dur-panel) var(--ease-out) backwards;
     transition:
-        color 300ms ease,
-        background-color 300ms ease,
-        border-color 300ms ease,
-        opacity 240ms ease,
-        transform 240ms ease;
+        border-color var(--dur-color) var(--ease-color),
+        opacity var(--dur-panel) var(--ease-out),
+        transform var(--dur-panel) var(--ease-out);
+
+    > .posts_item_media,
+    > .post_actions {
+        margin-top: var(--space-1);
+    }
 
     &_leaving {
         opacity: 0;
@@ -30,14 +35,14 @@
         min-height: 0;
 
         &_left_date {
-            font-size: var(--text-xs);
+            font-size: var(--text-meta);
         }
     }
 
     &_text_wrap {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: var(--space-2);
         min-width: 0;
     }
 
@@ -45,11 +50,11 @@
         position: relative;
         max-height: 12em;
         overflow: hidden;
-        font-size: 15px;
+        font-size: var(--text-body);
         line-height: 1.55;
-        color: var(--post-text-color);
+        color: var(--fg);
         cursor: pointer;
-        transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        transition: max-height var(--dur-panel) var(--ease-panel);
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
@@ -67,12 +72,13 @@
         background: none;
         font-family: inherit;
         cursor: pointer;
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         font-weight: 500;
         color: var(--fg-muted);
+        @include use-transition();
 
-        &:hover {
-            color: var(--text-color);
+        @include hover {
+            color: var(--fg);
         }
     }
 }

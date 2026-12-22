@@ -30,7 +30,9 @@ import ActionButton from '../../components/Ui/ActionButton';
 import DangerButton from '../../components/Ui/DangerButton';
 import Field from '../../components/Ui/Field';
 import Tooltip from '../../components/Ui/Tooltip';
+import { Pill } from '../../components/Ui/Panel';
 import ThemePicker from '../../components/ThemePicker';
+import SiteLinks from '../../components/SiteLinks';
 
 import './Settings.scss';
 
@@ -984,6 +986,12 @@ const Settings = () => {
                                 </div>
                             </div>
                         ) : null}
+                        {/* Phones have no right column, so the site links
+                            that sit there on desktop live here. */}
+                        <div className="settings_group settings_group_about">
+                            <p className="kicker">About</p>
+                            <SiteLinks />
+                        </div>
                     </div>
                 </div>
             ),
@@ -1146,9 +1154,9 @@ const Settings = () => {
                                                         {session.device}
                                                     </p>
                                                     {session.isCurrent ? (
-                                                        <span className="settings_sessions_badge app-transition">
+                                                        <Pill tone="success">
                                                             This session
-                                                        </span>
+                                                        </Pill>
                                                     ) : null}
                                                 </div>
                                                 <div className="settings_sessions_item_meta">

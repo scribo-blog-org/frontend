@@ -1,5 +1,6 @@
 'use client';
 
+import IconButton from '../../components/Ui/IconButton';
 import InputField from '../../components/Ui/InputField';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
 
@@ -18,26 +19,25 @@ const LogSearch = ({
     length = 100,
     inputMode,
 }: Props) => (
-    <div className="logs_search">
-        <InputField
-            type="text"
-            inputMode={inputMode}
-            value={value}
-            placeholder={placeholder}
-            onChange={(event: any) => onChange(event.target.value)}
-            length={length}
-        />
-        {value ? (
-            <button
-                type="button"
-                className="logs_search_clear"
-                aria-label="Clear search"
-                onClick={() => onChange('')}
-            >
-                <CrossIcon />
-            </button>
-        ) : null}
-    </div>
+    <InputField
+        type="text"
+        inputMode={inputMode}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event: any) => onChange(event.target.value)}
+        length={length}
+        end={
+            value ? (
+                <IconButton
+                    size="sm"
+                    label="Clear search"
+                    onClick={() => onChange('')}
+                >
+                    <CrossIcon />
+                </IconButton>
+            ) : null
+        }
+    />
 );
 
 export default LogSearch;

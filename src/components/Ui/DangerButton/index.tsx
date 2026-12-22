@@ -2,12 +2,11 @@
 
 import './DangerButton.scss';
 import Loader from '../Loading';
-
-const buttonSize = (size: any) =>
-    size === 'sm' || size === 'lg' ? size : 'md';
-
-const loaderSize = (size: any) =>
-    size === 'sm' ? 12 : size === 'lg' ? 16 : 14;
+import {
+    buttonClass,
+    buttonLoaderSize,
+    resolveButtonSize,
+} from '../buttonClass';
 
 export default function DangerButton({
     children,
@@ -20,16 +19,23 @@ export default function DangerButton({
     disabled = false,
 }: any) {
     const isDisabled = disabled || isLoading;
-    const resolvedSize = buttonSize(size);
+    const resolvedSize = resolveButtonSize(size);
 
     return (
         <button
-            className={`danger_button ui_button_${resolvedSize} app-transition ${className} ${isActive ? 'danger_button_active' : ''} ${isLoading ? 'danger_button_loading' : ''} ${isDisabled && !isLoading ? 'danger_button_disabled' : ''}`}
+            className={buttonClass('danger_button', {
+                size: resolvedSize,
+                isLoading,
+                disabled: isDisabled,
+                className,
+                extra: isActive ? 'danger_button_active' : '',
+            })}
             onClick={isDisabled ? undefined : onClick}
             type={type}
             disabled={isDisabled}
+            aria-busy={isLoading || undefined}
         >
-            <Loader size={loaderSize(resolvedSize)} />
+            <Loader size={buttonLoaderSize(resolvedSize)} />
             {children}
         </button>
     );

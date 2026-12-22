@@ -122,10 +122,14 @@ const Flyout = ({
                                 : floatingStyles
                         }
                         className="flyout_shell"
-                        {...getFloatingProps()}
+                        // Portalled, but React still bubbles its clicks to
+                        // the trigger's parents (a clickable table row).
+                        {...getFloatingProps({
+                            onClick: (event: any) => event.stopPropagation(),
+                        })}
                     >
                         <div
-                            className={`flyout float_section blurred ${surfaceClassName}`}
+                            className={`flyout overlay_surface ${surfaceClassName}`}
                             style={transitionStyles}
                         >
                             {content}

@@ -16,7 +16,7 @@ import { AppContext } from '@/providers/AppProviders';
 import UserAvatar from '../UserBadge/UserAvatar';
 import TextEditorField from '../Ui/TextEditorField';
 import PrimaryButton from '../Ui/PrimaryButton';
-import CancelButton from '../Ui/CancelButton';
+import ActionButton from '../Ui/ActionButton';
 import ConfirmDialog from '../Ui/ConfirmDialog';
 import IconButton from '../Ui/IconButton';
 import Tooltip from '../Ui/Tooltip';
@@ -820,7 +820,7 @@ const PostComposer = ({
                                                 >
                                                     Add
                                                 </PrimaryButton>
-                                                <CancelButton
+                                                <ActionButton
                                                     className="composer_link_cancel"
                                                     onClick={() => {
                                                         closeLink();
@@ -828,7 +828,7 @@ const PostComposer = ({
                                                     }}
                                                 >
                                                     Cancel
-                                                </CancelButton>
+                                                </ActionButton>
                                             </div>
                                             {linkSelection ? (
                                                 <p className="composer_link_hint">
@@ -956,7 +956,7 @@ const PostComposer = ({
                                     ) : null}
                                     <PrimaryButton
                                         className="composer_publish"
-                                        size="sm"
+                                        size="md"
                                         onClick={publish}
                                         disabled={!ready}
                                         isLoading={submitting}

@@ -22,7 +22,6 @@ import PeoplesIcon from '../../assets/svg/peoples.svg';
 
 import UserBadge from '../../components/UserBadge';
 import IconButton from '../../components/Ui/IconButton';
-import Loading from '../../components/Ui/Loading';
 import Pagination from '../../components/Ui/Pagination';
 import Popup from '../../components/Ui/Popup';
 import ActionButton from '../../components/Ui/ActionButton';
@@ -50,7 +49,7 @@ import {
 } from './adminPeople';
 import { typeOf } from './logTypes';
 
-import '../../components/Ui/Skeleton/Skeleton.scss';
+import { Skeleton, UserSkeleton } from '../../components/Ui/Skeleton';
 import './Users.scss';
 
 const PAGE_SIZE = 20;
@@ -311,10 +310,12 @@ const UsersPage = () => {
             sortable: true,
             defaultOrder: DEFAULT_ORDER.name,
             width: 'minmax(0, 1.4fr)',
+            skeleton: <UserSkeleton />,
             render: (user) => (
                 <UserBadge
                     data={user}
                     asLink={false}
+                    interactive={false}
                     online={Boolean(presence[user._id]?.online)}
                 />
             ),
@@ -403,7 +404,11 @@ const UsersPage = () => {
                                 ) : null}
                             </>
                         ) : (
-                            <span className="skeleton admin_section_subtitle_skeleton" />
+                            <Skeleton
+                                className="admin_section_subtitle_skeleton"
+                                width={260}
+                                height={12}
+                            />
                         )}
                     </p>
                 </div>
@@ -456,34 +461,31 @@ const UsersPage = () => {
                 </div>
             </div>
 
-            {isLoading && !users.length && !summary ? (
-                <Loading size={40} />
-            ) : (
-                <Pagination
-                    content={users}
-                    page={page - 1}
-                    pagesCount={pagesCount}
-                    onPageChange={(index: any) => setPage(index + 1)}
-                >
-                    {(visible: any) => (
-                        <DataTable
-                            ariaLabel="Users"
-                            columns={columns}
-                            rows={visible}
-                            rowKey={(user: any) => String(user._id)}
-                            sort={sort}
-                            onSort={sortBy}
-                            manualSort
-                            loading={isLoading}
-                            empty="No users found"
-                            onRowClick={openUser}
-                            isRowSelected={(user: any) =>
-                                Boolean(selected[user._id])
-                            }
-                        />
-                    )}
-                </Pagination>
-            )}
+            <Pagination
+                content={users}
+                page={page - 1}
+                pagesCount={pagesCount}
+                onPageChange={(index: any) => setPage(index + 1)}
+            >
+                {(visible: any) => (
+                    <DataTable
+                        ariaLabel="Users"
+                        columns={columns}
+                        rows={visible}
+                        rowKey={(user: any) => String(user._id)}
+                        sort={sort}
+                        onSort={sortBy}
+                        manualSort
+                        loading={isLoading}
+                        skeletonRows={PAGE_SIZE}
+                        empty="No users found"
+                        onRowClick={openUser}
+                        isRowSelected={(user: any) =>
+                            Boolean(selected[user._id])
+                        }
+                    />
+                )}
+            </Pagination>
 
             <UserDrawer
                 user={drawer.user}

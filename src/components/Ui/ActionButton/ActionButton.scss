@@ -1,67 +1,44 @@
 @use '../../../styles/helpers' as *;
-@use '../buttonSizes' as *;
+@use '../button' as *;
 
+// Secondary: the field surface and outline. Quiet: no fill and no outline,
+// for Cancel-like and inline actions next to content.
 .action_button {
-    position: relative;
-    border-radius: 8px;
-    color: var(--submit-button-primary-color);
-    border: 1px solid var(--secondary-button-border-color);
-    background-color: var(--secondary-button-background-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    @include button-sizes;
+    @include ui-button;
+    border-color: var(--border-strong);
+    background-color: var(--bg-elevated);
+    color: var(--fg);
 
-    svg {
-        flex-shrink: 0;
+    .loader {
+        color: var(--fg);
     }
 
     @include hover {
-        background: var(--secondary-button-hover-background-color);
+        &:not(.ui_button_disabled):not(.ui_button_loading) {
+            // Layered over the fill, so the tint works on any surface. An inset
+            // shadow, not a gradient: gradients don't transition, shadows do.
+            box-shadow: inset 0 0 0 100vmax var(--bg-hover);
+        }
     }
 
-    .loader {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 300ms;
-    }
-
-    .loader,
-    .loader-segment {
-        animation-play-state: paused;
-    }
-    &_loading {
-        color: transparent;
-        cursor: not-allowed;
-
-        svg {
-            visibility: hidden;
-        }
-
-        .loader {
-            opacity: 1;
-            color: var(--submit-button-primary-color);
-        }
-
-        .loader,
-        .loader-segment {
-            animation-play-state: running;
-        }
+    &.action_button_quiet {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--fg-muted);
 
         @include hover {
-            background: var(--secondary-button-background-color);
+            &:not(.ui_button_disabled):not(.ui_button_loading) {
+                color: var(--fg);
+            }
         }
-    }
 
-    &.action_button_disabled {
-        cursor: not-allowed;
-        color: var(--secondary-button-disabled-color);
-        background-color: var(--secondary-button-disabled-background-color);
-        border-color: var(--secondary-button-disabled-border-color);
+        &:active:not(:disabled) {
+            background-color: var(--bg-active);
+        }
 
-        @include hover {
-            background-color: var(--secondary-button-disabled-background-color);
+        // Same weight as the color above, so it has to be restated here.
+        &.ui_button_loading {
+            color: transparent;
         }
     }
 }

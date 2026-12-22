@@ -424,7 +424,7 @@ const SearchSelect = ({
 
             {listMounted && !disabled && (
                 <div
-                    className={`search_select_list blurred float_section${listVisible ? ' search_select_list_visible' : ''}`}
+                    className={`search_select_list overlay_surface${listVisible ? ' search_select_list_visible' : ''}`}
                     onScroll={(e: any) => {
                         const el = e.currentTarget;
 

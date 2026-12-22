@@ -12,7 +12,6 @@ import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { SUPPORT_KINDS, kindLabel, statusLabel, statusTone } from './constants';
 import { format_back, format_date_time } from '../../utils/format';
 
-import PageHeader from '../../components/PageHeader';
 import { Pill } from '../../components/Ui/Panel';
 import Field from '../../components/Ui/Field/index';
 import RichInputField from '../../components/RichInputField';
@@ -25,7 +24,6 @@ import EmptyState from '../../components/Ui/EmptyState';
 import SupportIcon from '../../assets/svg/support.svg';
 
 import './Support.scss';
-import '../AdminPanel/Requests.scss';
 
 const SupportMine = () => {
     const navigate = useNavigate();
@@ -155,7 +153,6 @@ const SupportMine = () => {
 
     return (
         <div className="support_page support_page_mine">
-            <PageHeader description="Requests from your account. Replies and statuses arrive in notifications on the site." />
             <form
                 className="form_input app-transition"
                 onSubmit={(event: any) => {
@@ -199,7 +196,7 @@ const SupportMine = () => {
             </form>
 
             <div className="support_page_list">
-                <h1 className="kicker">History</h1>
+                <h2 className="kicker">History</h2>
                 {listLoading ? (
                     <Loading size={40} />
                 ) : (
@@ -215,14 +212,14 @@ const SupportMine = () => {
                                     <button
                                         type="button"
                                         key={item._id}
-                                        className="admin_panel_content_requests_page_item app-transition"
+                                        className="support_page_item app-transition"
                                         onClick={() =>
                                             navigate(
                                                 `/support/${item.access_key}`,
                                             )
                                         }
                                     >
-                                        <div className="admin_panel_content_requests_page_item_meta">
+                                        <div className="support_page_item_meta">
                                             <Pill
                                                 tone={statusTone(item.status)}
                                             >
@@ -230,7 +227,7 @@ const SupportMine = () => {
                                             </Pill>
                                             <Pill>{kindLabel(item.kind)}</Pill>
                                         </div>
-                                        <p className="admin_panel_content_requests_page_item_preview">
+                                        <p className="support_page_item_preview">
                                             {item.message_preview}
                                         </p>
                                         <Tooltip
@@ -238,7 +235,7 @@ const SupportMine = () => {
                                                 item.created_date,
                                             )}
                                         >
-                                            <p className="admin_panel_content_requests_page_item_time">
+                                            <p className="support_page_item_time">
                                                 {format_back(item.created_date)}
                                             </p>
                                         </Tooltip>

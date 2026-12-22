@@ -41,13 +41,18 @@ const TabsPage = ({
         return null;
     }
 
+    // A page's `content` is its body, while a Tabs item's `content` is the
+    // tab's label: pass the tabs only what belongs in the tab button, or
+    // every page renders inside its own button.
+    const tabs = pages.map(({ content, aliases, ...tab }: any) => tab);
+
     return (
         <div className={`tabs_page ${className}`.trim()}>
             <div className="tabs_page_head">
                 <Tabs
                     variant={variant}
                     label={label}
-                    items={pages}
+                    items={tabs}
                     activeKey={active.key}
                     onChange={(key: string) => {
                         setPicked(key);

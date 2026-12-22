@@ -3,6 +3,8 @@
 import { useState } from 'react';
 
 import Tooltip from '../../components/Ui/Tooltip';
+import { Banner } from '../../components/Ui/Panel';
+import WarningIcon from '../../assets/svg/warning-icon.svg';
 
 import { formatDuration, type Timing } from './logFormat';
 
@@ -164,10 +166,10 @@ export const TimingBreakdown = ({ timing }: { timing: Timing }) => {
             </p>
 
             {timing.queries >= MANY_QUERIES ? (
-                <p className="log_timing_warning">
+                <Banner tone="warning" icon={<WarningIcon />}>
                     {timing.queries} database queries for one request. The same
                     query is probably repeated for every item of a list.
-                </p>
+                </Banner>
             ) : null}
         </div>
     );

@@ -67,7 +67,7 @@ function popupMenuShellProps({ layer, placement }: any) {
 function PopupMenuSurface({ visible, children }: any) {
     return (
         <div
-            className={`popup_menu_surface float_section blurred${visible ? ' popup_menu_surface_visible' : ''}`}
+            className={`popup_menu_surface overlay_surface${visible ? ' popup_menu_surface_visible' : ''}`}
         >
             {children}
         </div>

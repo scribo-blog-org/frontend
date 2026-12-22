@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import SiteLinks from '../../components/SiteLinks';
+
 import './PageAside.scss';
 
 type AsideContextValue = {
@@ -16,6 +18,8 @@ const AsideContext = createContext<AsideContextValue | null>(null);
  * Two-column frame for default pages: the page column plus an optional
  * auxiliary column on the right (wide screens only). A page fills the right
  * column by rendering `<PageAside>`; without it the frame is a plain column.
+ * The column always ends with the site links (API, Design system, socials):
+ * the app has no footer.
  */
 export function PageAsideFrame({ children }: { children: React.ReactNode }) {
     const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -31,11 +35,15 @@ export function PageAsideFrame({ children }: { children: React.ReactNode }) {
             >
                 <div className="page-aside-frame_main">{children}</div>
                 <aside
-                    ref={setSlot}
                     className="page-aside-frame_aside"
                     aria-label="Suggestions"
                     hidden={count === 0}
-                />
+                >
+                    <div ref={setSlot} className="page-aside-frame_slot" />
+                    {count > 0 ? (
+                        <SiteLinks className="page-aside-frame_links" />
+                    ) : null}
+                </aside>
             </div>
         </AsideContext.Provider>
     );

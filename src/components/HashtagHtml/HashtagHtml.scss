@@ -2,26 +2,46 @@
     min-width: 0;
     overflow-wrap: anywhere;
 
-    p {
+    // Text takes the size of its container (16 in posts, comments and
+    // messages): the global p is the 14 px UI size.
+    p,
+    li {
         margin: 0;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    p {
         min-height: 1.5em;
+    }
+
+    b,
+    strong {
+        font-weight: 600;
+    }
+
+    // Posts have no title field; a first line that is all bold works as one
+    // and gets the post title size.
+    > p:first-child:has(> b:only-child, > strong:only-child) {
+        font-size: var(--text-lead);
+        line-height: 1.35;
     }
 
     ul,
     ol {
-        margin: 4px 0;
+        margin: var(--space-1) 0;
         padding-left: 1.4em;
     }
 
     blockquote {
-        margin: 6px 0;
-        padding-left: 12px;
+        margin: var(--space-2) 0;
+        padding-left: var(--space-3);
         border-left: 2px solid var(--border-strong);
         color: var(--fg-muted);
     }
 
     a:not(.hashtag):not(.mention) {
-        color: var(--link-text-color);
+        color: var(--accent-blue);
         text-decoration: none;
 
         &:hover {
@@ -62,7 +82,7 @@
 
         &:hover {
             background: var(--bg-hover);
-            color: var(--text-color);
+            color: var(--fg);
         }
     }
 
@@ -75,7 +95,7 @@
         line-height: 1.55;
         tab-size: 4;
         white-space: pre;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     :not(pre) > code {

@@ -16,19 +16,19 @@
         gap: var(--space-1);
 
         h1 {
-            font-size: var(--text-2xl);
+            font-size: var(--text-heading);
             line-height: 1.3;
             font-weight: 600;
             letter-spacing: -0.025em;
         }
 
         p {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             overflow-wrap: anywhere;
 
             b {
                 font-weight: 500;
-                color: var(--text-color);
+                color: var(--fg);
             }
         }
     }
@@ -65,7 +65,7 @@
     gap: var(--space-3);
 
     p {
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         color: var(--fg-subtle);
     }
 
@@ -79,7 +79,7 @@
         span {
             display: block;
             height: 100%;
-            background: var(--text-color);
+            background: var(--fg);
             transition: width 300ms ease;
         }
     }
@@ -92,7 +92,7 @@
 }
 
 .auth_forgot {
-    font-size: var(--text-sm);
+    font-size: var(--text-ui);
 }
 
 .auth_or {
@@ -100,14 +100,14 @@
     align-items: center;
     gap: 14px;
     color: var(--fg-subtle);
-    font-size: var(--text-sm);
+    font-size: var(--text-ui);
 
     &::before,
     &::after {
         content: '';
         flex: 1;
         height: 1px;
-        background: var(--line-color);
+        background: var(--border);
     }
 }
 
@@ -117,14 +117,14 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 4px;
-    font-size: var(--text-sm);
-    color: var(--light-text-color);
+    font-size: var(--text-ui);
+    color: var(--fg-muted);
     text-align: center;
 
     a,
     .auth_note_action {
         font-weight: 500;
-        color: var(--text-color);
+        color: var(--fg);
         background: none;
         border: 0;
         padding: 0;
@@ -155,8 +155,8 @@
     > p {
         grid-column: 2;
         grid-row: 1;
-        font-size: var(--text-sm);
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
     }
 
     .drop_file_error_messages {
@@ -175,8 +175,8 @@
             bottom: 2px;
             display: flex;
             align-items: center;
-            background-color: var(--sticky-button-background-color);
-            border: 1px solid var(--line-color);
+            background-color: color-mix(in srgb, var(--bg) 80%, transparent);
+            border: 1px solid var(--border);
 
             p {
                 display: none;
@@ -189,7 +189,7 @@
                 svg {
                     width: 12px;
                     height: 12px;
-                    color: var(--error-color);
+                    color: var(--danger);
                 }
             }
         }

@@ -12,7 +12,7 @@
     &_item {
         font-size: 13px;
         font-weight: 500;
-        color: var(--hashtag-color);
+        color: var(--accent-blue);
         @include use-transition();
 
         @include hover {

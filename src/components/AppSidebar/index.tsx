@@ -63,7 +63,9 @@ function AppSidebar() {
     };
 
     const mainItems: SideNavItem[] = [
-        link('home', 'Home', '/', { icon: HomeIcon }),
+        link('home', 'Home', '/', {
+            icon: HomeIcon,
+        }),
         link('search', 'Search', '/search', {
             icon: SearchIcon,
             trailing: (
@@ -181,6 +183,7 @@ function AppSidebar() {
 
             {canCreate ? (
                 <PrimaryButton
+                    size="lg"
                     className="app-sidebar_create"
                     onClick={() => openComposer()}
                 >

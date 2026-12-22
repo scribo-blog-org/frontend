@@ -428,6 +428,7 @@ const Notifications = () => {
                 ))
             ) : (
                 <EmptyState
+                    fill
                     icon={NotificationIcon}
                     title="No notifications yet"
                     hint="Likes, comments, follows and replies will show up here."

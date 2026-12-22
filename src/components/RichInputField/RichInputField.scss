@@ -18,7 +18,7 @@
         justify-content: flex-start !important;
         border: 0 !important;
         border-radius: 0;
-        color: var(--input-text-color);
+        color: var(--fg);
         overflow: hidden;
         pointer-events: none;
         background: transparent;
@@ -32,11 +32,11 @@
         }
 
         .hashtag {
-            color: var(--hashtag-color);
+            color: var(--accent-blue);
         }
 
         .mention {
-            color: var(--mention-color);
+            color: var(--accent-blue);
         }
     }
 
@@ -48,18 +48,18 @@
         width: 100%;
         background: transparent;
         color: transparent;
-        caret-color: var(--input-text-color);
+        caret-color: var(--fg);
         resize: none;
         outline: none;
         font-family: inherit;
 
         &::placeholder {
-            color: var(--input-placeholder-color);
+            color: var(--fg-subtle);
         }
 
         &::selection {
-            color: var(--text-selection-color);
-            background-color: var(--text-selection-background-color);
+            color: var(--inverse-fg);
+            background-color: var(--inverse-bg);
         }
     }
 

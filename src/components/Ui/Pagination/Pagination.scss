@@ -13,27 +13,27 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        gap: var(--space-1);
 
         button {
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 999px;
-            gap: 4px;
-            height: 40px;
-            width: 40px;
+            border-radius: var(--radius-pill);
+            gap: var(--space-1);
+            height: var(--control-md);
+            width: var(--control-md);
 
             p {
                 user-select: none;
             }
 
             @include hover {
-                background-color: var(--section-item-hover-background-color);
+                background-color: var(--bg-hover);
             }
 
             svg {
-                color: var(--text-color);
+                color: var(--fg);
                 width: 16px;
                 height: 16px;
             }
@@ -41,8 +41,8 @@
 
         .pagination_navigation_button {
             width: auto;
-            padding: 12px;
-            border-radius: 8px;
+            padding: var(--space-3);
+            border-radius: var(--radius-sm);
 
             p {
                 line-height: 2;
@@ -51,7 +51,7 @@
         }
 
         .pagination_active {
-            background: var(--section-item-hover-background-color);
+            background: var(--bg-hover);
         }
     }
 }

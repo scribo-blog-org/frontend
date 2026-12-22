@@ -8,6 +8,7 @@ import './IconButton.scss';
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     /** Accessible name: the button has no visible text. */
     label: string;
+    /** md for headers, toolbars and modals; sm inside rows and tables. */
     size?: 'sm' | 'md';
     active?: boolean;
 };

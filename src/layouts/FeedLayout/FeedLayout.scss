@@ -36,11 +36,11 @@
             padding: 0 var(--container-padding, 16px);
             @include glass-bar;
             border-bottom: 1px solid transparent;
-            transition: border-color 220ms ease;
+            transition: border-color var(--dur-hover) var(--ease-out);
         }
 
         &_scrolled {
-            border-bottom-color: var(--line-color);
+            border-bottom-color: var(--border);
         }
     }
 
@@ -48,7 +48,7 @@
         display: flex;
         align-items: center;
         flex-shrink: 0;
-        color: var(--text-color);
+        color: var(--fg);
         transition: none;
     }
 
@@ -84,7 +84,7 @@
         }
 
         .tabs_tab {
-            padding: 5px 12px;
+            padding: var(--space-1) var(--space-3);
         }
     }
 

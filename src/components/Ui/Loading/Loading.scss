@@ -4,12 +4,12 @@
     height: 80px;
     align-self: center;
 
-    color: var(--loader-color);
+    color: var(--fg);
 }
 
 .loader_ring {
     flex-shrink: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-pill);
     background: conic-gradient(from 0deg, transparent, currentColor);
     mask: radial-gradient(
         farthest-side,
@@ -25,7 +25,7 @@
         left: 50%;
         width: var(--ring-width);
         height: var(--ring-width);
-        border-radius: 50%;
+        border-radius: var(--radius-pill);
         background: currentColor;
         transform: translateX(-50%);
     }

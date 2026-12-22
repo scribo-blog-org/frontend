@@ -3,15 +3,15 @@
 .admin_role_radio {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1);
 
     &_item {
         position: relative;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        border-radius: var(--radius-sm, 8px);
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-sm);
         cursor: pointer;
 
         input {
@@ -48,7 +48,7 @@
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        box-shadow: inset 0 0 0 1.5px var(--light-text-color);
+        box-shadow: inset 0 0 0 1.5px var(--fg-muted);
         transition: box-shadow 200ms ease;
 
         &::after {
@@ -56,14 +56,14 @@
             position: absolute;
             inset: 4px;
             border-radius: 50%;
-            background: var(--text-color);
+            background: var(--fg);
             transform: scale(0);
             transition: transform 200ms ease;
         }
     }
 
     &_item_checked &_mark {
-        box-shadow: inset 0 0 0 1.5px var(--text-color);
+        box-shadow: inset 0 0 0 1.5px var(--fg);
 
         &::after {
             transform: scale(1);
@@ -73,7 +73,7 @@
     &_icon {
         display: flex;
         flex-shrink: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
 
         svg {
             width: 16px;
@@ -89,44 +89,13 @@
     }
 
     &_title {
-        font-size: var(--text-sm, 14px);
-        color: var(--text-color);
+        font-size: var(--text-ui);
+        color: var(--fg);
     }
 
     &_description {
-        font-size: var(--text-xs, 12px);
-        color: var(--light-text-color);
-    }
-}
-
-// Select-like trigger for role and filter menus.
-.admin_select_trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 10px 0 12px;
-    border: 1px solid var(--line-color);
-    border-radius: var(--radius-sm, 8px);
-    background: transparent;
-    font-size: 13px;
-    color: var(--text-color);
-    white-space: nowrap;
-    cursor: pointer;
-    @include use-transition();
-
-    @include hover {
-        background: var(--bg-hover);
-    }
-
-    &_prefix {
-        color: var(--light-text-color);
-    }
-
-    > svg {
-        width: 12px;
-        height: 12px;
-        color: var(--light-text-color);
+        font-size: var(--text-meta);
+        color: var(--fg-muted);
     }
 }
 

@@ -6,7 +6,7 @@
     flex-direction: column;
     gap: var(--space-6);
     min-width: 0;
-    @include page-column(var(--page-width));
+    @include page-column;
 
     .settings_split {
         --split-aside-width: 200px;
@@ -48,18 +48,25 @@
         min-width: 0;
         padding: var(--space-5);
         background: var(--bg-subtle);
-        border: 1px solid var(--line-color);
+        border: 1px solid var(--border);
         border-radius: var(--radius);
 
         > .kicker {
             margin: 0 0 var(--space-1);
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             font-weight: 600;
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         > .settings_switch ~ .settings_switch {
             margin-top: 0;
+        }
+    }
+
+    // Where the right column exists (PageAside, 1280+) the links are there.
+    .settings_group_about {
+        @media screen and (min-width: 1280px) {
+            display: none;
         }
     }
     // Actions sit in the flow at the end of the form, not as a floating bar.
@@ -80,8 +87,8 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: var(--text-sm);
-        color: var(--success-color);
+        font-size: var(--text-ui);
+        color: var(--success);
         opacity: 0;
         visibility: hidden;
         transition:
@@ -167,7 +174,7 @@
 
     .settings_avatar_hint {
         font-size: 12px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         line-height: 1.4;
     }
 
@@ -183,8 +190,8 @@
             justify-content: space-between;
             align-items: center;
             bottom: 5px;
-            background-color: var(--sticky-button-background-color);
-            border: 1px solid var(--line-color);
+            background-color: color-mix(in srgb, var(--bg) 80%, transparent);
+            border: 1px solid var(--border);
 
             p {
                 display: none;
@@ -195,7 +202,7 @@
                 padding: 6px 8px;
 
                 svg {
-                    color: var(--red-button-third-color);
+                    color: var(--danger);
                     height: 12px;
                     width: 12px;
                 }
@@ -211,7 +218,7 @@
             &_avatar_icon {
                 height: 70%;
                 width: 70%;
-                color: var(--avatar-icon-color);
+                color: var(--bg-subtle);
             }
 
             &_upload_icon {
@@ -242,7 +249,7 @@
         gap: var(--space-4);
         width: 100%;
         padding: var(--space-3) 0;
-        border-bottom: 1px solid var(--line-color);
+        border-bottom: 1px solid var(--border);
         box-sizing: border-box;
 
         &:last-child {
@@ -275,7 +282,7 @@
 
     .settings_switch_hint {
         font-size: 12px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         line-height: 1.4;
     }
 
@@ -297,7 +304,7 @@
             padding-left: 18px;
             font-size: 12px;
             line-height: 1.5;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
     }
 
@@ -309,19 +316,8 @@
         &_empty {
             animation: settings_enter 260ms ease backwards;
             font-size: 13px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             padding: 4px 0;
-        }
-
-        &_badge {
-            font-size: 12px;
-            font-weight: 500;
-            padding: 2px 8px;
-            border-radius: 6px;
-            white-space: nowrap;
-            @include use-transition();
-            color: var(--success-color);
-            background: rgb(from var(--success-color) r g b / 0.12);
         }
 
         &_item {
@@ -333,7 +329,7 @@
             gap: var(--space-4);
             width: 100%;
             padding: var(--space-3) 0;
-            border-bottom: 1px solid var(--line-color);
+            border-bottom: 1px solid var(--border);
             box-sizing: border-box;
 
             &:last-child {
@@ -376,13 +372,13 @@
                 flex-wrap: wrap;
                 gap: 6px;
                 font-size: 12px;
-                color: var(--light-text-color);
+                color: var(--fg-muted);
                 line-height: 1.4;
             }
 
             &_time {
                 font-size: 12px;
-                color: var(--light-text-color);
+                color: var(--fg-muted);
             }
         }
     }

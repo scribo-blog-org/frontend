@@ -4,13 +4,13 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    @include page-column(var(--page-width-medium));
+    @include page-column;
 
     &_top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--space-3);
         flex-wrap: wrap;
 
         .action_button {
@@ -20,19 +20,19 @@
 
     &_tags {
         display: flex;
-        gap: 8px;
+        gap: var(--space-2);
         align-items: center;
     }
 
     &_author {
-        font-size: 14px;
+        font-size: var(--text-ui);
         font-weight: 500;
         overflow-wrap: anywhere;
     }
 
     &_time {
-        font-size: 13px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
         white-space: nowrap;
     }
 
@@ -43,8 +43,8 @@
 
     &_empty {
         animation: support_request_detail_enter 260ms ease backwards;
-        font-size: 14px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
     }
 
     &_thread {
@@ -56,22 +56,22 @@
     &_entry {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: var(--space-4) 18px;
-        background: var(--section-background-color);
-        border: 1px solid var(--line-color);
+        gap: var(--space-2);
+        padding: var(--space-4) var(--space-4);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
         border-radius: var(--radius);
 
         &_staff {
-            background: var(--panel-frame-color);
-            box-shadow: inset 3px 0 0 var(--accent-color);
+            background: var(--bg-subtle);
+            box-shadow: inset 3px 0 0 var(--fg);
         }
 
         &_head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3);
 
             .pill {
                 margin-right: auto;
@@ -80,7 +80,7 @@
 
         &_text {
             max-width: 68ch;
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             line-height: 1.55;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
@@ -91,7 +91,7 @@
         animation: support_request_detail_enter 260ms ease backwards;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: var(--space-4);
 
         .primary_button {
             width: fit-content;

@@ -18,8 +18,8 @@
     opacity: 0;
     visibility: hidden;
     transition:
-        opacity 300ms ease,
-        visibility 300ms ease;
+        opacity var(--dur-hover) var(--ease-out),
+        visibility var(--dur-hover) var(--ease-out);
     -webkit-backdrop-filter: var(--modal-window-backdrop-filter);
     backdrop-filter: var(--modal-window-backdrop-filter);
 
@@ -30,7 +30,7 @@
         left: 0;
         height: 100%;
         width: 100%;
-        background: var(--modal-window-background-color);
+        background: var(--overlay);
         border: none;
         padding: 0;
     }
@@ -46,17 +46,17 @@
         max-height: min(84dvh, 760px);
         width: 560px;
         max-width: calc(100vw - 32px);
-        border-radius: 16px;
-        background-color: var(--modal-window-body-background-color);
-        border: 1px solid var(--line-color);
-        box-shadow: var(--modal-window-shadow);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-modal);
         opacity: 0;
         transform: translateY(18px) scale(0.95);
         transform-origin: center 60%;
         will-change: transform, opacity;
         transition:
             transform 260ms cubic-bezier(0.4, 0, 1, 1),
-            opacity 200ms ease;
+            opacity var(--dur-hover) var(--ease-out);
 
         @include screen() {
             transform: translateY(40px) scale(0.98);
@@ -66,11 +66,11 @@
 
         &_title {
             display: flex;
-            padding: 16px 20px;
+            padding: var(--space-4) var(--space-5);
             align-items: center;
             gap: var(--space-3);
             flex-shrink: 0;
-            border-bottom: 1px solid var(--line-color);
+            border-bottom: 1px solid var(--border);
 
             &_icon {
                 display: flex;
@@ -79,9 +79,9 @@
                 flex-shrink: 0;
                 width: 40px;
                 height: 40px;
-                border-radius: 12px;
-                background: var(--panel-frame-color);
-                color: var(--text-color);
+                border-radius: var(--radius);
+                background: var(--bg-subtle);
+                color: var(--fg);
 
                 svg {
                     width: 20px;
@@ -99,19 +99,19 @@
 
             &_text {
                 margin: 0;
-                color: var(--modal-window-title-text-color);
-                font-size: var(--text-xl);
+                color: var(--fg);
+                font-size: var(--text-title);
                 font-weight: 600;
                 letter-spacing: -0.02em;
                 line-height: 1.25;
                 overflow-wrap: anywhere;
-                transition: opacity 300ms ease;
+                transition: opacity var(--dur-hover) var(--ease-out);
             }
 
             &_subtitle {
                 margin: 0;
-                font-size: var(--text-sm);
-                color: var(--light-text-color);
+                font-size: var(--text-ui);
+                color: var(--fg-muted);
             }
         }
 
@@ -120,7 +120,7 @@
             top: 12px;
             right: 12px;
             z-index: 3;
-            background: var(--modal-window-body-background-color);
+            background: var(--bg-elevated);
         }
 
         &_footer {
@@ -130,10 +130,10 @@
             flex-wrap: wrap;
             gap: var(--space-3);
             flex-shrink: 0;
-            padding: 12px 20px;
-            border-top: 1px solid var(--line-color);
-            font-size: var(--text-sm);
-            color: var(--light-text-color);
+            padding: var(--space-3) var(--space-5);
+            border-top: 1px solid var(--border);
+            font-size: var(--text-ui);
+            color: var(--fg-muted);
 
             // Right under the header, which already draws the line.
             &_only {
@@ -168,16 +168,16 @@
                 display: flex;
                 flex-direction: column;
                 flex-shrink: 0;
-                gap: 20px;
+                gap: var(--space-5);
                 // Always as wide as the window: the scrollbar lies over the
                 // right padding, so content lines up with the header and its
                 // width (and height) never changes when the bar appears.
                 width: 100cqw;
-                padding: 20px;
-                transition: opacity 300ms ease;
+                padding: var(--space-5);
+                transition: opacity var(--dur-hover) var(--ease-out);
 
                 @include screen() {
-                    padding: 10px;
+                    padding: var(--space-3);
                 }
             }
         }
@@ -212,7 +212,7 @@
             transform: none;
             transition:
                 transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 280ms ease;
+                opacity var(--dur-hover) var(--ease-out);
         }
     }
 
@@ -220,7 +220,7 @@
         .modal_window_body,
         &.visible .modal_window_body {
             transform: none;
-            transition: opacity 150ms ease;
+            transition: opacity var(--dur-hover) var(--ease-out);
         }
     }
 }

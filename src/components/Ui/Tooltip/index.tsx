@@ -23,7 +23,13 @@ const PORTAL_ROOT = 'app-layout';
 const getSlideTransform = (side: any) =>
     side === 'bottom' ? 'translateY(-4px)' : 'translateY(4px)';
 
-const Tooltip = ({ text, children, className, clickable = false }: any) => {
+const Tooltip = ({
+    text,
+    children,
+    className,
+    clickable = false,
+    disabled = false,
+}: any) => {
     const [open, setOpen] = useState<any>(false);
     const [suppressed, setSuppressed] = useState<any>(false);
 
@@ -97,7 +103,7 @@ const Tooltip = ({ text, children, className, clickable = false }: any) => {
             >
                 {children}
             </span>
-            {isMounted ? (
+            {isMounted && !disabled ? (
                 <FloatingPortal root={portalRoot ?? undefined}>
                     <div
                         ref={refs.setFloating}

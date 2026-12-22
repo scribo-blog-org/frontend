@@ -72,8 +72,26 @@ export const PanelRow = ({
     );
 };
 
-export const Pill = ({ tone = 'neutral', icon, children, className }: any) => (
-    <span className={`pill pill_${tone}${className ? ` ${className}` : ''}`}>
+/**
+ * `mono` for codes: HTTP methods, counters, ids. `dot` marks the one live
+ * item among quiet pills ("Current").
+ */
+export const Pill = ({
+    tone = 'neutral',
+    icon,
+    dot = false,
+    mono = false,
+    title,
+    children,
+    className,
+}: any) => (
+    <span
+        className={`pill pill_${tone}${mono ? ' pill_mono' : ''}${
+            className ? ` ${className}` : ''
+        }`}
+        title={title}
+    >
+        {dot ? <i className="pill_dot" aria-hidden="true" /> : null}
         {icon ? <span className="pill_icon">{icon}</span> : null}
         {children}
     </span>

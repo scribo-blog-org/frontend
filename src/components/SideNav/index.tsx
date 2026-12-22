@@ -11,6 +11,7 @@ export type SideNavItem = {
     label: string;
     hint?: string;
     href?: string;
+    /** Nav icons fill in on the active row: see .nav_fill in common.scss. */
     icon?: any;
     avatar?: any;
     active?: boolean;

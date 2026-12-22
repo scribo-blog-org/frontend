@@ -8,35 +8,35 @@
     &_trigger {
         display: flex;
         align-items: center;
-        gap: 8px;
-        height: var(--control-height);
-        padding: 0 10px 0 12px;
-        background-color: var(--input-background-color);
-        border: 1px solid var(--input-outline-color);
+        gap: var(--space-2);
+        height: var(--control-md);
+        padding: 0 var(--space-3) 0 var(--space-3);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
-        color: var(--input-placeholder-color);
+        color: var(--fg-subtle);
         cursor: pointer;
         user-select: none;
         @include use-transition();
 
         &:focus-visible {
             outline: 0;
-            border-color: var(--input-outline-active-color);
+            border-color: var(--fg);
         }
     }
 
     &_open &_trigger {
-        border-color: var(--input-outline-active-color);
+        border-color: var(--fg);
     }
 
     &_filled &_trigger {
-        color: var(--input-text-color);
+        color: var(--fg);
     }
 
     &_label {
         flex-shrink: 0;
-        font-size: 13px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
     }
 
     &_value {
@@ -54,7 +54,7 @@
         flex-shrink: 0;
         width: 16px;
         height: 16px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 
     &_clear {
@@ -65,7 +65,7 @@
         width: 18px;
         height: 18px;
         padding: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         @include use-transition();
 
         svg {
@@ -74,7 +74,7 @@
         }
 
         @include hover {
-            color: var(--text-color);
+            color: var(--fg);
         }
     }
 }
@@ -85,8 +85,8 @@
     width: 280px;
     max-width: calc(100vw - 32px);
     padding: var(--space-3);
-    background: var(--section-background-color);
-    border: 1px solid var(--line-color);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
     @include overlay-surface-enter('dt_pop_visible', top center, -6px);
@@ -99,19 +99,19 @@
     }
 
     &_title {
-        font-size: 14px;
+        font-size: var(--text-ui);
         font-weight: 500;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     &_nav {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: var(--control-sm);
+        height: var(--control-sm);
         padding: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         border-radius: var(--radius-sm);
         @include use-transition();
 
@@ -129,8 +129,8 @@
         }
 
         @include hover {
-            color: var(--text-color);
-            background: var(--section-item-hover-background-color);
+            color: var(--fg);
+            background: var(--bg-hover);
         }
     }
 
@@ -142,32 +142,32 @@
     }
 
     &_weekdays {
-        margin-bottom: 4px;
-        font-size: 11px;
+        margin-bottom: var(--space-1);
+        font-size: var(--text-meta);
         text-align: center;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 
     &_day {
-        height: 32px;
+        height: var(--control-sm);
         padding: 0;
-        font-size: 13px;
+        font-size: var(--text-ui);
         font-variant-numeric: tabular-nums;
-        color: var(--text-color);
+        color: var(--fg);
         border-radius: var(--radius-sm);
         @include use-transition();
 
         @include hover {
-            background: var(--section-item-hover-background-color);
+            background: var(--bg-hover);
         }
 
         &_outside {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             opacity: 0.55;
         }
 
         &_today {
-            box-shadow: inset 0 0 0 1px var(--line-color);
+            box-shadow: inset 0 0 0 1px var(--border);
         }
 
         &_selected,
@@ -187,39 +187,39 @@
     &_time {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-2);
         margin-top: var(--space-3);
         padding-top: var(--space-3);
-        border-top: 1px solid var(--line-color);
+        border-top: 1px solid var(--border);
 
         &_label {
             margin-right: auto;
-            font-size: 13px;
-            color: var(--light-text-color);
+            font-size: var(--text-ui);
+            color: var(--fg-muted);
         }
 
         &_input {
             width: 40px;
-            height: 32px;
+            height: var(--control-sm);
             padding: 0;
             text-align: center;
             font-family: inherit;
-            font-size: 14px;
+            font-size: var(--text-ui);
             font-variant-numeric: tabular-nums;
-            color: var(--input-text-color);
-            background: var(--input-background-color);
-            border: 1px solid var(--input-outline-color);
+            color: var(--fg);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-sm);
             outline: none;
             @include use-transition();
 
             &:focus {
-                border-color: var(--input-outline-active-color);
+                border-color: var(--fg);
             }
         }
 
         &_colon {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
     }
 
@@ -231,13 +231,13 @@
     }
 
     &_text {
-        padding: 4px 0;
-        font-size: 13px;
-        color: var(--light-text-color);
+        padding: var(--space-1) 0;
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
         @include use-transition();
 
         @include hover {
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         &_primary {

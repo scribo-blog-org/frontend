@@ -513,7 +513,7 @@ const MessageContextMenu = ({
             data-popup-placement="bottom-start"
         >
             <div
-                className={`popup_menu_surface float_section blurred${
+                className={`popup_menu_surface overlay_surface${
                     visible ? ' popup_menu_surface_visible' : ''
                 }`}
             >

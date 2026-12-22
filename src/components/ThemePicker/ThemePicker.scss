@@ -26,31 +26,31 @@
     }
 
     &_label {
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         text-align: center;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         @include use-transition();
     }
 
     &_active &_label {
         font-weight: 500;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     @include hover {
         .theme_preview {
-            border-color: var(--input-outline-active-color);
+            border-color: var(--fg);
         }
     }
 
     &_input:focus-visible ~ .theme_preview {
-        outline: 2px solid var(--accent-color);
+        outline: 2px solid var(--fg);
         outline-offset: 2px;
     }
 
     &_active .theme_preview {
-        border-color: var(--text-color);
-        box-shadow: 0 0 0 1px var(--text-color);
+        border-color: var(--fg);
+        box-shadow: 0 0 0 1px var(--fg);
     }
 }
 
@@ -59,7 +59,7 @@
     display: block;
     aspect-ratio: 16 / 11;
     overflow: hidden;
-    border: 1px solid var(--line-color);
+    border: 1px solid var(--border);
     border-radius: 10px;
     @include use-transition();
 

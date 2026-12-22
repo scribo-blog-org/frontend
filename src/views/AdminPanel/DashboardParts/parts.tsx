@@ -1,7 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { Link } from '@/navigation';
+
+import { Skeleton } from '../../../components/Ui/Skeleton';
+import Tooltip from '../../../components/Ui/Tooltip';
 
 import { useTween, useTweenedNumber } from '../../../hooks/useTween';
 import {
@@ -12,6 +22,36 @@ import {
     shapeOf,
 } from './chartShape';
 import { deltaLabel, formatDay, formatHour, formatNumber } from './format';
+
+const LoadingContext = createContext(false);
+
+/** Cards and charts inside show skeletons while `loading`. */
+export const LoadingBoundary = ({ loading, children }: any) => (
+    <LoadingContext.Provider value={loading}>
+        {children}
+    </LoadingContext.Provider>
+);
+
+export const Loadable = ({ fallback, children }: any) =>
+    useContext(LoadingContext) ? fallback : children;
+
+export const ChartSkeleton = () => (
+    <div className="analytics_chart_wrap">
+        <Skeleton width={120} height={20} />
+        <Skeleton height={200} />
+    </div>
+);
+
+const BarsSkeleton = () => (
+    <div className="analytics_bars">
+        {[80, 65, 75, 50, 60].map((width, index) => (
+            <div key={index} className="analytics_bars_skeleton">
+                <Skeleton width={`${width}%`} height={12} />
+                <Skeleton height={8} />
+            </div>
+        ))}
+    </div>
+);
 
 /** Counts to the new value. Whole numbers stay whole on the way. */
 const AnimatedNumber = ({ value, format = formatNumber }: any) => {
@@ -277,11 +317,51 @@ export const TrendChart = ({
     );
 };
 
-export const RankedBars = ({ items, empty, wideLabel }: any) => {
-    const maxValue = Math.max(
-        1,
-        ...items.map((item: any) => item.count || item.visits || 0),
+/** One line; the full text is in the tooltip when it does not fit. */
+const BarLabel = ({ text, href, hashtag = false }: any) => {
+    const [cut, setCut] = useState(false);
+
+    const measure = (event: any) => {
+        const element = event.currentTarget;
+        setCut(element.scrollWidth > element.clientWidth);
+    };
+
+    const props = {
+        className: `analytics_bars_label${hashtag ? ' hashtag' : ''}`,
+        onMouseEnter: measure,
+        onFocus: measure,
+    };
+
+    return (
+        <Tooltip text={text} disabled={!cut} className="analytics_bars_tip">
+            {href ? (
+                <Link href={href} {...props}>
+                    {text}
+                </Link>
+            ) : (
+                <p {...props}>{text}</p>
+            )}
+        </Tooltip>
     );
+};
+
+const barValue = (item: any) =>
+    item.count ?? item.visits ?? item.views_count ?? 0;
+
+// Bars compare values: with one or two rows, or equal ones, they only say
+// "everything is at the maximum".
+const isComparable = (items: any[]) =>
+    items.length > 2 &&
+    items.some((item) => barValue(item) !== barValue(items[0]));
+
+export const RankedBars = ({ items, empty, wideLabel }: any) => {
+    const loading = useContext(LoadingContext);
+    const maxValue = Math.max(1, ...items.map(barValue));
+    const withBars = isComparable(items);
+
+    if (loading) {
+        return <BarsSkeleton />;
+    }
 
     if (!items.length) {
         return (
@@ -293,7 +373,7 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
 
     return (
         <div
-            className={`analytics_bars${wideLabel ? ' analytics_bars_wide' : ''}`}
+            className={`analytics_bars${wideLabel ? ' analytics_bars_wide' : ''}${withBars ? '' : ' analytics_bars_plain'}`}
         >
             {/* Keyed by place: a bar glides to the value now ranked there. */}
             {items.map((item: any, index: number) => {
@@ -304,38 +384,27 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
                     item.query ||
                     item.tag ||
                     item.title;
-                const value =
-                    item.count ?? item.visits ?? item.views_count ?? 0;
+                const value = barValue(item);
                 const note = item.note || null;
 
                 return (
                     <div className="analytics_bars_row" key={index}>
-                        {item.href ? (
-                            <Link
-                                key={item.key || label}
-                                className={`analytics_bars_label${item.hashtag ? ' hashtag' : ''}`}
-                                href={item.href}
-                                title={label}
-                            >
-                                {label}
-                            </Link>
-                        ) : (
-                            <p
-                                key={item.key || label}
-                                className="analytics_bars_label"
-                                title={label}
-                            >
-                                {label}
-                            </p>
-                        )}
-                        <div className="analytics_bars_track">
-                            <div
-                                className="analytics_bars_fill"
-                                style={{
-                                    width: `${Math.max(6, (value / maxValue) * 100)}%`,
-                                }}
-                            />
-                        </div>
+                        <BarLabel
+                            key={item.key || label}
+                            text={label}
+                            href={item.href}
+                            hashtag={item.hashtag}
+                        />
+                        {withBars ? (
+                            <div className="analytics_bars_track">
+                                <div
+                                    className="analytics_bars_fill"
+                                    style={{
+                                        width: `${Math.max(6, (value / maxValue) * 100)}%`,
+                                    }}
+                                />
+                            </div>
+                        ) : null}
                         <p className="analytics_bars_value">
                             <AnimatedNumber
                                 value={value}
@@ -395,6 +464,18 @@ export const StatCard = ({
     absolute = false,
     hint,
 }: any) => {
+    const loading = useContext(LoadingContext);
+
+    if (loading) {
+        return (
+            <div className="analytics_stat">
+                <p className="analytics_stat_label">{label}</p>
+                <Skeleton width={72} height={28} />
+                <Skeleton width={120} height={16} />
+            </div>
+        );
+    }
+
     const delta =
         previous === undefined
             ? null

@@ -1,6 +1,7 @@
 'use client';
 
 import Tooltip from '../../components/Ui/Tooltip';
+import { Pill } from '../../components/Ui/Panel';
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 import { format_back } from '../../utils/format';
 import { formatDateTime } from './DashboardParts/format';
@@ -33,8 +34,8 @@ import { LEVELS, levelOf, typeOf } from './logTypes';
 const Changes = ({ changes }: any) => (
     <>
         {describeChanges(changes).map((row: any, index: any) => (
-            <span key={index} className="log_change">
-                <span className="log_change_label">{row.label}</span>
+            <Pill key={index} className="log_change">
+                <span>{row.label}</span>
                 {row.from !== null ? (
                     <>
                         <span className="log_change_from">{row.from}</span>
@@ -42,7 +43,7 @@ const Changes = ({ changes }: any) => (
                     </>
                 ) : null}
                 <span className="log_change_to">{row.to}</span>
-            </span>
+            </Pill>
         ))}
     </>
 );
@@ -388,12 +389,13 @@ const LogRow = ({
                 <div className="log_row_details" title={details.title}>
                     {details.node}
                     {data.repeats ? (
-                        <span
-                            className="log_badge log_badge_mono log_repeats"
+                        <Pill
+                            mono
+                            className="log_repeats"
                             title={`${data.repeats} similar events were skipped`}
                         >
                             +{data.repeats}
-                        </span>
+                        </Pill>
                     ) : null}
                 </div>
                 <Tooltip

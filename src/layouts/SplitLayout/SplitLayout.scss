@@ -52,7 +52,7 @@
     .split_slide .split_aside {
         transition:
             transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
-            opacity 340ms ease;
+            opacity var(--dur-hover) var(--ease-out);
         flex-basis: 100%;
         width: 100%;
         min-width: 0;
@@ -62,7 +62,7 @@
         position: absolute;
         inset: 0;
         z-index: 2;
-        background: var(--main-background);
+        background: var(--bg);
         transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 

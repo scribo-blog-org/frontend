@@ -4,7 +4,7 @@
     justify-content: center;
     font-size: 11px;
     line-height: 1;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
     min-width: 14px;
 
     svg {
@@ -13,6 +13,6 @@
     }
 
     &_read {
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 }

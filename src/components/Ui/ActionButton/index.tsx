@@ -2,42 +2,45 @@
 
 import './ActionButton.scss';
 import Loader from '../Loading';
-import SegmentLoader from '../Loading/SegmentLoading';
+import {
+    buttonClass,
+    buttonLoaderSize,
+    resolveButtonSize,
+} from '../buttonClass';
 
-const buttonSize = (size: any) =>
-    size === 'sm' || size === 'lg' ? size : 'md';
-
-const loaderSize = (size: any) =>
-    size === 'sm' ? 12 : size === 'lg' ? 16 : 14;
-
+/** Secondary button; `variant="quiet"` drops the fill and the outline. */
 export default function ActionButton({
     children,
     onClick,
     type = 'button',
     className = '',
     size = 'md',
+    variant = 'secondary',
     disabled = false,
     isLoading = false,
-    loaderVariant = 'ring',
     'aria-label': ariaLabel,
     'aria-expanded': ariaExpanded,
 }: any) {
     const isDisabled = disabled || isLoading;
-    const resolvedSize = buttonSize(size);
+    const resolvedSize = resolveButtonSize(size);
+
     return (
         <button
-            className={`action_button ui_button_${resolvedSize} app-transition ${className} ${isLoading ? 'action_button_loading' : ''} ${isDisabled && !isLoading ? 'action_button_disabled' : ''}`}
+            className={buttonClass('action_button', {
+                size: resolvedSize,
+                isLoading,
+                disabled: isDisabled,
+                className,
+                extra: variant === 'quiet' ? 'action_button_quiet' : '',
+            })}
             onClick={isDisabled ? undefined : onClick}
             type={type}
             disabled={isDisabled}
             aria-label={ariaLabel}
             aria-expanded={ariaExpanded}
+            aria-busy={isLoading || undefined}
         >
-            {loaderVariant === 'segments' ? (
-                <SegmentLoader size={loaderSize(resolvedSize)} />
-            ) : (
-                <Loader size={loaderSize(resolvedSize)} />
-            )}
+            <Loader size={buttonLoaderSize(resolvedSize)} />
             {children}
         </button>
     );

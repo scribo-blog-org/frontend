@@ -10,6 +10,11 @@ type EmptyStateProps = {
     hint?: ReactNode;
     action?: ReactNode;
     size?: 'sm' | 'md';
+    /**
+     * Page-level empty state: takes the free area of the page and sits
+     * centered, about a quarter of the way down.
+     */
+    fill?: boolean;
     className?: string;
 };
 
@@ -19,10 +24,11 @@ const EmptyState = ({
     hint,
     action,
     size = 'md',
+    fill = false,
     className = '',
 }: EmptyStateProps) => (
     <div
-        className={`empty_state empty_state_${size} ${className}`.trim()}
+        className={`empty_state empty_state_${size}${fill ? ' empty_state_fill' : ''} ${className}`.trim()}
         role="status"
     >
         {Icon ? (

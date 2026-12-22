@@ -2,6 +2,8 @@
 
 import './Tabs.scss';
 
+import CountBadge from '../CountBadge';
+
 import {
     useCallback,
     useEffect,
@@ -11,9 +13,17 @@ import {
 } from 'react';
 
 /**
- * Tab row with a floating indicator. `variant="underline"` (default) draws a
- * line under the active tab; `variant="pill"` puts the tabs on a shared tinted
- * track with a filled indicator that glides to the selected tab.
+ * The one tab control of the kit, with a floating indicator.
+ *
+ * - `variant="underline"` (default): a line under the active tab, for page
+ *   sections.
+ * - `variant="segmented"`: tabs on a tinted track with a filled indicator,
+ *   for switching a view or a period. `"pill"` is an old name for it.
+ * - `fill`: tabs share the full width equally.
+ *
+ * Items: `{ key, title?, icon?, content?, label?, badge?, dot? }`. `content`
+ * replaces the title with any node; `label` names an icon-only tab. Pass an
+ * `activeKey` that matches no item to show none as active.
  */
 const Tabs = ({
     items,
@@ -22,15 +32,18 @@ const Tabs = ({
     label,
     className = '',
     variant = 'underline',
+    fill = false,
 }: any) => {
     const barRef = useRef<any>(null);
     const tabsRef = useRef<any[]>([]);
     const [indicator, setIndicator] = useState<any>({ left: 0, width: 0 });
+    // Until the first placement is painted the indicator does not animate, or
+    // it would slide in from the first tab on every page load.
+    const [placed, setPlaced] = useState(false);
 
-    const activeIndex = Math.max(
-        0,
-        items.findIndex((item: any) => item.key === activeKey),
-    );
+    const look = variant === 'pill' ? 'segmented' : variant;
+    const found = items.findIndex((item: any) => item.key === activeKey);
+    const activeIndex = found === -1 && activeKey === undefined ? 0 : found;
 
     const updateIndicator = useCallback(() => {
         const button = tabsRef.current[activeIndex];
@@ -67,6 +80,16 @@ const Tabs = ({
         updateIndicator();
         revealActiveTab();
     }, [updateIndicator, revealActiveTab, items]);
+
+    useEffect(() => {
+        if (placed || !indicator.width) {
+            return;
+        }
+
+        const frame = requestAnimationFrame(() => setPlaced(true));
+
+        return () => cancelAnimationFrame(frame);
+    }, [placed, indicator.width]);
 
     useEffect(() => {
         window.addEventListener('resize', updateIndicator);
@@ -130,7 +153,7 @@ const Tabs = ({
     return (
         <div
             ref={barRef}
-            className={`tabs tabs_${variant} ${className}`.trim()}
+            className={`tabs tabs_${look}${fill ? ' tabs_fill' : ''}${placed ? ' tabs_placed' : ''} ${className}`.trim()}
             role="tablist"
             aria-label={label}
         >
@@ -150,19 +173,17 @@ const Tabs = ({
                     }}
                     type="button"
                     role="tab"
-                    aria-selected={item.key === activeKey}
+                    aria-selected={index === activeIndex}
+                    aria-label={item.label}
                     className={`tabs_tab${
-                        item.key === activeKey ? ' tabs_tab_active' : ''
+                        index === activeIndex ? ' tabs_tab_active' : ''
                     }`}
                     onClick={() => onChange?.(item.key)}
                 >
                     {item.icon}
-                    <span>{item.title}</span>
-                    {item.badge > 0 ? (
-                        <i className="tabs_tab_badge">
-                            {item.badge > 99 ? '99+' : item.badge}
-                        </i>
-                    ) : null}
+                    {item.title != null ? <span>{item.title}</span> : null}
+                    {item.content}
+                    <CountBadge value={item.badge} className="tabs_tab_badge" />
                     {item.dot ? (
                         <i className="tabs_tab_dot" aria-hidden="true" />
                     ) : null}

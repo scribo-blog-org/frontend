@@ -1,43 +1,20 @@
 @use '../../../styles/helpers' as *;
 
+// Filter and tag chips. `isActive` turns the chip inverse.
 .chip_button {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    color: var(--chip-button-text-color);
-    border: 1px solid var(--line-color);
-
-    @include hover {
-        background-color: var(--chip-button-hover-background-color);
-    }
-}
-
-.chip_button_active {
-    color: var(--chip-active-button-text-color);
-    background-color: var(--chip-active-button-background-color);
-    border-color: var(--chip-active-button-background-color);
-
-    p {
-        color: var(--chip-active-button-text-color);
-    }
-
-    @include hover {
-        background-color: var(--chip-active-button-hover-background-color);
-        border-color: var(--chip-active-button-hover-background-color);
-    }
-}
-
-.chip_button_quiet {
-    padding: 4px 2px;
-    border: 0;
-    background: transparent;
-    border-radius: 0;
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--light-text-color);
-    box-shadow: inset 0 -2px 0 transparent;
+    gap: var(--space-2);
+    height: var(--control-sm);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    @include use-transition();
+    @include pressable;
 
     p {
         color: inherit;
@@ -46,32 +23,31 @@
     }
 
     @include hover {
-        background-color: transparent;
-        color: var(--text-color);
+        background-color: var(--bg-hover);
+        color: var(--fg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
     }
 }
 
-.chip_button_quiet.chip_button_active {
-    color: var(--text-color);
-    background-color: transparent;
-    border-color: transparent;
-    font-weight: 400;
-    box-shadow: inset 0 -2px 0 var(--text-color);
-
-    p {
-        color: inherit;
-    }
+.chip_button_active {
+    color: var(--inverse-fg);
+    background-color: var(--inverse-bg);
+    border-color: var(--inverse-bg);
 
     @include hover {
-        background-color: transparent;
-        border-color: transparent;
-        color: var(--text-color);
+        color: var(--inverse-fg);
+        background-color: var(--inverse-bg-hover);
+        border-color: var(--inverse-bg-hover);
     }
 }
 
 .chip_button_disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: 0.45;
 
     @include hover {
         background-color: transparent;

@@ -8,7 +8,6 @@ import { createSupportRequest } from '../../api/support.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { SUPPORT_KINDS } from './constants';
 
-import PageHeader from '../../components/PageHeader';
 import Field from '../../components/Ui/Field/index';
 import InputField from '../../components/Ui/InputField';
 import RichInputField from '../../components/RichInputField';
@@ -115,7 +114,6 @@ const Support = () => {
 
     return (
         <div className="support_page">
-            <PageHeader description="Leave an email and a message. The reply will come by email. You cannot reply from this page." />
             <form
                 className="form_input app-transition"
                 onSubmit={(event: any) => {
@@ -123,36 +121,42 @@ const Support = () => {
                     handleSubmit();
                 }}
             >
-                <Field title="Email" error={errors?.userEmail ?? null}>
-                    <InputField
-                        type="email"
-                        value={fields.userEmail}
-                        placeholder="you@example.com"
-                        onChange={(event: any) =>
-                            setFields({
-                                ...fields,
-                                userEmail: event.target.value,
-                            })
-                        }
-                        onFocus={() => handleFocus('userEmail')}
+                <div className="support_page_row">
+                    <Field
+                        title="Email"
+                        hint="The reply comes to this email"
                         error={errors?.userEmail ?? null}
-                        length={FIELD_LIMITS.email.max}
-                        disabled={isLoading}
-                    />
-                </Field>
-                <Field title="Subject" error={errors?.supportKind ?? null}>
-                    <DropDown
-                        options={SUPPORT_KINDS}
-                        value={fields.supportKind}
-                        placeholder="Choose a subject"
-                        error={Boolean(errors?.supportKind)}
-                        disabled={isLoading}
-                        onChange={(value: any) => {
-                            handleFocus('supportKind');
-                            setFields({ ...fields, supportKind: value });
-                        }}
-                    />
-                </Field>
+                    >
+                        <InputField
+                            type="email"
+                            value={fields.userEmail}
+                            placeholder="you@example.com"
+                            onChange={(event: any) =>
+                                setFields({
+                                    ...fields,
+                                    userEmail: event.target.value,
+                                })
+                            }
+                            onFocus={() => handleFocus('userEmail')}
+                            error={errors?.userEmail ?? null}
+                            length={FIELD_LIMITS.email.max}
+                            disabled={isLoading}
+                        />
+                    </Field>
+                    <Field title="Subject" error={errors?.supportKind ?? null}>
+                        <DropDown
+                            options={SUPPORT_KINDS}
+                            value={fields.supportKind}
+                            placeholder="Choose a subject"
+                            error={Boolean(errors?.supportKind)}
+                            disabled={isLoading}
+                            onChange={(value: any) => {
+                                handleFocus('supportKind');
+                                setFields({ ...fields, supportKind: value });
+                            }}
+                        />
+                    </Field>
+                </div>
                 <Field title="Message" error={errors?.supportMessage ?? null}>
                     <RichInputField
                         preset="social"

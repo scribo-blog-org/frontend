@@ -200,13 +200,9 @@ const UserDrawer = ({
             <section className="admin_user_drawer_logs">
                 <div className="admin_user_drawer_logs_head">
                     <h4>In the logs</h4>
-                    <button
-                        type="button"
-                        className="admin_user_drawer_link app-transition"
-                        onClick={openLogs}
-                    >
+                    <ActionButton variant="quiet" size="sm" onClick={openLogs}>
                         All logs
-                    </button>
+                    </ActionButton>
                 </div>
                 {logs === null ? (
                     <div className="admin_user_drawer_logs_list" aria-busy>

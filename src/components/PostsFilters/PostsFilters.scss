@@ -18,5 +18,12 @@
         inset: 0 -100vw;
         z-index: -1;
         @include glass-bar;
+        border-bottom: 1px solid transparent;
+        transition: border-color var(--dur-hover) var(--ease-out);
+    }
+
+    // Stuck over the posts: a hairline marks where the bar ends.
+    .feed-layout_scrolled &::before {
+        border-bottom-color: var(--border);
     }
 }

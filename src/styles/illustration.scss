@@ -3,16 +3,16 @@
 .scribo-illustration {
     // The fill that hides what lies behind an object; set it to the
     // background the drawing sits on.
-    --illustration-surface: var(--main-background);
+    --illustration-surface: var(--bg);
 
     &_rules,
     &_outline {
-        stroke: var(--light-text-color);
+        stroke: var(--fg-muted);
         fill: none;
     }
 
     &_margin {
-        stroke: var(--red-f5);
+        stroke: var(--danger);
         fill: none;
     }
 
@@ -24,11 +24,11 @@
     // A sheet lying under another one.
     &_back {
         fill: var(--illustration-surface);
-        stroke: var(--light-text-color);
+        stroke: var(--fg-muted);
     }
 
     &_surface#{&}_margin {
-        stroke: var(--red-f5);
+        stroke: var(--danger);
     }
 
     &_type,
