@@ -215,13 +215,13 @@
     span {
         font-size: var(--text-meta);
         font-weight: 500;
-        color: var(--gray-12);
+        color: var(--gray-18);
     }
 
     // No mix-blend-mode here: a blending element anywhere on the page turns
     // off backdrop-filter blur for the header and dropdowns in Chromium.
     &_light span {
-        color: var(--gray-7);
+        color: var(--gray-1);
     }
 }
 

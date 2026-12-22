@@ -44,8 +44,8 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--gray-4` | `#1f1f1f` | `--gray-13` | `#e8e8e8` |
 | `--gray-5` | `#262626` | `--gray-14` | `#ededed` |
 | `--gray-6` | `#3d3d3d` | `--gray-15` | `#f4f4f4` |
-| `--gray-7` | `#666666` | `--gray-16` | `#f7f7f7` |
-| `--gray-8` | `#7a7a7a` | `--gray-17` | `#fafafa` |
+| `--gray-7` | `#5c5c5c` | `--gray-16` | `#f7f7f7` |
+| `--gray-8` | `#6e6e6e` | `--gray-17` | `#fafafa` |
 | `--gray-9` | `#a1a1a1` | `--gray-18` | `#ffffff` |
 
 ### Semantic tokens
@@ -55,24 +55,29 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--bg-shell` | `#f4f4f4` | `#111111` | behind the rounded main panel; the sidebar sits on it |
 | `--bg` | `#ffffff` | `#1a1a1a` | the main panel, pages |
 | `--bg-elevated` | `--bg` | `#1f1f1f` | fields, secondary buttons, modals, drawers; menus and popovers at 78 % with a blur |
-| `--bg-subtle` | `#fafafa` | `#242424` | cards, icon tiles, skeletons, tooltips |
+| `--bg-subtle` | `#f4f4f4` | `#242424` | cards, icon tiles, skeletons, tooltips |
 | `--bg-hover` | `rgba(0,0,0,.04)` | `rgba(255,255,255,.06)` | state: hover, laid over any fill |
 | `--bg-active` | `rgba(0,0,0,.07)` | `rgba(255,255,255,.1)` | state: pressed / selected, laid over any fill |
 | `--border` | `#ededed` | `#292929` | dividers, quiet outlines |
 | `--border-strong` | `#dedede` | `#363636` | field outlines, menus |
 | `--fg` | `#0a0a0a` | `#ededed` | text, icons |
-| `--fg-muted` | `#666666` | `#a0a0a0` | secondary text, inactive icons |
-| `--fg-subtle` | `#a1a1a1` | `#808080` | placeholders, footnotes |
+| `--fg-muted` | `#5c5c5c` | `#a0a0a0` | secondary text, inactive icons |
+| `--fg-subtle` | `#6e6e6e` | `#8c8c8c` | placeholders, footnotes; the lightest gray allowed for text |
 | `--inverse-bg` | `#0a0a0a` | `#e2e2e2` | primary buttons, active chips |
 | `--inverse-fg` | `#ffffff` | `#161616` | text on `--inverse-bg` |
-| `--accent-blue` | `#1b73fb` | `#5b9bff` | links, hashtags, mentions, unread badges |
+| `--accent-blue` | `#0f5fe0` | `#5b9bff` | links, hashtags, mentions, unread dots |
+| `--accent-blue-fill` | `--accent-blue` | `#2a6fdb` | fill under white text: counters over icons, the picked day |
 | `--selection-bg` | `#333333` | `#e2e2e2` | behind selected text. Not tied to `--inverse-*`; one global `::selection` rule, never per component |
 | `--selection-fg` | `#f1f1f1` | `#161616` | selected text |
-| `--danger` | `#e5484d` | `#ff6369` | errors, destructive actions |
+| `--danger` | `#c8292e` | `#ff6369` | errors, destructive actions |
 | `--danger-fill` | `--danger` | `#c44444` | filled destructive button (`DangerButton isActive`), with `--danger-fill-hover` and `--danger-fg` |
-| `--success` | `#2f9e44` | `#5ccf75` | confirmations |
-| `--warning` | `#d97706` | `#f5a524` | warnings |
+| `--success` | `#1e7333` | `#5ccf75` | confirmations |
+| `--warning` | `#a04904` | `#f5a524` | warnings |
+| `--chart-bar` | `#a1a1a1` | `--fg` | bars of charts and timings; the bar under the pointer takes `--fg` |
+| `--bubble-in` / `--bubble-own` | `--bg-subtle` / `#e2e2e2` | `--bg-subtle` / `--fg` 10 % over it | incoming and own chat messages |
 | `--overlay` | `rgba(0,0,0,.6)` | same | modal backdrop, with `blur(8px)`; use `@include modal-backdrop` |
+
+Text colors (`--fg*`, `--accent-blue` and the status colors) keep at least 4.5:1 on `--bg` and on `--bg-subtle` in both themes. The light theme has its own values, it is not the dark one inverted.
 
 `Pill` and `Banner` derive their tint from the tone color with relative color syntax, so they need no extra tokens.
 

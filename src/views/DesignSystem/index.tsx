@@ -224,6 +224,7 @@ const COLOR_GROUPS = [
             ['--fg', 'Text, icons'],
             ['--fg-muted', 'Secondary text'],
             ['--fg-subtle', 'Placeholders, footnotes'],
+            ['--chart-bar', 'Bars of charts'],
             ['--border', 'Dividers'],
             ['--border-strong', 'Field outlines, menus'],
         ],
@@ -582,7 +583,7 @@ const DesignSystem = () => {
                                 text={`${token} ${values[token] ?? ''}`}
                             >
                                 <span
-                                    className={`ds_gray${index >= 9 ? ' ds_gray_light' : ''}`}
+                                    className={`ds_gray${index >= 8 ? ' ds_gray_light' : ''}`}
                                     style={{ background: `var(${token})` }}
                                 >
                                     <span>{index + 1}</span>
