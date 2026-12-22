@@ -227,52 +227,47 @@ const SharePostModal = ({
                         className="share_post_modal_chats share_post_modal_area"
                         role="group"
                     >
-                        <Panel>
-                            {chats.map((item: any) => {
-                                const id = String(item._id);
-                                const selected = selectedIds.includes(id);
+                        {chats.map((item: any) => {
+                            const id = String(item._id);
+                            const selected = selectedIds.includes(id);
 
-                                return (
-                                    <PanelRow
-                                        key={id}
-                                        pressed={selected}
-                                        disabled={isSending}
-                                        onClick={() => toggleChat(id)}
-                                        title={
-                                            <span className="share_post_modal_chat">
-                                                <UserAvatar
-                                                    data={
-                                                        item.kind === 'group'
-                                                            ? {
-                                                                  avatar: item.photo,
-                                                                  title: chatTitle(
-                                                                      item,
-                                                                  ),
-                                                              }
-                                                            : item.participant
-                                                    }
-                                                    size={36}
-                                                />
-                                                <span className="share_post_modal_chat_name">
-                                                    {chatTitle(item)}
-                                                </span>
-                                            </span>
-                                        }
-                                        trailing={
-                                            <span
-                                                className={`share_post_modal_check${
-                                                    selected
-                                                        ? ' share_post_modal_check_active'
-                                                        : ''
-                                                }`}
-                                            >
-                                                <CheckIcon />
-                                            </span>
-                                        }
-                                    />
-                                );
-                            })}
-                        </Panel>
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    className={`share_post_modal_chat app-transition${
+                                        selected
+                                            ? ' share_post_modal_chat_active'
+                                            : ''
+                                    }`}
+                                    aria-pressed={selected}
+                                    disabled={isSending}
+                                    onClick={() => toggleChat(id)}
+                                >
+                                    <span className="share_post_modal_chat_avatar">
+                                        <UserAvatar
+                                            data={
+                                                item.kind === 'group'
+                                                    ? {
+                                                          avatar: item.photo,
+                                                          title: chatTitle(
+                                                              item,
+                                                          ),
+                                                      }
+                                                    : item.participant
+                                            }
+                                            size={56}
+                                        />
+                                        <span className="share_post_modal_chat_check">
+                                            <CheckIcon />
+                                        </span>
+                                    </span>
+                                    <span className="share_post_modal_chat_name">
+                                        {chatTitle(item)}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
                 ) : (
                     <EmptyState
