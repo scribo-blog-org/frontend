@@ -171,7 +171,7 @@ Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps th
 | Component | Notes |
 | --- | --- |
 | `Tabs` | the one tab control. `items: { key, title?, icon?, content?, label?, badge?, dot? }[]`, `activeKey`, `onChange(key)`. `variant="underline"` (default) for sections of a page, `"segmented"` for a view, mode or period switch; `fill` stretches the tabs to the full width |
-| `StickyBar` | the one bar the page scrolls under: feed tabs, section index, dashboard dates, the phone top bar (`fixed`). It is the first thing on its page and spans the whole panel; the right column starts below it. `--page-bar-height` 60 while stuck: 12 above and below a 36 control; the padding does not count in the layout, so the parent's `gap` sets the space around it. `desktopOnly` lets it scroll away on phones |
+| `StickyBar` | the one bar the page scrolls under: feed tabs, section index, dashboard dates, the phone top bar (`fixed`). It is the first thing on its page, sits at the very top of the panel (over the page padding, so it does not move when the scroll starts) and spans all of it; the right column starts below it. `--page-bar-height` 60: 12 above and below a 36 control. `inline` is for a bar further down the page (dashboard dates): its padding does not count in the layout, so the parent's `gap` sets the space around it. `desktopOnly` lets it scroll away on phones |
 | `CountBadge` | unread counter; nothing for 0, `99+` above 99 |
 | `DataTable` | rows on a grid with sortable columns; `loading` shows skeleton rows (`skeletonRows`, `skeleton` of a column) |
 | `Pagination` | client-side (`content` + `limit`) or server (`page`, `pagesCount`, `onPageChange`) |
@@ -212,7 +212,7 @@ Footers: Cancel (`ActionButton`) on the left, the action on the right.
 
 ## Icons
 
-SVGs in `src/assets/svg`, imported as React components through SVGR (`import TagIcon from '@/assets/svg/tag.svg'`). They draw with `currentColor`, so they take the text color. Sizes: 14 in small buttons, 16 in buttons, rows and actions, 20 in empty states.
+SVGs in `src/assets/svg`, imported as React components through SVGR (`import TagIcon from '@/assets/svg/tag.svg'`). They draw with `currentColor`, so they take the text color. Sizes: 14 in small buttons, 16 in buttons, rows and actions, 20 in empty states. No `clipPath` or other `id` references: SVGR gives every icon the same id, so icons break each other when one of them leaves the page.
 
 ## Writing
 

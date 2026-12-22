@@ -438,6 +438,7 @@ export const Section = ({ title, hint, aside, sticky, children }: any) => {
                 // The dates stay in sight as long as their numbers are.
                 <StickyBar
                     as="header"
+                    inline
                     desktopOnly
                     className="analytics_section_head"
                 >

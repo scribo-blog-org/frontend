@@ -10,21 +10,24 @@ type StickyBarProps = {
     as?: 'div' | 'header';
     /** Pinned to the top of the screen instead of sticking (phone top bar). */
     fixed?: boolean;
+    /** Not the first thing on the page: sticks once the scroll gets to it. */
+    inline?: boolean;
     /** On phones the bar scrolls away with the page. */
     desktopOnly?: boolean;
 };
 
 /**
- * The one bar the page scrolls under. It comes first on its page and spans the
- * whole panel; the right column starts below it (PageAside). Its padding is
- * pulled out of the layout: around the bar only the parent's gap counts. The
- * hairline shows up once something is under it.
+ * The one bar the page scrolls under. It comes first on its page, at the very
+ * top of the panel, and spans all of it; the right column starts below it
+ * (PageAside). A bar further down the page is `inline`. The hairline shows up
+ * once something is under it.
  */
 export default function StickyBar({
     children,
     className = '',
     as: Tag = 'div',
     fixed = false,
+    inline = false,
     desktopOnly = false,
 }: StickyBarProps) {
     const ref = useRef<HTMLElement | null>(null);
@@ -37,7 +40,7 @@ export default function StickyBar({
             return;
         }
 
-        if (fixed) {
+        if (!inline) {
             const scroller = bar.closest<HTMLElement>('.app-shell_content');
 
             if (!scroller) {
@@ -68,11 +71,12 @@ export default function StickyBar({
         observer.observe(bar);
 
         return () => observer.disconnect();
-    }, [fixed]);
+    }, [inline]);
 
     const classes = [
         'sticky_bar',
         fixed ? 'sticky_bar_fixed' : '',
+        inline ? 'sticky_bar_inline' : '',
         desktopOnly ? 'sticky_bar_desktop' : '',
         stuck ? 'sticky_bar_stuck' : '',
         className,
