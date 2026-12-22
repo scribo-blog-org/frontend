@@ -19,17 +19,13 @@
     resize: none;
     @include field-font;
 
-    // A confirmed value is read-only: no outline, no caret, no text cursor.
+    // A confirmed value is read-only: looks like any field, but has no focus
+    // outline, no caret and no text cursor.
     &.confirmed,
     &.confirmed:focus {
-        border-color: transparent;
+        border-color: var(--border-strong);
         cursor: default;
         caret-color: transparent;
-    }
-
-    &::selection {
-        color: var(--inverse-fg);
-        background-color: var(--inverse-bg);
     }
 
     &:focus {

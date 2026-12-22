@@ -22,7 +22,7 @@ body {
     // Filled destructive button: on dark the base red is too light for white
     // text, so the fill is a deeper red there.
     --danger-fill: var(--danger);
-    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 88%, black);
+    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 76%, black);
     --danger-fg: var(--gray-18);
     --overlay: rgba(0, 0, 0, 0.4);
     --shadow-menu:
@@ -30,6 +30,10 @@ body {
     --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.16);
 
     --accent-blue: #1b73fb;
+    // Selected text. Its own pair, softer than --inverse-*: a primary button
+    // needs the full contrast, a paragraph does not.
+    --selection-bg: #333333;
+    --selection-fg: #f1f1f1;
 
     --success-background-color: rgba(47, 158, 68, 0.1);
 
@@ -60,6 +64,8 @@ body {
 
 body.dark-theme {
     --accent-blue: #5b9bff;
+    --selection-bg: #e2e2e2;
+    --selection-fg: #161616;
     --verified-icon-color: var(--accent-blue);
     --bg-shell: #111111;
     --bg: #1a1a1a;

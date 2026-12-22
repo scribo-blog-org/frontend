@@ -190,9 +190,9 @@
         pointer-events: none;
     }
 
+    // The comment a link leads to, for two seconds.
     .comment_highlight {
-        color: var(--inverse-fg);
-        background-color: var(--inverse-bg);
+        background-color: var(--bg-active);
     }
 }
 

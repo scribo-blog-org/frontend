@@ -186,7 +186,6 @@ const SharePostModal = ({
                     onClick={(event: any) => event.target.select()}
                 />
                 <CopyButton
-                    size="lg"
                     text={shareUrl}
                     disabled={isSending}
                     onError={() =>

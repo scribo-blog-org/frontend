@@ -36,6 +36,7 @@ import {
     Popup,
     PrimaryButton,
     SearchSelect,
+    StickyBar,
     Tabs,
     Toggle,
     Tooltip,
@@ -229,6 +230,8 @@ const COLOR_GROUPS = [
             ['--inverse-bg', 'Primary buttons, active chips'],
             ['--inverse-fg', 'Text on inverse'],
             ['--accent-blue', 'Links, hashtags, mentions'],
+            ['--selection-bg', 'Behind selected text'],
+            ['--selection-fg', 'Selected text'],
         ],
     },
     {
@@ -275,7 +278,7 @@ const RADII = [
 const HEIGHTS = [
     ['--control-sm', '32', 'Rows, tables, toolbars'],
     ['--control-md', '36', 'Default button and field'],
-    ['--control-lg', '44', 'Main action, auth forms'],
+    ['--row-height', '44', 'Table and log rows'],
 ];
 
 const MOTION = [
@@ -514,6 +517,19 @@ const DesignSystem = () => {
 
     return (
         <div className="design_system">
+            <StickyBar>
+                <nav className="ds_index" aria-label="Sections">
+                    {SECTIONS.map((section) => (
+                        <ChipButton
+                            key={section.id}
+                            onClick={() => scrollTo(section.id)}
+                        >
+                            {section.title}
+                        </ChipButton>
+                    ))}
+                </nav>
+            </StickyBar>
+
             <PageHeader
                 title="Design system"
                 description="Tokens and components of Scribo, rendered with the real code. The same rules are written down in DESIGN_SYSTEM.md in the frontend repository."
@@ -525,19 +541,6 @@ const DesignSystem = () => {
             ) : (
                 <div className="ds_theme_inline">{themePanel}</div>
             )}
-
-            <div className="ds_bar">
-                <nav className="ds_index" aria-label="Sections">
-                    {SECTIONS.map((section) => (
-                        <ChipButton
-                            key={section.id}
-                            onClick={() => scrollTo(section.id)}
-                        >
-                            {section.title}
-                        </ChipButton>
-                    ))}
-                </nav>
-            </div>
 
             <Section
                 id="color"
@@ -669,7 +672,7 @@ const DesignSystem = () => {
             <Section
                 id="space"
                 title="Spacing and size"
-                description="A 4px grid, five radii and one control scale, so buttons and fields line up. Inside a group 8–12, between groups 24, between sections 48."
+                description="A 4px grid, five radii and two control heights, so buttons and fields line up. Inside a group 8–12, between groups 24, between sections 48."
             >
                 <Demo title="Spacing" stack>
                     <div className="ds_spaces">
@@ -699,7 +702,7 @@ const DesignSystem = () => {
                         </div>
                     ))}
                 </Demo>
-                <Demo title="Control height">
+                <Demo title="Control and row height">
                     {HEIGHTS.map(([token, size, label]) => (
                         <div className="ds_height" key={token}>
                             <span
@@ -809,13 +812,11 @@ const DesignSystem = () => {
                     <DangerButton>Delete post</DangerButton>
                     <DangerButton isActive>Delete</DangerButton>
                 </Demo>
-                <Demo title="Sizes" note="size: sm · md · lg">
+                <Demo title="Sizes" note="size: sm · md">
                     <PrimaryButton size="sm">Small</PrimaryButton>
                     <PrimaryButton>Medium</PrimaryButton>
-                    <PrimaryButton size="lg">Large</PrimaryButton>
                     <ActionButton size="sm">Small</ActionButton>
                     <ActionButton>Medium</ActionButton>
-                    <ActionButton size="lg">Large</ActionButton>
                 </Demo>
                 <Demo title="States" note="isLoading · disabled">
                     <div className="ds_states">

@@ -168,14 +168,14 @@
             background-color: var(--inverse-bg-hover);
         }
 
-        &.primary_button_disabled {
-            color: var(--fg-subtle);
-            background-color: var(--bg-active);
+        // After the hover, so an inert button does not react to it.
+        &.ui_button_disabled,
+        &.ui_button_loading {
+            background-color: var(--inverse-bg);
         }
 
-        &.primary_button_loading {
+        &.ui_button_loading {
             color: transparent;
-            background-color: var(--bg-active);
         }
     }
 
@@ -391,15 +391,6 @@
         font-size: var(--text-ui);
         color: var(--fg-subtle);
         animation: composer_fade_in 200ms ease both;
-    }
-
-    &_link_cancel.cancel_button {
-        color: var(--danger);
-
-        @include hover {
-            color: var(--danger);
-            background: rgb(from var(--danger) r g b / 0.1);
-        }
     }
 
     // In the feed: one line until it gets the focus or some content.

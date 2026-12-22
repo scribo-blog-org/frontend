@@ -16,7 +16,7 @@ type CopyButtonProps = {
     children?: ReactNode;
     copiedLabel?: string;
     icon?: ReactNode;
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md';
     disabled?: boolean;
     className?: string;
     onError?: () => void;

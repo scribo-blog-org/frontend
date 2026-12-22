@@ -36,6 +36,8 @@
     --page-width: 872px;
     --page-aside-width: 288px;
     --page-aside-gap: 48px;
+    // StickyBar while stuck: a 36px control with 12 above and below.
+    --page-bar-height: 60px;
 
     // Radius: five steps. Nested corners: inner = outer - inset.
     --radius-xs: 6px; // tags, chips, badges, small icon tiles
@@ -63,10 +65,11 @@
     --text-heading: 24px; // big numbers, auth screens
     --text-display: 80px; // the 404 code, nothing else
 
-    // One height scale for buttons and fields together.
+    // One height scale for buttons and fields together. The main action stands
+    // out by its fill, not by a bigger size.
     --control-sm: 32px; // rows, tables, toolbars
     --control-md: 36px; // default
-    --control-lg: 44px; // the main action of a page, auth forms
+    --row-height: 44px; // rows of tables and logs, not a control
 
     // Motion
     --dur-press: 80ms;

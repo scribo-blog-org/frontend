@@ -7,6 +7,7 @@ import { handleSameRouteClick } from '../../utils/navigation';
 import MainLogo from '../../assets/svg/full-logo-icon.svg';
 import { FeedHeaderContext } from './context';
 import FeedAside from '../../components/Discover';
+import StickyBar from '../../components/Ui/StickyBar';
 
 import './FeedLayout.scss';
 
@@ -24,7 +25,6 @@ export default function FeedLayout({
     const location = useLocation();
     const [slot, setSlot] = useState<HTMLDivElement | null>(null);
     const [isMobile, setIsMobile] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
         const query = window.matchMedia(MOBILE_QUERY);
@@ -36,42 +36,15 @@ export default function FeedLayout({
         return () => query.removeEventListener('change', update);
     }, []);
 
-    // Scrolled: the mobile top bar and the stuck desktop feed tabs show their
-    // bottom hairline.
-    useEffect(() => {
-        const scroller =
-            document.querySelector<HTMLElement>('.app-shell_content');
-
-        if (!scroller) {
-            return;
-        }
-
-        const sync = () => setScrolled(scroller.scrollTop > 0);
-
-        sync();
-        scroller.addEventListener('scroll', sync, { passive: true });
-
-        return () => scroller.removeEventListener('scroll', sync);
-    }, []);
-
     const value = useMemo(
         () => ({ tabsSlot: isMobile ? slot : null }),
         [isMobile, slot],
     );
 
-    const barClassName = [
-        'feed-layout_bar',
-        isMobile && scrolled ? 'feed-layout_bar_scrolled' : '',
-    ]
-        .filter(Boolean)
-        .join(' ');
-
     return (
         <FeedHeaderContext.Provider value={value}>
-            <div
-                className={`feed-layout${scrolled ? ' feed-layout_scrolled' : ''}`}
-            >
-                <header className={barClassName}>
+            <div className="feed-layout">
+                <StickyBar as="header" fixed className="feed-layout_bar">
                     <Link
                         href="/"
                         className="feed-layout_logo"
@@ -83,7 +56,7 @@ export default function FeedLayout({
                         <MainLogo className="feed-layout_logo_icon" />
                     </Link>
                     <div className="feed-layout_tabs" ref={setSlot} />
-                </header>
+                </StickyBar>
                 <div className="feed-layout_content">{children}</div>
                 <FeedAside />
             </div>

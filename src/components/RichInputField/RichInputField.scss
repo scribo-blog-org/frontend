@@ -56,11 +56,6 @@
         &::placeholder {
             color: var(--fg-subtle);
         }
-
-        &::selection {
-            color: var(--inverse-fg);
-            background-color: var(--inverse-bg);
-        }
     }
 
     &_suggest {

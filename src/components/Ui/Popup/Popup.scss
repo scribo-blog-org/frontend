@@ -31,13 +31,19 @@
 }
 
 .popup_menu_surface {
-    min-width: 188px;
-    max-width: min(280px, calc(100vw - 16px));
+    // The one width limit of a menu, for the content of a level: past it the
+    // labels get an ellipsis. The surface has no width of its own, it wraps
+    // the level, so the two can't disagree. 32 = 8 to each screen edge plus
+    // the surface's padding and border, rounded up.
+    --popup-level-max: min(320px, calc(100vw - 32px));
+    // How far a level slides: the widest one plus the gap that hides it.
+    --popup-level-shift: calc(var(--popup-level-max) + var(--space-4));
     padding: var(--space-1);
     display: flex;
     flex-direction: column;
     gap: 2px;
-    overflow-x: visible;
+    // Only a menu taller than the screen scrolls, and only down.
+    overflow-x: hidden;
     overflow-y: auto;
     max-height: var(--popup-max-height, none);
 
@@ -122,17 +128,20 @@
     }
 
     .popup_menu_item_title {
-        flex: 1;
+        flex: 1 1 auto;
         min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         text-align: start;
         font-size: inherit;
         font-weight: inherit;
         line-height: inherit;
     }
 
+    // Out of room, the value gives way before the title does.
     .popup_menu_item_value {
-        flex-shrink: 0;
-        max-width: 120px;
+        flex: 0 100 auto;
+        min-width: 48px;
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: var(--text-meta);
@@ -194,7 +203,7 @@
         justify-self: start;
         width: max-content;
         min-width: 180px;
-        max-width: 272px;
+        max-width: var(--popup-level-max);
         display: flex;
         flex-direction: column;
         gap: 2px;

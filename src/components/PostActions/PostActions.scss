@@ -22,6 +22,7 @@
         // A counter, not a button: no hover, no press.
         @include hover {
             color: var(--fg-muted);
+            background-color: transparent;
         }
 
         &:active {

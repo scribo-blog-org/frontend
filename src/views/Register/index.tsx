@@ -299,7 +299,7 @@ const RegisterForm = ({
                         />
                     </Field>
                 </div>
-                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                <PrimaryButton type="submit" isLoading={isLoading}>
                     Create account
                 </PrimaryButton>
                 <p className="auth_note">
@@ -446,7 +446,7 @@ const VerifyGmailCode = ({ email, resendAfter, onChangeEmail }: any) => {
                         disabled={busy}
                     />
                 </Field>
-                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                <PrimaryButton type="submit" isLoading={isLoading}>
                     Continue
                 </PrimaryButton>
                 <p className="auth_note" aria-live="polite">
@@ -692,7 +692,6 @@ const Register = () => {
                     />
                 </Field>
                 <PrimaryButton
-                    size="lg"
                     isLoading={pendingAuth === 'email'}
                     disabled={locked}
                     type="submit"
@@ -701,7 +700,6 @@ const Register = () => {
                 </PrimaryButton>
                 <p className="auth_or">or</p>
                 <GoogleAuthButton
-                    size="lg"
                     setGoogleToken={setGoogleToken}
                     isLoading={pendingAuth === 'google'}
                     disabled={locked}

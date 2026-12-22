@@ -17,7 +17,7 @@
         grid-template-columns: var(--data-table-columns);
         align-items: center;
         column-gap: clamp(8px, 1.6vw, 20px);
-        min-height: var(--control-lg);
+        min-height: var(--row-height);
         padding: 0 var(--space-4);
         box-sizing: border-box;
         width: 100%;

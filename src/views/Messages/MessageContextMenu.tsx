@@ -449,7 +449,7 @@ const MessageContextMenu = ({
     const panelStyle = (index: number) => ({
         // Levels slide like a drawer, never fade; the stack clips the one
         // that is off to the side.
-        transform: `translateX(calc(${index - depth} * max(100%, 288px)))`,
+        transform: `translateX(calc(${index - depth} * var(--popup-level-shift)))`,
     });
 
     const people = receiptPeople(receipts);

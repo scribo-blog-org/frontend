@@ -19,18 +19,6 @@
             justify-content: space-between;
             gap: var(--space-3) var(--space-5);
             flex-wrap: wrap;
-
-            // The dates stay in sight as long as their numbers are.
-            &_sticky {
-                @media (min-width: 769px) {
-                    position: sticky;
-                    top: 0;
-                    z-index: 5;
-                    padding: var(--space-3) 0;
-                    border-bottom: 1px solid var(--border);
-                    background: var(--bg);
-                }
-            }
         }
 
         &_copy {

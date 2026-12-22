@@ -253,9 +253,9 @@ function MenuStack({ sections, onItemSelect }: any) {
                         }}
                         className="popup_menu_panel"
                         style={{
-                            // Panels differ in width: move each by at least the
-                            // widest one, so a hidden level never peeks in.
-                            transform: `translateX(calc(${index - depth} * max(100%, 288px)))`,
+                            // Panels differ in width: move each by the widest
+                            // one allowed, so a hidden level never peeks in.
+                            transform: `translateX(calc(${index - depth} * var(--popup-level-shift)))`,
                         }}
                         aria-hidden={index !== depth}
                         inert={index !== depth}

@@ -22,11 +22,11 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 1. **Use a semantic token, never a raw value.** Colors come from `--bg*`, `--fg*`, `--border*`, `--inverse-*` and the status tokens. Hex values belong only in `variables.scss` and `theme.scss`.
 2. **Both themes or none.** A new color token gets a light value on `body` and, if the derived value does not work on dark, an override on `body.dark-theme`.
 3. **Outer spacing belongs to layouts.** Pages never set their own outer margins, `max-width` or bottom inset for the mobile nav. Vertical rhythm comes from `PageLayout` (24/48 desktop, 20/32 mobile), horizontal from `DefaultContainer` (60 desktop, 16 mobile). A cramped page is fixed in `src/layouts`, not in that page.
-4. **One page frame.** Every page uses one content width, `--page-width` 872 (`DefaultContainer`; a full-panel page such as Settings opts in with `@include page-column`); only the admin panel and messages fill the panel. Pages have no title: the active sidebar item (main text color, 500, filled icon) says where the user is. Inside a page only section titles, where there are several blocks. There is no footer: API, Design system, Dev blog and socials (`SITE_LINKS`) sit under the right column, in Settings → About below 1280px, and in Cmd+K.
+4. **One page frame.** Every page uses one content width, `--page-width` 872 (`DefaultContainer`; a full-panel page such as Settings opts in with `@include page-column`); only the admin panel and messages fill the panel. Pages have no title: the active sidebar item (main text color on `--bg-active`; same weight and outline icon as the rest, so nothing shifts) says where the user is. Inside a page only section titles, where there are several blocks. There is no footer: API, Design system, Dev blog and socials (`SITE_LINKS`) sit under the right column, in Settings → About below 1280px, and in Cmd+K.
 5. **Fields and secondary buttons share one surface.** Inputs, dropdowns, search selects, date pickers, text editors and secondary buttons use `--bg-elevated` with `--border-strong`.
 6. **No one-off highlighted cards.** If a block gets a card surface, its siblings of the same kind get it too.
 7. **Cancel is neutral, red is destructive.** Cancel is an `ActionButton` placed left of the primary. `DangerButton` only for removing or discarding.
-8. **One control scale for buttons and fields together:** `--control-sm` 32, `--control-md` 36 (default), `--control-lg` 44. A button and the field next to it take the same step, so they line up.
+8. **Two control heights for buttons and fields together:** `--control-sm` 32 and `--control-md` 36 (default). A button and the field next to it take the same step, so they line up. There is no large button: the main action stands out by its fill.
 9. **Motion comes from tokens.** Durations `--dur-press` 80, `--dur-focus` 120, `--dur-hover` 150, `--dur-color` 300, `--dur-panel` 240 ms; curves `--ease-color` (`ease`, the shared hover color fade on buttons, links and rows), `--ease-out` (focus, menus, small fades), `--ease-panel` (modals, drawers, toasts), `--ease-spring` (online dot and reactions only). Everything that can be pressed uses `@include pressable`. Reduced motion sets every duration to 0 in `variables.scss`, so components need no fallback of their own.
 10. **One component per job.** One tab control (`Tabs`), one card surface (`.card` / `Panel`), one overlay surface, one counter (`CountBadge`). A second look for the same job is a variant of the first, not a new component.
 
@@ -66,6 +66,8 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--inverse-bg` | `#0a0a0a` | `#e2e2e2` | primary buttons, active chips |
 | `--inverse-fg` | `#ffffff` | `#161616` | text on `--inverse-bg` |
 | `--accent-blue` | `#1b73fb` | `#5b9bff` | links, hashtags, mentions, unread badges |
+| `--selection-bg` | `#333333` | `#e2e2e2` | behind selected text. Not tied to `--inverse-*`; one global `::selection` rule, never per component |
+| `--selection-fg` | `#f1f1f1` | `#161616` | selected text |
 | `--danger` | `#e5484d` | `#ff6369` | errors, destructive actions |
 | `--danger-fill` | `--danger` | `#c44444` | filled destructive button (`DangerButton isActive`), with `--danger-fill-hover` and `--danger-fg` |
 | `--success` | `#2f9e44` | `#5ccf75` | confirmations |
@@ -106,7 +108,7 @@ Buttons and labels are weight 500. Text links use the `.link` class: accent blue
 | --- | --- | --- | --- | --- | --- |
 | `--space-1` | 4px | `--radius-xs` | 6px: tags, badges, small tiles | `--control-sm` | 32px: rows, tables, toolbars |
 | `--space-2` | 8px | `--radius-sm` | 8px: buttons, fields, menu items | `--control-md` | 36px: default button and field |
-| `--space-3` | 12px | `--radius` | 12px: cards, menus, segmented tracks | `--control-lg` | 44px: main action, auth forms |
+| `--space-3` | 12px | `--radius` | 12px: cards, menus, segmented tracks | `--row-height` | 44px: table and log rows, not a control |
 | `--space-4` | 16px | `--radius-lg` | 16px: main panel, modals, drawers | | |
 | `--space-5` | 24px | `--radius-pill` | 999px: pills, avatars, round buttons | | |
 | `--space-6` | 32px | | | | |
@@ -114,7 +116,7 @@ Buttons and labels are weight 500. Text links use the `.link` class: accent blue
 
 Inside a group 8–12, between groups 24, between sections 48. Off-scale values (1–3px insets and hairlines aside) are a bug.
 
-Layout constants: `--page-width` 872, `--page-aside-width` 288, `--page-aside-gap` 48, `--app-sidebar-width` 240, `--mobile-nav-height` 78.
+Layout constants: `--page-width` 872, `--page-aside-width` 288, `--page-aside-gap` 48, `--page-bar-height` 60, `--app-sidebar-width` 240, `--mobile-nav-height` 78.
 
 Breakpoint: one, `@include screen()` = `max-width: 768px`. Hover styles go through `@include hover`, so touch screens never get sticky hover.
 
@@ -125,7 +127,7 @@ Breakpoint: one, `@include screen()` = `max-width: 768px`. Hover styles go throu
 | Page | `--bg` | default |
 | Card | `.card` or `@include card` (`Panel` for lists of rows): `--bg-subtle`, `--radius`, 24 padding (16 on phones) | grouped settings, dashboard blocks, side panels |
 | Floating | `--bg-elevated` + 1px `--border`. Menus: `.overlay_surface` or `@include overlay-surface` (78 %, blur, `--shadow-menu`, `--radius`). Modals and drawers: solid, `--shadow-modal` (none on dark), `--radius-lg`, over `--overlay` + `blur(8px)` | menus, popovers, dropdown lists, toasts, the mobile nav, dialogs, drawers |
-| Glass bar | `@include glass-bar`: 72 % `--bg`, `blur(16px)` | sticky headers |
+| Glass bar | the `StickyBar` component: 92 % `--bg`, `blur(16px)`, hairline below while stuck. Never put the blur on by hand | everything the page scrolls under |
 
 Shadows: `--shadow-menu` and `--shadow-modal`. Nothing else casts a shadow; separation comes from fill and 1px borders.
 
@@ -145,14 +147,14 @@ All from `@/components/Ui` unless noted.
 | `ChipButton` | pill, 32 high; `isActive` turns it inverse (and sets `aria-pressed`) | toggle filters, e.g. the services in runtime logs |
 | `CopyButton` | `ActionButton` that turns green with a drawn tick | copying links and codes |
 
-Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loader, keeps the width, sets `aria-busy`), `disabled`, `type`. All text buttons share the `ui-button` mixin and `buttonClass()`, so a new button kind is a color variant, not a new set of sizes.
+Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps the width, sets `aria-busy`), `disabled`, `type`. All text buttons share the `ui-button` mixin and `buttonClass()`, so a new button kind is a color variant, not a new set of sizes.
 
 ### Form controls
 
 | Component | Notes |
 | --- | --- |
 | `Field` | label, control, then hint or error; `aside` sits on the label line; an error replaces the hint without changing height |
-| `InputField` | input or textarea (`isMultiline`); `icon` on the left, `end` on the right; `type="password"` adds show/hide; `confirmed`, `blocked`, `error` |
+| `InputField` | input or textarea (`isMultiline`); `icon` on the left, `end` on the right; `type="password"` adds show/hide; `confirmed` (usual outline and a tick, read-only, no focus state), `blocked`, `error` |
 | `DropDown` | `options: { value, name, icon? }[]`, `value`, `onChange` |
 | `SearchSelect`, `MultiSelect` | searchable single / multiple choice |
 | `DateTimeField` (`Ui/DateTimeField`) | date and time with the app's own calendar popover |
@@ -167,6 +169,7 @@ Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loade
 | Component | Notes |
 | --- | --- |
 | `Tabs` | the one tab control. `items: { key, title?, icon?, content?, label?, badge?, dot? }[]`, `activeKey`, `onChange(key)`. `variant="underline"` (default) for sections of a page, `"segmented"` for a view, mode or period switch; `fill` stretches the tabs to the full width |
+| `StickyBar` | the one bar the page scrolls under: feed tabs, section index, dashboard dates, the phone top bar (`fixed`). It is the first thing on its page and spans the whole panel; the right column starts below it. `--page-bar-height` 60 while stuck: 12 above and below a 36 control; the padding does not count in the layout, so the parent's `gap` sets the space around it. `desktopOnly` lets it scroll away on phones |
 | `CountBadge` | unread counter; nothing for 0, `99+` above 99 |
 | `DataTable` | rows on a grid with sortable columns; `loading` shows skeleton rows (`skeletonRows`, `skeleton` of a column) |
 | `Pagination` | client-side (`content` + `limit`) or server (`page`, `pagesCount`, `onPageChange`) |
@@ -191,7 +194,7 @@ Shared props: `size` (`sm` 32 · `md` 36 · `lg` 44), `isLoading` (shows a loade
 
 | Component | Notes |
 | --- | --- |
-| `Popup` | menu on the overlay surface; `body` is an array of sections, each an array of `{ title, icon, onClick, type? }`; `type: 'danger'` is red |
+| `Popup` | menu on the overlay surface; `body` is an array of sections, each an array of `{ title, icon, onClick, type? }`; `type: 'danger'` is red. As wide as its content, up to 320; then labels get an ellipsis, the current value first |
 | `Flyout` | hover card: `children` is the trigger, `content` the card |
 | `ModalWindow` | the global modal, opened with `showModalWindow({ title, subtitle, content, footer, size })` from `AppContext` and closed with `requestCloseModal()` |
 | `Drawer` | side panel on desktop, bottom sheet on phones; `open`, `onClose`, `title`, `footer` |
@@ -230,5 +233,6 @@ These are drawn by hand on purpose; everything else uses the kit.
 | 404 code | the only --text-display text |
 | Dashboard charts, LogTiming | data visualisation, not interface controls |
 | Chat bubbles and composer | the message layout has its own rules; they still use the tokens |
+| `OtpInput` cells, 44 high | one 20px digit per cell needs more room than a line of text |
 | Auth illustrations | artwork |
 | Color swatches on /design-system | they show the raw values |
