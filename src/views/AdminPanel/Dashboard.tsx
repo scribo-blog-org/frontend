@@ -8,6 +8,7 @@ import { hashtagSearchPath } from '../../utils/hashtags';
 
 import Tabs from '../../components/Ui/Tabs';
 import DateTimeField from '../../components/Ui/DateTimeField';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import { useSlow } from '../../hooks/useSlow';
 
 import {
@@ -229,9 +230,46 @@ const DashboardPage = () => {
 
     return (
         <div className="analytics">
+            <PageToolbar>
+                <div className="analytics_period">
+                    <Tabs
+                        variant="segmented"
+                        label="Period"
+                        items={PERIODS.map((item, index) => ({
+                            key: index,
+                            title: item.title,
+                        }))}
+                        activeKey={periodIndex}
+                        onChange={pickPeriod}
+                    />
+                    <div className="analytics_period_dates">
+                        <DateTimeField
+                            withTime={false}
+                            value={from}
+                            min={earliest}
+                            max={to || today}
+                            clearable={false}
+                            onChange={pickFrom}
+                        />
+                        <span className="analytics_period_dash">—</span>
+                        <DateTimeField
+                            withTime={false}
+                            align="right"
+                            value={to}
+                            min={from || earliest}
+                            max={today}
+                            clearable={false}
+                            onChange={pickTo}
+                        />
+                    </div>
+                    {rangeError ? (
+                        <p className="analytics_period_error">{rangeError}</p>
+                    ) : null}
+                </div>
+            </PageToolbar>
             <Section
                 title="All time"
-                hint="Totals since the start. The dates below do not change them."
+                hint="Totals since the start. The dates above do not change them."
             >
                 <LoadingBoundary loading={!data}>
                     <div className="analytics_stats">
@@ -265,47 +303,7 @@ const DashboardPage = () => {
 
             <Section
                 title="For the period"
-                hint="Everything below follows these dates."
-                sticky
-                aside={
-                    <div className="analytics_period">
-                        <Tabs
-                            variant="segmented"
-                            label="Period"
-                            items={PERIODS.map((item, index) => ({
-                                key: index,
-                                title: item.title,
-                            }))}
-                            activeKey={periodIndex}
-                            onChange={pickPeriod}
-                        />
-                        <div className="analytics_period_dates">
-                            <DateTimeField
-                                withTime={false}
-                                value={from}
-                                min={earliest}
-                                max={to || today}
-                                clearable={false}
-                                onChange={pickFrom}
-                            />
-                            <span className="analytics_period_dash">—</span>
-                            <DateTimeField
-                                withTime={false}
-                                align="right"
-                                value={to}
-                                min={from || earliest}
-                                max={today}
-                                clearable={false}
-                                onChange={pickTo}
-                            />
-                        </div>
-                        {rangeError ? (
-                            <p className="analytics_period_error">
-                                {rangeError}
-                            </p>
-                        ) : null}
-                    </div>
-                }
+                hint="Everything here follows the dates at the top."
             >
                 <LoadingBoundary loading={pending}>
                     <div className="analytics_body" aria-busy={isLoading}>

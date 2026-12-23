@@ -19,6 +19,7 @@ import CrossIcon from '../../assets/svg/cross-icon.svg';
 import SearchIcon from '../../assets/svg/search.svg';
 
 import UserBadge from '../../components/UserBadge';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import ActionButton from '../../components/Ui/ActionButton';
 import Pagination from '../../components/Ui/Pagination';
 import DataTable from '../../components/Ui/DataTable';
@@ -340,90 +341,96 @@ const UsersPage = () => {
 
     return (
         <div className="admin_users">
-            <header className="admin_section_head">
-                <div className="admin_section_head_copy">
-                    {/* Keeps its line while the numbers load, so nothing jumps. */}
-                    <p className="admin_section_subtitle">
-                        {summary ? (
-                            <>
-                                {formatNumber(summary.total)}{' '}
-                                {pluralize(summary.total, 'user', 'users')},{' '}
-                                {formatNumber(summary.active_7d)} active this
-                                week, {formatNumber(summary.new_7d)} new.
-                                {filtered ? (
-                                    <span className="admin_users_found">
-                                        {' '}
-                                        {formatNumber(total)} found.
-                                    </span>
-                                ) : null}
-                            </>
-                        ) : (
-                            <Skeleton
-                                className="admin_section_subtitle_skeleton"
-                                width={260}
-                                height={12}
-                            />
-                        )}
-                    </p>
-                </div>
-            </header>
-
-            <div className="admin_users_toolbar">
-                <div className="admin_users_search">
-                    <InputField
-                        type="search"
-                        icon={<SearchIcon />}
-                        value={searchText}
-                        placeholder="Nickname or email"
-                        length={100}
-                        aria-label="Search by nickname or email"
-                        onChange={(event: any) =>
-                            setSearchText(event.target.value)
+            <PageToolbar>
+                <div className="admin_users_toolbar">
+                    <div className="admin_users_search">
+                        <InputField
+                            type="search"
+                            icon={<SearchIcon />}
+                            value={searchText}
+                            placeholder="Nickname or email"
+                            length={100}
+                            aria-label="Search by nickname or email"
+                            onChange={(event: any) =>
+                                setSearchText(event.target.value)
+                            }
+                            onClear={() => setSearchText('')}
+                        />
+                    </div>
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={VERIFIED_OPTIONS}
+                        value={filters.verified}
+                        placeholder="Any verification"
+                        onChange={(verified: string) =>
+                            pickFilter({ verified })
                         }
-                        onClear={() => setSearchText('')}
                     />
-                </div>
-                <SearchSelect
-                    className="admin_users_filter"
-                    options={VERIFIED_OPTIONS}
-                    value={filters.verified}
-                    placeholder="Any verification"
-                    onChange={(verified: string) => pickFilter({ verified })}
-                />
-                <SearchSelect
-                    className="admin_users_filter"
-                    options={ACTIVE_OPTIONS}
-                    value={filters.active}
-                    placeholder="Any activity"
-                    onChange={(active: string) => pickFilter({ active })}
-                />
-                <SearchSelect
-                    className="admin_users_filter"
-                    options={REGISTERED_OPTIONS}
-                    value={filters.registered}
-                    placeholder="Any registration"
-                    onChange={(registered: string) =>
-                        pickFilter({ registered })
-                    }
-                />
-                <div className="admin_users_toolbar_roles">
-                    <MultiSelect
-                        singleLine
-                        options={ROLE_OPTIONS}
-                        value={filters.roles}
-                        placeholder="Any role"
-                        onChange={(roles: string[]) => pickFilter({ roles })}
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={ACTIVE_OPTIONS}
+                        value={filters.active}
+                        placeholder="Any activity"
+                        onChange={(active: string) => pickFilter({ active })}
                     />
-                    {filtered ? (
-                        <ActionButton variant="quiet" onClick={resetFilters}>
-                            <CrossIcon />
-                            Reset
-                        </ActionButton>
-                    ) : null}
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={REGISTERED_OPTIONS}
+                        value={filters.registered}
+                        placeholder="Any registration"
+                        onChange={(registered: string) =>
+                            pickFilter({ registered })
+                        }
+                    />
+                    <div className="admin_users_toolbar_roles">
+                        <MultiSelect
+                            singleLine
+                            options={ROLE_OPTIONS}
+                            value={filters.roles}
+                            placeholder="Any role"
+                            onChange={(roles: string[]) =>
+                                pickFilter({ roles })
+                            }
+                        />
+                        {filtered ? (
+                            <ActionButton
+                                variant="quiet"
+                                onClick={resetFilters}
+                            >
+                                <CrossIcon />
+                                Reset
+                            </ActionButton>
+                        ) : null}
+                    </div>
                 </div>
-            </div>
+            </PageToolbar>
+
+            {/* Keeps its line while the numbers load, so nothing jumps. */}
+            <p className="admin_section_subtitle">
+                {summary ? (
+                    <>
+                        {formatNumber(summary.total)}{' '}
+                        {pluralize(summary.total, 'user', 'users')},{' '}
+                        {formatNumber(summary.active_7d)} active this week,{' '}
+                        {formatNumber(summary.new_7d)} new.
+                        {filtered ? (
+                            <span className="admin_users_found">
+                                {' '}
+                                {formatNumber(total)} found.
+                            </span>
+                        ) : null}
+                    </>
+                ) : (
+                    <Skeleton
+                        className="admin_section_subtitle_skeleton"
+                        width={260}
+                        height={12}
+                    />
+                )}
+            </p>
 
             <Pagination
+                scrollToTop
                 content={users}
                 page={page - 1}
                 pagesCount={pagesCount}

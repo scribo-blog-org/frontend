@@ -32,7 +32,8 @@
 
     &_head {
         position: sticky;
-        top: 0;
+        // Under the bar of the page (TabsPage).
+        top: var(--page-sticky-top, 0px);
         z-index: 1;
         min-height: var(--control-md);
         background: var(--bg-subtle);

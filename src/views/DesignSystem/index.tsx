@@ -3,6 +3,8 @@
 import { Fragment, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+
 import { AppContext } from '@/providers/AppProviders';
 import { PageAside } from '../../layouts/PageAside';
 
@@ -186,20 +188,6 @@ const PAGE_ITEMS = Array.from(
 
 // The breakpoint where PageAside shows its column (PageAside.scss).
 const ASIDE_QUERY = '(min-width: 1280px)';
-
-const useMediaQuery = (query: string) => {
-    const [matches, setMatches] = useState(false);
-
-    useEffect(() => {
-        const list = window.matchMedia(query);
-        const update = () => setMatches(list.matches);
-        update();
-        list.addEventListener('change', update);
-        return () => list.removeEventListener('change', update);
-    }, [query]);
-
-    return matches;
-};
 
 const COLOR_GROUPS = [
     {

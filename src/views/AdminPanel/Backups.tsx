@@ -21,6 +21,7 @@ import {
     Pill,
 } from '../../components/Ui/Panel';
 import Pagination from '../../components/Ui/Pagination';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
 import DataTable from '../../components/Ui/DataTable';
@@ -728,15 +729,8 @@ const BackupsPage = () => {
 
     return (
         <div className="admin_backups">
-            <header className="admin_section_head">
-                {info && !info.enabled ? (
-                    <div className="admin_section_head_copy">
-                        <p className="admin_section_subtitle">
-                            Backups are disabled in this environment.
-                        </p>
-                    </div>
-                ) : null}
-                <div className="admin_section_head_actions">
+            <PageToolbar>
+                <div className="admin_toolbar_actions">
                     {info?.upload_enabled ? (
                         <>
                             <input
@@ -768,7 +762,13 @@ const BackupsPage = () => {
                         {running ? 'Backup in progress…' : 'Run a backup'}
                     </PrimaryButton>
                 </div>
-            </header>
+            </PageToolbar>
+
+            {info && !info.enabled ? (
+                <p className="admin_section_subtitle">
+                    Backups are disabled in this environment.
+                </p>
+            ) : null}
 
             {restoring ? (
                 <Banner tone="warning" icon={<WarningIcon />}>
@@ -802,6 +802,7 @@ const BackupsPage = () => {
             ) : null}
 
             <Pagination
+                scrollToTop
                 content={items}
                 page={page - 1}
                 pagesCount={pagesCount}

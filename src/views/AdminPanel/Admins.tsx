@@ -9,6 +9,7 @@ import PlusIcon from '../../assets/svg/plus-icon.svg';
 import AdminsIcon from '../../assets/svg/protected-icon.svg';
 import SearchIcon from '../../assets/svg/search.svg';
 import UserBadge from '../../components/UserBadge';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import DangerButton from '../../components/Ui/DangerButton';
 import DataTable from '../../components/Ui/DataTable';
 import type { DataTableColumn } from '../../components/Ui/DataTable';
@@ -411,14 +412,14 @@ const AdminsPage = () => {
     return (
         <div className="admin_staff">
             {canGrant ? (
-                <header className="admin_section_head">
-                    <div className="admin_section_head_actions">
+                <PageToolbar>
+                    <div className="admin_toolbar_actions">
                         <PrimaryButton size="sm" onClick={openAddModal}>
                             <PlusIcon className="admin_staff_add_icon" />
                             Add administrator
                         </PrimaryButton>
                     </div>
-                </header>
+                </PageToolbar>
             ) : null}
 
             {isLoading ? (

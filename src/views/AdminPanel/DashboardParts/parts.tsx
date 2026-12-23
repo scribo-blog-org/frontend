@@ -11,7 +11,6 @@ import {
 import { Link } from '@/navigation';
 
 import { Skeleton } from '../../../components/Ui/Skeleton';
-import StickyBar from '../../../components/Ui/StickyBar';
 import Tooltip from '../../../components/Ui/Tooltip';
 
 import { useTween, useTweenedNumber } from '../../../hooks/useTween';
@@ -420,37 +419,16 @@ export const RankedBars = ({ items, empty, wideLabel }: any) => {
     );
 };
 
-/** Big part of the dashboard; `aside` holds the controls that rule it. */
-export const Section = ({ title, hint, aside, sticky, children }: any) => {
-    const head = (
-        <>
-            <div className="analytics_section_copy">
-                <h2 className="analytics_section_title">{title}</h2>
-                {hint ? <p className="analytics_section_hint">{hint}</p> : null}
-            </div>
-            {aside}
-        </>
-    );
-
-    return (
-        <section className="analytics_section">
-            {sticky ? (
-                // The dates stay in sight as long as their numbers are.
-                <StickyBar
-                    as="header"
-                    inline
-                    desktopOnly
-                    className="analytics_section_head"
-                >
-                    {head}
-                </StickyBar>
-            ) : (
-                <header className="analytics_section_head">{head}</header>
-            )}
-            {children}
-        </section>
-    );
-};
+/** Big part of the dashboard. */
+export const Section = ({ title, hint, children }: any) => (
+    <section className="analytics_section">
+        <header className="analytics_section_copy">
+            <h2 className="analytics_section_title">{title}</h2>
+            {hint ? <p className="analytics_section_hint">{hint}</p> : null}
+        </header>
+        {children}
+    </section>
+);
 
 export const Group = ({ title, hint, children }: any) => (
     <section className="analytics_group">

@@ -7,23 +7,6 @@
     width: 100%;
     min-width: 0;
 
-    @media (min-width: 769px) {
-        flex: 1 1 0%;
-        min-height: 0;
-
-        .pagination {
-            flex: 1 1 0%;
-            min-height: 0;
-            justify-content: space-between;
-
-            &_content {
-                flex: 1 1 0%;
-                min-height: 0;
-                overflow-y: auto;
-            }
-        }
-    }
-
     &_filters {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));

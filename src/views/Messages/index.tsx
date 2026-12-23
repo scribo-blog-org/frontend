@@ -100,7 +100,8 @@ import {
 import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import ConversationRow from './conversationRow';
 import { NewChatForm } from './newChat';
-import { GroupPanel, confirmLeaveGroup, useMediaQuery } from './groupPanel';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { GroupPanel, confirmLeaveGroup } from './groupPanel';
 import {
     ChatSearchBar,
     messageMatches,

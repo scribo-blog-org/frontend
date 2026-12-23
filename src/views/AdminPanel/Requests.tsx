@@ -17,6 +17,7 @@ import { formatDateTime } from './DashboardParts/format';
 
 import DropDown from '../../components/Ui/DropDown';
 import Pagination from '../../components/Ui/Pagination';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import DataTable from '../../components/Ui/DataTable';
 import type { DataTableColumn } from '../../components/Ui/DataTable';
 import Tooltip from '../../components/Ui/Tooltip';
@@ -144,36 +145,39 @@ const RequestsPage = () => {
 
     return (
         <div className="admin_requests">
-            <div className="admin_requests_filters">
-                <DropDown
-                    options={STATUS_OPTIONS}
-                    value={status}
-                    placeholder="Status"
-                    onChange={(value: any) => {
-                        setStatus(value);
-                        setPage(1);
-                    }}
-                />
-                <DropDown
-                    options={KIND_OPTIONS}
-                    value={kind}
-                    placeholder="Type"
-                    onChange={(value: any) => {
-                        setKind(value);
-                        setPage(1);
-                    }}
-                />
-                <DropDown
-                    options={SORT_OPTIONS}
-                    value={sortValue}
-                    placeholder="Sort"
-                    onChange={(value: any) => {
-                        setSortValue(value);
-                        setPage(1);
-                    }}
-                />
-            </div>
+            <PageToolbar>
+                <div className="admin_requests_filters">
+                    <DropDown
+                        options={STATUS_OPTIONS}
+                        value={status}
+                        placeholder="Status"
+                        onChange={(value: any) => {
+                            setStatus(value);
+                            setPage(1);
+                        }}
+                    />
+                    <DropDown
+                        options={KIND_OPTIONS}
+                        value={kind}
+                        placeholder="Type"
+                        onChange={(value: any) => {
+                            setKind(value);
+                            setPage(1);
+                        }}
+                    />
+                    <DropDown
+                        options={SORT_OPTIONS}
+                        value={sortValue}
+                        placeholder="Sort"
+                        onChange={(value: any) => {
+                            setSortValue(value);
+                            setPage(1);
+                        }}
+                    />
+                </div>
+            </PageToolbar>
             <Pagination
+                scrollToTop
                 content={items}
                 page={page - 1}
                 pagesCount={pagesCount}
