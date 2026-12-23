@@ -8,8 +8,11 @@ import { hasId, sameId, setIdPresent } from '../../utils/ids';
 
 import './FollowButton.scss';
 
+import CrossIcon from '../../assets/svg/cross-icon.svg';
+import NewUserIcon from '../../assets/svg/new-user.svg';
+import TickIcon from '../../assets/svg/tick.svg';
+
 import ActionButton from '../Ui/ActionButton';
-import PrimaryButton from '../Ui/PrimaryButton';
 
 const FollowButton = ({
     setNewData,
@@ -103,17 +106,45 @@ const FollowButton = ({
         }
     };
 
-    const Button =
-        variant === 'primary' && !isFollowing ? PrimaryButton : ActionButton;
-
     return (
-        <Button
+        <ActionButton
             size={size}
             onClick={toggleFollow}
-            className={`follow_button app-transition ${className ?? ''} ${sameId(profile?._id, authorId) ? 'non_visible' : ''}`}
+            aria-label={isFollowing ? 'Unfollow' : undefined}
+            className={[
+                'follow_button app-transition',
+                variant === 'primary' ? 'follow_button_primary' : '',
+                isFollowing ? 'follow_button_following' : '',
+                className ?? '',
+                sameId(profile?._id, authorId) ? 'non_visible' : '',
+            ]
+                .filter(Boolean)
+                .join(' ')}
         >
-            {isFollowing ? 'Unfollow' : followLabel}
-        </Button>
+            <span className="follow_button_faces">
+                <span
+                    className="follow_button_face follow_button_face_follow"
+                    aria-hidden={isFollowing}
+                >
+                    <NewUserIcon />
+                    {followLabel}
+                </span>
+                <span
+                    className="follow_button_face follow_button_face_following"
+                    aria-hidden={!isFollowing}
+                >
+                    <TickIcon />
+                    Following
+                </span>
+                <span
+                    className="follow_button_face follow_button_face_unfollow"
+                    aria-hidden
+                >
+                    <CrossIcon />
+                    Unfollow
+                </span>
+            </span>
+        </ActionButton>
     );
 };
 

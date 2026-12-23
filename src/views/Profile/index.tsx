@@ -20,7 +20,13 @@ import {
     unwrapPostsResponse,
     POSTS_PAGE_LIMIT,
 } from '../../api/posts.api';
-import { format_date_time, format_back } from '../../utils/format';
+import {
+    formatCount,
+    format_date_time,
+    format_month_year,
+    pluralize,
+} from '../../utils/format';
+import { mediaUrl } from '../../utils/image';
 
 import { scrollTo } from '../../utils/navigation';
 import { decodeRouteParam } from '../../utils/routeParam';
@@ -30,20 +36,16 @@ import Verified from '../../assets/svg/verified.svg';
 import Calendar from '../../assets/svg/calendar-icon.svg';
 import PostIcon from '../../assets/svg/post.svg';
 import BookmarkOutline from '../../assets/svg/bookmark-outline.svg';
-import SettingsIcon from '../../assets/svg/settings.svg';
+import EditIcon from '../../assets/svg/edit.svg';
 import MessageIcon from '../../assets/svg/message.svg';
 import { startConversationWithUser } from '../Messages/index';
 
-import PeoplesIcon from '../../assets/svg/peoples.svg';
-import { Panel } from '../../components/Ui';
-
-import AtIcon from '../../assets/svg/at.svg';
 import PlusIcon from '../../assets/svg/plus-icon.svg';
 
 import Posts from '../../components/Posts/index';
 import { useOpenPostComposer } from '../../components/PostComposerModal';
 import EmptyState from '../../components/Ui/EmptyState';
-import UserRow from '../../components/UserRow';
+import MediaViewer from '../../components/MediaViewer';
 import FollowButton from '../../components/FollowButton';
 import { setIdPresent } from '../../utils/ids';
 import ActionButton from '../../components/Ui/ActionButton';
@@ -53,6 +55,10 @@ import RoleBadge from '../../components/RoleBadge/index';
 import PageSeo from '../../components/Seo/index';
 import UserActivityStatus from '../../components/UserActivityStatus/index';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
+
+import FollowedBy from './FollowedBy';
+import FollowList, { type FollowTab } from './FollowList';
+import ProfileEmail from './ProfileEmail';
 
 const Profile = ({
     initialUser = null,
@@ -70,7 +76,12 @@ const Profile = ({
     const [user, setUser] = useState<Record<string, any> | null>(initialUser);
     const [followThisUser, setFollowThisUser] = useState<any>(null);
     const [followAnotherUser, setFollowAnotherUser] = useState<any>(null);
-    const [isOpeningFollows, setIsOpeningFollows] = useState<any>(false);
+    // Apart from the feed's own total, which on the Saved tab counts saved posts.
+    const [postsTotal, setPostsTotal] = useState<{
+        userId: string;
+        total: number;
+    } | null>(null);
+    const [isAvatarOpen, setIsAvatarOpen] = useState(false);
     const [isStartingChat, setIsStartingChat] = useState<any>(false);
 
     useEffect(() => {
@@ -195,6 +206,13 @@ const Profile = ({
 
             const { items, pagination } = unwrapPostsResponse(response);
 
+            if (activeTab === 0 && user?._id) {
+                setPostsTotal({
+                    userId: user._id,
+                    total: pagination.total || 0,
+                });
+            }
+
             return {
                 items,
                 pages: pagination.pages || 0,
@@ -224,16 +242,6 @@ const Profile = ({
         navigate('/settings');
     };
 
-    const fetchUsers = async (query: any) => {
-        setIsOpeningFollows(true);
-        try {
-            const response = await getUsers(query);
-            return response.status === true ? response.data : [];
-        } finally {
-            setIsOpeningFollows(false);
-        }
-    };
-
     const startChat = async () => {
         if (isStartingChat) {
             return;
@@ -247,75 +255,36 @@ const Profile = ({
         }
     };
 
-    const showFollowList = (title: string, subtitle: string, users: any[]) => {
+    const openFollowList = (initialTab: FollowTab) =>
         showModalWindow({
-            title,
+            title: user?.nick_name,
             type: 'window',
-            subtitle,
-            icon: <PeoplesIcon />,
-            content: users.length ? (
-                <Panel>
-                    {users.map((authorData: any) => (
-                        <UserRow
-                            key={authorData._id}
-                            className="profile_follow_row"
-                            user={authorData}
-                            viewerId={profile?._id}
-                            trailing={
-                                profile &&
-                                profile._id === authorData._id ? null : (
-                                    <FollowButton
-                                        size="sm"
-                                        setNewData={setFollowAnotherUser}
-                                        authorId={authorData._id}
-                                    />
-                                )
-                            }
-                        />
-                    ))}
-                </Panel>
-            ) : (
-                <EmptyState size="sm" icon={PeoplesIcon} title="No one yet" />
+            content: (
+                <FollowList
+                    user={user}
+                    initialTab={initialTab}
+                    viewerId={profile?._id}
+                    setNewData={setFollowAnotherUser}
+                />
             ),
         });
+
+    const showPosts = () => {
+        setActiveTab(0);
+        scrollTo('posts_column', 'start');
     };
 
-    const openFollowList = async (
-        title: string,
-        subtitle: (count: number) => string,
-        source: any[],
-    ) => {
-        if (isOpeningFollows) {
-            return;
-        }
-
-        const ids = (source || [])
-            .map((item: any) => ({ _id: item }))
-            .filter((item: any) => item._id);
-
-        if (!ids.length) {
-            showFollowList(title, 'Nobody here yet', []);
-            return;
-        }
-
-        const result = await fetchUsers(ids);
-
-        showFollowList(title, subtitle(result.length), result);
-    };
-
-    const open_follows = () =>
-        openFollowList(
-            'Following',
-            (count) => `${count} ${count === 1 ? 'account' : 'accounts'}`,
-            user?.follows,
-        );
-
-    const open_followers = () =>
-        openFollowList(
-            'Followers',
-            (count) => `${count} ${count === 1 ? 'person' : 'people'}`,
-            user?.followers,
-        );
+    const postsCount =
+        postsTotal && postsTotal.userId === user?._id ? postsTotal.total : null;
+    const followersCount = user?.followers?.length ?? 0;
+    const isSavedVisible = isOwnProfile || Array.isArray(user?.saved_posts);
+    const isEmailVisible = Boolean(
+        user?.email && (isOwnProfile || user.is_email_public !== false),
+    );
+    const avatarSrc = mediaUrl(user?.avatar);
+    const avatar = (
+        <UserAvatar data={user} live className="profile_info_avatar" />
+    );
 
     return (
         <div className="profile">
@@ -335,142 +304,177 @@ const Profile = ({
                 className={`profile_info app-transition${isProfileLoading ? ' profile_info_loading' : ''}`}
             >
                 <div className="profile_info_main">
-                    <UserAvatar data={user} className="profile_info_avatar" />
+                    {avatarSrc ? (
+                        <button
+                            type="button"
+                            className="profile_info_avatar_button"
+                            aria-label="Open profile photo"
+                            onClick={() => setIsAvatarOpen(true)}
+                        >
+                            {avatar}
+                        </button>
+                    ) : (
+                        avatar
+                    )}
 
-                    <div className="profile_info_bio">
-                        <div className="profile_info_nick">
-                            <h1 className="profile_info_nick_name">
-                                {user?.nick_name}
-                            </h1>
-                            {user?.is_verified && (
-                                <Tooltip text="Verified account">
-                                    <Verified className="profile_info_nick_verified verified-icon" />
-                                </Tooltip>
-                            )}
-                            {isProfileLoading || user ? (
+                    <div className="profile_info_body">
+                        <div className="profile_info_head">
+                            <div className="profile_info_id">
+                                <div className="profile_info_nick">
+                                    <h1 className="profile_info_nick_name">
+                                        {user?.nick_name}
+                                    </h1>
+                                    {user?.is_verified && (
+                                        <Tooltip text="Verified account">
+                                            <Verified className="profile_info_nick_verified verified-icon" />
+                                        </Tooltip>
+                                    )}
+                                    {user && !isProfileLoading && (
+                                        <RoleBadge user={user} />
+                                    )}
+                                </div>
                                 <UserActivityStatus
                                     user={user}
                                     viewerId={profile?._id}
                                     variant="labeled"
                                 />
-                            ) : null}
+                            </div>
+
+                            <div className="profile_info_actions">
+                                {isOwnProfile ? (
+                                    <ActionButton onClick={open_settings}>
+                                        <EditIcon />
+                                        Edit profile
+                                    </ActionButton>
+                                ) : (
+                                    <>
+                                        <FollowButton
+                                            variant="primary"
+                                            setNewData={setFollowThisUser}
+                                            authorId={user?._id}
+                                            onOptimisticChange={(
+                                                isFollowing: boolean,
+                                            ) =>
+                                                setUser((prev: any) =>
+                                                    prev && profile?._id
+                                                        ? {
+                                                              ...prev,
+                                                              followers:
+                                                                  setIdPresent(
+                                                                      prev.followers,
+                                                                      profile._id,
+                                                                      isFollowing,
+                                                                  ),
+                                                          }
+                                                        : prev,
+                                                )
+                                            }
+                                        />
+                                        {profile ? (
+                                            <ActionButton
+                                                isLoading={isStartingChat}
+                                                onClick={startChat}
+                                            >
+                                                <MessageIcon />
+                                                Message
+                                            </ActionButton>
+                                        ) : null}
+                                    </>
+                                )}
+                            </div>
                         </div>
 
-                        {user && !isProfileLoading && <RoleBadge user={user} />}
-                        {user && user.email && (
-                            <div className="profile_info_email">
-                                <AtIcon aria-hidden="true" />
-                                <p>{user.email}</p>
-                            </div>
-                        )}
-                        {isProfileLoading || user?.description ? (
+                        {user?.description ? (
                             <p className="profile_info_description">
-                                {user?.description}
+                                {user.description}
                             </p>
                         ) : null}
 
-                        <div className="profile_info_date">
-                            <Calendar />
-                            <Tooltip
-                                text={format_date_time(user?.created_date)}
-                            >
-                                <p>
-                                    Signed up: {format_back(user?.created_date)}
-                                </p>
-                            </Tooltip>
+                        <div className="profile_info_details">
+                            {isEmailVisible ? (
+                                <ProfileEmail email={user?.email} />
+                            ) : null}
+                            {user?.created_date ? (
+                                <div className="profile_info_detail">
+                                    <Calendar aria-hidden="true" />
+                                    <Tooltip
+                                        text={format_date_time(
+                                            user.created_date,
+                                        )}
+                                    >
+                                        <p>
+                                            Joined{' '}
+                                            {format_month_year(
+                                                user.created_date,
+                                            )}
+                                        </p>
+                                    </Tooltip>
+                                </div>
+                            ) : null}
                         </div>
 
                         <div className="profile_info_stats">
                             <ActionButton
-                                variant="quiet"
                                 size="sm"
                                 className="profile_info_stat"
-                                onClick={() =>
-                                    scrollTo('posts_column', 'start')
-                                }
+                                onClick={showPosts}
                             >
                                 <span className="profile_info_stat_value">
-                                    {postsFeed.total}
+                                    {formatCount(postsCount ?? 0)}
                                 </span>
-                                <span className="profile_info_stat_label">
-                                    posts
+                                <span>
+                                    {pluralize(
+                                        postsCount ?? 0,
+                                        'post',
+                                        'posts',
+                                    )}
                                 </span>
                             </ActionButton>
 
                             <ActionButton
-                                variant="quiet"
                                 size="sm"
                                 className="profile_info_stat"
-                                onClick={open_followers}
+                                onClick={() => openFollowList('followers')}
                             >
                                 <span className="profile_info_stat_value">
-                                    {user?.followers?.length ?? '0'}
+                                    {formatCount(followersCount)}
                                 </span>
-                                <span className="profile_info_stat_label">
-                                    followers
+                                <span>
+                                    {pluralize(
+                                        followersCount,
+                                        'follower',
+                                        'followers',
+                                    )}
                                 </span>
                             </ActionButton>
 
                             <ActionButton
-                                variant="quiet"
                                 size="sm"
                                 className="profile_info_stat"
-                                onClick={open_follows}
+                                onClick={() => openFollowList('following')}
                             >
                                 <span className="profile_info_stat_value">
-                                    {user?.follows?.length ?? '0'}
+                                    {formatCount(user?.follows?.length ?? 0)}
                                 </span>
-                                <span className="profile_info_stat_label">
-                                    following
-                                </span>
+                                <span>following</span>
                             </ActionButton>
                         </div>
+
+                        <FollowedBy
+                            user={user}
+                            profile={profile}
+                            onShowAll={() => openFollowList('followers')}
+                        />
                     </div>
-
-                    {profile && profile._id === user?._id ? (
-                        <ActionButton
-                            className="profile_info_action"
-                            onClick={open_settings}
-                        >
-                            <SettingsIcon className="profile_info_action_icon" />
-                            Settings
-                        </ActionButton>
-                    ) : (
-                        <div className="profile_info_actions">
-                            <FollowButton
-                                variant="primary"
-                                setNewData={setFollowThisUser}
-                                authorId={user?._id}
-                                onOptimisticChange={(isFollowing: boolean) =>
-                                    setUser((prev: any) =>
-                                        prev && profile?._id
-                                            ? {
-                                                  ...prev,
-                                                  followers: setIdPresent(
-                                                      prev.followers,
-                                                      profile._id,
-                                                      isFollowing,
-                                                  ),
-                                              }
-                                            : prev,
-                                    )
-                                }
-                                className="profile_info_action"
-                            />
-                            {profile ? (
-                                <ActionButton
-                                    className="profile_info_action"
-                                    isLoading={isStartingChat}
-                                    onClick={startChat}
-                                >
-                                    <MessageIcon className="profile_info_action_icon" />
-                                    Start a conversation
-                                </ActionButton>
-                            ) : null}
-                        </div>
-                    )}
                 </div>
             </div>
+
+            {isAvatarOpen && avatarSrc ? (
+                <MediaViewer
+                    items={[{ type: 'image', src: avatarSrc }]}
+                    onClose={() => setIsAvatarOpen(false)}
+                />
+            ) : null}
 
             <div className="profile_feed">
                 <Tabs
@@ -481,11 +485,22 @@ const Profile = ({
                             key: 'posts',
                             title: 'Posts',
                             icon: <PostIcon />,
+                            content:
+                                postsCount === null ? null : (
+                                    <span className="profile_tab_count">
+                                        {formatCount(postsCount)}
+                                    </span>
+                                ),
                         },
                         {
                             key: 'saved',
                             title: 'Saved',
                             icon: <BookmarkOutline />,
+                            content: isSavedVisible ? (
+                                <span className="profile_tab_count">
+                                    {formatCount(savedPostsIds.length)}
+                                </span>
+                            ) : null,
                         },
                     ]}
                     activeKey={activeTab === 1 ? 'saved' : 'posts'}

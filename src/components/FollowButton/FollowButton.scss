@@ -1,0 +1,69 @@
+@use '../../styles/helpers' as *;
+
+.follow_button {
+    // The look of PrimaryButton. It stays the same element after a click, so
+    // the fill, the border and the label all fade into "Following".
+    &.follow_button_primary:not(.follow_button_following) {
+        border-color: transparent;
+        background-color: var(--inverse-bg);
+        color: var(--inverse-fg);
+
+        @include hover {
+            &:not(.ui_button_disabled):not(.ui_button_loading) {
+                background-color: var(--inverse-bg-hover);
+                box-shadow: none;
+            }
+        }
+    }
+
+    // All labels lie in one cell, so the width never changes between states.
+    &_faces {
+        display: grid;
+    }
+
+    &_face {
+        grid-area: 1 / 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        opacity: 0;
+        visibility: hidden;
+        // The labels cross-fade together with the color of the button.
+        transition:
+            opacity var(--dur) var(--ease),
+            visibility var(--dur) var(--ease);
+    }
+
+    &:not(.follow_button_following) .follow_button_face_follow,
+    &_following .follow_button_face_following {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    // "Unfollow" under the cursor, also right after the click that followed.
+    &_following {
+        @include hover {
+            &:not(.ui_button_disabled):not(.ui_button_loading) {
+                border-color: color-mix(
+                    in srgb,
+                    var(--danger) 45%,
+                    transparent
+                );
+                box-shadow: inset 0 0 0 100vmax
+                    color-mix(in srgb, var(--danger) 10%, transparent);
+                color: var(--danger);
+            }
+
+            .follow_button_face_following {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            .follow_button_face_unfollow {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+    }
+}

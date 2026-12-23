@@ -34,6 +34,17 @@ const MESSAGE_DATE_MONTHS = [
     'December',
 ];
 
+/** "March 2025", in UTC: the server and the browser show the same month. */
+function format_month_year(date: any) {
+    const value = new Date(date ?? NaN);
+
+    if (Number.isNaN(value.getTime())) {
+        return '';
+    }
+
+    return `${MESSAGE_DATE_MONTHS[value.getUTCMonth()]} ${value.getUTCFullYear()}`;
+}
+
 function startOfDay(date: any) {
     const value = new Date(date);
     value.setHours(0, 0, 0, 0);
@@ -184,6 +195,7 @@ export {
     format_date_time,
     format_time,
     format_list_date,
+    format_month_year,
     format_message_date_label,
     is_same_calendar_day,
     format_back,
