@@ -23,7 +23,7 @@
         flex-direction: column;
         gap: var(--space-5);
         min-width: 0;
-        animation: settings_enter 200ms ease backwards;
+        animation: settings_enter var(--dur) var(--ease) backwards;
     }
 
     .settings_panel {
@@ -74,7 +74,7 @@
         display: flex;
         justify-content: flex-end;
         align-items: center;
-        gap: 12px;
+        gap: var(--space-3);
         flex-wrap: wrap;
     }
 
@@ -86,14 +86,14 @@
     .settings_saved {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-2);
         font-size: var(--text-ui);
         color: var(--success);
         opacity: 0;
         visibility: hidden;
         transition:
-            opacity 200ms ease,
-            visibility 0s linear 200ms;
+            opacity var(--dur) var(--ease),
+            visibility 0s linear var(--dur);
 
         svg {
             width: 16px;
@@ -105,7 +105,7 @@
             opacity: 1;
             visibility: visible;
             transition:
-                opacity 200ms ease,
+                opacity var(--dur) var(--ease),
                 visibility 0s linear 0s;
         }
     }
@@ -123,7 +123,7 @@
     }
 
     .settings_password {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur) var(--ease) backwards;
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
@@ -131,7 +131,7 @@
     }
 
     .settings_password_preview {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur) var(--ease) backwards;
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -151,95 +151,6 @@
 
     .field {
         width: 100%;
-    }
-
-    .settings_avatar {
-        display: flex;
-        align-items: center;
-        gap: var(--space-4);
-        padding-bottom: var(--space-2);
-    }
-
-    .settings_avatar_copy {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        min-width: 0;
-    }
-
-    .settings_avatar_title {
-        font-size: 14px;
-        font-weight: 500;
-    }
-
-    .settings_avatar_hint {
-        font-size: 12px;
-        color: var(--fg-muted);
-        line-height: 1.4;
-    }
-
-    .drop_file {
-        border-radius: 50%;
-        width: 110px;
-        height: 110px;
-        flex-shrink: 0;
-
-        .remove_image {
-            position: absolute;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            bottom: 5px;
-            background-color: color-mix(in srgb, var(--bg) 80%, transparent);
-            border: 1px solid var(--border);
-
-            p {
-                display: none;
-            }
-
-            .remove_image_button {
-                cursor: pointer;
-                padding: 6px 8px;
-
-                svg {
-                    color: var(--danger);
-                    height: 12px;
-                    width: 12px;
-                }
-            }
-        }
-
-        &_info {
-            gap: 6px;
-            width: 100%;
-            height: 100%;
-            justify-content: flex-end;
-
-            &_avatar_icon {
-                height: 70%;
-                width: 70%;
-                color: var(--bg-subtle);
-            }
-
-            &_upload_icon {
-                width: 28px;
-                height: 28px;
-            }
-
-            &_main_text,
-            &_help_text,
-            &_select {
-                display: none;
-            }
-        }
-    }
-
-    .image_input {
-        border-radius: 50%;
-    }
-
-    .drop_file_error_messages {
-        margin-top: 8px;
     }
 
     .settings_switch {
@@ -276,18 +187,18 @@
     }
 
     .settings_switch_title {
-        font-size: 14px;
+        font-size: var(--text-ui);
         line-height: 1.35;
     }
 
     .settings_switch_hint {
-        font-size: 12px;
+        font-size: var(--text-meta);
         color: var(--fg-muted);
         line-height: 1.4;
     }
 
     .settings_push_blocked {
-        animation: settings_enter 260ms ease backwards;
+        animation: settings_enter var(--dur) var(--ease) backwards;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -295,14 +206,14 @@
         padding: var(--space-3) 0 0;
 
         &_title {
-            font-size: 13px;
+            font-size: var(--text-ui);
             line-height: 1.4;
         }
 
         &_steps {
             margin: 0;
             padding-left: 18px;
-            font-size: 12px;
+            font-size: var(--text-meta);
             line-height: 1.5;
             color: var(--fg-muted);
         }
@@ -314,14 +225,14 @@
         width: 100%;
 
         &_empty {
-            animation: settings_enter 260ms ease backwards;
-            font-size: 13px;
+            animation: settings_enter var(--dur) var(--ease) backwards;
+            font-size: var(--text-ui);
             color: var(--fg-muted);
-            padding: 4px 0;
+            padding: var(--space-1) 0;
         }
 
         &_item {
-            animation: settings_enter 260ms ease backwards;
+            animation: settings_enter var(--dur) var(--ease) backwards;
             display: flex;
             flex-direction: row;
             align-items: center;
@@ -341,28 +252,28 @@
                 padding-top: 0;
             }
 
+            // No outline: the label, not the padding, meets the card's
+            // content edge.
             .danger_button {
-                width: auto;
-                flex: 0 0 auto;
-                white-space: nowrap;
+                margin-right: calc(-1 * var(--space-3));
             }
 
             &_info {
                 display: flex;
                 flex-direction: column;
-                gap: 4px;
+                gap: var(--space-1);
                 min-width: 0;
             }
 
             &_head {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: var(--space-2);
                 flex-wrap: wrap;
             }
 
             &_device {
-                font-size: 14px;
+                font-size: var(--text-ui);
                 font-weight: 500;
             }
 
@@ -370,14 +281,14 @@
                 display: flex;
                 align-items: center;
                 flex-wrap: wrap;
-                gap: 6px;
-                font-size: 12px;
+                gap: var(--space-2);
+                font-size: var(--text-meta);
                 color: var(--fg-muted);
                 line-height: 1.4;
             }
 
             &_time {
-                font-size: 12px;
+                font-size: var(--text-meta);
                 color: var(--fg-muted);
             }
         }
@@ -386,11 +297,9 @@
     .settings_logout {
         display: flex;
         justify-content: flex-start;
-        padding-top: var(--space-2);
-
-        .danger_button {
-            width: fit-content;
-        }
+        // With the button's own padding the icon lines up with the content of
+        // the cards above.
+        padding: var(--space-2) 0 0 var(--space-2);
     }
 }
 

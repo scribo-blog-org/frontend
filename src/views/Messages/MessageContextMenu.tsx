@@ -370,7 +370,7 @@ const MessageContextMenu = ({
                 ?.querySelector('.messages_bubble');
 
             if (bubble) {
-                const progress = Math.min(1, (now - startedAt) / 280);
+                const progress = Math.min(1, (now - startedAt) / 300);
                 const eased = 1 - Math.pow(1 - progress, 4);
                 el.style.transform = `translateY(${
                     (bubble.getBoundingClientRect().top - liftTop) * eased
@@ -449,7 +449,7 @@ const MessageContextMenu = ({
     const panelStyle = (index: number) => ({
         // Levels slide like a drawer, never fade; the stack clips the one
         // that is off to the side.
-        transform: `translateX(calc(${index - depth} * max(100%, 288px)))`,
+        transform: `translateX(calc(${index - depth} * var(--popup-level-shift)))`,
     });
 
     const people = receiptPeople(receipts);

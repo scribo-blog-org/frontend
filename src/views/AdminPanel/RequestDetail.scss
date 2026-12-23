@@ -42,7 +42,7 @@
     }
 
     &_empty {
-        animation: support_request_detail_enter 260ms ease backwards;
+        animation: support_request_detail_enter var(--dur) var(--ease) backwards;
         font-size: var(--text-ui);
         color: var(--fg-muted);
     }
@@ -88,7 +88,7 @@
     }
 
     &_form {
-        animation: support_request_detail_enter 260ms ease backwards;
+        animation: support_request_detail_enter var(--dur) var(--ease) backwards;
         display: flex;
         flex-direction: column;
         gap: var(--space-4);

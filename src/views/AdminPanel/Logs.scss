@@ -42,20 +42,20 @@
 }
 
 .logs_empty {
-    animation: logs_fade_in 260ms ease backwards;
+    animation: logs_fade_in var(--dur) var(--ease) backwards;
     @include empty-note;
 }
 
 // Fades in late, so a quick first answer shows no placeholder at all.
 .logs_skeleton {
     opacity: 0;
-    animation: skeleton_appear var(--dur-hover) var(--ease-out) 150ms forwards;
+    animation: skeleton_appear var(--dur) var(--ease) 150ms forwards;
 
     &_row {
         display: flex;
         align-items: center;
         gap: var(--space-3);
-        height: var(--control-lg);
+        height: var(--row-height);
         padding: 0 var(--space-4);
         border-bottom: 1px solid var(--border);
     }
@@ -97,7 +97,7 @@
         16px;
     align-items: center;
     column-gap: var(--space-3);
-    min-height: var(--control-lg);
+    min-height: var(--row-height);
     padding: var(--space-2) var(--space-4);
     cursor: pointer;
     @include use-transition();
@@ -105,6 +105,8 @@
     @include hover {
         background: var(--bg-hover);
     }
+
+    @include row-press;
 
     &:focus-visible {
         outline: 2px solid var(--fg);
@@ -210,7 +212,7 @@
         width: 16px;
         height: 16px;
         color: var(--fg-muted);
-        transition: transform 0.25s ease;
+        transition: transform var(--dur) var(--ease);
         @include screen() {
             display: none;
         }
@@ -305,7 +307,7 @@
 }
 
 .log_item {
-    animation: logs_fade_in 260ms ease backwards;
+    animation: logs_fade_in var(--dur) var(--ease) backwards;
     border-bottom: 1px solid var(--border);
     @include use-transition();
 
@@ -316,7 +318,7 @@
     &_collapse {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 0.25s ease;
+        transition: grid-template-rows var(--dur) var(--ease);
 
         &_open {
             grid-template-rows: 1fr;
@@ -576,11 +578,6 @@
     min-width: 0;
 }
 
-.log_role .role_badge {
-    margin-top: 0;
-    padding: 3px var(--space-2);
-}
-
 .action_button.logs_live_active {
     color: var(--accent-blue);
     border-color: var(--accent-blue);
@@ -716,7 +713,7 @@
     }
 
     &_app {
-        background: var(--fg);
+        background: var(--chart-bar);
     }
 
     &_dim {
@@ -786,7 +783,7 @@
     }
 
     &_app {
-        background: var(--fg);
+        background: var(--chart-bar);
     }
 }
 

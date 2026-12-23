@@ -17,7 +17,7 @@ type GoogleAuthButtonProps = {
     onClickStart?: () => void;
     onAuthEnd?: () => void;
     children?: ReactNode;
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md';
 };
 
 const GoogleAuthButton = (props: GoogleAuthButtonProps) => {

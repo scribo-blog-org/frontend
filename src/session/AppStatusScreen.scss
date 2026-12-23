@@ -38,9 +38,9 @@
         svg,
         svg * {
             transition:
-                fill 300ms ease,
-                stroke 300ms ease,
-                color 300ms ease;
+                fill var(--dur) var(--ease),
+                stroke var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
     }
 

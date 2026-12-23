@@ -24,6 +24,7 @@ export { default as Pagination } from './Pagination';
 export { default as Popup } from './Popup';
 export { default as PrimaryButton } from './PrimaryButton';
 export { default as SearchSelect } from './SearchSelect';
+export { default as StickyBar } from './StickyBar';
 export { default as Tabs } from './Tabs';
 export { default as TextEditorField } from './TextEditorField';
 export { default as Toast } from './Toast';

@@ -1,12 +1,11 @@
 // Class list shared by the text buttons: size step plus loading and
 // disabled states, which the `ui-button` mixin styles the same way for all.
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md';
 
 export const resolveButtonSize = (size: unknown): ButtonSize =>
-    size === 'sm' || size === 'lg' ? size : 'md';
+    size === 'sm' ? 'sm' : 'md';
 
-export const buttonLoaderSize = (size: ButtonSize) =>
-    size === 'sm' ? 12 : size === 'lg' ? 16 : 14;
+export const buttonLoaderSize = (size: ButtonSize) => (size === 'sm' ? 12 : 14);
 
 export const buttonClass = (
     base: string,

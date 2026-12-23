@@ -68,7 +68,7 @@ const Flyout = ({
     const { isMounted, styles: transitionStyles } = useTransitionStyles(
         context,
         {
-            duration: prefersReducedMotion() ? 0 : 200,
+            duration: prefersReducedMotion() ? 0 : 300,
             initial: { opacity: 0, transform: 'scale(0.97)' },
         },
     );

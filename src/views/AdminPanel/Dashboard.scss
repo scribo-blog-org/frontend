@@ -19,18 +19,6 @@
             justify-content: space-between;
             gap: var(--space-3) var(--space-5);
             flex-wrap: wrap;
-
-            // The dates stay in sight as long as their numbers are.
-            &_sticky {
-                @media (min-width: 769px) {
-                    position: sticky;
-                    top: 0;
-                    z-index: 5;
-                    padding: var(--space-3) 0;
-                    border-bottom: 1px solid var(--border);
-                    background: var(--bg);
-                }
-            }
         }
 
         &_copy {
@@ -162,7 +150,7 @@
 
         &_hint,
         &_delta {
-            animation: analytics_fade_in 400ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_delta_up {
@@ -256,10 +244,10 @@
         circle,
         text {
             transition:
-                fill 300ms ease,
-                stroke 300ms ease,
-                opacity 300ms ease,
-                color 300ms ease;
+                fill var(--dur) var(--ease),
+                stroke var(--dur) var(--ease),
+                opacity var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
 
         &_grid {
@@ -269,7 +257,7 @@
         }
 
         &_ticks {
-            animation: analytics_fade_in 500ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_area {
@@ -311,9 +299,9 @@
             pointer-events: none;
             white-space: nowrap;
             transition:
-                background-color 300ms ease,
-                color 300ms ease,
-                box-shadow 300ms ease;
+                background-color var(--dur) var(--ease),
+                color var(--dur) var(--ease),
+                box-shadow var(--dur) var(--ease);
 
             p + p {
                 color: var(--fg-muted);
@@ -332,6 +320,11 @@
             grid-template-columns: 168px minmax(0, 1fr) 88px;
             gap: var(--space-2);
             align-items: center;
+        }
+
+        // The bar under the pointer stands out from the quiet ones.
+        &_row:hover &_fill {
+            background: var(--fg);
         }
 
         &_wide &_row {
@@ -384,7 +377,7 @@
             white-space: nowrap;
             color: var(--fg);
             text-decoration: none;
-            animation: analytics_fade_in 400ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_value {
@@ -400,16 +393,16 @@
             border-radius: var(--radius-pill);
             background: var(--bg-hover);
             overflow: hidden;
-            transition: background-color 300ms ease;
+            transition: background-color var(--dur) var(--ease);
         }
 
         &_fill {
             height: 100%;
             border-radius: var(--radius-pill);
-            background: var(--fg);
+            background: var(--chart-bar);
             transition:
-                background-color 300ms ease,
-                width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+                background-color var(--dur) var(--ease),
+                width 700ms var(--ease-out);
 
             @starting-style {
                 width: 0 !important;

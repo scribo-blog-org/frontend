@@ -16,8 +16,9 @@
     }
 
     input.input_field {
-        height: var(--control-lg);
-        min-height: var(--control-lg);
+        // Taller than other fields on purpose: one 20px digit per cell.
+        height: 44px;
+        min-height: 44px;
         padding: 0;
         text-align: center;
         font-size: var(--text-title);

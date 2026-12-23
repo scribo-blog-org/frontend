@@ -3,15 +3,14 @@
     transition-property:
         color, background-color, border-color, box-shadow, fill, stroke,
         opacity, transform;
-    transition-duration: var(--dur-color);
-    transition-timing-function: var(--ease-color);
+    transition-duration: var(--dur);
+    transition-timing-function: var(--ease);
 }
 
 // Press feedback for anything clickable: a quick shrink while held.
 @mixin pressable($scale: 0.97) {
     &:active:not(:disabled):not([aria-disabled='true']) {
         transform: scale($scale);
-        transition-duration: var(--dur-press);
     }
 }
 
@@ -50,7 +49,7 @@
 
 // The quiet button (ActionButton variant="quiet") at the small step, for
 // reactions built from links and spans as well as buttons: 32 high, muted
-// until hovered, the pressed fill and shrink on click.
+// until hovered, a fill on hover, a stronger one and a shrink on click.
 @mixin action-button {
     display: inline-flex;
     align-items: center;
@@ -85,6 +84,7 @@
 
     @include hover {
         color: var(--fg);
+        background-color: var(--bg-hover);
     }
 
     &:active {
@@ -109,9 +109,10 @@
     }
 }
 
-// Sticky bar the page scrolls under: translucent, with the content blurred.
+// The glass of StickyBar; use the component, not the mixin. Dense enough that
+// a white picture passing under it does not light the bar up.
 @mixin glass-bar {
-    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
 }
@@ -140,7 +141,6 @@
 @mixin row-press {
     &:active:not(:disabled):not([aria-disabled='true']) {
         background-color: var(--bg-active);
-        transition-duration: var(--dur-press);
     }
 }
 
@@ -151,7 +151,7 @@
     height: 18px;
     padding: 0 var(--space-1);
     border-radius: var(--radius-pill);
-    background: var(--accent-blue);
+    background: var(--accent-blue-fill);
     color: var(--gray-18);
     pointer-events: none;
 }
@@ -171,4 +171,29 @@
             @content;
         }
     }
+}
+
+// The "clear this field" mark: a small filled disc with a cross. One look for
+// text fields, date fields and selects.
+@mixin clear-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+    color: var(--fg-muted);
+    @include use-transition();
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@mixin clear-mark-hover {
+    background: color-mix(in srgb, var(--fg) 22%, transparent);
+    color: var(--fg);
 }

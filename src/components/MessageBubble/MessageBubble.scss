@@ -11,7 +11,7 @@
     padding: 10px 14px;
     border: 0;
     border-radius: var(--radius-lg);
-    background: var(--bg-subtle);
+    background: var(--bubble-in);
     color: var(--fg);
     user-select: none;
     -webkit-user-select: none;
@@ -21,7 +21,7 @@
 
 // Decided: the own color stays as it is.
 .messages_item_own .messages_bubble {
-    background: color-mix(in srgb, var(--fg) 10%, var(--bg-subtle));
+    background: var(--bubble-own);
 }
 
 .messages_bubble:has(.messages_body_with_post) {

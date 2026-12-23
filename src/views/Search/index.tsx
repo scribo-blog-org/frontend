@@ -8,7 +8,12 @@ import { searchSite } from '../../api/search.api';
 import { useDiscover } from '../../hooks/useDiscover';
 import InputField from '../../components/Ui/InputField';
 import Tabs from '../../components/Ui/Tabs';
-import { ActionButton, IconButton, Panel } from '../../components/Ui';
+import {
+    ActionButton,
+    EmptyState,
+    IconButton,
+    Panel,
+} from '../../components/Ui';
 import {
     DiscoverPerson,
     DiscoverSection,
@@ -39,7 +44,7 @@ const SETTLE_DELAY = 1200;
 const SUGGESTED_TAGS = 4;
 const SUGGESTED_PEOPLE = 4;
 const IDLE_PEOPLE = 5;
-const LEAVE_MS = 200;
+const LEAVE_MS = 340;
 
 type ResultTab = 'posts' | 'people';
 
@@ -283,6 +288,10 @@ const SearchPage = () => {
                         setValue(event.target.value);
                         setDismissedFor(null);
                     }}
+                    onClear={() => {
+                        setValue('');
+                        setSearchParams({}, { replace: true });
+                    }}
                     onKeyDown={handleKeyDown}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
@@ -299,20 +308,7 @@ const SearchPage = () => {
                     }
                     autoComplete="off"
                 />
-                {value ? (
-                    <IconButton
-                        size="sm"
-                        className="search_page_clear"
-                        label="Clear"
-                        onClick={() => {
-                            setValue('');
-                            setSearchParams({}, { replace: true });
-                            inputRef.current?.focus();
-                        }}
-                    >
-                        <CrossIcon />
-                    </IconButton>
-                ) : (
+                {value ? null : (
                     <ShortcutHint
                         keyName="K"
                         className="search_page_kbd"
@@ -366,9 +362,9 @@ const SearchPage = () => {
                                                     : ''
                                             }`}
                                         >
-                                            <button
-                                                type="button"
-                                                className="search_page_recent_query app-transition"
+                                            <ActionButton
+                                                variant="quiet"
+                                                className="search_page_recent_query"
                                                 onClick={() => runSearch(query)}
                                             >
                                                 <ClockIcon
@@ -378,7 +374,7 @@ const SearchPage = () => {
                                                 <span className="search_page_recent_text">
                                                     {query}
                                                 </span>
-                                            </button>
+                                            </ActionButton>
                                             <IconButton
                                                 size="sm"
                                                 label={`Remove "${query}" from recent searches`}
@@ -437,7 +433,12 @@ const SearchPage = () => {
             ) : isLoading && total === 0 ? (
                 <p className="search_page_hint">Searching…</p>
             ) : total === 0 ? (
-                <p className="search_page_hint">Nothing found.</p>
+                <EmptyState
+                    fill
+                    icon={SearchIcon}
+                    title="Nothing found"
+                    hint="Try another word, a name or a #tag."
+                />
             ) : (
                 <div
                     className={`search_page_results${

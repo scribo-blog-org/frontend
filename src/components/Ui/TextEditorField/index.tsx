@@ -21,6 +21,8 @@ import {
     $setSelection,
     FORMAT_TEXT_COMMAND,
     TextNode,
+    type LexicalNode,
+    type RangeSelection,
 } from 'lexical';
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
@@ -29,6 +31,7 @@ import {
     INSERT_ORDERED_LIST_COMMAND,
     ListItemNode,
     ListNode,
+    REMOVE_LIST_COMMAND,
 } from '@lexical/list';
 import { AutoLinkNode, LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
@@ -42,6 +45,7 @@ import {
     CodeNode,
 } from '@lexical/code';
 import { $setBlocksType } from '@lexical/selection';
+import { $getNearestNodeOfType } from '@lexical/utils';
 
 import { parseHttpUrl } from '../../../utils/embed';
 
@@ -449,6 +453,28 @@ function InitialHtmlPlugin({ html, onLoad }: any) {
     return null;
 }
 
+type TextStyles = {
+    bold: boolean;
+    italic: boolean;
+    list: string | null;
+};
+
+const NO_STYLES: TextStyles = { bold: false, italic: false, list: null };
+
+// What the toolbar shows as on: the styles of the whole selection, or of the
+// text typed next when nothing is selected.
+function $readTextStyles(selection: RangeSelection): TextStyles {
+    const listAt = (node: LexicalNode) =>
+        $getNearestNodeOfType(node, ListNode)?.getListType() ?? null;
+    const list = listAt(selection.anchor.getNode());
+
+    return {
+        bold: selection.hasFormat('bold'),
+        italic: selection.hasFormat('italic'),
+        list: list === listAt(selection.focus.getNode()) ? list : null,
+    };
+}
+
 const EditorToolbar = ({
     compact = false,
     leading = null,
@@ -456,11 +482,22 @@ const EditorToolbar = ({
 }: any) => {
     const [editor] = useLexicalComposerContext();
     const [codeLanguage, setCodeLanguage] = useState<string | null>(null);
+    const [styles, setStyles] = useState<TextStyles>(NO_STYLES);
 
     useEffect(() => {
         return editor.registerUpdateListener(({ editorState }: any) => {
             editorState.read(() => {
                 const selection = $getSelection();
+                const next = $isRangeSelection(selection)
+                    ? $readTextStyles(selection)
+                    : NO_STYLES;
+                setStyles((current) =>
+                    current.bold === next.bold &&
+                    current.italic === next.italic &&
+                    current.list === next.list
+                        ? current
+                        : next,
+                );
                 if (!$isRangeSelection(selection)) {
                     setCodeLanguage(null);
                     return;
@@ -529,12 +566,16 @@ const EditorToolbar = ({
         editor.focus();
     };
 
+    const toolClass = (active: boolean) =>
+        `app-transition${active ? ' text_editor_tool_active' : ''}`;
+
     const formatTools = (
         <>
             <Tooltip text="Bold">
                 <button
                     type="button"
-                    className="text_editor_body_top_side_toolbar_bold app-transition"
+                    aria-pressed={styles.bold}
+                    className={`text_editor_body_top_side_toolbar_bold ${toolClass(styles.bold)}`}
                     onClick={() =>
                         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')
                     }
@@ -546,7 +587,8 @@ const EditorToolbar = ({
             <Tooltip text="Italic">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.italic}
+                    className={toolClass(styles.italic)}
                     onClick={() =>
                         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')
                     }
@@ -558,10 +600,13 @@ const EditorToolbar = ({
             <Tooltip text="Bulleted list">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.list === 'bullet'}
+                    className={toolClass(styles.list === 'bullet')}
                     onClick={() =>
                         editor.dispatchCommand(
-                            INSERT_UNORDERED_LIST_COMMAND,
+                            styles.list === 'bullet'
+                                ? REMOVE_LIST_COMMAND
+                                : INSERT_UNORDERED_LIST_COMMAND,
                             undefined,
                         )
                     }
@@ -573,10 +618,13 @@ const EditorToolbar = ({
             <Tooltip text="Numbered list">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.list === 'number'}
+                    className={toolClass(styles.list === 'number')}
                     onClick={() =>
                         editor.dispatchCommand(
-                            INSERT_ORDERED_LIST_COMMAND,
+                            styles.list === 'number'
+                                ? REMOVE_LIST_COMMAND
+                                : INSERT_ORDERED_LIST_COMMAND,
                             undefined,
                         )
                     }
@@ -592,7 +640,7 @@ const EditorToolbar = ({
             <button
                 type="button"
                 aria-pressed={codeLanguage !== null}
-                className={`app-transition${codeLanguage !== null ? ' text_editor_tool_active' : ''}`}
+                className={toolClass(codeLanguage !== null)}
                 onClick={toggleCodeBlock}
             >
                 <CodeBlockIcon />

@@ -43,6 +43,7 @@ export const PanelRow = ({
     onClick,
     danger = false,
     disabled = false,
+    pressed,
     children,
     className,
 }: any) => {
@@ -54,6 +55,7 @@ export const PanelRow = ({
             className={`panel_row${onClick ? ' panel_row_action' : ''}${danger ? ' panel_row_danger' : ''}${disabled ? ' panel_row_disabled' : ''}${className ? ` ${className}` : ''}`}
             onClick={onClick}
             disabled={onClick ? disabled : undefined}
+            aria-pressed={onClick ? pressed : undefined}
         >
             {icon ? <span className="panel_row_icon">{icon}</span> : null}
             <span className="panel_row_text">

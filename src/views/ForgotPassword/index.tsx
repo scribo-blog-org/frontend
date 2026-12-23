@@ -272,7 +272,6 @@ const ForgotPassword = () => {
                     </Field>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >
@@ -328,7 +327,6 @@ const ForgotPassword = () => {
                     </Field>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >
@@ -415,7 +413,6 @@ const ForgotPassword = () => {
                     </div>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >

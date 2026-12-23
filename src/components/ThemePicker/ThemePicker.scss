@@ -43,6 +43,10 @@
         }
     }
 
+    &:active .theme_preview {
+        transform: scale(0.97);
+    }
+
     &_input:focus-visible ~ .theme_preview {
         outline: 2px solid var(--fg);
         outline-offset: 2px;
@@ -76,7 +80,7 @@
     --mini-line: #d7d7d7;
     --mini-text: #161616;
     --mini-muted: #c6c6c6;
-    --mini-accent: #1b73fb;
+    --mini-accent: #0f5fe0;
     --mini-primary: #1e1e1e;
 
     position: absolute;

@@ -1,0 +1,39 @@
+.avatar_field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+
+    // A ring with a gap while a file is held over the field.
+    &_picture {
+        outline: 2px solid transparent;
+        outline-offset: 3px;
+    }
+
+    &_dragged &_picture {
+        outline-color: var(--fg);
+    }
+
+    &_copy {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+
+    &_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    &_hint {
+        font-size: var(--text-meta);
+        line-height: 1.4;
+        color: var(--fg-muted);
+
+        &_error {
+            color: var(--danger);
+        }
+    }
+}

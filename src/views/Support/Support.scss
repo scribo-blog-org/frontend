@@ -9,7 +9,7 @@
     &_intro {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--space-2);
 
         h1 {
             font-size: var(--text-heading);
@@ -24,7 +24,7 @@
     .form_input {
         display: flex;
         flex-direction: column;
-        gap: 20px;
+        gap: var(--space-4);
         width: 100%;
     }
 
@@ -42,7 +42,6 @@
 
         @include screen() {
             grid-template-columns: minmax(0, 1fr);
-            gap: 20px;
         }
     }
 
@@ -55,7 +54,7 @@
     }
 
     &_note {
-        font-size: 13px;
+        font-size: var(--text-meta);
         line-height: 1.4;
         color: var(--fg-muted);
 
@@ -95,11 +94,13 @@
         border-radius: var(--radius-sm);
         text-align: left;
         cursor: pointer;
-        animation: support_page_enter 260ms ease backwards;
+        animation: support_page_enter var(--dur) var(--ease) backwards;
 
         @include hover {
             background: var(--bg-hover);
         }
+
+        @include row-press;
 
         @include screen() {
             grid-template-columns: 1fr;
@@ -145,7 +146,7 @@
 .support_request_detail {
     &_reference {
         font-size: var(--text-ui);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--font-mono);
         color: var(--fg-muted);
     }
 

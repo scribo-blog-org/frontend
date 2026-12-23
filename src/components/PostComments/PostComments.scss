@@ -41,7 +41,7 @@
         // under the text it belongs to.
         &_compact {
             margin-top: var(--space-3);
-            animation: comment_enter var(--dur-panel) var(--ease-out) both;
+            animation: comment_enter var(--dur) var(--ease) both;
 
             .comment_form_content {
                 grid-template-columns: 1fr;
@@ -77,10 +77,10 @@
         display: flex;
         gap: var(--space-3);
         min-width: 0;
-        animation: comment_enter var(--dur-panel) var(--ease-out) backwards;
+        animation: comment_enter var(--dur) var(--ease) backwards;
         transition:
-            opacity var(--dur-panel) var(--ease-out),
-            transform var(--dur-panel) var(--ease-out);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
 
         &_reply {
             --comment-avatar: 28px;
@@ -148,8 +148,8 @@
             color: var(--fg);
             word-break: break-word;
             transition:
-                background-color var(--dur-color) var(--ease-color),
-                color var(--dur-color) var(--ease-color);
+                background-color var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
 
         &_actions {
@@ -162,7 +162,7 @@
 
             &_count {
                 font-variant-numeric: tabular-nums;
-                animation: comment_count_in var(--dur-hover) var(--ease-out);
+                animation: comment_count_in var(--dur) var(--ease);
             }
 
             &_liked {
@@ -170,8 +170,7 @@
                 color: var(--fg);
 
                 .comment_like_icon {
-                    animation: comment_like_pop 320ms
-                        cubic-bezier(0.16, 1, 0.3, 1);
+                    animation: comment_like_pop var(--dur) var(--ease);
                 }
             }
         }
@@ -190,9 +189,9 @@
         pointer-events: none;
     }
 
+    // The comment a link leads to, for two seconds.
     .comment_highlight {
-        color: var(--inverse-fg);
-        background-color: var(--inverse-bg);
+        background-color: var(--bg-active);
     }
 }
 

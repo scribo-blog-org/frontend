@@ -1,3 +1,5 @@
+@use '../../styles/helpers' as *;
+
 .rich_html {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -75,10 +77,12 @@
 
     .code_block_copy {
         padding: 2px 8px;
-        border-radius: 6px;
+        border-radius: var(--radius-xs);
         color: var(--fg-muted);
         font-size: 12px;
         cursor: pointer;
+        @include use-transition();
+        @include pressable;
 
         &:hover {
             background: var(--bg-hover);

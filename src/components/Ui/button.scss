@@ -58,24 +58,12 @@
         }
     }
 
-    &.ui_button_lg {
-        height: var(--control-lg);
-        padding: 0 var(--space-5);
-        gap: var(--space-2);
-        font-size: var(--text-ui);
-
-        svg {
-            width: 16px;
-            height: 16px;
-        }
-    }
-
     // The loader sits over the label and keeps the button's width.
     .loader {
         position: absolute;
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--dur-hover) var(--ease-out);
+        transition: opacity var(--dur) var(--ease);
     }
 
     .loader,
@@ -83,7 +71,8 @@
         animation-play-state: paused;
     }
 
-    &.ui_button_loading {
+    // Doubled, so that a variant's own text color never shows under the loader.
+    &.ui_button_loading.ui_button_loading {
         color: transparent;
         cursor: progress;
 

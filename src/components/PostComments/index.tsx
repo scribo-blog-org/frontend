@@ -403,7 +403,7 @@ const Comment = ({
                         '(prefers-reduced-motion: reduce)',
                     ).matches
                         ? 0
-                        : 220;
+                        : 340;
                     const request = deleteComment(comment._id).catch(
                         () => null,
                     );

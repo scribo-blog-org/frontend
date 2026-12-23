@@ -17,4 +17,9 @@
         padding-bottom: var(--space-6);
         min-height: var(--shell-view-height, 100dvh);
     }
+
+    // Cuts the full-width glass of StickyBar without becoming a scroller.
+    &:has(.sticky_bar) {
+        overflow-x: clip;
+    }
 }

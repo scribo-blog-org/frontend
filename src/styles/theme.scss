@@ -2,7 +2,7 @@ body {
     // Behind the rounded main panel; --bg is the panel itself.
     --bg-shell: var(--gray-15);
     --bg: var(--gray-18);
-    --bg-subtle: var(--gray-17);
+    --bg-subtle: var(--gray-15);
     // Fields, secondary buttons, modals, drawers; menus and popovers use it
     // at 78% with a blur.
     --bg-elevated: var(--bg);
@@ -11,27 +11,38 @@ body {
     --border: var(--gray-14);
     --border-strong: var(--gray-12);
     --fg: var(--gray-1);
+    // Every text color keeps 4.5:1 on --bg and on the cards (--bg-subtle).
     --fg-muted: var(--gray-7);
-    --fg-subtle: var(--gray-9);
+    --fg-subtle: var(--gray-8);
     --inverse-bg: var(--gray-1);
     --inverse-fg: var(--gray-18);
     --inverse-bg-hover: var(--gray-5);
-    --danger: #e5484d;
-    --success: #2f9e44;
-    --warning: #d97706;
+    --danger: #c8292e;
+    --success: #1e7333;
+    --warning: #a04904;
+    // Bars of charts: quiet on light, where the text color is too heavy.
+    --chart-bar: var(--gray-9);
+    --bubble-in: var(--bg-subtle);
+    --bubble-own: #e2e2e2;
     // Filled destructive button: on dark the base red is too light for white
     // text, so the fill is a deeper red there.
     --danger-fill: var(--danger);
-    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 88%, black);
+    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 76%, black);
     --danger-fg: var(--gray-18);
-    --overlay: rgba(0, 0, 0, 0.4);
+    --overlay: rgba(0, 0, 0, 0.6);
     --shadow-menu:
         0 8px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
     --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.16);
 
-    --accent-blue: #1b73fb;
+    --accent-blue: #0f5fe0;
+    // Under white text, e.g. counters.
+    --accent-blue-fill: var(--accent-blue);
+    // Selected text. Its own pair, softer than --inverse-*: a primary button
+    // needs the full contrast, a paragraph does not.
+    --selection-bg: #333333;
+    --selection-fg: #f1f1f1;
 
-    --success-background-color: rgba(47, 158, 68, 0.1);
+    --success-background-color: rgba(30, 115, 51, 0.1);
 
     --modal-window-backdrop-filter: blur(8px);
 
@@ -42,9 +53,9 @@ body {
     --swagger-titles-color: #3b4151;
     --swagger-option-background-color: #f1f5f9;
 
-    --toggle-track-background: var(--gray-11);
-    --toggle-thumb-background: var(--gray-18);
-    --toggle-active-thumb-background: var(--gray-18);
+    // Avatar without a picture. Opaque: avatars overlap in stacks.
+    --avatar-bg: var(--gray-13);
+    --avatar-fg: var(--gray-7);
 
     --segment-track: rgba(0, 0, 0, 0.05);
     --segment-indicator: var(--bg);
@@ -60,6 +71,9 @@ body {
 
 body.dark-theme {
     --accent-blue: #5b9bff;
+    --accent-blue-fill: #2a6fdb;
+    --selection-bg: #e2e2e2;
+    --selection-fg: #161616;
     --verified-icon-color: var(--accent-blue);
     --bg-shell: #111111;
     --bg: #1a1a1a;
@@ -71,16 +85,17 @@ body.dark-theme {
     --border-strong: #363636;
     --fg: #ededed;
     --fg-muted: #a0a0a0;
-    --fg-subtle: #808080;
+    --fg-subtle: #8c8c8c;
     --inverse-bg: #e2e2e2;
     --inverse-fg: #161616;
     --inverse-bg-hover: #cfcfcf;
     --danger: #ff6369;
     --success: #5ccf75;
     --warning: #f5a524;
+    --chart-bar: var(--fg);
+    --bubble-own: color-mix(in srgb, var(--fg) 10%, var(--bg-subtle));
     --danger-fill: #c44444;
     --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 88%, white);
-    --overlay: rgba(0, 0, 0, 0.45);
     --shadow-menu: 0 8px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
     // On the dimmed dark page a soft shadow only shows up as bands.
     --shadow-modal: none;
@@ -98,7 +113,6 @@ body.dark-theme {
     --segment-indicator: rgba(255, 255, 255, 0.1);
     --segment-indicator-shadow: none;
 
-    --toggle-track-background: #3a3a3a;
-    --toggle-thumb-background: #161616;
-    --toggle-active-thumb-background: #161616;
+    --avatar-bg: #333333;
+    --avatar-fg: #c4c4c4;
 }

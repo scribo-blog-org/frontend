@@ -68,8 +68,8 @@
             }
         }
 
-        &_active .app-sidebar_profile_name {
-            font-weight: 600;
+        &_active .app-sidebar_profile_hint {
+            color: var(--fg);
         }
     }
 
@@ -79,7 +79,7 @@
         justify-content: center;
     }
 
-    // The product's main action: the filled primary button at 44.
+    // The product's main action: the filled primary button.
     &_create {
         margin-top: var(--space-4);
         width: 100%;

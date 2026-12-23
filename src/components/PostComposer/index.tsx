@@ -67,6 +67,8 @@ type PostComposerProps = {
      */
     variant?: 'page' | 'modal' | 'inline';
     closeGuardRef?: ComposerCloseGuard;
+    /** Tells the owner whether there are unsaved changes. */
+    dirtyRef?: MutableRefObject<boolean>;
     initialHtml?: string;
     initialMedia?: PostMediaItem[];
     submitting?: boolean;
@@ -180,6 +182,7 @@ const PostComposer = ({
     mode,
     variant = 'page',
     closeGuardRef,
+    dirtyRef,
     initialHtml = '',
     initialMedia = [],
     submitting = false,
@@ -230,6 +233,12 @@ const PostComposer = ({
         (html.trim() !== initialHtml.trim() &&
             html.trim() !== loadedHtml.trim()) ||
         signature !== initialSignature.current;
+
+    useEffect(() => {
+        if (dirtyRef) {
+            dirtyRef.current = dirty;
+        }
+    }, [dirtyRef, dirty]);
 
     const addFiles = useCallback(
         (incoming: File[]) => {
@@ -324,7 +333,7 @@ const PostComposer = ({
                 next.delete(key);
                 return next;
             });
-        }, 240);
+        }, 340);
     };
 
     useEffect(() => {

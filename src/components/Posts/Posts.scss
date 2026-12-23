@@ -5,7 +5,7 @@
     flex-direction: column;
     min-height: 100px;
     position: relative;
-    gap: var(--space-6);
+    gap: var(--space-5);
 
     .pagination {
         gap: var(--space-6);
@@ -29,12 +29,15 @@
     }
 }
 
-// The prompt shows up once the profile is known; it unfolds instead of
-// pushing the feed down in one jump.
+// When the profile loads after the feed, the prompt unfolds instead of pushing
+// the feed down in one jump. Otherwise it must not move the posts at all.
 .posts_prompt {
     display: grid;
     grid-template-rows: 1fr;
-    animation: posts_prompt_open 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+    &_late {
+        animation: posts_prompt_open var(--dur) var(--ease) both;
+    }
 
     &_inner {
         min-height: 0;
@@ -50,7 +53,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .posts_prompt {
+    .posts_prompt_late {
         animation: none;
     }
 }

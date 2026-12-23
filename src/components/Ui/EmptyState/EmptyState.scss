@@ -6,7 +6,7 @@
     align-items: center;
     width: 100%;
     text-align: center;
-    animation: empty_state_enter var(--dur-hover) var(--ease-out) backwards;
+    animation: empty_state_enter var(--dur) var(--ease) backwards;
 
     &_md {
         gap: var(--space-2);

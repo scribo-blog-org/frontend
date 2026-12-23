@@ -72,9 +72,9 @@
         margin-top: calc(-1 * var(--space-4));
         opacity: 0;
         transition:
-            grid-template-rows 220ms ease,
-            margin-top 220ms ease,
-            opacity 180ms ease;
+            grid-template-rows var(--dur) var(--ease),
+            margin-top var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
 
         &_visible {
             grid-template-rows: 1fr;
@@ -170,7 +170,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         box-sizing: border-box;
-        animation: admin_users_enter 220ms ease backwards;
+        animation: admin_users_enter var(--dur) var(--ease) backwards;
 
         &_copy {
             display: flex;
@@ -234,6 +234,6 @@
     }
 
     .admin_users_bulk {
-        transition: opacity 150ms ease;
+        transition: opacity var(--dur) var(--ease);
     }
 }

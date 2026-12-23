@@ -1,15 +1,17 @@
 @use '../../styles/helpers.scss' as *;
+@use '../../styles/overlaySurface.scss' as *;
 
 .search_page {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    gap: var(--space-6, 28px);
+    gap: var(--space-6);
     @include page-column;
 
     &_hint {
         font-size: var(--text-ui);
         color: var(--fg-muted);
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     &_field {
@@ -33,21 +35,14 @@
         }
     }
 
-    &_clear {
-        position: absolute;
-        top: 50%;
-        right: 6px;
-        transform: translateY(-50%);
-    }
-
     &_idle {
         display: flex;
         flex-direction: column;
-        gap: var(--space-6, 28px);
+        gap: var(--space-6);
     }
 
     &_section {
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Lets a whole section fold away (and give back its gap) before unmount.
@@ -55,9 +50,9 @@
         display: grid;
         grid-template-rows: 1fr;
         transition:
-            grid-template-rows 200ms ease,
-            margin-bottom 200ms ease,
-            opacity 160ms ease;
+            grid-template-rows var(--dur) var(--ease),
+            margin-bottom var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
 
         > * {
             min-height: 0;
@@ -66,7 +61,7 @@
 
         &_closed {
             grid-template-rows: 0fr;
-            margin-bottom: calc(-1 * var(--space-6, 28px));
+            margin-bottom: calc(-1 * var(--space-6));
             opacity: 0;
         }
     }
@@ -84,24 +79,24 @@
             gap: var(--space-2);
             max-height: 48px;
             border-bottom: 1px solid var(--border);
-            animation: search_group_enter 200ms ease backwards;
+            animation: search_group_enter var(--dur) var(--ease) backwards;
 
             &_leaving {
                 overflow: hidden;
-                animation: search_row_leave 200ms ease forwards;
+                animation: search_row_leave var(--dur) var(--ease) forwards;
             }
         }
 
-        &_query {
-            display: flex;
+        // A quiet button as wide as the row; the icon lines up with the
+        // section title.
+        &_query.action_button {
             flex: 1;
-            align-items: center;
-            gap: 10px;
+            justify-content: flex-start;
+            height: var(--row-height);
             min-width: 0;
-            padding: 10px 0;
+            padding: 0;
+            font-weight: 400;
             color: var(--fg);
-            font-size: var(--text-ui);
-            text-align: left;
 
             @include hover {
                 .search_page_recent_text {
@@ -109,12 +104,14 @@
                     text-underline-offset: 2px;
                 }
             }
+
+            &:focus-visible {
+                outline-offset: -2px;
+            }
         }
 
         &_icon {
             flex-shrink: 0;
-            width: 15px;
-            height: 15px;
             color: var(--fg-muted);
 
             *[fill] {
@@ -125,8 +122,8 @@
         &_text {
             min-width: 0;
             overflow: hidden;
+            line-height: 1.5;
             text-overflow: ellipsis;
-            white-space: nowrap;
         }
     }
 
@@ -134,7 +131,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
-        transition: opacity 160ms ease;
+        transition: opacity var(--dur) var(--ease);
 
         &_stale {
             opacity: 0.6;
@@ -142,7 +139,7 @@
     }
 
     .tabs_tab .search_page_tab_count {
-        margin-left: 6px;
+        margin-left: var(--space-2);
         color: var(--fg-muted);
         font-variant-numeric: tabular-nums;
     }
@@ -151,7 +148,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Post cards are bordered, so they need air between them.
@@ -164,7 +161,7 @@
         height: 14px;
         flex-shrink: 0;
         color: var(--fg-muted);
-        transition: transform 300ms ease;
+        transition: transform var(--dur) var(--ease);
     }
 }
 
@@ -174,40 +171,37 @@
     top: calc(100% + 6px);
     right: 0;
     left: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-menu);
+    @include overlay-surface;
     overflow: hidden;
     opacity: 0;
     transform: translateY(-4px) scale(0.99);
     transform-origin: center top;
     pointer-events: none;
     transition:
-        opacity 140ms ease,
-        transform 160ms ease;
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
 
     &_visible {
         opacity: 1;
         transform: none;
         pointer-events: auto;
         transition:
-            opacity 180ms ease,
-            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
     }
 
     &_body {
         max-height: min(360px, 50vh);
         overflow-y: auto;
         overscroll-behavior: contain;
-        transition: height 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: height var(--dur) var(--ease-panel);
     }
 
     &_list {
         display: flex;
         flex-direction: column;
         gap: var(--space-2);
-        padding: 6px;
+        padding: var(--space-1);
     }
 
     &_group {
@@ -218,7 +212,7 @@
 
     &_title {
         margin: 0;
-        padding: 6px 10px 4px;
+        padding: var(--space-2) var(--space-2) var(--space-1);
         color: var(--fg-muted);
         font-size: var(--text-meta);
         font-weight: 500;
@@ -227,16 +221,20 @@
     &_item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: 8px;
+        gap: var(--space-2);
+        min-height: var(--control-md);
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-sm);
         color: var(--fg);
         font-size: var(--text-ui);
         cursor: pointer;
         user-select: none;
-        animation: search_group_enter 160ms ease backwards;
-        transition: background-color 120ms ease;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
+        transition:
+            background-color var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
+        // The row under the pointer already has the pressed fill.
+        @include pressable(0.99);
 
         &_active {
             background: var(--bg-active);
@@ -248,13 +246,13 @@
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
     }
 
     &_icon {
-        width: 15px;
-        height: 15px;
+        width: 16px;
+        height: 16px;
         color: var(--fg-muted);
 
         *[fill] {
@@ -271,13 +269,13 @@
         display: inline-flex;
         flex-shrink: 0;
         align-items: center;
-        gap: 4px;
+        gap: var(--space-1);
         font-weight: 500;
     }
 
     &_verified {
-        width: 13px;
-        height: 13px;
+        width: 14px;
+        height: 14px;
     }
 
     &_meta {

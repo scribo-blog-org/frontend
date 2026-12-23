@@ -15,8 +15,10 @@ import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
 import './ModalWindow.scss';
 
+// The content is swapped once it has mostly faded out.
 const SWAP_MS = 180;
-const CLOSE_MS = 300;
+// --dur and a few frames: the timer starts before the transition does.
+const CLOSE_MS = 340;
 // Height changes animate only right after one modal is swapped for another.
 // Content that loads inside an open modal resizes it at once, so the window
 // never "stretches" while a list is loading.
@@ -166,25 +168,24 @@ const ModalWindow = ({
         const timer = setTimeout(() => {
             setActiveModal(modalWindow);
             setIsSwapping(false);
+            setAnimateHeight(true);
         }, SWAP_MS);
 
         return () => clearTimeout(timer);
     }, [modalWindow, activeModal]);
 
     useEffect(() => {
-        if (!activeModal) {
-            setAnimateHeight(false);
+        if (!animateHeight) {
             return;
         }
 
-        setAnimateHeight(true);
         const timer = setTimeout(
             () => setAnimateHeight(false),
             SWAP_RESIZE_WINDOW_MS,
         );
 
         return () => clearTimeout(timer);
-    }, [activeModal]);
+    }, [activeModal, animateHeight]);
 
     useLayoutEffect(() => {
         const node = contentRef.current;
@@ -279,7 +280,9 @@ const ModalWindow = ({
                             : ''
                     }`}
                     style={
-                        contentHeight == null
+                        // Pinned only for the swap animation. Otherwise the
+                        // content sets the height, with no frame of delay.
+                        contentHeight == null || !(isSwapping || animateHeight)
                             ? undefined
                             : { height: `${contentHeight}px` }
                     }

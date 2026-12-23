@@ -35,10 +35,5 @@
         &:active:not(:disabled) {
             background-color: var(--bg-active);
         }
-
-        // Same weight as the color above, so it has to be restated here.
-        &.ui_button_loading {
-            color: transparent;
-        }
     }
 }

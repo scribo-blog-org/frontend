@@ -7,8 +7,7 @@ import { AppContext } from '@/providers/AppProviders';
 import { getGroupInvite, joinGroup } from '../../api/chat.api';
 import Loading from '../../components/Ui/Loading';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
-import { imageSrc } from '../../utils/image';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 
 import './JoinChat.scss';
 
@@ -104,10 +103,9 @@ const JoinChat = ({ conversationId }: { conversationId: string }) => {
 
     return (
         <div className="join_chat">
-            <img
-                className="join_chat_photo"
-                src={imageSrc(invite.photo, DefaultProfileAvatar)}
-                alt=""
+            <UserAvatar
+                data={{ avatar: invite.photo, title: invite.title }}
+                size={96}
             />
             <h1>{invite.title || 'Group'}</h1>
             <p className="join_chat_muted">{people}</p>

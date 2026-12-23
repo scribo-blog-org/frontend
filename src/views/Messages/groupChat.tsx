@@ -14,10 +14,9 @@ import SharePostModal from '../../components/SharePostModal';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import SearchSelect from '../../components/Ui/SearchSelect';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 import InfoIcon from '../../assets/svg/info.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
-import { imageSrc } from '../../utils/image';
 
 export const isGroupChat = (item: any) => item?.kind === 'group';
 
@@ -158,11 +157,10 @@ const imageDropProps = {
     fileTypes: 'SVG, PNG, JPEG, JPG, and others',
 };
 
-export const ModalAvatar = ({ src }: any) => (
-    <img
+export const ModalAvatar = ({ src, title }: any) => (
+    <UserAvatar
         className="messages_modal_avatar"
-        src={imageSrc(src, DefaultProfileAvatar)}
-        alt=""
+        data={{ avatar: src, title }}
     />
 );
 

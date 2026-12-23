@@ -40,7 +40,7 @@
         path {
             stroke-dasharray: 21;
             stroke-dashoffset: 21;
-            transition: stroke-dashoffset var(--dur-panel) var(--ease-out);
+            transition: stroke-dashoffset var(--dur) var(--ease);
         }
     }
 

@@ -229,7 +229,11 @@ const Posts = ({
 
     const filtersNode =
         showFilters && !isControlled ? (
-            <PostsFilters filters={filters} onSelect={handleFilters} />
+            <PostsFilters
+                filters={filters}
+                onSelect={handleFilters}
+                inBar={Boolean(tabsSlot)}
+            />
         ) : null;
 
     return (

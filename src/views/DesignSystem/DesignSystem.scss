@@ -1,11 +1,6 @@
 @use '../../styles/helpers' as *;
 @use '../../styles/overlaySurface' as *;
 
-// Height of the sticky section bar: 12px padding around a 32px chip row.
-.page-layout:has(.design_system) {
-    --ds-bar-height: 56px;
-}
-
 .design_system {
     display: flex;
     flex-direction: column;
@@ -23,8 +18,9 @@
     }
 }
 
-// The intro runs straight into the section index: no hairline under it.
+// Right under the section index: the group gap (24), not the section one.
 .ds_header.page_header {
+    margin-top: calc(var(--space-5) - var(--space-7));
     padding-bottom: 0;
     border-bottom: 0;
 }
@@ -32,43 +28,6 @@
 // Narrow screens have no aside column: the theme picker sits under the title.
 .ds_theme_inline {
     max-width: 420px;
-}
-
-// The theme column sticks under the full-width section bar, not across it.
-.page-aside-frame_aside:has(.ds_theme_panel) {
-    top: calc(var(--ds-bar-height) + var(--space-5));
-}
-
-// Sticky section index. The glass spans the whole panel, like the feed tabs;
-// the page layout clips what sticks out.
-.ds_bar {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    box-sizing: border-box;
-    height: var(--ds-bar-height);
-    min-width: 0;
-    margin-top: -40px;
-    padding: var(--space-3) 0;
-
-    @include screen() {
-        margin-top: -28px;
-    }
-
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0 -100vw;
-        z-index: -1;
-        border-bottom: 1px solid var(--border);
-        @include glass-bar;
-    }
-}
-
-@media screen and (min-width: 769px) {
-    .page-layout:has(.design_system) {
-        overflow-x: clip;
-    }
 }
 
 .ds_index {
@@ -103,7 +62,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    scroll-margin-top: 72px;
+    scroll-margin-top: calc(var(--page-bar-height) + var(--space-5));
 
     &_head {
         display: flex;
@@ -256,13 +215,13 @@
     span {
         font-size: var(--text-meta);
         font-weight: 500;
-        color: var(--gray-12);
+        color: var(--gray-18);
     }
 
     // No mix-blend-mode here: a blending element anywhere on the page turns
     // off backdrop-filter blur for the header and dropdowns in Chromium.
     &_light span {
-        color: var(--gray-7);
+        color: var(--gray-1);
     }
 }
 

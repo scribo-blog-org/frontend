@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-const OVERLAY_MS = 340;
+// --dur plus the 60 ms the message menu's copy needs to hand over.
+const OVERLAY_MS = 360;
 
 function prefersReducedMotion() {
     return (

@@ -74,7 +74,7 @@
         font-size: var(--text-ui);
         font-weight: 500;
         pointer-events: none;
-        animation: composer_fade_in 160ms ease both;
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     &_page &_drop {
@@ -168,14 +168,14 @@
             background-color: var(--inverse-bg-hover);
         }
 
-        &.primary_button_disabled {
-            color: var(--fg-subtle);
-            background-color: var(--bg-active);
+        // After the hover, so an inert button does not react to it.
+        &.ui_button_disabled,
+        &.ui_button_loading {
+            background-color: var(--inverse-bg);
         }
 
-        &.primary_button_loading {
+        &.ui_button_loading {
             color: transparent;
-            background-color: var(--bg-active);
         }
     }
 
@@ -202,11 +202,11 @@
         border-radius: var(--radius);
         background: var(--bg-subtle);
         scroll-snap-align: start;
-        animation: composer_tile_in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+        animation: composer_tile_in var(--dur) var(--ease-out);
 
         &_leaving {
             pointer-events: none;
-            animation: composer_tile_out 240ms ease forwards;
+            animation: composer_tile_out var(--dur) var(--ease) forwards;
         }
 
         &_openable {
@@ -219,7 +219,7 @@
             height: 100%;
             object-fit: cover;
             filter: blur(0);
-            transition: filter 450ms ease;
+            transition: filter var(--dur) var(--ease);
         }
 
         &_busy img {
@@ -316,7 +316,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--bg-subtle);
-        animation: composer_pop_in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation: composer_pop_in var(--dur) var(--ease-out) both;
 
         &_title {
             margin: 0;
@@ -390,16 +390,7 @@
         margin: var(--space-2) 0 0;
         font-size: var(--text-ui);
         color: var(--fg-subtle);
-        animation: composer_fade_in 200ms ease both;
-    }
-
-    &_link_cancel.cancel_button {
-        color: var(--danger);
-
-        @include hover {
-            color: var(--danger);
-            background: rgb(from var(--danger) r g b / 0.1);
-        }
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     // In the feed: one line until it gets the focus or some content.
@@ -419,7 +410,7 @@
 
     &_inline .text_editor_compose .text_editor_body_input {
         min-height: 24px;
-        transition: min-height 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition: min-height var(--dur) var(--ease-out);
     }
 
     &_inline .text_editor_compose .text_editor_compose_toolbar {
@@ -433,10 +424,10 @@
         opacity: 0;
         visibility: hidden;
         transition:
-            grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1),
-            margin-top 280ms cubic-bezier(0.16, 1, 0.3, 1),
-            opacity 220ms ease,
-            visibility 280ms;
+            grid-template-rows var(--dur) var(--ease-out),
+            margin-top var(--dur) var(--ease-out),
+            opacity var(--dur) var(--ease),
+            visibility var(--dur);
 
         > * {
             min-height: 0;
@@ -446,8 +437,8 @@
 
     &_inline &_actions {
         transition:
-            opacity 200ms ease,
-            visibility 200ms;
+            opacity var(--dur) var(--ease),
+            visibility var(--dur);
 
         &_idle {
             opacity: 0;

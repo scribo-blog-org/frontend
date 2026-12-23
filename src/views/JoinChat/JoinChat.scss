@@ -8,20 +8,13 @@
     width: min(420px, 100%);
     margin: 48px auto;
     text-align: center;
-    animation: join_chat_enter 260ms ease backwards;
+    animation: join_chat_enter var(--dur) var(--ease) backwards;
 
     h1 {
         margin: 0;
         font-size: 28px;
         line-height: 1.2;
         color: var(--fg);
-    }
-
-    &_photo {
-        width: 96px;
-        height: 96px;
-        border-radius: 50%;
-        object-fit: cover;
     }
 
     &_muted {

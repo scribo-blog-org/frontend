@@ -183,7 +183,6 @@ function AppSidebar() {
 
             {canCreate ? (
                 <PrimaryButton
-                    size="lg"
                     className="app-sidebar_create"
                     onClick={() => openComposer()}
                 >
