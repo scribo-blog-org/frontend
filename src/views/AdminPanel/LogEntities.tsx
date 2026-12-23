@@ -20,6 +20,7 @@ import TagIcon from '../../assets/svg/tag.svg';
 import Popup from '../../components/Ui/Popup';
 import RoleBadge from '../../components/RoleBadge/index';
 import UserBadge from '../../components/UserBadge';
+import Highlight from '../../components/Ui/Highlight';
 import { Pill } from '../../components/Ui/Panel';
 import { kindLabel, statusLabel, statusTone } from '../Support/constants';
 
@@ -43,7 +44,9 @@ export const EntityView = ({ kind, name, deleted = false, title }: any) => {
                 icon={Glyph ? <Glyph /> : null}
                 title={title ?? (typeof name === 'string' ? name : undefined)}
             >
-                <span className="log_chip_label">{name}</span>
+                <span className="log_chip_label">
+                    <Highlight>{name}</Highlight>
+                </span>
             </Pill>
             {deleted ? <Pill tone="danger">deleted</Pill> : null}
         </>
@@ -92,6 +95,7 @@ export const UserEntity = ({
                         }
                     }
                     size={22}
+                    online={false}
                     asLink={false}
                     hoverCard={false}
                     interactive={Boolean(data)}
@@ -241,7 +245,12 @@ export const SupportStatus = ({ status }: any) =>
 
 export const GuestEntity = ({ email }: any) => (
     <span className="log_entity log_entity_muted">
-        Guest{email ? ` · ${email}` : ''}
+        Guest
+        {email ? (
+            <span>
+                · <Highlight>{email}</Highlight>
+            </span>
+        ) : null}
     </span>
 );
 

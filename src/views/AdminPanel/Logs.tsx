@@ -15,35 +15,18 @@ import { getAllLogs } from '../../api/logs.api';
 import { getUsers } from '../../api/users.api';
 import { getPosts } from '../../api/posts.api';
 import { format_message_date_label } from '../../utils/format';
+import { formatMoment } from './DashboardParts/format';
 
-import FilterIcon from '../../assets/svg/filter.svg';
-
-import SearchSelect from '../../components/Ui/SearchSelect';
-import LogSearch from './LogSearch';
-import { FilterField, LogsActions, LogsFilters } from './LogsFilters';
 import ActionButton from '../../components/Ui/ActionButton';
-import CrossIcon from '../../assets/svg/cross-icon.svg';
-import DateTimeField from '../../components/Ui/DateTimeField';
-import { Pill } from '../../components/Ui/Panel';
 import InfiniteScroll from '../../components/Ui/InfiniteScroll';
 import { usePagedList } from '../../hooks/usePagedList';
 
-import {
-    ConversationEntity,
-    PostEntity,
-    RoleChip,
-    SupportEntity,
-    UserEntity,
-} from './LogEntities';
+import LogDetails, { namesOf } from './LogDetails';
+import LogDrawer, { useLogDrawer } from './LogDrawer';
 import LogRow from './LogRow';
 import LogsSkeleton from './LogsSkeleton';
-import {
-    LEVEL_OPTIONS,
-    levelFromValues,
-    levelValues,
-    useLogsToolbar,
-} from './logsToolbar';
-import { LOG_TYPES } from './logTypes';
+import { useLogsToolbar, useReload } from './logsToolbar';
+import { typeOf } from './logTypes';
 import { LOG_CHUNK, LOG_WINDOW_PAGES } from './logWindow';
 
 import './Logs.scss';
@@ -58,14 +41,10 @@ const ENTITY_FILTERS = [
     'request',
 ];
 
-const TYPE_OPTIONS = Object.entries(LOG_TYPES).map(([value, config]: any) => ({
-    value,
-    name: config.title,
-}));
-
 const LIVE_MS = 3000;
-const SEARCH_DELAY_MS = 250;
 const POSTS_BATCH = 50;
+
+const logKey = (log: any) => String(log._id);
 
 const dayKey = (date: any) => new Date(date).toDateString();
 
@@ -74,48 +53,17 @@ const LogsPage = () => {
     const [users, setUsers] = useState<any[]>([]);
     const [posts, setPosts] = useState<any[]>([]);
     const {
-        entity,
-        setEntity,
+        entity: filter,
+        setEntity: setFilter,
+        setEntityName,
         typeFilter,
-        setTypeFilter,
         levelFilter,
-        setLevelFilter,
         dateFrom,
-        setDateFrom,
         dateTo,
-        setDateTo,
-        searchText,
-        setSearchText,
+        search,
         live,
-        setLive,
     } = useLogsToolbar();
-    const filter = entity;
-    const setFilter = setEntity;
     const rootRef = useRef<any>(null);
-    const [expanded, setExpanded] = useState<any>(() => new Set());
-    const toggle = (id: any) =>
-        setExpanded((prev: any) => {
-            const next = new Set(prev);
-
-            if (next.has(id)) {
-                next.delete(id);
-            } else {
-                next.add(id);
-            }
-
-            return next;
-        });
-
-    const [search, setSearch] = useState<any>(searchText.trim());
-
-    useEffect(() => {
-        const timer = setTimeout(
-            () => setSearch(searchText.trim()),
-            SEARCH_DELAY_MS,
-        );
-
-        return () => clearTimeout(timer);
-    }, [searchText]);
 
     const applyFilter = (next: any) => {
         const type = next?.type ?? null;
@@ -198,25 +146,11 @@ const LogsPage = () => {
         windowPages: LOG_WINDOW_PAGES,
     });
     const logs = feed.items;
-    const [reloading, setReloading] = useState<any>(false);
     const refreshFeed = feed.refresh;
+    const drawer = useLogDrawer(logs, logKey);
+    const closeDrawer = drawer.close;
 
-    const reload = async () => {
-        setReloading(true);
-        try {
-            await refreshFeed();
-        } finally {
-            setReloading(false);
-        }
-    };
-
-    const activeFilters =
-        Number(Boolean(searchText.trim())) +
-        Number(Boolean(filter.type)) +
-        Number(levelFilter !== 'all') +
-        Number(typeFilter !== 'all') +
-        Number(Boolean(dateFrom)) +
-        Number(Boolean(dateTo));
+    useReload(refreshFeed);
 
     useEffect(() => {
         if (!live) {
@@ -311,7 +245,7 @@ const LogsPage = () => {
 
     useEffect(() => {
         rootRef.current?.scrollTo({ top: 0 });
-        setExpanded(new Set());
+        closeDrawer();
     }, [
         filter.type,
         filter.id,
@@ -320,138 +254,34 @@ const LogsPage = () => {
         dateFrom,
         dateTo,
         search,
+        closeDrawer,
     ]);
 
-    const supportLog = logs.find(
-        (log: any) => log.data?.support_request === filter.id,
-    );
+    // Names the chip of a filter that came from a row or from the address.
+    const filterName =
+        filter.type === 'user'
+            ? users.find((user: any) => user._id === filter.id)?.nick_name
+            : filter.type === 'post'
+              ? (posts.find((post: any) => post._id === filter.id)?.title ??
+                logs.find((log: any) => log.data?.post === filter.id)?.data
+                    ?.post_title)
+              : filter.type === 'conversation'
+                ? logs.find(
+                      (log: any) =>
+                          log.data?.conversation === filter.id &&
+                          log.data?.title,
+                  )?.data?.title
+                : undefined;
 
-    const aside = (
-        <LogsFilters activeCount={activeFilters}>
-            <LogSearch
-                value={searchText}
-                onChange={setSearchText}
-                placeholder="Search by message, user, route, error, IP or request id"
-                length={100}
-            />
-            <LogsActions
-                live={live}
-                setLive={setLive}
-                busy={reloading}
-                onReload={reload}
-            />
-            {filter.type ? (
-                <FilterField label="Filtered by">
-                    <div className="logs_toolbar_filter">
-                        <FilterIcon />
-                        {filter.type === 'user' && (
-                            <UserEntity
-                                id={filter.id}
-                                data={users.find(
-                                    (u: any) => u._id === filter.id,
-                                )}
-                                setFilter={applyFilter}
-                            />
-                        )}
-                        {filter.type === 'post' && (
-                            <PostEntity
-                                id={filter.id}
-                                data={posts.find(
-                                    (p: any) => p._id === filter.id,
-                                )}
-                                snapshotTitle={
-                                    logs.find(
-                                        (log: any) =>
-                                            log.data?.post === filter.id,
-                                    )?.data?.post_title
-                                }
-                                setFilter={applyFilter}
-                            />
-                        )}
-                        {filter.type === 'conversation' && (
-                            <ConversationEntity
-                                id={filter.id}
-                                title={
-                                    logs.find(
-                                        (log: any) =>
-                                            log.data?.conversation ===
-                                                filter.id && log.data?.title,
-                                    )?.data?.title
-                                }
-                                setFilter={applyFilter}
-                            />
-                        )}
-                        {filter.type === 'support_request' && (
-                            <SupportEntity
-                                id={filter.id}
-                                accessKey={supportLog?.data?.access_key}
-                                kind={supportLog?.data?.kind}
-                                setFilter={applyFilter}
-                            />
-                        )}
-                        {filter.type === 'role' && (
-                            <RoleChip role={filter.id} />
-                        )}
-                        {filter.type === 'request' && (
-                            <Pill mono>Request {filter.id}</Pill>
-                        )}
-                        <ActionButton
-                            variant="quiet"
-                            size="sm"
-                            onClick={() =>
-                                applyFilter({ type: null, id: null })
-                            }
-                        >
-                            <CrossIcon />
-                            Reset
-                        </ActionButton>
-                    </div>
-                </FilterField>
-            ) : null}
-            <FilterField label="Level">
-                <SearchSelect
-                    multiple="pinned"
-                    options={LEVEL_OPTIONS}
-                    value={levelValues(levelFilter)}
-                    placeholder="All levels"
-                    onChange={(values: string[]) =>
-                        setLevelFilter(levelFromValues(values))
-                    }
-                />
-            </FilterField>
-            <FilterField label="Event type">
-                <SearchSelect
-                    multiple="pinned"
-                    options={TYPE_OPTIONS}
-                    value={levelValues(typeFilter)}
-                    placeholder="All events"
-                    onChange={(values: string[]) =>
-                        setTypeFilter(levelFromValues(values))
-                    }
-                />
-            </FilterField>
-            <FilterField label="Period">
-                <DateTimeField
-                    label="From"
-                    value={dateFrom}
-                    max={dateTo || undefined}
-                    defaultTime="00:00"
-                    onChange={setDateFrom}
-                />
-                <DateTimeField
-                    label="To"
-                    value={dateTo}
-                    min={dateFrom || undefined}
-                    defaultTime="23:59"
-                    onChange={setDateTo}
-                />
-            </FilterField>
-        </LogsFilters>
-    );
+    useEffect(() => {
+        setEntityName(filterName);
+    }, [filterName, setEntityName]);
+
+    const opened = drawer.item;
+    const requestId = opened?.data?.request?.id;
 
     return (
         <>
-            {aside}
             <div className="logs_list" ref={rootRef}>
                 {feed.loading && !logs.length ? (
                     <LogsSkeleton />
@@ -480,31 +310,8 @@ const LogsPage = () => {
                                     users={users}
                                     posts={posts}
                                     setFilter={applyFilter}
-                                    position={index + 1}
-                                    total={logs.length}
-                                    hasMore={feed.hasNext}
-                                    expanded={expanded.has(log._id)}
-                                    onToggle={() => toggle(log._id)}
-                                    onPrev={
-                                        logs[index - 1]
-                                            ? () =>
-                                                  setExpanded(
-                                                      new Set([
-                                                          logs[index - 1]._id,
-                                                      ]),
-                                                  )
-                                            : undefined
-                                    }
-                                    onNext={
-                                        logs[index + 1]
-                                            ? () =>
-                                                  setExpanded(
-                                                      new Set([
-                                                          logs[index + 1]._id,
-                                                      ]),
-                                                  )
-                                            : undefined
-                                    }
+                                    selected={drawer.isOpen(log)}
+                                    onOpen={() => drawer.show(log)}
                                 />
                             </Fragment>
                         ))}
@@ -513,6 +320,41 @@ const LogsPage = () => {
                     <p className="logs_empty">No events</p>
                 )}
             </div>
+
+            <LogDrawer
+                drawer={drawer}
+                hasMore={feed.hasNext}
+                title={opened ? typeOf(opened).title : ''}
+                time={opened ? formatMoment(opened.date_time) : ''}
+                action={
+                    requestId ? (
+                        <ActionButton
+                            variant="quiet"
+                            size="sm"
+                            onClick={() => {
+                                closeDrawer();
+                                applyFilter({
+                                    type: 'request',
+                                    id: String(requestId),
+                                });
+                            }}
+                        >
+                            All events of this request
+                        </ActionButton>
+                    ) : null
+                }
+            >
+                {opened ? (
+                    <LogDetails
+                        log={opened}
+                        names={namesOf(opened, users, posts)}
+                        setFilter={(next: any) => {
+                            closeDrawer();
+                            applyFilter(next);
+                        }}
+                    />
+                ) : null}
+            </LogDrawer>
         </>
     );
 };

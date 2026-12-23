@@ -1,25 +1,21 @@
 'use client';
 
-import { useContext, useState } from 'react';
-
-import { AppContext } from '@/providers/AppProviders';
-
-import ActionButton from '../../components/Ui/ActionButton';
+import Highlight from '../../components/Ui/Highlight';
 import { Pill } from '../../components/Ui/Panel';
-import Tooltip from '../../components/Ui/Tooltip';
-import { EntryActions, EntryId } from './LogEntryHeader';
 
-import { formatDuration } from './logFormat';
+import {
+    durationTone,
+    formatDuration,
+    statusTone,
+    toneClass,
+    type DetailRow,
+} from './logFormat';
+import { LogCard, LogStep, RawData } from './LogSteps';
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS } from './logTypes';
 import { formatMoment } from './DashboardParts/format';
 
-type Row = {
-    label: string;
-    value: string;
-    mono?: boolean;
-    list?: string[];
-};
+type Row = DetailRow & { list?: string[] };
 
 const splitList = (value: string) => {
     const parts = value.split(',');
@@ -84,59 +80,11 @@ const primitive = (value: unknown) =>
     typeof value === 'number' ||
     typeof value === 'boolean';
 
-const Card = ({ rows, children }: { rows?: Row[]; children?: any }) => (
-    <div className="log_card">
-        {rows?.map((row) => (
-            <div key={row.label} className="log_card_row">
-                <span className="log_card_label">{row.label}</span>
-                <span
-                    className={`log_card_value${row.mono ? ' log_card_mono' : ''}`}
-                >
-                    {row.list ? (
-                        <span className="rt_values">
-                            {row.list.map((item, index) => (
-                                <span key={`${item}-${index}`}>{item}</span>
-                            ))}
-                        </span>
-                    ) : (
-                        row.value
-                    )}
-                </span>
-            </div>
-        ))}
-        {children}
-    </div>
-);
-
-const Step = ({ title, meta, tone = 'default', children }: any) => (
-    <section className="log_step">
-        <header className="log_step_header">
-            <span className={`log_step_node log_step_node_${tone}`} />
-            <h4>{title}</h4>
-            {meta ? <span className="log_step_meta">{meta}</span> : null}
-        </header>
-        <div className="log_step_body">{children}</div>
-    </section>
-);
-
-const RuntimeLogDetails = ({
-    entry,
-    onPrev,
-    onNext,
-    position,
-    total,
-    hasMore,
-    onFindTrace,
-}: any) => {
-    const { showToast } = useContext(AppContext);
-    const [showRaw, setShowRaw] = useState<boolean>(false);
+const RuntimeLogDetails = ({ entry }: any) => {
     const data = entry.data ?? {};
-    const raw = JSON.stringify(entry, null, 2);
     const isRequest = Boolean(data.method && data.path && data.status);
     const requestId = data.request_id ? String(data.request_id) : null;
     const traceId = data.trace_id ? String(data.trace_id) : null;
-    const chainId = traceId ?? requestId;
-    const status = Number(data.status);
     const duration = data.total_ms != null ? Number(data.total_ms) : null;
     const timing =
         duration !== null && data.db_ms != null
@@ -160,12 +108,17 @@ const RuntimeLogDetails = ({
         ? [
               { label: 'Method', value: String(data.method) },
               { label: 'Path', value: String(data.path), mono: true },
-              { label: 'Status', value: String(data.status) },
+              {
+                  label: 'Status',
+                  value: String(data.status),
+                  tone: statusTone(data.status),
+              },
               ...(duration !== null
                   ? [
                         {
                             label: 'Duration',
                             value: formatDuration(duration),
+                            tone: durationTone(duration),
                         },
                     ]
                   : []),
@@ -173,10 +126,24 @@ const RuntimeLogDetails = ({
                   ? [{ label: 'User', value: String(data.user), mono: true }]
                   : []),
               ...(requestId
-                  ? [{ label: 'Request ID', value: requestId, mono: true }]
+                  ? [
+                        {
+                            label: 'Request ID',
+                            value: requestId,
+                            mono: true,
+                            copy: true,
+                        },
+                    ]
                   : []),
               ...(traceId && traceId !== requestId
-                  ? [{ label: 'Trace ID', value: traceId, mono: true }]
+                  ? [
+                        {
+                            label: 'Trace ID',
+                            value: traceId,
+                            mono: true,
+                            copy: true,
+                        },
+                    ]
                   : []),
           ]
         : [];
@@ -185,7 +152,16 @@ const RuntimeLogDetails = ({
 
     const facts: Row[] = [
         { label: 'Service', value: entry.service },
-        { label: 'Level', value: LEVELS[entry.level as keyof typeof LEVELS] },
+        {
+            label: 'Level',
+            value: LEVELS[entry.level as keyof typeof LEVELS],
+            tone:
+                entry.level === 'error'
+                    ? 'danger'
+                    : entry.level === 'warn'
+                      ? 'warning'
+                      : undefined,
+        },
         { label: 'Message', value: entry.msg },
         ...Object.entries(data)
             .filter(
@@ -200,115 +176,82 @@ const RuntimeLogDetails = ({
             })),
     ];
 
-    const copy = async (text: string, message: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            showToast({ type: 'success', message });
-        } catch {
-            showToast({ type: 'error', message: 'Could not copy' });
-        }
-    };
-
     return (
         <div className="log_details">
-            <div className="log_details_header">
-                {isRequest ? (
-                    <>
-                        <Pill mono>{data.method}</Pill>
-                        <span className="log_details_path">{data.path}</span>
-                    </>
-                ) : (
-                    <span className="log_details_path log_details_path_plain">
-                        {entry.msg}
-                    </span>
-                )}
-                {entry.level !== 'info' ? (
-                    <Pill tone={entry.level === 'error' ? 'danger' : 'warning'}>
-                        {LEVELS[entry.level as keyof typeof LEVELS]}
-                    </Pill>
-                ) : null}
-                {isRequest ? (
-                    <Pill
-                        tone={
-                            status >= 500
-                                ? 'danger'
-                                : status >= 400
-                                  ? 'warning'
-                                  : 'neutral'
-                        }
-                    >
-                        {data.status}
-                    </Pill>
-                ) : null}
-                {requestId ? (
-                    <EntryId
-                        id={requestId}
-                        onCopy={() => copy(requestId, 'ID copied')}
-                    />
-                ) : null}
-
-                <EntryActions
-                    position={position}
-                    total={total}
-                    hasMore={hasMore}
-                    onPrev={onPrev}
-                    onNext={onNext}
-                    onCopy={() => copy(raw, 'Copied')}
-                >
-                    {chainId ? (
-                        <Tooltip text="Every log entry of the frontend, backend and socket that carries this id">
-                            <ActionButton
-                                variant="quiet"
-                                size="sm"
-                                onClick={() => onFindTrace(chainId)}
-                            >
-                                Follow this request
-                            </ActionButton>
-                        </Tooltip>
+            {isRequest || entry.level !== 'info' ? (
+                <div className="log_details_header">
+                    {isRequest ? (
+                        <>
+                            <Pill mono>{data.method}</Pill>
+                            <span className="log_details_path">
+                                <Highlight>{data.path}</Highlight>
+                            </span>
+                        </>
                     ) : null}
-                </EntryActions>
-            </div>
+                    {entry.level !== 'info' ? (
+                        <Pill
+                            tone={
+                                entry.level === 'error' ? 'danger' : 'warning'
+                            }
+                        >
+                            {LEVELS[entry.level as keyof typeof LEVELS]}
+                        </Pill>
+                    ) : null}
+                    {isRequest ? (
+                        <Pill tone={statusTone(data.status)}>
+                            {data.status}
+                        </Pill>
+                    ) : null}
+                    {isRequest && duration !== null ? (
+                        <span
+                            className={`log_details_took${toneClass(durationTone(duration))}`}
+                        >
+                            {formatDuration(duration)}
+                        </span>
+                    ) : null}
+                </div>
+            ) : null}
 
             <div className="log_steps">
                 {request.length ? (
-                    <Step
+                    <LogStep
                         title="Request received"
                         meta={formatMoment(entry.ts)}
                     >
-                        <Card rows={request} />
-                    </Step>
+                        <LogCard rows={request} />
+                    </LogStep>
                 ) : null}
 
                 {query.length ? (
-                    <Step
+                    <LogStep
                         title="Query parameters"
                         meta={`${query.length} ${query.length === 1 ? 'parameter' : 'parameters'}`}
                     >
-                        <Card rows={query} />
-                    </Step>
+                        <LogCard rows={query} />
+                    </LogStep>
                 ) : null}
 
-                <Step
+                <LogStep
                     title="Entry"
                     meta={
                         request.length ? entry.service : formatMoment(entry.ts)
                     }
                 >
-                    <Card rows={facts} />
-                </Step>
+                    <LogCard rows={facts} />
+                </LogStep>
 
                 {timing ? (
-                    <Step
+                    <LogStep
                         title="Timing"
                         meta={requestId ? `request ${requestId}` : undefined}
                     >
                         <TimingBreakdown timing={timing} />
-                    </Step>
+                    </LogStep>
                 ) : null}
 
                 {errorText || stack ? (
-                    <Step title="Error" tone="error">
-                        <Card
+                    <LogStep title="Error" tone="error">
+                        <LogCard
                             rows={
                                 errorText
                                     ? [{ label: 'Message', value: errorText }]
@@ -317,24 +260,15 @@ const RuntimeLogDetails = ({
                         >
                             {stack ? (
                                 <pre className="log_pre log_pre_error">
-                                    {stack}
+                                    <Highlight>{stack}</Highlight>
                                 </pre>
                             ) : null}
-                        </Card>
-                    </Step>
+                        </LogCard>
+                    </LogStep>
                 ) : null}
             </div>
 
-            <div className="log_details_footer">
-                <ActionButton
-                    variant="quiet"
-                    size="sm"
-                    onClick={() => setShowRaw((value) => !value)}
-                >
-                    {showRaw ? 'Hide raw data' : 'Raw data'}
-                </ActionButton>
-            </div>
-            {showRaw ? <pre className="log_pre log_pre_raw">{raw}</pre> : null}
+            <RawData value={entry} />
         </div>
     );
 };

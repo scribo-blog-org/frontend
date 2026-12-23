@@ -227,6 +227,12 @@
             white-space: nowrap;
         }
 
+        &_hint {
+            flex-shrink: 0;
+            color: var(--fg-muted);
+            font-size: var(--text-meta);
+        }
+
         &_mark {
             display: flex;
             flex-shrink: 0;
