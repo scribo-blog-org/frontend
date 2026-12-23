@@ -153,7 +153,7 @@ All from `@/components/Ui` unless noted.
 | `ChipButton`                   | pill, 32 high; `isActive` turns it inverse (and sets `aria-pressed`)                                       | toggle filters, e.g. the services in runtime logs                               |
 | `CopyButton`                   | `ActionButton` that turns green with a drawn tick                                                          | copying links and codes                                                         |
 
-Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps the width, sets `aria-busy`), `disabled`, `type`. All text buttons share the `ui-button` mixin and `buttonClass()`, so a new button kind is a color variant, not a new set of sizes.
+Shared props: `size` (`sm` 32 · `md` 36), `isLoading` (shows a loader, keeps the width, sets `aria-busy`), `disabled`, `type`. All text buttons share the `ui-button` mixin and `buttonClass()`, so a new button kind is a color variant, not a new set of sizes. `PrimaryButton`, `ActionButton` and `DangerButton` are looks of one `Button`; use it directly only when a button turns from one look into another (`FollowButton`: primary, action, danger on hover), so that the change fades.
 
 ### Form controls
 
