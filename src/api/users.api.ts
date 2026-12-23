@@ -137,7 +137,7 @@ const getUsersByIds = async (ids: any = []) => {
         return [];
     }
 
-    const result = await getUsers([{ _id: unique.join(',') }]);
+    const result = await getUsers(unique.map((_id) => ({ _id })));
     return result?.status && Array.isArray(result.data) ? result.data : [];
 };
 
