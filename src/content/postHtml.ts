@@ -200,7 +200,10 @@ function openLinksInNewTab(html: any) {
 
     return doc.body.innerHTML;
 }
-export function enrichPostHtml(html: any) {
+export function enrichPostHtml(
+    html: any,
+    highlight?: Parameters<typeof decorateCodeBlocksHtml>[1],
+) {
     if (!html) {
         return '';
     }
@@ -211,6 +214,7 @@ export function enrichPostHtml(html: any) {
             linkifyHashtagsInHtml(
                 linkifyPlainMentionsInHtml(linkifyPlainUrlsInHtml(cleaned)),
             ),
+            highlight,
         ),
     );
 }

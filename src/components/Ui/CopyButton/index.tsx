@@ -12,7 +12,8 @@ import './CopyButton.scss';
 const COPIED_MS = 2000;
 
 type CopyButtonProps = {
-    text: string;
+    /** A function when the text is only known at the click. */
+    text: string | (() => string);
     children?: ReactNode;
     copiedLabel?: string;
     icon?: ReactNode;
@@ -43,7 +44,7 @@ const CopyButton = ({
 
     const copy = async () => {
         try {
-            await copyText(text);
+            await copyText(typeof text === 'function' ? text() : text);
         } catch (error) {
             console.error(error);
             onError?.();

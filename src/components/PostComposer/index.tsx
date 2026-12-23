@@ -207,6 +207,7 @@ const PostComposer = ({
     const [linkOpen, setLinkOpen] = useState(false);
     const [linkValue, setLinkValue] = useState('');
     const [linkSelection, setLinkSelection] = useState(false);
+    const [linkActive, setLinkActive] = useState(false);
     const editorApi = useRef<any>(null);
     const [linkPreview, setLinkPreview] = useState<UrlPreview | null>(null);
     const [progress, setProgress] = useState(0);
@@ -790,6 +791,7 @@ const PostComposer = ({
                             disabled={submitting}
                             onChange={(value: string) => setHtml(value)}
                             editorApiRef={editorApi}
+                            onLinkActive={setLinkActive}
                             belowEditor={
                                 <>
                                     {linkOpen ? (
@@ -937,9 +939,11 @@ const PostComposer = ({
                                     <Tooltip text="Add link">
                                         <button
                                             type="button"
-                                            className={`app-transition${linkOpen ? ' text_editor_tool_active' : ''}`}
+                                            className={`app-transition${linkOpen || linkActive ? ' text_editor_tool_active' : ''}`}
                                             aria-label="Add link"
-                                            aria-pressed={linkOpen}
+                                            aria-pressed={
+                                                linkOpen || linkActive
+                                            }
                                             disabled={submitting}
                                             onMouseDown={(event) =>
                                                 event.preventDefault()
