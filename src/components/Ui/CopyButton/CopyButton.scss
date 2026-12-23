@@ -46,7 +46,8 @@
     }
 
     &.copy_button_copied {
-        color: var(--success);
+        // Over the hover color of any button look.
+        color: var(--success) !important;
         border-color: color-mix(in srgb, var(--success) 50%, transparent);
         background: color-mix(in srgb, var(--success) 16%, transparent);
 

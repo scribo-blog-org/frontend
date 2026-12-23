@@ -17,6 +17,7 @@ import {
     ChipButton,
     ConfirmDialog,
     CopyButton,
+    CopyValue,
     CountBadge,
     DangerButton,
     DataTable,
@@ -842,6 +843,11 @@ const DesignSystem = () => {
                     <CopyButton text="https://scribo.pp.ua">
                         Copy link
                     </CopyButton>
+                    <CopyValue
+                        text="6b2c34cd4abe657cf3d6d96c"
+                        label="Copy the ID"
+                        iconShown
+                    />
                 </Demo>
                 <Demo
                     title="Icon buttons"

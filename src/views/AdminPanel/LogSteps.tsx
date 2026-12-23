@@ -12,8 +12,11 @@ import { AppContext } from '@/providers/AppProviders';
 
 import ActionButton from '../../components/Ui/ActionButton';
 import Highlight, { useHighlight } from '../../components/Ui/Highlight';
-import IconButton from '../../components/Ui/IconButton';
+import CopyButton from '../../components/Ui/CopyButton';
+import CopyValue from '../../components/Ui/CopyValue';
+import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
 
+import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 import CopyIcon from '../../assets/svg/copy.svg';
 
 import { matcher } from '../../utils/highlight';
@@ -23,17 +26,11 @@ import { toneClass, type DetailRow } from './logFormat';
 
 type CardRow = DetailRow & { list?: string[] };
 
-const useCopy = () => {
+// The button itself says "copied"; only a failure needs a message.
+const useCopyError = () => {
     const { showToast } = useContext(AppContext);
 
-    return async (text: string, message: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            showToast({ type: 'success', message });
-        } catch {
-            showToast({ type: 'error', message: 'Could not copy' });
-        }
-    };
+    return () => showToast({ type: 'error', message: 'Could not copy' });
 };
 
 const RowValue = ({ row, setFilter }: { row: CardRow; setFilter?: any }) => {
@@ -84,20 +81,20 @@ const RowValue = ({ row, setFilter }: { row: CardRow; setFilter?: any }) => {
     return <Highlight>{row.value}</Highlight>;
 };
 
-const CopyValue = ({ row }: { row: CardRow }) => {
-    const copy = useCopy();
-    const label = `Copy the ${row.label}`;
+const CopyRow = ({ row, children }: { row: CardRow; children: ReactNode }) => {
+    const onError = useCopyError();
 
     return (
-        <IconButton
-            size="sm"
-            className="log_card_copy"
-            label={label}
-            title={label}
-            onClick={() => copy(row.value, `${row.label} copied`)}
+        <CopyValue
+            // Another entry in the same drawer has not been copied yet.
+            key={row.value}
+            text={row.value}
+            label={`Copy the ${row.label}`}
+            iconShown
+            onError={onError}
         >
-            <CopyIcon />
-        </IconButton>
+            {children}
+        </CopyValue>
     );
 };
 
@@ -117,8 +114,13 @@ export const LogCard = ({
                 <span
                     className={`log_card_value${row.mono ? ' log_card_mono' : ''}${toneClass(row.tone)}`}
                 >
-                    <RowValue row={row} setFilter={setFilter} />
-                    {row.copy ? <CopyValue row={row} /> : null}
+                    {row.copy ? (
+                        <CopyRow row={row}>
+                            <RowValue row={row} setFilter={setFilter} />
+                        </CopyRow>
+                    ) : (
+                        <RowValue row={row} setFilter={setFilter} />
+                    )}
                 </span>
             </div>
         ))}
@@ -131,7 +133,7 @@ export const LogCard = ({
  * itself when the search matched something only it has.
  */
 export const RawData = ({ value }: { value: unknown }) => {
-    const copy = useCopy();
+    const onCopyError = useCopyError();
     const [shown, setShown] = useState(false);
     const raw = JSON.stringify(value, null, 2);
     const query = useHighlight();
@@ -139,6 +141,7 @@ export const RawData = ({ value }: { value: unknown }) => {
     const preRef = useRef<HTMLPreElement | null>(null);
     const [openedBySearch, setOpenedBySearch] = useState(false);
     const isOpen = shown || openedBySearch;
+    const { mounted, visible } = useOverlayPresence(isOpen);
 
     useLayoutEffect(() => {
         const marks = footerRef.current
@@ -152,38 +155,50 @@ export const RawData = ({ value }: { value: unknown }) => {
     }, [raw, query]);
 
     useLayoutEffect(() => {
-        if (openedBySearch) {
+        if (openedBySearch && visible) {
             scrollToMatch(preRef.current);
         }
-    }, [openedBySearch, raw, query]);
+    }, [openedBySearch, visible, raw, query]);
 
     return (
-        <>
+        <div>
             <div className="log_details_footer" ref={footerRef}>
                 <ActionButton
                     variant="quiet"
                     size="sm"
+                    aria-expanded={isOpen}
                     onClick={() => {
                         setShown(!isOpen);
                         setOpenedBySearch(false);
                     }}
                 >
-                    {isOpen ? 'Hide raw data' : 'Raw data'}
+                    <ChevronDownIcon
+                        className={`log_raw_chevron${isOpen ? ' log_raw_chevron_open' : ''}`}
+                    />
+                    Raw data
                 </ActionButton>
-                <ActionButton
+                <CopyButton
+                    key={raw}
                     variant="quiet"
                     size="sm"
-                    onClick={() => copy(raw, 'Copied')}
-                >
-                    <CopyIcon />
-                    Copy
-                </ActionButton>
+                    text={raw}
+                    icon={<CopyIcon />}
+                    onError={onCopyError}
+                />
             </div>
-            {isOpen ? (
-                <pre className="log_pre log_pre_raw" ref={preRef}>
-                    <Highlight>{raw}</Highlight>
-                </pre>
+            {mounted ? (
+                <div
+                    // Opened by a search it is part of the entry: at full
+                    // height at once, so the drawer can go to the match.
+                    className={`log_raw${visible ? ' log_raw_open' : ''}${openedBySearch ? ' log_raw_instant' : ''}`}
+                >
+                    <div className="log_raw_content">
+                        <pre className="log_pre log_pre_raw" ref={preRef}>
+                            <Highlight>{raw}</Highlight>
+                        </pre>
+                    </div>
+                </div>
             ) : null}
-        </>
+        </div>
     );
 };

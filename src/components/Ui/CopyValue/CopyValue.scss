@@ -1,0 +1,98 @@
+@use '../../../styles/helpers' as *;
+
+// Takes the font and the color of the text around it.
+.copy_value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    @include use-transition();
+
+    &_text {
+        min-width: 0;
+        color: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        overflow-wrap: anywhere;
+    }
+
+    // Copy icon and tick lie in one cell and replace each other.
+    .copy_value_mark {
+        display: grid;
+        flex-shrink: 0;
+
+        svg {
+            grid-area: 1 / 1;
+            width: 14px;
+            height: 14px;
+            opacity: 0;
+            transform: scale(0.6);
+            transition:
+                opacity var(--dur) var(--ease),
+                transform var(--dur) var(--ease-out);
+        }
+
+        path {
+            transition: stroke-dashoffset var(--dur) var(--ease);
+        }
+    }
+
+    .copy_value_done {
+        color: var(--success);
+
+        path {
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+        }
+    }
+
+    &.copy_value_icon_shown .copy_value_mark .copy_value_icon {
+        opacity: 1;
+        transform: none;
+    }
+
+    @include hover {
+        color: var(--fg);
+
+        .copy_value_mark .copy_value_icon {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    &:focus-visible {
+        border-radius: var(--radius-xs);
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+
+        .copy_value_mark .copy_value_icon {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    &.copy_value_copied {
+        .copy_value_mark .copy_value_icon.copy_value_icon {
+            opacity: 0;
+            transform: scale(0.6);
+        }
+
+        .copy_value_mark .copy_value_done {
+            opacity: 1;
+            transform: none;
+
+            path {
+                stroke-dashoffset: 0;
+                transition: stroke-dashoffset var(--dur) 120ms var(--ease-panel);
+            }
+        }
+    }
+}

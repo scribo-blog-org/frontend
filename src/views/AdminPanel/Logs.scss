@@ -471,12 +471,6 @@
         font-size: var(--text-meta);
     }
 
-    // Hangs in the padding of its row: ids keep the edge and the height.
-    &_copy {
-        margin: -6px -8px -6px var(--space-1);
-        vertical-align: middle;
-    }
-
     &_change {
         display: flex;
         flex-wrap: wrap;
@@ -512,10 +506,46 @@
         border-top: 1px solid var(--border);
     }
 
+    // Scrolls with the drawer, not inside itself.
     &_raw {
+        max-height: none;
+        margin-top: var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--bg-elevated);
+    }
+}
+
+// Raw data unfolds under its button.
+.log_raw {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
+
+    &_open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    &_instant {
+        transition: none;
+    }
+
+    &_content {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    &_chevron {
+        transition: transform var(--dur) var(--ease);
+
+        &_open {
+            transform: rotate(180deg);
+        }
     }
 }
 

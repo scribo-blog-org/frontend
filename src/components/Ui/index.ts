@@ -6,6 +6,7 @@ export { default as ChipButton } from './ChipButton';
 export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as CountBadge } from './CountBadge';
 export { default as CopyButton } from './CopyButton';
+export { default as CopyValue } from './CopyValue';
 export { default as DangerButton } from './DangerButton';
 export { default as DropDown } from './DropDown';
 export { default as Drawer } from './Drawer';
