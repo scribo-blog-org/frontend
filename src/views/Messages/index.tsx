@@ -4143,7 +4143,6 @@ const MessagesPage = () => {
     useSearchHighlights({
         needle,
         matchIds: searchMatchIds,
-        currentId: searchCurrentId,
         version: messages,
     });
 

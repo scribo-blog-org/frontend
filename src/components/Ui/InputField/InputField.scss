@@ -58,6 +58,10 @@
         appearance: none;
     }
 
+    &:placeholder-shown {
+        text-overflow: ellipsis;
+    }
+
     &::placeholder {
         font-size: inherit;
         color: var(--fg-subtle);
@@ -130,7 +134,64 @@ textarea.input_field[rows='1'] {
 .input_field_wrapper_with_end {
     .input_field,
     input.input_field {
-        padding-right: var(--space-7);
+        // A wider `end` (a counter) sets --input-end-space on the wrapper.
+        padding-right: var(--input-end-space, var(--space-7));
+    }
+}
+
+.input_field_wrapper_rounded {
+    .input_field {
+        border-radius: var(--radius-pill);
+    }
+
+    .input_field_end {
+        right: var(--space-1);
+    }
+}
+
+// The value passed its check: green border, and a tick before whatever else
+// sits at the end of the field.
+.input_field_success_icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 18px;
+    height: 18px;
+    color: var(--success);
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
+    pointer-events: none;
+
+    path {
+        stroke-width: 2;
+    }
+}
+
+.input_field_wrapper_with_end .input_field_success_icon {
+    right: 40px;
+}
+
+.input_field_wrapper_success {
+    .input_field,
+    .input_field:focus {
+        border-color: var(--success);
+    }
+
+    .input_field,
+    input.input_field {
+        padding-right: 40px;
+    }
+
+    &.input_field_wrapper_with_end .input_field {
+        padding-right: 68px;
+    }
+
+    .input_field_success_icon {
+        opacity: 1;
+        transform: translateY(-50%);
     }
 }
 

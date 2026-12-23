@@ -963,6 +963,38 @@ const DesignSystem = () => {
                         <Field title="Error state" error="Enter a valid email">
                             <InputField value="not-an-email" error readOnly />
                         </Field>
+                        <Field title="Success state" success="Passwords match">
+                            <InputField
+                                type="password"
+                                value="password"
+                                success
+                                readOnly
+                            />
+                        </Field>
+                        <Field
+                            title="Rules"
+                            rules={[
+                                { text: 'At least 8 characters', met: true },
+                                {
+                                    text: 'Different from the current password',
+                                    met: false,
+                                },
+                            ]}
+                        >
+                            <InputField type="password" />
+                        </Field>
+                        <Field title="Rounded">
+                            <InputField
+                                rounded
+                                icon={<SearchIcon />}
+                                placeholder="Search in this chat"
+                                value={search}
+                                onChange={(event: any) =>
+                                    setSearch(event.target.value)
+                                }
+                                onClear={() => setSearch('')}
+                            />
+                        </Field>
                         <Field title="Confirmed">
                             <InputField value="maks@scribo.pp.ua" confirmed />
                         </Field>
@@ -1322,8 +1354,8 @@ const DesignSystem = () => {
                         skeletonRows={3}
                     />
                 </Demo>
-                <Demo title="Pagination" note="Pagination limit={4}" stack>
-                    <Pagination content={PAGE_ITEMS} limit={4}>
+                <Demo title="Pagination" note="Pagination limit={1}" stack>
+                    <Pagination content={PAGE_ITEMS} limit={1}>
                         {(items: string[]) => (
                             <div className="ds_page_items">
                                 {items.map((item) => (

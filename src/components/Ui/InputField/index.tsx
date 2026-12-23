@@ -15,6 +15,8 @@ import CrossIcon from '../../../assets/svg/cross-icon.svg';
  * - `end`: content on the right inside the field (a button, a unit).
  * - `onClear`: adds the clear button on the right while there is a value; the
  *   field keeps the focus. Takes the place of `end`.
+ * - `rounded`: pill shape, for a search that stands on its own in a bar.
+ * - `success`: the value passes its check: green border and a tick.
  * - `type="password"` adds the show/hide button on the right by itself.
  */
 const InputField = forwardRef(
@@ -26,6 +28,8 @@ const InputField = forwardRef(
             onMouseDown,
             onKeyDown,
             error,
+            success = false,
+            rounded = false,
             type,
             value,
             placeholder,
@@ -52,6 +56,7 @@ const InputField = forwardRef(
         const canReveal = isPassword && !props.readOnly && !confirmed;
 
         const canClear = Boolean(value) && !isBlocked && !confirmed;
+        const isSuccess = Boolean(success) && !error && !isBlocked;
 
         // Stays mounted while the field is empty, so it can fade both ways.
         const clearButton = onClear ? (
@@ -101,14 +106,18 @@ const InputField = forwardRef(
                 </button>
             ) : null);
 
+        // The clear button takes room only while it shows, or an empty field
+        // would cut its placeholder short for nothing.
+        const hasEnd = onClear ? canClear : Boolean(endContent) || confirmed;
+
         return (
             <div
                 className={`input_field_wrapper${
                     isBlocked ? ' input_field_wrapper_blocked' : ''
                 }${icon ? ' input_field_wrapper_with_icon' : ''}${
-                    endContent || confirmed
-                        ? ' input_field_wrapper_with_end'
-                        : ''
+                    hasEnd ? ' input_field_wrapper_with_end' : ''
+                }${rounded ? ' input_field_wrapper_rounded' : ''}${
+                    isSuccess ? ' input_field_wrapper_success' : ''
                 }${wrapperClassName ? ` ${wrapperClassName}` : ''}`}
             >
                 {icon ? (
@@ -136,6 +145,14 @@ const InputField = forwardRef(
                     aria-invalid={error ? true : undefined}
                     {...props}
                 />
+
+                {/* Always there, so the tick can fade both ways. */}
+                {confirmed ? null : (
+                    <TickIcon
+                        className="input_field_success_icon"
+                        aria-hidden="true"
+                    />
+                )}
 
                 {endContent ? (
                     <span className="input_field_end">{endContent}</span>

@@ -18,6 +18,11 @@ import {
 } from '../../utils/push';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
+import {
+    PASSWORD_MISMATCH,
+    passwordRules,
+    repeatPasswordState,
+} from '../../utils/credentials';
 import { format_back, format_date_time } from '../../utils/format';
 
 import SideNav, { SideNavList } from '../../components/SideNav';
@@ -403,7 +408,7 @@ const Settings = () => {
             !is_error &&
             passwordFields.newPassword !== passwordFields.newPasswordConfirm
         ) {
-            next.newPasswordConfirm = 'Passwords do not match';
+            next.newPasswordConfirm = PASSWORD_MISMATCH;
             is_error = true;
         }
         if (
@@ -669,6 +674,16 @@ const Settings = () => {
         });
         setChangingPassword(false);
     };
+
+    const newPasswordRules = passwordRules(
+        passwordFields.newPassword,
+        passwordFields.currentPassword,
+    );
+    const repeat = repeatPasswordState(
+        passwordFields.newPassword,
+        passwordFields.newPasswordConfirm,
+        errors?.newPasswordConfirm,
+    );
 
     const sectionItems: any[] = [
         {
@@ -1007,6 +1022,7 @@ const Settings = () => {
                                     <Field
                                         error={errors?.newPassword ?? null}
                                         title={'New password'}
+                                        rules={newPasswordRules}
                                     >
                                         <InputField
                                             type="password"
@@ -1024,13 +1040,15 @@ const Settings = () => {
                                             placeholder="New password"
                                             value={passwordFields.newPassword}
                                             error={errors?.newPassword ?? null}
+                                            success={newPasswordRules.every(
+                                                (rule) => rule.met,
+                                            )}
                                             disabled={passwordLoading}
                                         />
                                     </Field>
                                     <Field
-                                        error={
-                                            errors?.newPasswordConfirm ?? null
-                                        }
+                                        error={repeat.error}
+                                        success={repeat.success}
                                         title={'Repeat the new password'}
                                     >
                                         <InputField
@@ -1053,10 +1071,8 @@ const Settings = () => {
                                             value={
                                                 passwordFields.newPasswordConfirm
                                             }
-                                            error={
-                                                errors?.newPasswordConfirm ??
-                                                null
-                                            }
+                                            error={repeat.error}
+                                            success={repeat.success}
                                             disabled={passwordLoading}
                                         />
                                     </Field>

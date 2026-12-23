@@ -1692,52 +1692,20 @@
     }
 
     &_field {
-        display: flex;
-        align-items: center;
-        gap: 8px;
+        // Room for "12 of 345+".
+        --input-end-space: 96px;
         flex: 1 1 auto;
         min-width: 0;
-        height: 36px;
-        margin-right: 4px;
-        padding: 0 12px;
-        box-sizing: border-box;
-        border: 1px solid transparent;
-        border-radius: 999px;
-        background: var(--bg-elevated);
-        cursor: text;
-
-        &:focus-within {
-            border-color: var(--border-strong);
-        }
-    }
-
-    &_icon {
-        flex-shrink: 0;
-        width: 16px;
-        height: 16px;
-        color: var(--fg-muted);
-    }
-
-    &_input {
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 100%;
-        padding: 0;
-        border: 0;
-        outline: none;
-        background: transparent;
-        color: var(--fg);
-        font-family: inherit;
-        // 16px on phones, or iOS zooms in on focus.
-        @include field-font;
+        margin-right: var(--space-1);
     }
 
     &_status {
-        flex-shrink: 0;
-        font-size: 12px;
+        padding-right: var(--space-2);
+        font-size: var(--text-meta);
         color: var(--fg-muted);
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
+        pointer-events: none;
     }
 
     &_status_busy {
@@ -1760,13 +1728,8 @@
 }
 
 ::highlight(messages-search) {
-    background-color: color-mix(in srgb, #facc15 30%, transparent);
-    color: inherit;
-}
-
-::highlight(messages-search-current) {
-    background-color: #facc15;
-    color: #161616;
+    background-color: var(--match-bg);
+    color: var(--match-fg);
 }
 
 // Group panel: a third column on wide screens, a drawer on narrow ones.

@@ -1,6 +1,6 @@
 .highlight {
     border-radius: 2px;
-    background: rgb(from var(--warning) r g b / 0.35);
-    color: inherit;
+    background: var(--match-bg);
+    color: var(--match-fg);
     text-decoration: inherit;
 }
