@@ -315,6 +315,7 @@ export function GroupPanel({
     const openEditor = () =>
         showModalWindow?.({
             title: 'Edit group',
+            type: 'window',
             subtitle: 'Photo, name and description',
             icon: <EditIcon />,
             size: 'small',

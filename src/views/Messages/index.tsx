@@ -4163,6 +4163,7 @@ const MessagesPage = () => {
         showModalWindow({
             title: 'New group',
             subtitle: 'Add a name, a photo and people',
+            type: 'window',
             icon: <PeoplesIcon />,
             size: 'small',
             showCloseButton: true,
@@ -4192,6 +4193,7 @@ const MessagesPage = () => {
         showModalWindow({
             title: 'New chat',
             subtitle: 'Who do you want to write to?',
+            type: 'window',
             icon: <MessageIcon />,
             size: 'small',
             showCloseButton: true,

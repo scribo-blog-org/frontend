@@ -24,6 +24,14 @@
         gap: var(--space-1);
         min-width: 0;
     }
+
+    // Stays on the right when there is no text beside it.
+    &_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-left: auto;
+    }
 }
 
 .admin_section_subtitle {
@@ -65,10 +73,4 @@
         line-height: 20px;
         color: var(--fg);
     }
-}
-
-.admin_assign_role {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
 }

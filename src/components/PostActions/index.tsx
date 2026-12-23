@@ -241,6 +241,7 @@ const PostActions = ({ className, article, setArticle }: any) => {
 
         showModalWindow({
             title: 'Share',
+            type: 'window',
             size: 'small',
             content: (
                 <SharePostModal

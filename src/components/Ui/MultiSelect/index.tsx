@@ -49,6 +49,8 @@ type MultiSelectProps = {
     multiple?: boolean;
     disabled?: boolean;
     autoFocus?: boolean;
+    /** Keeps one line: chips that do not fit scroll sideways inside. */
+    singleLine?: boolean;
     /** @deprecated The match list always floats below the field now. */
     inline?: boolean;
     className?: string;
@@ -73,10 +75,12 @@ const MultiSelect = ({
     multiple = true,
     disabled = false,
     autoFocus = false,
+    singleLine = false,
     className = '',
 }: MultiSelectProps) => {
     const listId = useId();
     const rootRef = useRef<HTMLDivElement | null>(null);
+    const fieldRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const [query, setQuery] = useState('');
@@ -192,6 +196,53 @@ const MultiSelect = ({
         return () => document.removeEventListener('pointerdown', onPointerDown);
     }, [focused]);
 
+    // A new chip lands at the end of the line: show it.
+    const chipsCount = useRef(value.length);
+
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (singleLine && field && value.length > chipsCount.current) {
+            field.scrollTo({ left: field.scrollWidth, behavior: 'smooth' });
+        }
+
+        chipsCount.current = value.length;
+    }, [singleLine, value.length]);
+
+    // Typing happens at the end of the line too.
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (singleLine && field && query) {
+            field.scrollLeft = field.scrollWidth;
+        }
+    }, [singleLine, query]);
+
+    // A mouse wheel only scrolls down, so turn it sideways over the line.
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (!singleLine || !field) {
+            return;
+        }
+
+        const onWheel = (event: WheelEvent) => {
+            if (
+                field.scrollWidth <= field.clientWidth ||
+                Math.abs(event.deltaX) > Math.abs(event.deltaY)
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            field.scrollLeft += event.deltaY;
+        };
+
+        field.addEventListener('wheel', onWheel, { passive: false });
+
+        return () => field.removeEventListener('wheel', onWheel);
+    }, [singleLine]);
+
     const updateQuery = (next: string) => {
         setQuery(next);
         onSearch?.(next);
@@ -264,10 +315,13 @@ const MultiSelect = ({
             } ${className}`.trim()}
         >
             <div
-                ref={refs.setReference}
+                ref={(node) => {
+                    fieldRef.current = node;
+                    refs.setReference(node);
+                }}
                 className={`multi_select_field app-transition${
                     focused ? ' multi_select_field_focused' : ''
-                }`}
+                }${singleLine ? ' multi_select_field_single' : ''}`}
                 onMouseDown={(event) => {
                     if (event.target !== inputRef.current) {
                         event.preventDefault();

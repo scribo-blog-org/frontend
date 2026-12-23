@@ -397,6 +397,8 @@ const RestoreDialog = ({ item, info, onCancel, onStarted, showToast }: any) => {
     );
 };
 
+const PAGE_SIZE = 50;
+
 const BackupsPage = () => {
     const { showToast, showModalWindow, requestCloseModal } =
         useContext(AppContext);
@@ -417,7 +419,7 @@ const BackupsPage = () => {
     const wasRestoring = useRef<any>(false);
 
     const load = useCallback(async () => {
-        const result = await getBackups({ page, limit: 9 });
+        const result = await getBackups({ page, limit: PAGE_SIZE });
 
         if (!result.status) {
             showToast({ type: 'error', message: result.message });
@@ -582,6 +584,7 @@ const BackupsPage = () => {
     const askRestore = (item: any) => {
         showModalWindow({
             title: 'Restore this backup?',
+            type: 'window',
             subtitle: 'Replaces the current database and uploaded files.',
             icon: <RestoreIcon />,
             content: (
@@ -726,14 +729,14 @@ const BackupsPage = () => {
     return (
         <div className="admin_backups">
             <header className="admin_section_head">
-                <div className="admin_section_head_copy">
-                    <p className="admin_section_subtitle">
-                        {info && !info.enabled
-                            ? 'Backups are disabled in this environment.'
-                            : 'Archives of the database and uploaded files.'}
-                    </p>
-                </div>
-                <div className="admin_backups_actions">
+                {info && !info.enabled ? (
+                    <div className="admin_section_head_copy">
+                        <p className="admin_section_subtitle">
+                            Backups are disabled in this environment.
+                        </p>
+                    </div>
+                ) : null}
+                <div className="admin_section_head_actions">
                     {info?.upload_enabled ? (
                         <>
                             <input

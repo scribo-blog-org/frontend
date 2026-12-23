@@ -166,6 +166,7 @@ export function useOpenPostComposer() {
 
             showModalWindow({
                 title: options.postId ? 'Edit post' : 'New post',
+                type: 'window',
                 size: 'medium',
                 className: 'post_composer_modal',
                 content: (

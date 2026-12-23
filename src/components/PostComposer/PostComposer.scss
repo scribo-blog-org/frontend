@@ -118,7 +118,23 @@
     }
 
     &_modal .text_editor_compose .text_editor_body_input {
+        flex: 1 0 auto;
         min-height: 140px;
+    }
+
+    // The window has its own height: the text takes the free space, so the
+    // tools stay at the bottom.
+    &_modal,
+    &_modal &_card,
+    &_modal &_body,
+    &_modal .text_editor_compose,
+    &_modal .text_editor_compose .text_editor_body {
+        display: flex;
+        flex: 1 0 auto;
+    }
+
+    &_modal .text_editor_compose {
+        flex-direction: column;
     }
 
     // The tools come from the editor, which sits next to the avatar: pull

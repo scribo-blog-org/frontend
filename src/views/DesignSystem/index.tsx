@@ -474,8 +474,9 @@ const DesignSystem = () => {
                 : [...current, chip],
         );
 
-    const openModal = () =>
+    const openModal = (type: 'dialog' | 'window') =>
         showModalWindow({
+            type,
             title: 'Rename draft',
             subtitle: 'The global modal, opened with showModalWindow',
             size: 'small',
@@ -1105,7 +1106,12 @@ const DesignSystem = () => {
                     </Tooltip>
                 </Demo>
                 <Demo title="Modal" note="showModalWindow({ … })">
-                    <ActionButton onClick={openModal}>Open modal</ActionButton>
+                    <ActionButton onClick={() => openModal('dialog')}>
+                        Dialog
+                    </ActionButton>
+                    <ActionButton onClick={() => openModal('window')}>
+                        Window
+                    </ActionButton>
                 </Demo>
                 <Demo title="Drawer" note="Bottom sheet on phones">
                     <ActionButton onClick={() => setDrawerOpen(true)}>

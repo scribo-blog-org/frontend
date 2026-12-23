@@ -370,6 +370,7 @@ export function openGroupShareModal({
 }: any) {
     showModalWindow?.({
         title: 'Share',
+        type: 'window',
         size: 'small',
         showCloseButton: true,
         closeFunc: () => {},

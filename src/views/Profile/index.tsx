@@ -250,6 +250,7 @@ const Profile = ({
     const showFollowList = (title: string, subtitle: string, users: any[]) => {
         showModalWindow({
             title,
+            type: 'window',
             subtitle,
             icon: <PeoplesIcon />,
             content: users.length ? (

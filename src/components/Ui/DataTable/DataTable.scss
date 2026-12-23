@@ -99,6 +99,11 @@
         text-overflow: ellipsis;
     }
 
+    // The hover circle of an icon button is wider than its column.
+    &_cell_interactive {
+        overflow: visible;
+    }
+
     &_cell_end {
         justify-content: flex-end;
     }
@@ -118,6 +123,7 @@
         background: none;
         font: inherit;
         letter-spacing: inherit;
+        white-space: nowrap;
         color: inherit;
         cursor: pointer;
 

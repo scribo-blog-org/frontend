@@ -1400,21 +1400,24 @@
 
 .messages_modal_body {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     gap: var(--space-5);
 }
 
 .messages_new_chat {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     gap: var(--space-3);
 
-    // Fixed height: the window stays still while the list changes.
+    // Takes the free space of the window and scrolls inside.
     &_area {
         display: flex;
         flex-direction: column;
         gap: 2px;
-        height: min(340px, 46vh);
+        flex: 1 1 0;
+        min-height: 200px;
         margin: 0 -10px;
         overflow-y: auto;
         scrollbar-width: thin;

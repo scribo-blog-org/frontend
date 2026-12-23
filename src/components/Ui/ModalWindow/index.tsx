@@ -25,11 +25,18 @@ const CLOSE_MS = 340;
 const SWAP_RESIZE_WINDOW_MS = 420;
 
 const SIZES = new Set(['small', 'medium', 'large']);
+const TYPES = new Set(['dialog', 'window']);
 
 /**
  * Global modal. Open it with `showModalWindow({...})` from AppContext.
  *
- * Options: `title`, `subtitle`, `icon`, `content`, `footer`,
+ * The box depends on `type` and `size`, never on what loads inside:
+ * - `type: 'dialog'` (default) is a short question or note. `size` sets the
+ *   width, the fixed text sets the height.
+ * - `type: 'window'` is for forms, lists and steps. `size` sets both the width
+ *   and the height; longer content scrolls, the footer stays at the bottom.
+ *
+ * Options: `title`, `subtitle`, `icon`, `content`, `footer`, `type`,
  * `size` ('small' | 'medium' | 'large'), `hideHeader`, `showCloseButton`,
  * `closeOnEscape` (default true), `closeFunc`, `beforeClose` (return false to
  * keep the modal open when the user tries to close it).
@@ -206,6 +213,7 @@ const ModalWindow = ({
     }, [activeModal]);
 
     const size = SIZES.has(activeModal?.size) ? activeModal.size : 'medium';
+    const type = TYPES.has(activeModal?.type) ? activeModal.type : 'dialog';
 
     return (
         <div
@@ -229,7 +237,7 @@ const ModalWindow = ({
                         ? activeModal.title
                         : undefined
                 }
-                className={`modal_window_body modal_window_body_${size}${
+                className={`modal_window_body modal_window_body_${size} modal_window_body_${type}${
                     isSwapping ? ' modal_window_body_swapping' : ''
                 }${activeModal?.className ? ` ${activeModal.className}` : ''}`}
             >

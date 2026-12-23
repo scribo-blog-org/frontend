@@ -170,16 +170,38 @@
             }
         }
 
+        // Sizes: a dialog takes only the width, a window the height too.
         &_small {
+            --modal-height: 560px;
             width: 420px;
         }
 
         &_medium {
+            --modal-height: 560px;
             width: 560px;
         }
 
         &_large {
+            --modal-height: 720px;
             width: 760px;
+        }
+
+        &_window {
+            height: var(--modal-height);
+
+            @include screen() {
+                --modal-height: 680px;
+            }
+
+            // Fills the window, so a form can keep its footer at the bottom
+            // and a list can take the free space.
+            .modal_window_body_content_inner {
+                flex-grow: 1;
+
+                > .empty_state {
+                    margin: auto;
+                }
+            }
         }
     }
 
