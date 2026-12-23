@@ -46,6 +46,24 @@ export const splitMatches = (text: string, query: string): TextPart[] => {
 };
 
 /**
+ * A text for a one-line place: whole when it is short or has no match, else from
+ * the word where the match begins, or earlier when little text follows it.
+ */
+export const fromMatch = (text: string, query: string, whole = 48): string => {
+    const found = matcher(query)?.exec(text);
+
+    if (!found || text.length <= whole) {
+        return text;
+    }
+
+    const from = Math.min(found.index, text.length - whole);
+    const word = text.slice(0, from).search(/\S*$/);
+    const start = from - word <= 24 ? word : from;
+
+    return start > 0 ? `…${text.slice(start)}` : text;
+};
+
+/**
  * The piece of a long text around its first match, with "…" where it is cut.
  * Null when nothing matches.
  */

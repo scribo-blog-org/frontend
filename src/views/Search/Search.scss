@@ -74,12 +74,41 @@
         list-style: none;
 
         &_item {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: var(--space-2);
             max-height: 48px;
+            padding: 0 var(--space-2);
             border-bottom: 1px solid var(--border);
             animation: search_group_enter var(--dur) var(--ease) backwards;
+
+            // The fill covers the whole row, the remove button included.
+            &::before {
+                position: absolute;
+                inset: 1px 0;
+                border-radius: var(--radius-sm);
+                background: var(--bg-hover);
+                opacity: 0;
+                content: '';
+                pointer-events: none;
+                transition: opacity var(--dur) var(--ease);
+            }
+
+            @include hover {
+                &::before {
+                    opacity: 1;
+                }
+            }
+
+            > * {
+                position: relative;
+            }
+
+            .icon_button {
+                @include hover {
+                    background: var(--bg-active);
+                }
+            }
 
             &_leaving {
                 overflow: hidden;
@@ -87,8 +116,7 @@
             }
         }
 
-        // A quiet button as wide as the row; the icon lines up with the
-        // section title.
+        // A quiet button as wide as the row; the row draws the hover fill.
         &_query.action_button {
             flex: 1;
             justify-content: flex-start;
@@ -98,11 +126,9 @@
             font-weight: 400;
             color: var(--fg);
 
-            @include hover {
-                .search_page_recent_text {
-                    text-decoration: underline;
-                    text-underline-offset: 2px;
-                }
+            &:is(:hover, :active):not(.ui_button_disabled, .ui_button_loading) {
+                background: none;
+                box-shadow: none;
             }
 
             &:focus-visible {

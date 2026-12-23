@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { excerpt, splitMatches } from './highlight';
+import { excerpt, fromMatch, splitMatches } from './highlight';
 
 const marked = (text: string, query: string) =>
     splitMatches(text, query)
@@ -24,6 +24,27 @@ describe('splitMatches', () => {
         expect(splitMatches('text', '  ')).toEqual([
             { text: 'text', match: false },
         ]);
+    });
+});
+
+describe('fromMatch', () => {
+    const long = 'word '.repeat(20);
+
+    it('starts a long text at the word with the match', () => {
+        expect(fromMatch(`${long}haystack ${long}`, 'stack')).toMatch(
+            /^.haystack word/,
+        );
+    });
+
+    it('starts earlier when little text follows the match', () => {
+        expect(fromMatch(`${long}needle`, 'needle')).toMatch(
+            /^.word .* needle$/,
+        );
+    });
+
+    it('keeps a short text and a text without a match', () => {
+        expect(fromMatch('a needle b', 'needle')).toBe('a needle b');
+        expect(fromMatch(long, 'needle')).toBe(long);
     });
 });
 
