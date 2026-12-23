@@ -218,7 +218,7 @@ Footers: Cancel (`ActionButton`) on the left, the action on the right.
 
 - Modal `footer` option: the window draws its own bar and top line; put the buttons in `<div className="modal_window_body_footer_actions">`, an optional hint goes before it.
 - Drawer `footer` prop: pass the buttons as they are, the drawer lays them out.
-- `ModalFooter` is for a form that keeps its buttons inside `content`: it sticks to the bottom of the scrolling content. Never put it into `footer`, or the window gets two lines.
+- `ModalFooter` is for a form that keeps its buttons inside `content`: it renders under the scrolling content, outside of it. Never put it into `footer`, or the window gets two lines.
 
 ## Icons
 

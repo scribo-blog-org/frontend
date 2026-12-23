@@ -10,6 +10,7 @@ import {
 
 import CrossIcon from '../../../assets/svg/cross-icon.svg';
 import IconButton from '../IconButton';
+import { ModalFooterContext } from '../ModalFooter';
 import { useLayer } from '../layers';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
@@ -54,6 +55,7 @@ const ModalWindow = ({
     const [animateHeight, setAnimateHeight] = useState<boolean>(false);
     const closeTimeoutRef = useRef<any>(null);
     const contentRef = useRef<any>(null);
+    const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
     const lockedRef = useRef(false);
 
     const closeModalWindow = useCallback(() => {
@@ -299,9 +301,16 @@ const ModalWindow = ({
                         className="modal_window_body_content_inner"
                         ref={contentRef}
                     >
-                        {activeModal?.content ?? null}
+                        <ModalFooterContext.Provider value={footerSlot}>
+                            {activeModal?.content ?? null}
+                        </ModalFooterContext.Provider>
                     </div>
                 </div>
+
+                <div
+                    ref={setFooterSlot}
+                    className="modal_window_body_footer_slot"
+                />
 
                 {activeModal?.footer ? (
                     <div className="modal_window_body_footer">
