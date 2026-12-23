@@ -9,7 +9,6 @@ import './SideNav.scss';
 export type SideNavItem = {
     key: string;
     label: string;
-    hint?: string;
     href?: string;
     icon?: any;
     avatar?: any;
@@ -49,9 +48,6 @@ export const SideNavList = ({ items }: { items: SideNavItem[] }) => (
                     {item.avatar ?? null}
                     <span className="side_nav_copy">
                         <span className="side_nav_label">{item.label}</span>
-                        {item.hint ? (
-                            <span className="side_nav_hint">{item.hint}</span>
-                        ) : null}
                     </span>
                     {item.trailing ? (
                         <span className="side_nav_trailing">
@@ -87,7 +83,6 @@ export const SideNavList = ({ items }: { items: SideNavItem[] }) => (
 );
 
 type SideNavProps = {
-    variant?: 'app' | 'section';
     label?: string;
     header?: any;
     footer?: any;
@@ -96,18 +91,15 @@ type SideNavProps = {
 };
 
 const SideNav = ({
-    variant = 'section',
     label,
     header,
     footer,
     className = '',
     children,
 }: SideNavProps) => {
-    const Root: any = variant === 'app' ? 'aside' : 'div';
-
     return (
-        <Root
-            className={`side_nav side_nav_${variant} ${className}`}
+        <aside
+            className={`side_nav side_nav_app ${className}`}
             aria-label={label}
         >
             {header ? <div className="side_nav_header">{header}</div> : null}
@@ -115,7 +107,7 @@ const SideNav = ({
                 {children}
             </nav>
             {footer ? <div className="side_nav_footer">{footer}</div> : null}
-        </Root>
+        </aside>
     );
 };
 

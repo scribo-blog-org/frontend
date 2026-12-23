@@ -123,7 +123,6 @@ function AppSidebar() {
 
     return (
         <SideNav
-            variant="app"
             className="app-sidebar"
             label="Navigation"
             header={

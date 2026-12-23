@@ -2,7 +2,7 @@
 
 .theme_picker {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 160px));
     gap: var(--space-3);
     min-width: 0;
 }

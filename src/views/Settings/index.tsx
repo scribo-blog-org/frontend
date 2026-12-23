@@ -1,7 +1,7 @@
 'use client';
 
 import { useNavigate } from '@/navigation';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppContext } from '@/providers/AppProviders';
 
 import { editProfile, changePassword } from '../../api/profile.api';
@@ -25,8 +25,7 @@ import {
 } from '../../utils/credentials';
 import { format_back, format_date_time } from '../../utils/format';
 
-import SideNav, { SideNavList } from '../../components/SideNav';
-import SplitLayout from '../../layouts/SplitLayout';
+import TabsPage from '../../components/TabsPage';
 import InputField from '../../components/Ui/InputField/index';
 import AvatarField from '../../components/AvatarField';
 import Toggle from '../../components/Ui/Toggle/index';
@@ -42,6 +41,9 @@ import SiteLinks from '../../components/SiteLinks';
 import './Settings.scss';
 
 import LogoutIcon from '../../assets/svg/logout.svg';
+import ProfileIcon from '../../assets/svg/profile.svg';
+import SecurityIcon from '../../assets/svg/shield-security.svg';
+import SettingsIcon from '../../assets/svg/settings.svg';
 import TickIcon from '../../assets/svg/tick.svg';
 
 const PRIVACY_KEYS = [
@@ -53,6 +55,24 @@ const PRIVACY_KEYS = [
 type PrivacyKey = (typeof PRIVACY_KEYS)[number];
 type PrivacyState = Record<PrivacyKey, boolean>;
 
+type SectionProps = {
+    title: string;
+    hint?: string;
+    className?: string;
+    children: ReactNode;
+};
+
+/** One subject of a tab: what it is, and under it the card with its controls. */
+const Section = ({ title, hint, className = '', children }: SectionProps) => (
+    <section className={`settings_section ${className}`.trim()}>
+        <header className="settings_section_head">
+            <h2 className="kicker">{title}</h2>
+            {hint ? <p className="settings_section_hint">{hint}</p> : null}
+        </header>
+        <div className="settings_card">{children}</div>
+    </section>
+);
+
 const Settings = () => {
     const {
         profile,
@@ -63,19 +83,6 @@ const Settings = () => {
         setThemeMode,
     } = useContext(AppContext);
     const [initialized, setInitialized] = useState<any>(false);
-    const [activeKey, setActiveKey] = useState<string>('profile');
-
-    useEffect(() => {
-        const fromHash = window.location.hash.replace('#', '');
-        if (['profile', 'preferences', 'security'].includes(fromHash)) {
-            setActiveKey(fromHash);
-        }
-    }, []);
-
-    const selectSection = (key: string) => {
-        setActiveKey(key);
-        window.history.replaceState(null, '', '#' + key);
-    };
     const [pushOn, setPushOn] = useState<boolean>(false);
     const [pushBusy, setPushBusy] = useState<boolean>(false);
     const [pushSupportState, setPushSupportState] =
@@ -83,6 +90,15 @@ const Settings = () => {
     const [pushDenied, setPushDenied] = useState<boolean>(false);
     const { mode: installMode, install } = useInstallPrompt();
     const navigate = useNavigate();
+
+    // Old links kept the section in the hash.
+    useEffect(() => {
+        const section = window.location.hash.slice(1);
+
+        if (['profile', 'preferences', 'security'].includes(section)) {
+            navigate(`/settings?tab=${section}`, { replace: true });
+        }
+    }, [navigate]);
 
     const refreshPush = async () => {
         setPushDenied(Notification.permission === 'denied');
@@ -685,22 +701,21 @@ const Settings = () => {
         errors?.newPasswordConfirm,
     );
 
-    const sectionItems: any[] = [
+    const pages = [
         {
             title: 'Profile',
-            hint: 'Avatar, name, privacy',
             key: 'profile',
+            icon: <ProfileIcon />,
             content: (
-                <div className="settings_panel settings_panel_profile">
-                    <div className="settings_stack">
+                <div className="settings_stack">
+                    <Section title="Account">
                         <form
-                            className="settings_group settings_group_account"
+                            className="settings_form"
                             onSubmit={(event: any) => {
                                 event.preventDefault();
                                 save_settings();
                             }}
                         >
-                            <p className="kicker">Account</p>
                             <AvatarField
                                 value={fields.userAvatar}
                                 name={profile?.nick_name}
@@ -795,396 +810,312 @@ const Settings = () => {
                                 </PrimaryButton>
                             </div>
                         </form>
-                        <div className="settings_group">
-                            <p className="kicker">Privacy</p>
-                            <div className="settings_switch">
-                                <div className="settings_switch_copy">
-                                    <p className="settings_switch_title">
-                                        Show email
-                                    </p>
-                                    <p className="settings_switch_hint">
-                                        The address will be visible on the
-                                        profile page
-                                    </p>
-                                </div>
-                                <Toggle
-                                    checked={privacy.isEmailPublic}
-                                    onChange={(value: boolean) =>
-                                        void save_privacy(
-                                            'isEmailPublic',
-                                            value,
-                                        )
-                                    }
-                                    disabled={Boolean(
-                                        privacyBusy.isEmailPublic,
-                                    )}
-                                />
+                    </Section>
+                    <Section
+                        title="Privacy"
+                        hint="Changes are saved right away"
+                    >
+                        <div className="settings_switch">
+                            <div className="settings_switch_copy">
+                                <p className="settings_switch_title">
+                                    Show email
+                                </p>
+                                <p className="settings_switch_hint">
+                                    The address will be visible on the profile
+                                    page
+                                </p>
                             </div>
-                            <div className="settings_switch">
-                                <div className="settings_switch_copy">
-                                    <p className="settings_switch_title">
-                                        Public saved posts
-                                    </p>
-                                    <p className="settings_switch_hint">
-                                        Visitors of the profile will see saved
-                                        posts
-                                    </p>
-                                </div>
-                                <Toggle
-                                    checked={privacy.isSavedPostsPublic}
-                                    onChange={(value: boolean) =>
-                                        void save_privacy(
-                                            'isSavedPostsPublic',
-                                            value,
-                                        )
-                                    }
-                                    disabled={Boolean(
-                                        privacyBusy.isSavedPostsPublic,
-                                    )}
-                                />
-                            </div>
-                            <div className="settings_switch">
-                                <div className="settings_switch_copy">
-                                    <p className="settings_switch_title">
-                                        Show last activity
-                                    </p>
-                                    <p className="settings_switch_hint">
-                                        The date and time will be visible on the
-                                        profile page
-                                    </p>
-                                </div>
-                                <Toggle
-                                    checked={privacy.isLastActivityPublic}
-                                    onChange={(value: boolean) =>
-                                        void save_privacy(
-                                            'isLastActivityPublic',
-                                            value,
-                                        )
-                                    }
-                                    disabled={Boolean(
-                                        privacyBusy.isLastActivityPublic,
-                                    )}
-                                />
-                            </div>
+                            <Toggle
+                                checked={privacy.isEmailPublic}
+                                onChange={(value: boolean) =>
+                                    void save_privacy('isEmailPublic', value)
+                                }
+                                disabled={Boolean(privacyBusy.isEmailPublic)}
+                            />
                         </div>
-                    </div>
+                        <div className="settings_switch">
+                            <div className="settings_switch_copy">
+                                <p className="settings_switch_title">
+                                    Public saved posts
+                                </p>
+                                <p className="settings_switch_hint">
+                                    Visitors of the profile will see saved posts
+                                </p>
+                            </div>
+                            <Toggle
+                                checked={privacy.isSavedPostsPublic}
+                                onChange={(value: boolean) =>
+                                    void save_privacy(
+                                        'isSavedPostsPublic',
+                                        value,
+                                    )
+                                }
+                                disabled={Boolean(
+                                    privacyBusy.isSavedPostsPublic,
+                                )}
+                            />
+                        </div>
+                        <div className="settings_switch">
+                            <div className="settings_switch_copy">
+                                <p className="settings_switch_title">
+                                    Show last activity
+                                </p>
+                                <p className="settings_switch_hint">
+                                    The date and time will be visible on the
+                                    profile page
+                                </p>
+                            </div>
+                            <Toggle
+                                checked={privacy.isLastActivityPublic}
+                                onChange={(value: boolean) =>
+                                    void save_privacy(
+                                        'isLastActivityPublic',
+                                        value,
+                                    )
+                                }
+                                disabled={Boolean(
+                                    privacyBusy.isLastActivityPublic,
+                                )}
+                            />
+                        </div>
+                    </Section>
                 </div>
             ),
         },
         {
             title: 'Preferences',
-            hint: 'Theme, notifications, app',
             key: 'preferences',
+            icon: <SettingsIcon />,
             content: (
-                <div className="settings_panel">
-                    <div className="settings_stack">
-                        <div className="settings_group">
-                            <p className="kicker">Appearance</p>
-                            <ThemePicker
-                                value={themeMode}
-                                onChange={setThemeMode}
+                <div className="settings_stack">
+                    <Section title="Appearance">
+                        <ThemePicker
+                            value={themeMode}
+                            onChange={setThemeMode}
+                        />
+                    </Section>
+                    <Section title="Notifications">
+                        <div className="settings_switch">
+                            <div className="settings_switch_copy">
+                                <p className="settings_switch_title">
+                                    Push notifications
+                                </p>
+                                <p className="settings_switch_hint">
+                                    {pushSupportState === 'needs-install'
+                                        ? 'On iPhone, add Scribo to the Home Screen first, then open it from there'
+                                        : pushSupportState === 'unsupported'
+                                          ? 'This browser does not support notifications'
+                                          : pushDenied
+                                            ? 'Blocked in the browser, allow notifications for this site in its settings'
+                                            : 'New messages and activity on this device, even when Scribo is closed'}
+                                </p>
+                            </div>
+                            <Toggle
+                                checked={pushOn}
+                                onChange={
+                                    pushSupportState === 'supported' &&
+                                    !pushDenied &&
+                                    !pushBusy
+                                        ? togglePush
+                                        : () => undefined
+                                }
                             />
                         </div>
-                        <div className="settings_group">
-                            <p className="kicker">Notifications</p>
+                        {pushSupportState === 'supported' && pushDenied && (
+                            <div className="settings_push_blocked">
+                                <p className="settings_push_blocked_title">
+                                    Notifications are blocked for this site
+                                </p>
+                                <ol className="settings_push_blocked_steps">
+                                    <li>
+                                        Click the icon left of the address bar
+                                        (lock or settings)
+                                    </li>
+                                    <li>Set Notifications to Allow</li>
+                                    <li>
+                                        Come back here, this page updates on its
+                                        own
+                                    </li>
+                                </ol>
+                                <ActionButton
+                                    type="button"
+                                    isLoading={pushBusy}
+                                    onClick={() => void retryPush()}
+                                >
+                                    Enable notifications
+                                </ActionButton>
+                            </div>
+                        )}
+                    </Section>
+                    {installMode === 'prompt' || installMode === 'ios' ? (
+                        <Section title="App">
                             <div className="settings_switch">
                                 <div className="settings_switch_copy">
                                     <p className="settings_switch_title">
-                                        Push notifications
+                                        Install the app
                                     </p>
                                     <p className="settings_switch_hint">
-                                        {pushSupportState === 'needs-install'
-                                            ? 'On iPhone, add Scribo to the Home Screen first, then open it from there'
-                                            : pushSupportState === 'unsupported'
-                                              ? 'This browser does not support notifications'
-                                              : pushDenied
-                                                ? 'Blocked in the browser, allow notifications for this site in its settings'
-                                                : 'New messages and activity on this device, even when Scribo is closed'}
+                                        {installMode === 'ios'
+                                            ? 'Tap Share in Safari, choose Add to Home Screen, then open Scribo from the new icon. iPhone only offers notifications to an installed app'
+                                            : 'Open Scribo in its own window, right from your home screen or desktop'}
                                     </p>
                                 </div>
-                                <Toggle
-                                    checked={pushOn}
-                                    onChange={
-                                        pushSupportState === 'supported' &&
-                                        !pushDenied &&
-                                        !pushBusy
-                                            ? togglePush
-                                            : () => undefined
-                                    }
-                                />
-                            </div>
-                            {pushSupportState === 'supported' && pushDenied && (
-                                <div className="settings_push_blocked">
-                                    <p className="settings_push_blocked_title">
-                                        Notifications are blocked for this site
-                                    </p>
-                                    <ol className="settings_push_blocked_steps">
-                                        <li>
-                                            Click the icon left of the address
-                                            bar (lock or settings)
-                                        </li>
-                                        <li>Set Notifications to Allow</li>
-                                        <li>
-                                            Come back here, this page updates on
-                                            its own
-                                        </li>
-                                    </ol>
+                                {installMode === 'prompt' ? (
                                     <ActionButton
                                         type="button"
-                                        isLoading={pushBusy}
-                                        onClick={() => void retryPush()}
+                                        onClick={() => void install()}
                                     >
-                                        Enable notifications
+                                        Install
                                     </ActionButton>
-                                </div>
-                            )}
-                        </div>
-                        {installMode === 'prompt' || installMode === 'ios' ? (
-                            <div className="settings_group">
-                                <p className="kicker">App</p>
-                                <div className="settings_switch">
-                                    <div className="settings_switch_copy">
-                                        <p className="settings_switch_title">
-                                            Install the app
-                                        </p>
-                                        <p className="settings_switch_hint">
-                                            {installMode === 'ios'
-                                                ? 'Tap Share in Safari, choose Add to Home Screen, then open Scribo from the new icon. iPhone only offers notifications to an installed app'
-                                                : 'Open Scribo in its own window, right from your home screen or desktop'}
-                                        </p>
-                                    </div>
-                                    {installMode === 'prompt' ? (
-                                        <ActionButton
-                                            type="button"
-                                            onClick={() => void install()}
-                                        >
-                                            Install
-                                        </ActionButton>
-                                    ) : null}
-                                </div>
+                                ) : null}
                             </div>
-                        ) : null}
-                        {/* Phones have no right column, so the site links
+                        </Section>
+                    ) : null}
+                    {/* Phones have no right column, so the site links
                             that sit there on desktop live here. */}
-                        <div className="settings_group settings_group_about">
-                            <p className="kicker">About</p>
-                            <SiteLinks />
-                        </div>
-                    </div>
+                    <Section title="About" className="settings_section_about">
+                        <SiteLinks />
+                    </Section>
                 </div>
             ),
         },
         {
             title: 'Security',
-            hint: 'Password and sessions',
             key: 'security',
+            icon: <SecurityIcon />,
             content: (
-                <div className="settings_panel">
-                    <div className="settings_stack">
-                        <div className="settings_group">
-                            <p className="kicker">Password</p>
-                            {changingPassword ? (
-                                <form
-                                    className="settings_password"
-                                    onSubmit={(event: any) => {
-                                        event.preventDefault();
-                                        save_password();
-                                    }}
+                <div className="settings_stack">
+                    <Section title="Sign-in">
+                        {changingPassword ? (
+                            <form
+                                className="settings_password"
+                                onSubmit={(event: any) => {
+                                    event.preventDefault();
+                                    save_password();
+                                }}
+                            >
+                                <Field
+                                    error={errors?.currentPassword ?? null}
+                                    title={'Current password'}
                                 >
-                                    <Field
-                                        error={errors?.currentPassword ?? null}
-                                        title={'Current password'}
-                                    >
-                                        <InputField
-                                            type="password"
-                                            autoComplete="current-password"
-                                            length={FIELD_LIMITS.password.max}
-                                            onChange={(e: any) =>
-                                                setPasswordFields({
-                                                    ...passwordFields,
-                                                    currentPassword:
-                                                        e.target.value,
-                                                })
-                                            }
-                                            onFocus={() =>
-                                                handleFocus('currentPassword')
-                                            }
-                                            placeholder="Current password"
-                                            value={
-                                                passwordFields.currentPassword
-                                            }
-                                            error={
-                                                errors?.currentPassword ?? null
-                                            }
-                                            disabled={passwordLoading}
-                                        />
-                                    </Field>
-                                    <Field
-                                        error={errors?.newPassword ?? null}
-                                        title={'New password'}
-                                        rules={newPasswordRules}
-                                    >
-                                        <InputField
-                                            type="password"
-                                            autoComplete="new-password"
-                                            length={FIELD_LIMITS.password.max}
-                                            onChange={(e: any) =>
-                                                setPasswordFields({
-                                                    ...passwordFields,
-                                                    newPassword: e.target.value,
-                                                })
-                                            }
-                                            onFocus={() =>
-                                                handleFocus('newPassword')
-                                            }
-                                            placeholder="New password"
-                                            value={passwordFields.newPassword}
-                                            error={errors?.newPassword ?? null}
-                                            success={newPasswordRules.every(
-                                                (rule) => rule.met,
-                                            )}
-                                            disabled={passwordLoading}
-                                        />
-                                    </Field>
-                                    <Field
-                                        error={repeat.error}
-                                        success={repeat.success}
-                                        title={'Repeat the new password'}
-                                    >
-                                        <InputField
-                                            type="password"
-                                            autoComplete="new-password"
-                                            length={FIELD_LIMITS.password.max}
-                                            onChange={(e: any) =>
-                                                setPasswordFields({
-                                                    ...passwordFields,
-                                                    newPasswordConfirm:
-                                                        e.target.value,
-                                                })
-                                            }
-                                            onFocus={() =>
-                                                handleFocus(
-                                                    'newPasswordConfirm',
-                                                )
-                                            }
-                                            placeholder="Repeat the new password"
-                                            value={
-                                                passwordFields.newPasswordConfirm
-                                            }
-                                            error={repeat.error}
-                                            success={repeat.success}
-                                            disabled={passwordLoading}
-                                        />
-                                    </Field>
-                                    <div className="settings_panel_actions">
-                                        <ActionButton
-                                            type="button"
-                                            disabled={passwordLoading}
-                                            onClick={closePasswordForm}
-                                        >
-                                            Cancel
-                                        </ActionButton>
-                                        <PrimaryButton
-                                            type="submit"
-                                            isLoading={passwordLoading}
-                                        >
-                                            Change password
-                                        </PrimaryButton>
-                                    </div>
-                                </form>
-                            ) : (
-                                <div className="settings_password_preview">
                                     <InputField
                                         type="password"
-                                        value="********"
-                                        readOnly
-                                        tabIndex={-1}
-                                        onChange={() => {}}
+                                        autoComplete="current-password"
+                                        length={FIELD_LIMITS.password.max}
+                                        onChange={(e: any) =>
+                                            setPasswordFields({
+                                                ...passwordFields,
+                                                currentPassword: e.target.value,
+                                            })
+                                        }
+                                        onFocus={() =>
+                                            handleFocus('currentPassword')
+                                        }
+                                        placeholder="Current password"
+                                        value={passwordFields.currentPassword}
+                                        error={errors?.currentPassword ?? null}
+                                        disabled={passwordLoading}
                                     />
+                                </Field>
+                                <Field
+                                    error={errors?.newPassword ?? null}
+                                    title={'New password'}
+                                    rules={newPasswordRules}
+                                >
+                                    <InputField
+                                        type="password"
+                                        autoComplete="new-password"
+                                        length={FIELD_LIMITS.password.max}
+                                        onChange={(e: any) =>
+                                            setPasswordFields({
+                                                ...passwordFields,
+                                                newPassword: e.target.value,
+                                            })
+                                        }
+                                        onFocus={() =>
+                                            handleFocus('newPassword')
+                                        }
+                                        placeholder="New password"
+                                        value={passwordFields.newPassword}
+                                        error={errors?.newPassword ?? null}
+                                        success={newPasswordRules.every(
+                                            (rule) => rule.met,
+                                        )}
+                                        disabled={passwordLoading}
+                                    />
+                                </Field>
+                                <Field
+                                    error={repeat.error}
+                                    success={repeat.success}
+                                    title={'Repeat the new password'}
+                                >
+                                    <InputField
+                                        type="password"
+                                        autoComplete="new-password"
+                                        length={FIELD_LIMITS.password.max}
+                                        onChange={(e: any) =>
+                                            setPasswordFields({
+                                                ...passwordFields,
+                                                newPasswordConfirm:
+                                                    e.target.value,
+                                            })
+                                        }
+                                        onFocus={() =>
+                                            handleFocus('newPasswordConfirm')
+                                        }
+                                        placeholder="Repeat the new password"
+                                        value={
+                                            passwordFields.newPasswordConfirm
+                                        }
+                                        error={repeat.error}
+                                        success={repeat.success}
+                                        disabled={passwordLoading}
+                                    />
+                                </Field>
+                                <div className="settings_panel_actions">
                                     <ActionButton
                                         type="button"
-                                        onClick={openPasswordForm}
+                                        disabled={passwordLoading}
+                                        onClick={closePasswordForm}
+                                    >
+                                        Cancel
+                                    </ActionButton>
+                                    <PrimaryButton
+                                        type="submit"
+                                        isLoading={passwordLoading}
                                     >
                                         Change password
-                                    </ActionButton>
+                                    </PrimaryButton>
                                 </div>
-                            )}
-                        </div>
-                        <div className="settings_group">
-                            <p className="kicker">Sessions</p>
-                            <div className="settings_sessions">
-                                {sessionsLoading ? (
-                                    <p className="settings_sessions_empty">
-                                        Loading…
+                            </form>
+                        ) : (
+                            <div className="settings_switch">
+                                <div className="settings_switch_copy">
+                                    <p className="settings_switch_title">
+                                        Password
                                     </p>
-                                ) : sessions.length === 0 ? (
-                                    <p className="settings_sessions_empty">
-                                        No active sessions
+                                    <p className="settings_switch_hint">
+                                        Used to sign in with your email
                                     </p>
-                                ) : (
-                                    sessions.map((session: any) => (
-                                        <div
-                                            className="settings_sessions_item app-transition"
-                                            key={session._id}
-                                        >
-                                            <div className="settings_sessions_item_info">
-                                                <div className="settings_sessions_item_head">
-                                                    <p className="settings_sessions_item_device">
-                                                        {session.device}
-                                                    </p>
-                                                    {session.isCurrent ? (
-                                                        <Pill tone="success">
-                                                            This session
-                                                        </Pill>
-                                                    ) : null}
-                                                </div>
-                                                <div className="settings_sessions_item_meta">
-                                                    <span>
-                                                        {session.location ||
-                                                            '—'}
-                                                    </span>
-                                                    <span aria-hidden="true">
-                                                        ·
-                                                    </span>
-                                                    <Tooltip
-                                                        text={format_date_time(
-                                                            session.lastSeen,
-                                                        )}
-                                                    >
-                                                        <span className="settings_sessions_item_time">
-                                                            {format_back(
-                                                                session.lastSeen,
-                                                            ) ||
-                                                                format_date_time(
-                                                                    session.lastSeen,
-                                                                )}
-                                                        </span>
-                                                    </Tooltip>
-                                                </div>
-                                            </div>
-                                            <DangerButton
-                                                type="button"
-                                                size="sm"
-                                                isLoading={
-                                                    endingSessionId ===
-                                                    session._id
-                                                }
-                                                disabled={
-                                                    Boolean(endingSessionId) ||
-                                                    logoutLoading
-                                                }
-                                                onClick={() =>
-                                                    handleDeleteSession(session)
-                                                }
-                                            >
-                                                End
-                                            </DangerButton>
-                                        </div>
-                                    ))
-                                )}
+                                </div>
+                                <ActionButton
+                                    type="button"
+                                    onClick={openPasswordForm}
+                                >
+                                    Change password
+                                </ActionButton>
                             </div>
-                        </div>
-                        <div className="settings_logout app-transition">
+                        )}
+                        <div className="settings_switch">
+                            <div className="settings_switch_copy">
+                                <p className="settings_switch_title">
+                                    This device
+                                </p>
+                                <p className="settings_switch_hint">
+                                    You will need to sign in again after you log
+                                    out
+                                </p>
+                            </div>
                             <DangerButton
                                 className="logout_button"
                                 type="button"
@@ -1196,41 +1127,91 @@ const Settings = () => {
                                 Log out
                             </DangerButton>
                         </div>
-                    </div>
+                    </Section>
+                    <Section
+                        title="Sessions"
+                        hint="Devices that are signed in to your account"
+                    >
+                        <div className="settings_sessions">
+                            {sessionsLoading ? (
+                                <p className="settings_sessions_empty">
+                                    Loading…
+                                </p>
+                            ) : sessions.length === 0 ? (
+                                <p className="settings_sessions_empty">
+                                    No active sessions
+                                </p>
+                            ) : (
+                                sessions.map((session: any) => (
+                                    <div
+                                        className="settings_sessions_item app-transition"
+                                        key={session._id}
+                                    >
+                                        <div className="settings_sessions_item_info">
+                                            <div className="settings_sessions_item_head">
+                                                <p className="settings_sessions_item_device">
+                                                    {session.device}
+                                                </p>
+                                                {session.isCurrent ? (
+                                                    <Pill tone="success">
+                                                        This session
+                                                    </Pill>
+                                                ) : null}
+                                            </div>
+                                            <div className="settings_sessions_item_meta">
+                                                <span>
+                                                    {session.location || '—'}
+                                                </span>
+                                                <span aria-hidden="true">
+                                                    ·
+                                                </span>
+                                                <Tooltip
+                                                    text={format_date_time(
+                                                        session.lastSeen,
+                                                    )}
+                                                >
+                                                    <span className="settings_sessions_item_time">
+                                                        {format_back(
+                                                            session.lastSeen,
+                                                        ) ||
+                                                            format_date_time(
+                                                                session.lastSeen,
+                                                            )}
+                                                    </span>
+                                                </Tooltip>
+                                            </div>
+                                        </div>
+                                        <DangerButton
+                                            type="button"
+                                            size="sm"
+                                            isLoading={
+                                                endingSessionId === session._id
+                                            }
+                                            disabled={
+                                                Boolean(endingSessionId) ||
+                                                logoutLoading
+                                            }
+                                            onClick={() =>
+                                                handleDeleteSession(session)
+                                            }
+                                        >
+                                            End
+                                        </DangerButton>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </Section>
                 </div>
             ),
         },
     ];
 
-    const activeSection =
-        sectionItems.find((item: any) => item.key === activeKey) ??
-        sectionItems[0];
-
     return (
         <div className="settings">
-            <SplitLayout className="settings_split">
-                <SplitLayout.Aside>
-                    <SideNav variant="section" label="Settings sections">
-                        <SideNavList
-                            items={sectionItems.map((item: any) => ({
-                                key: item.key,
-                                label: item.title,
-                                hint: item.hint,
-                                active: item.key === activeSection.key,
-                                onClick: () => selectSection(item.key),
-                            }))}
-                        />
-                    </SideNav>
-                </SplitLayout.Aside>
-
-                <SplitLayout.Main
-                    key={activeSection.key}
-                    className="settings_section"
-                >
-                    {activeSection.content}
-                </SplitLayout.Main>
-            </SplitLayout>
+            <TabsPage label="Settings" variant="segmented" pages={pages} />
         </div>
     );
 };
+
 export default Settings;
