@@ -19,7 +19,7 @@ import LikeIcon from '../../assets/svg/like-outline.svg';
 import FilledLikeIcon from '../../assets/svg/like-filled.svg';
 
 import Tooltip from '../Ui/Tooltip/index';
-import Presence from '../Ui/Presence';
+import ReactionCount from './ReactionCount';
 import SharePostModal from '../SharePostModal';
 import { postDisplayTitle } from '../../utils/postText';
 
@@ -299,18 +299,7 @@ const PostActions = ({ className, article, setArticle }: any) => {
                     >
                         {isLiked ? <FilledLikeIcon /> : <LikeIcon />}
                     </span>
-                    {likesCount > 0 ? (
-                        <p
-                            key={likesCount}
-                            className={
-                                popped.like
-                                    ? 'post_actions_count_pop'
-                                    : undefined
-                            }
-                        >
-                            {likesCount}
-                        </p>
-                    ) : null}
+                    <ReactionCount value={likesCount} pop={popped.like} />
                 </button>
             </Tooltip>
             <Tooltip
@@ -328,9 +317,7 @@ const PostActions = ({ className, article, setArticle }: any) => {
                     }
                 >
                     <CommentIcon />
-                    <Presence as="p" value={commentsCount} animateEnter={false}>
-                        {(count) => count}
-                    </Presence>
+                    <ReactionCount value={commentsCount} />
                 </Link>
             </Tooltip>
             <Tooltip text={saveLabel} clickable={true}>
@@ -349,16 +336,6 @@ const PostActions = ({ className, article, setArticle }: any) => {
                     </span>
                 </button>
             </Tooltip>
-            <Tooltip text="Views">
-                <span
-                    className="post_actions_button post_actions_views"
-                    role="img"
-                    aria-label={viewsLabel}
-                >
-                    <EyeIcon aria-hidden="true" />
-                    <p aria-hidden="true">{viewsCount}</p>
-                </span>
-            </Tooltip>
             <Tooltip text="Share" clickable={true}>
                 <button
                     type="button"
@@ -368,6 +345,16 @@ const PostActions = ({ className, article, setArticle }: any) => {
                 >
                     <ShareIcon />
                 </button>
+            </Tooltip>
+            <Tooltip text="Views" className="post_actions_end">
+                <span
+                    className="post_actions_button post_actions_views"
+                    role="img"
+                    aria-label={viewsLabel}
+                >
+                    <EyeIcon aria-hidden="true" />
+                    <p aria-hidden="true">{viewsCount}</p>
+                </span>
             </Tooltip>
         </div>
     );

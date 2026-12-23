@@ -700,6 +700,18 @@ const PostComposer = ({
           }
         : undefined;
 
+    // Folds the inline composer. With nothing typed it folds in place; a draft
+    // is confirmed first and then dropped by the owner.
+    const cancelInline = () => {
+        if (hasContent) {
+            requestCancel();
+            return;
+        }
+        closeLink();
+        (document.activeElement as HTMLElement | null)?.blur();
+        setFocused(false);
+    };
+
     const publish = () => {
         if (!ready || submitting) {
             return;
@@ -956,9 +968,7 @@ const PostComposer = ({
                                 </>
                             }
                             toolbarTrailing={
-                                <div
-                                    className={`composer_actions${hasContent ? '' : ' composer_actions_idle'}`}
-                                >
+                                <div className="composer_actions">
                                     {total >= MAX_MEDIA_BYTES * 0.8 ? (
                                         <span
                                             className={`composer_counter${overLimit ? ' composer_counter_over' : ''}`}
@@ -966,6 +976,14 @@ const PostComposer = ({
                                             {formatBytes(total)} /{' '}
                                             {formatBytes(MAX_MEDIA_BYTES)}
                                         </span>
+                                    ) : null}
+                                    {inline ? (
+                                        <ActionButton
+                                            className="composer_cancel"
+                                            onClick={cancelInline}
+                                        >
+                                            Cancel
+                                        </ActionButton>
                                     ) : null}
                                     <PrimaryButton
                                         className="composer_publish"

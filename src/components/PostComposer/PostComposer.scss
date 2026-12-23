@@ -195,6 +195,21 @@
         }
     }
 
+    // Same for Cancel next to it.
+    .composer_actions .composer_cancel.action_button {
+        width: auto;
+        height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
+        color: var(--fg);
+        font-size: var(--text-ui);
+        font-weight: 500;
+
+        @include hover {
+            background-color: var(--bg-elevated);
+        }
+    }
+
     &_tiles {
         display: flex;
         gap: var(--space-2);
@@ -448,17 +463,6 @@
         > * {
             min-height: 0;
             overflow: hidden;
-        }
-    }
-
-    &_inline &_actions {
-        transition:
-            opacity var(--dur) var(--ease),
-            visibility var(--dur);
-
-        &_idle {
-            opacity: 0;
-            visibility: hidden;
         }
     }
 

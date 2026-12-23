@@ -18,8 +18,8 @@ const AsideContext = createContext<AsideContextValue | null>(null);
  * Two-column frame for default pages: the page column plus an optional
  * auxiliary column on the right (wide screens only). A page fills the right
  * column by rendering `<PageAside>`; without it the frame is a plain column.
- * The column always ends with the site links (API, Design system, socials):
- * the app has no footer.
+ * The site links (API, Design system, socials) stay at the bottom of the
+ * column: the app has no footer.
  */
 export function PageAsideFrame({ children }: { children: React.ReactNode }) {
     const [slot, setSlot] = useState<HTMLElement | null>(null);

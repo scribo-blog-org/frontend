@@ -59,6 +59,7 @@ const Posts = ({
     initialPagesCount = 0,
     empty = null,
     beforeList = null,
+    filtersEnd = null,
     // Going back to this feed returns to the same posts and scroll position.
     keepPosition = false,
 }: any) => {
@@ -349,6 +350,7 @@ const Posts = ({
                 filters={filters}
                 onSelect={handleFilters}
                 inBar={Boolean(tabsSlot)}
+                end={filtersEnd}
             />
         ) : null;
 

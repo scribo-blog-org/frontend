@@ -34,7 +34,9 @@ import CrossIcon from '../../assets/svg/cross-icon.svg';
 import ClockIcon from '../../assets/svg/clock.svg';
 import SearchIcon from '../../assets/svg/search.svg';
 
-import SearchSuggestions, { type Suggestion } from './SearchSuggestions';
+import SearchSuggestions, {
+    type Suggestion,
+} from '../../components/SearchSuggestions';
 
 import './Search.scss';
 
@@ -211,8 +213,10 @@ const SearchPage = () => {
             return;
         }
 
-        remember(trimmedValue);
-        navigate(`/users/${item.user.nick_name}`);
+        if (item.kind === 'user') {
+            remember(trimmedValue);
+            navigate(`/users/${item.user.nick_name}`);
+        }
     };
 
     const handleKeyDown = (event: any) => {
