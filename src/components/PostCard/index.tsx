@@ -54,6 +54,7 @@ const PostCard = ({ post, setPosts }: any) => {
 
     return (
         <article
+            data-post-id={post._id}
             className={`posts_item app-transition${isLeaving ? ' posts_item_leaving' : ''}`}
         >
             <PostHeader post={post} onDeletePost={deletePost} />

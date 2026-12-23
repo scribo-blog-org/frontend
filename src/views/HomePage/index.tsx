@@ -27,6 +27,7 @@ const HomePage = ({
     return (
         <>
             <Posts
+                keepPosition
                 beforeList={<ComposerPrompt />}
                 postsFilters={filtersFromUrl}
                 initialPosts={initialPosts}

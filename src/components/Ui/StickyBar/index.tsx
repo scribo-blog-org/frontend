@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { useLocation } from '@/navigation';
+import { isReturningScrolled } from '../../../utils/feedMemory';
+
 import './StickyBar.scss';
 
 type StickyBarProps = {
@@ -24,7 +27,9 @@ export default function StickyBar({
     fixed = false,
 }: StickyBarProps) {
     const ref = useRef<HTMLElement | null>(null);
-    const [stuck, setStuck] = useState(false);
+    const { key } = useLocation();
+    // A feed put back scrolled has the hairline from the first frame.
+    const [stuck, setStuck] = useState(() => isReturningScrolled(key));
 
     useEffect(() => {
         const scroller =
