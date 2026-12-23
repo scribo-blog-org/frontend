@@ -17,6 +17,9 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
     @include use-transition();
+    // No opacity: when the message menu closes, its lifted copy hands over to
+    // the bubble, which has to be there at once.
+    transition-property: color, background-color, border-color, box-shadow;
 }
 
 // Decided: the own color stays as it is.
