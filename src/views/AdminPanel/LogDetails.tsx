@@ -1,10 +1,11 @@
 'use client';
 
 import Highlight from '../../components/Ui/Highlight';
+import { Step, Steps } from '../../components/Ui/Steps';
 import { Pill, type PillTone } from '../../components/Ui/Panel';
 
 import { describeDetails, statusTone } from './logFormat';
-import { LogCard, LogStep, RawData } from './LogSteps';
+import { LogCard, RawData } from './LogSteps';
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS, levelOf, typeOf, type LogTone } from './logTypes';
 import { formatMoment } from './DashboardParts/format';
@@ -65,14 +66,14 @@ const LogDetails = ({ log, names, setFilter }: any) => {
                 </div>
             ) : null}
 
-            <div className="log_steps">
+            <Steps>
                 {details.request.length ? (
-                    <LogStep title="Request received" meta={details.time}>
+                    <Step title="Request received" meta={details.time}>
                         <LogCard rows={details.request} />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
-                <LogStep
+                <Step
                     title="Event"
                     meta={
                         <Pill
@@ -84,10 +85,10 @@ const LogDetails = ({ log, names, setFilter }: any) => {
                     }
                 >
                     <LogCard rows={details.facts} setFilter={setFilter} />
-                </LogStep>
+                </Step>
 
                 {details.timing ? (
-                    <LogStep
+                    <Step
                         title="Timing"
                         meta={
                             details.requestId
@@ -96,11 +97,11 @@ const LogDetails = ({ log, names, setFilter }: any) => {
                         }
                     >
                         <TimingBreakdown timing={details.timing} />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
                 {details.changes.length ? (
-                    <LogStep title="What changed">
+                    <Step title="What changed">
                         <LogCard
                             rows={details.changes.map((change: any) => ({
                                 label: change.label,
@@ -112,11 +113,11 @@ const LogDetails = ({ log, names, setFilter }: any) => {
                                 },
                             }))}
                         />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
                 {details.error.length || details.stack ? (
-                    <LogStep title="Error" tone="error">
+                    <Step title="Error" tone="error">
                         <LogCard rows={details.error}>
                             {details.stack ? (
                                 <pre className="log_pre log_pre_error">
@@ -124,9 +125,9 @@ const LogDetails = ({ log, names, setFilter }: any) => {
                                 </pre>
                             ) : null}
                         </LogCard>
-                    </LogStep>
+                    </Step>
                 ) : null}
-            </div>
+            </Steps>
 
             <RawData value={log} />
         </div>

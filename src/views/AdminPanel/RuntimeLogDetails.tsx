@@ -1,6 +1,7 @@
 'use client';
 
 import Highlight from '../../components/Ui/Highlight';
+import { Step, Steps } from '../../components/Ui/Steps';
 import { Pill } from '../../components/Ui/Panel';
 
 import {
@@ -10,7 +11,7 @@ import {
     toneClass,
     type DetailRow,
 } from './logFormat';
-import { LogCard, LogStep, RawData } from './LogSteps';
+import { LogCard, RawData } from './LogSteps';
 import { TimingBreakdown } from './LogTiming';
 import { LEVELS } from './logTypes';
 import { formatMoment } from './DashboardParts/format';
@@ -212,45 +213,45 @@ const RuntimeLogDetails = ({ entry }: any) => {
                 </div>
             ) : null}
 
-            <div className="log_steps">
+            <Steps>
                 {request.length ? (
-                    <LogStep
+                    <Step
                         title="Request received"
                         meta={formatMoment(entry.ts)}
                     >
                         <LogCard rows={request} />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
                 {query.length ? (
-                    <LogStep
+                    <Step
                         title="Query parameters"
                         meta={`${query.length} ${query.length === 1 ? 'parameter' : 'parameters'}`}
                     >
                         <LogCard rows={query} />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
-                <LogStep
+                <Step
                     title="Entry"
                     meta={
                         request.length ? entry.service : formatMoment(entry.ts)
                     }
                 >
                     <LogCard rows={facts} />
-                </LogStep>
+                </Step>
 
                 {timing ? (
-                    <LogStep
+                    <Step
                         title="Timing"
                         meta={requestId ? `request ${requestId}` : undefined}
                     >
                         <TimingBreakdown timing={timing} />
-                    </LogStep>
+                    </Step>
                 ) : null}
 
                 {errorText || stack ? (
-                    <LogStep title="Error" tone="error">
+                    <Step title="Error" tone="error">
                         <LogCard
                             rows={
                                 errorText
@@ -264,9 +265,9 @@ const RuntimeLogDetails = ({ entry }: any) => {
                                 </pre>
                             ) : null}
                         </LogCard>
-                    </LogStep>
+                    </Step>
                 ) : null}
-            </div>
+            </Steps>
 
             <RawData value={entry} />
         </div>

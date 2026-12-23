@@ -30,10 +30,10 @@
         overflow-wrap: anywhere;
     }
 
-    &_time {
+    &_reference {
         font-size: var(--text-ui);
+        font-family: var(--font-mono);
         color: var(--fg-muted);
-        white-space: nowrap;
     }
 
     &_status {
@@ -47,44 +47,63 @@
         color: var(--fg-muted);
     }
 
-    &_thread {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-    }
-
-    &_entry {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        padding: var(--space-4) var(--space-4);
-        background: var(--bg-subtle);
+    &_card {
+        overflow: hidden;
         border: 1px solid var(--border);
         border-radius: var(--radius);
+        background: var(--bg-elevated);
+    }
 
-        &_staff {
-            background: var(--bg-subtle);
-            box-shadow: inset 3px 0 0 var(--fg);
+    &_facts {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: var(--space-2) var(--space-4);
+        align-items: center;
+        margin: 0;
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--border);
+        font-size: var(--text-ui);
+
+        dt {
+            color: var(--fg-muted);
         }
 
-        &_head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-3);
-
-            .pill {
-                margin-right: auto;
-            }
-        }
-
-        &_text {
-            max-width: 68ch;
-            font-size: var(--text-ui);
-            line-height: 1.55;
-            white-space: pre-wrap;
+        dd {
+            min-width: 0;
+            margin: 0;
             overflow-wrap: anywhere;
         }
+    }
+
+    &_text {
+        max-width: 72ch;
+        padding: var(--space-3) var(--space-4);
+        font-size: var(--text-ui);
+        line-height: 1.55;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &_change {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+
+        > svg {
+            width: 14px;
+            height: 14px;
+            transform: rotate(180deg);
+            color: var(--fg-muted);
+        }
+    }
+
+    &_by {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
     }
 
     &_form {

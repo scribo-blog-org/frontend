@@ -447,67 +447,6 @@
     }
 }
 
-.log_steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-}
-
-.log_step {
-    position: relative;
-    padding-left: 26px;
-
-    &:not(:last-child)::before {
-        content: '';
-        position: absolute;
-        top: 22px;
-        bottom: calc(-1 * var(--space-3) - 2px);
-        left: 6px;
-        width: 1px;
-        background: rgb(from var(--fg) r g b / 0.22);
-    }
-
-    &_header {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-height: 24px;
-        margin-bottom: var(--space-2);
-
-        h4 {
-            font-size: var(--text-ui);
-            font-weight: 600;
-            color: var(--fg);
-        }
-    }
-
-    &_meta {
-        margin-left: auto;
-        font-size: var(--text-meta);
-        color: var(--fg-muted);
-    }
-
-    &_node {
-        position: absolute;
-        top: 6px;
-        left: 0;
-        width: 13px;
-        height: 13px;
-        border: 2px solid var(--fg-muted);
-        border-radius: 50%;
-        background: var(--bg);
-
-        &_error {
-            border-color: var(--danger);
-            background: var(--danger);
-        }
-    }
-
-    &_body {
-        min-width: 0;
-    }
-}
-
 .log_card {
     overflow: hidden;
     border: 1px solid var(--border);

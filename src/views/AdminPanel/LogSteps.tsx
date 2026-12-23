@@ -118,18 +118,6 @@ export const LogCard = ({
     </div>
 );
 
-/** One point of the line that tells an entry in order. */
-export const LogStep = ({ title, meta, tone = 'default', children }: any) => (
-    <section className="log_step">
-        <header className="log_step_header">
-            <span className={`log_step_node log_step_node_${tone}`} />
-            <h4>{title}</h4>
-            {meta ? <span className="log_step_meta">{meta}</span> : null}
-        </header>
-        <div className="log_step_body">{children}</div>
-    </section>
-);
-
 /** The whole record as it is stored: copied at once, shown on demand. */
 export const RawData = ({ value }: { value: unknown }) => {
     const copy = useCopy();
