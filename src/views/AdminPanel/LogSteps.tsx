@@ -1,15 +1,23 @@
 'use client';
 
-import { useContext, useState, type ReactNode } from 'react';
+import {
+    useContext,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 
 import ActionButton from '../../components/Ui/ActionButton';
-import Highlight from '../../components/Ui/Highlight';
+import Highlight, { useHighlight } from '../../components/Ui/Highlight';
 import IconButton from '../../components/Ui/IconButton';
 
 import CopyIcon from '../../assets/svg/copy.svg';
 
+import { matcher } from '../../utils/highlight';
+import { scrollToMatch } from './LogDrawer';
 import { Arrow, RoleChange, StatusChange } from './LogEntities';
 import { toneClass, type DetailRow } from './logFormat';
 
@@ -118,21 +126,49 @@ export const LogCard = ({
     </div>
 );
 
-/** The whole record as it is stored: copied at once, shown on demand. */
+/**
+ * The whole record as it is stored: copied at once, shown on demand, or by
+ * itself when the search matched something only it has.
+ */
 export const RawData = ({ value }: { value: unknown }) => {
     const copy = useCopy();
     const [shown, setShown] = useState(false);
     const raw = JSON.stringify(value, null, 2);
+    const query = useHighlight();
+    const footerRef = useRef<HTMLDivElement | null>(null);
+    const preRef = useRef<HTMLPreElement | null>(null);
+    const [openedBySearch, setOpenedBySearch] = useState(false);
+    const isOpen = shown || openedBySearch;
+
+    useLayoutEffect(() => {
+        const marks = footerRef.current
+            ?.closest('.log_details')
+            ?.querySelectorAll('mark');
+        const markedAbove = Array.from(marks ?? []).some(
+            (mark) => !preRef.current?.contains(mark),
+        );
+
+        setOpenedBySearch(!markedAbove && Boolean(matcher(query)?.test(raw)));
+    }, [raw, query]);
+
+    useLayoutEffect(() => {
+        if (openedBySearch) {
+            scrollToMatch(preRef.current);
+        }
+    }, [openedBySearch, raw, query]);
 
     return (
         <>
-            <div className="log_details_footer">
+            <div className="log_details_footer" ref={footerRef}>
                 <ActionButton
                     variant="quiet"
                     size="sm"
-                    onClick={() => setShown((current) => !current)}
+                    onClick={() => {
+                        setShown(!isOpen);
+                        setOpenedBySearch(false);
+                    }}
                 >
-                    {shown ? 'Hide raw data' : 'Raw data'}
+                    {isOpen ? 'Hide raw data' : 'Raw data'}
                 </ActionButton>
                 <ActionButton
                     variant="quiet"
@@ -143,8 +179,8 @@ export const RawData = ({ value }: { value: unknown }) => {
                     Copy
                 </ActionButton>
             </div>
-            {shown ? (
-                <pre className="log_pre log_pre_raw">
+            {isOpen ? (
+                <pre className="log_pre log_pre_raw" ref={preRef}>
                     <Highlight>{raw}</Highlight>
                 </pre>
             ) : null}

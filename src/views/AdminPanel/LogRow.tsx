@@ -24,8 +24,7 @@ import {
     TextEntity,
     UserEntity,
 } from './LogEntities';
-import { namesOf } from './LogDetails';
-import { LogRowItem, findEventMatch } from './LogRowItem';
+import { LogRowItem } from './LogRowItem';
 import { describeChanges, reasonLabel } from './logFormat';
 import { TimingPlate } from './LogTiming';
 import { LEVELS, levelOf, typeOf } from './logTypes';
@@ -325,15 +324,7 @@ const LogRow = ({ log, users, posts, setFilter, selected, onOpen }: any) => {
     );
 
     return (
-        <LogRowItem
-            level={level}
-            selected={selected}
-            onOpen={onOpen}
-            watch={[log, users, posts]}
-            findMatch={(query) =>
-                findEventMatch(log, namesOf(log, users, posts), query)
-            }
-        >
+        <LogRowItem level={level} selected={selected} onOpen={onOpen}>
             <span
                 className="log_row_level"
                 title={`${LEVELS[level]} · ${config.title}`}

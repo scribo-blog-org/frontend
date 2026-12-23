@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { excerpt, fromMatch, splitMatches } from './highlight';
+import { fromMatch, splitMatches } from './highlight';
 
 const marked = (text: string, query: string) =>
     splitMatches(text, query)
@@ -45,22 +45,5 @@ describe('fromMatch', () => {
     it('keeps a short text and a text without a match', () => {
         expect(fromMatch('a needle b', 'needle')).toBe('a needle b');
         expect(fromMatch(long, 'needle')).toBe(long);
-    });
-});
-
-describe('excerpt', () => {
-    it('cuts a long text around the match', () => {
-        expect(excerpt('aaaaaaaa needle bbbbbbbb', 'needle', 3, 4)).toBe(
-            '…aa needle bbb…',
-        );
-    });
-
-    it('does not cut a short text', () => {
-        expect(excerpt('a needle b', 'needle')).toBe('a needle b');
-    });
-
-    it('is null when nothing matches', () => {
-        expect(excerpt('text', 'other')).toBeNull();
-        expect(excerpt('text', '')).toBeNull();
     });
 });

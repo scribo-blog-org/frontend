@@ -24,7 +24,7 @@ import InfiniteScroll from '../../components/Ui/InfiniteScroll';
 import Tooltip from '../../components/Ui/Tooltip';
 
 import LogDrawer, { useLogDrawer } from './LogDrawer';
-import { LogRowItem, findRuntimeMatch } from './LogRowItem';
+import { LogRowItem } from './LogRowItem';
 import LogsSkeleton from './LogsSkeleton';
 import RuntimeLogDetails, { queryString } from './RuntimeLogDetails';
 import {
@@ -88,8 +88,6 @@ const RuntimeRow = ({ entry, selected, onOpen }: any) => {
             level={entry.level}
             selected={selected}
             onOpen={onOpen}
-            watch={[entry]}
-            findMatch={(text) => findRuntimeMatch(entry, text)}
         >
             <span
                 className="log_row_level"

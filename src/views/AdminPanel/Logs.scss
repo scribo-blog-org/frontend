@@ -254,26 +254,6 @@
         }
     }
 
-    // Where the search matched when the row itself does not show it.
-    &_match {
-        grid-column: 2 / -2;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: var(--text-meta);
-        color: var(--fg);
-
-        &_label {
-            margin-right: var(--space-2);
-            color: var(--fg-muted);
-        }
-
-        @include screen() {
-            flex-basis: 100%;
-        }
-    }
-
     .log_row_time {
         justify-self: end;
         justify-content: flex-end;

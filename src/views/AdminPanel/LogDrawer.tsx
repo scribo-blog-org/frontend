@@ -51,6 +51,23 @@ export const useLogDrawer = <T,>(items: T[], keyOf: (item: T) => string) => {
     };
 };
 
+/** Brings the first match inside `root` into view when it is further down. */
+export const scrollToMatch = (root: Element | null) => {
+    const body = root?.closest('.drawer_body');
+    const mark = root?.querySelector('mark');
+
+    if (!body || !mark) {
+        return;
+    }
+
+    const top =
+        mark.getBoundingClientRect().top - body.getBoundingClientRect().top;
+
+    if (top > body.clientHeight * 0.8) {
+        body.scrollTop += top - body.clientHeight / 3;
+    }
+};
+
 const Body = ({
     entryKey,
     children,
@@ -71,16 +88,8 @@ const Body = ({
 
         body.scrollTop = 0;
 
-        const mark = query ? body.querySelector('mark') : null;
-
-        if (mark) {
-            const top =
-                mark.getBoundingClientRect().top -
-                body.getBoundingClientRect().top;
-
-            if (top > body.clientHeight * 0.8) {
-                body.scrollTop = top - body.clientHeight / 3;
-            }
+        if (query) {
+            scrollToMatch(ref.current);
         }
     }, [entryKey, query]);
 

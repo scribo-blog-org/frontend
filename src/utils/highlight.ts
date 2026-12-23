@@ -62,25 +62,3 @@ export const fromMatch = (text: string, query: string, whole = 48): string => {
 
     return start > 0 ? `…${text.slice(start)}` : text;
 };
-
-/**
- * The piece of a long text around its first match, with "…" where it is cut.
- * Null when nothing matches.
- */
-export const excerpt = (
-    text: string,
-    query: string,
-    before = 24,
-    after = 120,
-): string | null => {
-    const found = matcher(query)?.exec(text);
-
-    if (!found) {
-        return null;
-    }
-
-    const start = Math.max(0, found.index - before);
-    const end = Math.min(text.length, found.index + found[0].length + after);
-
-    return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
-};
