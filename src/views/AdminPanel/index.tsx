@@ -99,6 +99,7 @@ const AdminPanel = () => {
             title: 'Logs',
             key: 'logs',
             icon: <LogsIcon />,
+            fill: true,
             content: <LogsPage />,
         },
         ...(isTechAdmin || awaitingBackups

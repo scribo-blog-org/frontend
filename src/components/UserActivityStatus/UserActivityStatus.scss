@@ -31,30 +31,23 @@
         color: #22c55e;
     }
 
-    // Profile header: an explicit "Online" pill or "Last seen …" text,
-    // so the time never reads like a post timestamp.
+    // Profile header: green "Online" or "Last seen …" text under the name.
     &--labeled {
+        width: max-content;
+        max-width: 100%;
+
         p {
             font-size: var(--text-ui);
             line-height: 1.4;
         }
 
         &.user_activity_status--online {
-            gap: 6px;
-            height: 22px;
-            padding: 0 9px 0 8px;
-            border-radius: 999px;
-            background: var(--success-background-color);
-
             p {
                 color: var(--success);
-                font-size: var(--text-meta);
                 font-weight: 500;
             }
 
             .user_activity_status_dot {
-                width: 7px;
-                height: 7px;
                 background: var(--success);
             }
         }

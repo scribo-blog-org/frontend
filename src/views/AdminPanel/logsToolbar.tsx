@@ -1,13 +1,33 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { useSearchParams } from '@/navigation';
 
 export const LOG_VIEWS = ['events', 'runtime'];
 export const RUNTIME_SERVICES = ['backend', 'frontend', 'socket'];
 
-export type LogEntity = { type: string | null; id: string | null };
+export const SERVICE_LABELS: Record<string, string> = {
+    backend: 'Backend',
+    frontend: 'Frontend',
+    socket: 'Socket',
+};
+
+const SEARCH_DELAY_MS = 250;
+
+/** The one thing the events are about; `name` when it is already known. */
+export type LogEntity = {
+    type: string | null;
+    id: string | null;
+    name?: string;
+};
 
 export type LogsToolbar = {
     view: string;
@@ -16,6 +36,8 @@ export type LogsToolbar = {
     setServices: (value: string[]) => void;
     searchText: string;
     setSearchText: (value: string) => void;
+    /** `searchText` once the typing pauses: what the logs are loaded by. */
+    search: string;
     levelFilter: string;
     setLevelFilter: (value: string) => void;
     dateFrom: string;
@@ -34,10 +56,13 @@ export type LogsToolbar = {
     setTypeFilter: (value: string) => void;
     entity: LogEntity;
     setEntity: (value: LogEntity) => void;
-    slot: HTMLElement | null;
-    setSlot: (value: HTMLElement | null) => void;
-    activeCount: number;
-    setActiveCount: (value: number) => void;
+    /** Name of `entity` found in the loaded events. */
+    entityName: string | undefined;
+    setEntityName: (value: string | undefined) => void;
+    busy: boolean;
+    setBusy: (value: boolean) => void;
+    reloadKey: number;
+    requestReload: () => void;
 };
 
 const LogsToolbarContext = createContext<LogsToolbar | null>(null);
@@ -98,10 +123,6 @@ export const useLogsToolbarState = (): LogsToolbar => {
         return LOG_VIEWS.includes(value) ? value : 'events';
     });
     const [services, setServices] = useState<string[]>(() => {
-        if (params.get('services') === 'none') {
-            return [];
-        }
-
         const picked = (params.get('services') ?? '')
             .split(',')
             .filter((item) => RUNTIME_SERVICES.includes(item));
@@ -134,8 +155,23 @@ export const useLogsToolbarState = (): LogsToolbar => {
         () => params.get('type') ?? 'all',
     );
     const [entity, setEntity] = useState<LogEntity>(() => entityParam(params));
-    const [slot, setSlot] = useState<HTMLElement | null>(null);
-    const [activeCount, setActiveCount] = useState<number>(0);
+    const [entityName, setEntityName] = useState<string | undefined>();
+    const [busy, setBusy] = useState<boolean>(false);
+    const [reloadKey, setReloadKey] = useState<number>(0);
+    const requestReload = useCallback(
+        () => setReloadKey((value) => value + 1),
+        [],
+    );
+    const [search, setSearch] = useState<string>(() => searchText.trim());
+
+    useEffect(() => {
+        const timer = setTimeout(
+            () => setSearch(searchText.trim()),
+            SEARCH_DELAY_MS,
+        );
+
+        return () => clearTimeout(timer);
+    }, [searchText]);
 
     useEffect(() => {
         const url = new URL(window.location.href);
@@ -218,10 +254,13 @@ export const useLogsToolbarState = (): LogsToolbar => {
         setTypeFilter,
         entity,
         setEntity,
-        slot,
-        setSlot,
-        activeCount,
-        setActiveCount,
+        search,
+        entityName,
+        setEntityName,
+        busy,
+        setBusy,
+        reloadKey,
+        requestReload,
     };
 };
 
@@ -233,4 +272,23 @@ export const useLogsToolbar = (): LogsToolbar => {
     }
 
     return value;
+};
+
+/** Runs `reload` of the open log when the button in the bar is pressed. */
+export const useReload = (reload: () => Promise<unknown>) => {
+    const { reloadKey, setBusy } = useLogsToolbar();
+    const seen = useRef(reloadKey);
+    const reloadRef = useRef(reload);
+
+    reloadRef.current = reload;
+
+    useEffect(() => {
+        if (seen.current === reloadKey) {
+            return;
+        }
+
+        seen.current = reloadKey;
+        setBusy(true);
+        reloadRef.current().finally(() => setBusy(false));
+    }, [reloadKey, setBusy]);
 };

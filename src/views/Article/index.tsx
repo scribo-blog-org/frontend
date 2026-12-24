@@ -15,6 +15,7 @@ import HashtagHtml from '../../components/HashtagHtml';
 import PostHeader from '../../components/PostHeader';
 import { usePostSaved } from '../../components/PostComposer/postEvents';
 
+import { useGoBack } from '../../hooks/useGoBack';
 import { getPostById } from '../../api/posts.api';
 import PageSeo from '../../components/Seo/index';
 import { plainTextExcerpt } from '../../seo/excerpt';
@@ -23,38 +24,6 @@ import { postDisplayTitle } from '../../utils/postText';
 import { firstMediaThumbnail, normalizePostMedia } from '../../utils/postMedia';
 import ActionButton from '../../components/Ui/ActionButton';
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
-
-// True when the history entry before this one belongs to the app: either the
-// user reached this page by client-side navigation (the document was loaded at
-// another URL), or the full page load came from a same-origin referrer.
-const hasInAppHistory = () => {
-    if (typeof window === 'undefined' || window.history.length <= 1) {
-        return false;
-    }
-
-    try {
-        const entry = performance.getEntriesByType('navigation')[0] as
-            PerformanceNavigationTiming | undefined;
-        if (entry?.name) {
-            const landed = new URL(entry.name);
-            if (
-                landed.pathname + landed.search !==
-                window.location.pathname + window.location.search
-            ) {
-                return true;
-            }
-        }
-    } catch {}
-
-    try {
-        return (
-            !!document.referrer &&
-            new URL(document.referrer).origin === window.location.origin
-        );
-    } catch {
-        return false;
-    }
-};
 
 const Article = ({
     initialArticle = null,
@@ -144,14 +113,7 @@ const Article = ({
 
     const articleMedia = normalizePostMedia(article);
 
-    const goBack = () => {
-        if (hasInAppHistory()) {
-            navigate(-1);
-            return;
-        }
-
-        navigate('/');
-    };
+    const goBack = useGoBack('/');
 
     return !isLoading && article?._id ? (
         <div>

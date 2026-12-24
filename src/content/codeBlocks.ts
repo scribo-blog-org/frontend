@@ -1,5 +1,8 @@
 export const CODE_LANGUAGE_PATTERN = /^[a-z0-9+#-]{1,20}$/;
 
+/** The editor's name for a block without a language; posts don't store it. */
+export const PLAIN_LANGUAGE = 'plain';
+
 export function normalizeCodeLanguage(value: unknown) {
     const language = String(value || '')
         .trim()
@@ -46,7 +49,7 @@ export function exportCodeBlocksHtml(html: string) {
                 pre.getAttribute('data-highlight-language'),
         );
         const code = doc.createElement('code');
-        if (language) {
+        if (language && language !== PLAIN_LANGUAGE) {
             code.className = `language-${language}`;
         }
         code.textContent = collectText(pre).replace(/\n$/, '');
@@ -92,7 +95,18 @@ export function importCodeBlocksHtml(html: string) {
     return doc.body.innerHTML;
 }
 
-export function decorateCodeBlocksHtml(html: string) {
+type CodeHighlighter = (
+    code: string,
+    language: string,
+) => { text: string; className?: string }[];
+
+export const hasCodeBlocks = (html: unknown) => /<pre[\s>]/i.test(String(html));
+
+/** Adds the header with the place for the copy button, and the colors. */
+export function decorateCodeBlocksHtml(
+    html: string,
+    highlight?: CodeHighlighter | null,
+) {
     if (!html || !/<pre[\s>]/i.test(html)) {
         return html;
     }
@@ -120,13 +134,26 @@ export function decorateCodeBlocksHtml(html: string) {
         label.className = 'code_block_lang';
         label.textContent = language || 'code';
 
-        const button = doc.createElement('button');
-        button.type = 'button';
-        button.className = 'code_block_copy';
-        button.setAttribute('data-code-copy', '');
-        button.textContent = 'Copy';
+        const slot = doc.createElement('div');
+        slot.className = 'code_block_action';
 
-        head.append(label, button);
+        if (highlight && language) {
+            const target = code ?? pre;
+            const parts = highlight(collectText(target), language);
+            target.replaceChildren(
+                ...parts.map(({ text, className }) => {
+                    if (!className) {
+                        return doc.createTextNode(text);
+                    }
+                    const span = doc.createElement('span');
+                    span.className = className;
+                    span.textContent = text;
+                    return span;
+                }),
+            );
+        }
+
+        head.append(label, slot);
         pre.replaceWith(wrapper);
         wrapper.append(head, pre);
     });

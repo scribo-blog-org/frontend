@@ -129,6 +129,25 @@
             }
         }
 
+        // Filled by a ModalFooter inside the content.
+        &_footer_slot {
+            flex-shrink: 0;
+            transition: opacity var(--dur) var(--ease);
+
+            &:empty {
+                display: none;
+            }
+        }
+
+        // Nothing but a footer: the header already draws the line.
+        &_content:has(> .modal_window_body_content_inner:empty) {
+            display: none;
+
+            + .modal_window_body_footer_slot .modal_footer {
+                border-top: 0;
+            }
+        }
+
         &_content {
             display: flex;
             flex-direction: column;
@@ -165,21 +184,43 @@
 
         &_swapping {
             .modal_window_body_title_copy,
+            .modal_window_body_footer_slot,
             .modal_window_body_content_inner {
                 opacity: 0;
             }
         }
 
+        // Sizes: a dialog takes only the width, a window the height too.
         &_small {
+            --modal-height: 560px;
             width: 420px;
         }
 
         &_medium {
+            --modal-height: 560px;
             width: 560px;
         }
 
         &_large {
+            --modal-height: 720px;
             width: 760px;
+        }
+
+        &_window {
+            height: var(--modal-height);
+
+            @include screen() {
+                --modal-height: 680px;
+            }
+
+            // Fills the window, so a list can take the free space.
+            .modal_window_body_content_inner {
+                flex-grow: 1;
+
+                > .empty_state {
+                    margin: auto;
+                }
+            }
         }
     }
 

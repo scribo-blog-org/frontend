@@ -35,19 +35,6 @@
         border-bottom-color: var(--border);
     }
 
-    // Further down the page. Its padding is pulled out of the layout, so
-    // around it only the parent's gap counts.
-    &_inline {
-        // 1px past the edge: that is how the component knows it is stuck. The
-        // extra pixel of padding keeps the space above and below equal.
-        top: -1px;
-        min-height: calc(var(--page-bar-height) + 1px);
-        margin-block: calc(-1 * var(--sticky-bar-padding) - 1px)
-            calc(-1 * var(--sticky-bar-padding));
-        padding-block: calc(var(--sticky-bar-padding) + 1px)
-            var(--sticky-bar-padding);
-    }
-
     &_fixed {
         position: fixed;
         top: 0;
@@ -60,19 +47,6 @@
 
         &::before {
             inset: 0;
-        }
-    }
-
-    &_desktop {
-        @include screen() {
-            position: static;
-            min-height: 0;
-            margin-block: 0;
-            padding-block: 0;
-
-            &::before {
-                content: none;
-            }
         }
     }
 }

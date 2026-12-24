@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Link } from '@/navigation';
 
@@ -38,21 +38,6 @@ import VerifiedIcon from '../../assets/svg/verified.svg';
 
 import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import { useUserSearchOptions } from './newChat';
-
-export function useMediaQuery(query: string) {
-    const [matches, setMatches] = useState(false);
-
-    useEffect(() => {
-        const media = window.matchMedia(query);
-        const update = () => setMatches(media.matches);
-
-        update();
-        media.addEventListener('change', update);
-        return () => media.removeEventListener('change', update);
-    }, [query]);
-
-    return matches;
-}
 
 const failToast = (showToast: any, result: any, fallback: string) =>
     showToast?.({ type: 'error', message: result?.message || fallback });
@@ -315,6 +300,7 @@ export function GroupPanel({
     const openEditor = () =>
         showModalWindow?.({
             title: 'Edit group',
+            type: 'window',
             subtitle: 'Photo, name and description',
             icon: <EditIcon />,
             size: 'small',

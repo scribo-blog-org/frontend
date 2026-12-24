@@ -8,45 +8,30 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
+import { useSearchParams } from '@/navigation';
 import { getAdminUsers } from '../../api/users.api';
 import { pluralize } from '../../utils/format';
 import { formatNumber } from './DashboardParts/format';
 
-import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
-import RedirectIcon from '../../assets/svg/redirect.svg';
+import CrossIcon from '../../assets/svg/cross-icon.svg';
 import SearchIcon from '../../assets/svg/search.svg';
-import PeoplesIcon from '../../assets/svg/peoples.svg';
 
 import UserBadge from '../../components/UserBadge';
-import IconButton from '../../components/Ui/IconButton';
-import Pagination from '../../components/Ui/Pagination';
-import Popup from '../../components/Ui/Popup';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import ActionButton from '../../components/Ui/ActionButton';
-import Checkbox from '../../components/Ui/Checkbox';
+import Pagination from '../../components/Ui/Pagination';
 import DataTable from '../../components/Ui/DataTable';
 import type { DataTableColumn } from '../../components/Ui/DataTable';
 import InputField from '../../components/Ui/InputField';
+import MultiSelect from '../../components/Ui/MultiSelect';
+import { Pill } from '../../components/Ui/Panel';
 import SearchSelect from '../../components/Ui/SearchSelect';
 
-import AssignRoleForm from './AssignRoleForm';
 import UserDrawer from './UserDrawer';
-import {
-    ROLE_ORDER,
-    canManageRoles,
-    roleChoices,
-    roleIcon,
-    roleLabel,
-} from './adminRoles';
-import {
-    assignRole,
-    formatDate,
-    lastSeenLabel,
-    roleResultToast,
-    usePresence,
-} from './adminPeople';
+import { ROLE_ORDER, roleIcon, roleLabel } from './adminRoles';
+import { formatDate, lastSeenLabel, usePresence } from './adminPeople';
 import { typeOf } from './logTypes';
 
 import { Skeleton, UserSkeleton } from '../../components/Ui/Skeleton';
@@ -58,27 +43,101 @@ const DEFAULT_ORDER: Record<string, 'asc' | 'desc'> = {
     name: 'asc',
     activity: 'desc',
     registered: 'desc',
+    role: 'desc',
+    posts: 'desc',
+    followers: 'desc',
+};
+
+const ROLE_OPTIONS = ROLE_ORDER.map((role) => ({
+    value: role,
+    label: roleLabel(role),
+    icon: <span className="admin_users_role_icon">{roleIcon(role)}</span>,
+}));
+
+const VERIFIED_OPTIONS = [
+    { value: 'true', label: 'Verified' },
+    { value: 'false', label: 'Not verified' },
+];
+
+const ACTIVE_OPTIONS = [
+    { value: '1', label: 'Active in 24 hours' },
+    { value: '7', label: 'Active in 7 days' },
+    { value: '30', label: 'Active in 30 days' },
+    { value: 'idle', label: 'Inactive for 30 days' },
+];
+
+const REGISTERED_OPTIONS = [
+    { value: '7', label: 'Registered in 7 days' },
+    { value: '30', label: 'Registered in 30 days' },
+    { value: '365', label: 'Registered in a year' },
+];
+
+type Filters = {
+    roles: string[];
+    verified: string;
+    active: string;
+    registered: string;
+};
+
+const NO_FILTERS: Filters = {
+    roles: [],
+    verified: '',
+    active: '',
+    registered: '',
+};
+
+const DEFAULT_SORT = 'activity';
+
+// Unknown values in the address are ignored.
+const readUrl = (source: URLSearchParams) => {
+    // Right after a tab switch the address still belongs to the other tab.
+    const params =
+        source.get('tab') === 'users' ? source : new URLSearchParams();
+    const option = (key: string, options: { value: string }[]) =>
+        options.find((item) => item.value === params.get(key))?.value ?? '';
+    const sortKey = params.get('sort') ?? '';
+    const key = Object.hasOwn(DEFAULT_ORDER, sortKey) ? sortKey : DEFAULT_SORT;
+    const order = params.get('order');
+    const page = Number(params.get('page'));
+
+    return {
+        search: (params.get('search') ?? '').slice(0, 100),
+        page: Number.isInteger(page) && page > 0 ? page : 1,
+        sort: {
+            key,
+            order:
+                order === 'asc' || order === 'desc'
+                    ? order
+                    : DEFAULT_ORDER[key],
+        },
+        filters: {
+            roles: (params.get('roles') ?? '')
+                .split(',')
+                .filter((role) => ROLE_ORDER.includes(role)),
+            verified: option('verified', VERIFIED_OPTIONS),
+            active: option('active', ACTIVE_OPTIONS),
+            registered: option('registered', REGISTERED_OPTIONS),
+        } as Filters,
+    };
 };
 
 const UsersPage = () => {
-    const navigate = useNavigate();
-    const { profile, showToast, showModalWindow, requestCloseModal } =
-        useContext(AppContext);
+    const { showToast } = useContext(AppContext);
+    const [params] = useSearchParams();
+    const [initial] = useState(() => readUrl(params));
 
     const [users, setUsers] = useState<any[]>([]);
     const [summary, setSummary] = useState<any>(null);
     const [total, setTotal] = useState<number>(0);
     const [pagesCount, setPagesCount] = useState<number>(0);
-    const [page, setPage] = useState<number>(1);
-    const [sort, setSort] = useState<{ key: string; order: 'asc' | 'desc' }>({
-        key: 'activity',
-        order: 'desc',
-    });
-    const [roles, setRoles] = useState<string[]>([]);
-    const [searchText, setSearchText] = useState<string>('');
-    const [search, setSearch] = useState<string>('');
+    const [page, setPage] = useState<number>(initial.page);
+    const [sort, setSort] = useState<{ key: string; order: 'asc' | 'desc' }>(
+        initial.sort,
+    );
+    const [filters, setFilters] = useState<Filters>(initial.filters);
+    const [searchText, setSearchText] = useState<string>(initial.search);
+    const [search, setSearch] = useState<string>(initial.search);
     const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [selected, setSelected] = useState<Record<string, any>>({});
     const [drawer, setDrawer] = useState<{ user: any; open: boolean }>({
         user: null,
         open: false,
@@ -86,12 +145,45 @@ const UsersPage = () => {
     const requestId = useRef(0);
 
     useEffect(() => {
+        const next = searchText.trim();
+        if (next === search) {
+            return;
+        }
         const timer = setTimeout(() => {
-            setSearch(searchText.trim());
+            setSearch(next);
             setPage(1);
         }, 300);
         return () => clearTimeout(timer);
-    }, [searchText]);
+    }, [searchText, search]);
+
+    // The address keeps the view, so a reload or "back" returns to it.
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        const query = url.searchParams;
+        if (query.get('tab') !== 'users') {
+            return;
+        }
+        const values = {
+            search,
+            roles: filters.roles.join(','),
+            verified: filters.verified,
+            active: filters.active,
+            registered: filters.registered,
+            sort: sort.key === DEFAULT_SORT ? '' : sort.key,
+            order: sort.order === DEFAULT_ORDER[sort.key] ? '' : sort.order,
+            page: page > 1 ? String(page) : '',
+        };
+        for (const [key, value] of Object.entries(values)) {
+            if (value) {
+                query.set(key, value);
+            } else {
+                query.delete(key);
+            }
+        }
+        if (url.href !== window.location.href) {
+            window.history.replaceState(window.history.state, '', url);
+        }
+    }, [search, filters, sort, page]);
 
     const load = useCallback(async () => {
         const current = ++requestId.current;
@@ -102,7 +194,8 @@ const UsersPage = () => {
             sort: sort.key,
             order: sort.order,
             search,
-            roles: roles.join(','),
+            ...filters,
+            roles: filters.roles.join(','),
         });
         if (current !== requestId.current) {
             return;
@@ -119,7 +212,7 @@ const UsersPage = () => {
             });
         }
         setIsLoading(false);
-    }, [page, sort, search, roles, showToast]);
+    }, [page, sort, search, filters, showToast]);
 
     useEffect(() => {
         load();
@@ -134,176 +227,41 @@ const UsersPage = () => {
     }, [users, drawer.user]);
     const presence = usePresence(ids);
 
-    const patchUsers = (changes: Record<string, any>) => {
+    const patchUser = (id: string, fields: any) => {
         const apply = (user: any) =>
-            user && changes[user._id]
-                ? { ...user, ...changes[user._id] }
-                : user;
+            user?._id === id ? { ...user, ...fields } : user;
         setUsers((previous: any[]) => previous.map(apply));
-        setSelected((previous) => {
-            const next: Record<string, any> = {};
-            Object.entries(previous).forEach(([id, user]) => {
-                next[id] = apply(user);
-            });
-            return next;
-        });
         setDrawer((previous) => ({ ...previous, user: apply(previous.user) }));
     };
-
-    const patchUser = (id: string, fields: any) => patchUsers({ [id]: fields });
-
-    const applyRole = (done: any[]) =>
-        patchUsers(
-            Object.fromEntries(
-                done.map((user: any) => [user._id, { role: user.role }]),
-            ),
-        );
-
-    const changeRole = async (user: any, next: string) => {
-        if (next === user.role) {
-            return;
-        }
-        const result = await assignRole([user], next);
-        applyRole(result.done);
-        showToast(roleResultToast(result, next));
-    };
-
-    const openAssignRole = (targets: any[]) =>
-        showModalWindow({
-            title: 'Assign role',
-            subtitle:
-                targets.length === 1
-                    ? targets[0].nick_name
-                    : `${targets.length} people`,
-            icon: <PeoplesIcon />,
-            size: 'small',
-            showCloseButton: true,
-            closeFunc: () => {},
-            content: (
-                <AssignRoleForm
-                    users={targets}
-                    profile={profile}
-                    onDone={(done: any[]) => {
-                        applyRole(done);
-                        if (targets.length > 1) {
-                            setSelected({});
-                        }
-                    }}
-                    onClose={requestCloseModal}
-                />
-            ),
-        });
 
     const sortBy = (next: { key: string; order: 'asc' | 'desc' }) => {
         setSort(next);
         setPage(1);
     };
 
-    const pickRoles = (next: string[]) => {
-        setRoles(next);
+    const pickFilter = (next: Partial<Filters>) => {
+        setFilters((previous) => ({ ...previous, ...next }));
         setPage(1);
     };
 
-    const toggleSelected = (user: any) =>
-        setSelected((previous) => {
-            const next = { ...previous };
-            if (next[user._id]) {
-                delete next[user._id];
-            } else {
-                next[user._id] = user;
-            }
-            return next;
-        });
-
-    const allSelected =
-        users.length > 0 && users.every((user: any) => selected[user._id]);
-
-    const toggleAll = () =>
-        setSelected((previous) => {
-            const next = { ...previous };
-            users.forEach((user: any) => {
-                if (allSelected) {
-                    delete next[user._id];
-                } else {
-                    next[user._id] = user;
-                }
-            });
-            return next;
-        });
-
-    const selectedUsers = Object.values(selected);
-    const manageable = canManageRoles(profile);
+    const resetFilters = () => {
+        setSearchText('');
+        setSearch('');
+        setFilters(NO_FILTERS);
+        setPage(1);
+    };
 
     const openUser = (user: any) => setDrawer({ user, open: true });
 
-    const getPopupBody = (user: any) => {
-        const sections: any[] = [
-            [
-                {
-                    title: 'Open profile',
-                    icon: <RedirectIcon />,
-                    onClick: () => navigate(`/users/${user.nick_name}`),
-                },
-            ],
-        ];
-
-        const choices = roleChoices(profile, user);
-        if (choices.length) {
-            sections.push([
-                {
-                    type: 'dropdown',
-                    title: 'Assign role',
-                    icon: roleIcon(user.role),
-                    valueLabel: roleLabel(user.role),
-                    items: choices.map((item: string) => ({
-                        title: roleLabel(item),
-                        icon: roleIcon(item),
-                        isActive: item === user.role,
-                        onClick: () => changeRole(user, item),
-                    })),
-                },
-            ]);
-        }
-
-        return sections;
-    };
-
-    const roleOptions = ROLE_ORDER.map((item: string) => ({
-        value: item,
-        label: roleLabel(item),
-        render: () => (
-            <>
-                <span className="admin_users_role_option_icon">
-                    {roleIcon(item)}
-                </span>
-                <p>{roleLabel(item)}</p>
-            </>
-        ),
-    }));
-
-    const filtered = Boolean(search || roles.length);
+    const filtered = Boolean(
+        search ||
+        filters.roles.length ||
+        filters.verified ||
+        filters.active ||
+        filters.registered,
+    );
 
     const columns: DataTableColumn<any>[] = [
-        {
-            key: 'select',
-            width: '20px',
-            interactive: true,
-            header: (
-                <Checkbox
-                    checked={allSelected}
-                    disabled={!users.length}
-                    aria-label="Select all on this page"
-                    onChange={toggleAll}
-                />
-            ),
-            render: (user) => (
-                <Checkbox
-                    checked={Boolean(selected[user._id])}
-                    aria-label={`Select ${user.nick_name}`}
-                    onChange={() => toggleSelected(user)}
-                />
-            ),
-        },
         {
             key: 'name',
             header: 'User',
@@ -314,8 +272,6 @@ const UsersPage = () => {
             render: (user) => (
                 <UserBadge
                     data={user}
-                    asLink={false}
-                    interactive={false}
                     online={Boolean(presence[user._id]?.online)}
                 />
             ),
@@ -323,14 +279,12 @@ const UsersPage = () => {
         {
             key: 'role',
             header: 'Role',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.role,
             width: 'minmax(0, 1.4fr)',
             mobileWidth: null,
-            className: 'admin_users_cell_role',
             render: (user) => (
-                <>
-                    {roleIcon(user.role)}
-                    <span>{roleLabel(user.role)}</span>
-                </>
+                <Pill icon={roleIcon(user.role)}>{roleLabel(user.role)}</Pill>
             ),
         },
         {
@@ -338,7 +292,7 @@ const UsersPage = () => {
             header: 'Last seen',
             sortable: true,
             defaultOrder: DEFAULT_ORDER.activity,
-            width: 'minmax(0, 0.9fr)',
+            width: 'minmax(92px, 0.9fr)',
             mobileWidth: 'auto',
             className: 'admin_users_cell_strong',
             render: (user) =>
@@ -350,119 +304,133 @@ const UsersPage = () => {
         {
             key: 'action',
             header: 'Last action',
-            width: 'minmax(0, 1.2fr)',
+            width: 'minmax(0, 1fr)',
             mobileWidth: null,
             className: 'admin_users_cell_strong',
             render: (user) =>
                 user.last_action ? typeOf(user.last_action).title : '—',
         },
         {
+            key: 'posts',
+            header: 'Posts',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.posts,
+            width: 'minmax(48px, 0.5fr)',
+            mobileWidth: null,
+            render: (user) => formatNumber(user.posts_count),
+        },
+        {
+            key: 'followers',
+            header: 'Followers',
+            sortable: true,
+            defaultOrder: DEFAULT_ORDER.followers,
+            width: 'minmax(68px, 0.6fr)',
+            mobileWidth: null,
+            render: (user) => formatNumber(user.followers_count),
+        },
+        {
             key: 'registered',
             header: 'Registered',
             sortable: true,
             defaultOrder: DEFAULT_ORDER.registered,
-            width: 'minmax(0, 0.9fr)',
+            width: 'minmax(92px, 0.9fr)',
             mobileWidth: null,
             render: (user) => formatDate(user.created_date),
-        },
-        {
-            key: 'more',
-            ariaLabel: 'Actions',
-            width: '28px',
-            align: 'end',
-            interactive: true,
-            render: (user) => (
-                <Popup body={getPopupBody(user)}>
-                    <IconButton
-                        size="sm"
-                        label={`Actions for ${user.nick_name}`}
-                    >
-                        <ThreeDotsIcon />
-                    </IconButton>
-                </Popup>
-            ),
         },
     ];
 
     return (
         <div className="admin_users">
-            <header className="admin_section_head">
-                <div className="admin_section_head_copy">
-                    {/* Keeps its line while the numbers load, so nothing jumps. */}
-                    <p className="admin_section_subtitle">
-                        {summary ? (
-                            <>
-                                {formatNumber(summary.total)}{' '}
-                                {pluralize(summary.total, 'user', 'users')},{' '}
-                                {formatNumber(summary.active_7d)} active this
-                                week, {formatNumber(summary.new_7d)} new.
-                                {filtered ? (
-                                    <span className="admin_users_found">
-                                        {' '}
-                                        {formatNumber(total)} found.
-                                    </span>
-                                ) : null}
-                            </>
-                        ) : (
-                            <Skeleton
-                                className="admin_section_subtitle_skeleton"
-                                width={260}
-                                height={12}
-                            />
-                        )}
-                    </p>
-                </div>
-            </header>
-
-            <div className="admin_users_toolbar">
-                <div className="admin_users_search">
-                    <InputField
-                        type="search"
-                        icon={<SearchIcon />}
-                        value={searchText}
-                        placeholder="Nickname or email"
-                        length={100}
-                        aria-label="Search by nickname or email"
-                        onChange={(event: any) =>
-                            setSearchText(event.target.value)
+            <PageToolbar>
+                <div className="admin_users_toolbar">
+                    <div className="admin_users_search">
+                        <InputField
+                            type="search"
+                            icon={<SearchIcon />}
+                            value={searchText}
+                            placeholder="Nickname or email"
+                            length={100}
+                            aria-label="Search by nickname or email"
+                            onChange={(event: any) =>
+                                setSearchText(event.target.value)
+                            }
+                            onClear={() => setSearchText('')}
+                        />
+                    </div>
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={VERIFIED_OPTIONS}
+                        value={filters.verified}
+                        placeholder="Any verification"
+                        onChange={(verified: string) =>
+                            pickFilter({ verified })
                         }
-                        onClear={() => setSearchText('')}
                     />
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={ACTIVE_OPTIONS}
+                        value={filters.active}
+                        placeholder="Any activity"
+                        onChange={(active: string) => pickFilter({ active })}
+                    />
+                    <SearchSelect
+                        className="admin_users_filter"
+                        options={REGISTERED_OPTIONS}
+                        value={filters.registered}
+                        placeholder="Any registration"
+                        onChange={(registered: string) =>
+                            pickFilter({ registered })
+                        }
+                    />
+                    <div className="admin_users_toolbar_roles">
+                        <MultiSelect
+                            singleLine
+                            options={ROLE_OPTIONS}
+                            value={filters.roles}
+                            placeholder="Any role"
+                            onChange={(roles: string[]) =>
+                                pickFilter({ roles })
+                            }
+                        />
+                        {filtered ? (
+                            <ActionButton
+                                variant="quiet"
+                                onClick={resetFilters}
+                            >
+                                <CrossIcon />
+                                Reset
+                            </ActionButton>
+                        ) : null}
+                    </div>
                 </div>
-                <SearchSelect
-                    className="admin_users_roles"
-                    multiple="pinned"
-                    options={roleOptions}
-                    value={roles}
-                    placeholder="Any role"
-                    onChange={pickRoles}
-                />
-            </div>
+            </PageToolbar>
 
-            <div
-                className={`admin_users_bulk${selectedUsers.length ? ' admin_users_bulk_visible' : ''}`}
-                aria-hidden={!selectedUsers.length}
-                inert={!selectedUsers.length}
-            >
-                <div className="admin_users_bulk_inner">
-                    <span className="admin_users_bulk_count">
-                        {selectedUsers.length} selected
-                    </span>
-                    {manageable ? (
-                        <ActionButton
-                            size="sm"
-                            onClick={() => openAssignRole(selectedUsers)}
-                        >
-                            Assign role
-                        </ActionButton>
-                    ) : null}
-                    <ActionButton size="sm" onClick={() => setSelected({})}>
-                        Clear
-                    </ActionButton>
-                </div>
-            </div>
+            {/* Keeps its line while the numbers load, so nothing jumps. */}
+            <p className="admin_section_subtitle">
+                {summary ? (
+                    <>
+                        {formatNumber(summary.total)}{' '}
+                        {pluralize(summary.total, 'user', 'users')},{' '}
+                        {formatNumber(summary.active_7d)} active this week,{' '}
+                        {formatNumber(summary.new_7d)} new.
+                        {filtered ? (
+                            <span className="admin_users_found">
+                                {' '}
+                                {formatNumber(total)} found.
+                            </span>
+                        ) : null}
+                    </>
+                ) : (
+                    <Skeleton
+                        className="admin_section_subtitle_skeleton"
+                        width={260}
+                        height={12}
+                    />
+                )}
+            </p>
 
             <Pagination
+                scrollToTop
                 content={users}
                 page={page - 1}
                 pagesCount={pagesCount}
@@ -481,9 +449,6 @@ const UsersPage = () => {
                         skeletonRows={PAGE_SIZE}
                         empty="No users found"
                         onRowClick={openUser}
-                        isRowSelected={(user: any) =>
-                            Boolean(selected[user._id])
-                        }
                     />
                 )}
             </Pagination>
@@ -497,7 +462,6 @@ const UsersPage = () => {
                 onClose={() =>
                     setDrawer((previous) => ({ ...previous, open: false }))
                 }
-                onAssignRole={(user: any) => openAssignRole([user])}
                 onPatch={patchUser}
             />
         </div>

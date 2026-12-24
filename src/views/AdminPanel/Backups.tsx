@@ -21,6 +21,7 @@ import {
     Pill,
 } from '../../components/Ui/Panel';
 import Pagination from '../../components/Ui/Pagination';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
 import DataTable from '../../components/Ui/DataTable';
@@ -397,6 +398,8 @@ const RestoreDialog = ({ item, info, onCancel, onStarted, showToast }: any) => {
     );
 };
 
+const PAGE_SIZE = 50;
+
 const BackupsPage = () => {
     const { showToast, showModalWindow, requestCloseModal } =
         useContext(AppContext);
@@ -417,7 +420,7 @@ const BackupsPage = () => {
     const wasRestoring = useRef<any>(false);
 
     const load = useCallback(async () => {
-        const result = await getBackups({ page, limit: 9 });
+        const result = await getBackups({ page, limit: PAGE_SIZE });
 
         if (!result.status) {
             showToast({ type: 'error', message: result.message });
@@ -582,6 +585,7 @@ const BackupsPage = () => {
     const askRestore = (item: any) => {
         showModalWindow({
             title: 'Restore this backup?',
+            type: 'window',
             subtitle: 'Replaces the current database and uploaded files.',
             icon: <RestoreIcon />,
             content: (
@@ -725,15 +729,8 @@ const BackupsPage = () => {
 
     return (
         <div className="admin_backups">
-            <header className="admin_section_head">
-                <div className="admin_section_head_copy">
-                    <p className="admin_section_subtitle">
-                        {info && !info.enabled
-                            ? 'Backups are disabled in this environment.'
-                            : 'Archives of the database and uploaded files.'}
-                    </p>
-                </div>
-                <div className="admin_backups_actions">
+            <PageToolbar>
+                <div className="admin_toolbar_actions">
                     {info?.upload_enabled ? (
                         <>
                             <input
@@ -765,7 +762,13 @@ const BackupsPage = () => {
                         {running ? 'Backup in progress…' : 'Run a backup'}
                     </PrimaryButton>
                 </div>
-            </header>
+            </PageToolbar>
+
+            {info && !info.enabled ? (
+                <p className="admin_section_subtitle">
+                    Backups are disabled in this environment.
+                </p>
+            ) : null}
 
             {restoring ? (
                 <Banner tone="warning" icon={<WarningIcon />}>
@@ -799,6 +802,7 @@ const BackupsPage = () => {
             ) : null}
 
             <Pagination
+                scrollToTop
                 content={items}
                 page={page - 1}
                 pagesCount={pagesCount}

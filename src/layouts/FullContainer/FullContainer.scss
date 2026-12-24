@@ -6,6 +6,8 @@
     max-width: 100%;
     margin-left: auto;
     margin-right: auto;
+    // The glass of StickyBar spans the whole panel; PageLayout clips it.
+    --sticky-bar-bleed: 100vw;
     padding: 0 var(--space-5);
     display: flex;
     flex: 1;

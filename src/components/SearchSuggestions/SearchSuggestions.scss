@@ -1,0 +1,168 @@
+@use '../../styles/helpers.scss' as *;
+@use '../../styles/overlaySurface.scss' as *;
+
+// Suggestions dropdown under the search field.
+.search_suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    @include overlay-surface;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+    transform-origin: center top;
+    pointer-events: none;
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
+
+    &_visible {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition:
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease-out);
+    }
+
+    &_body {
+        max-height: min(360px, 50vh);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transition: height var(--dur) var(--ease-panel);
+    }
+
+    &_list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-1);
+    }
+
+    &_group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &_title {
+        margin: 0;
+        padding: var(--space-2) var(--space-2) var(--space-1);
+        color: var(--fg-muted);
+        font-size: var(--text-meta);
+        font-weight: 500;
+    }
+
+    &_item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--control-md);
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-sm);
+        color: var(--fg);
+        font-size: var(--text-ui);
+        cursor: pointer;
+        user-select: none;
+        animation: search_suggest_enter var(--dur) var(--ease) backwards;
+        transition:
+            background-color var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
+        // The row under the pointer already has the pressed fill.
+        @include pressable(0.99);
+
+        &_active {
+            background: var(--bg-active);
+        }
+    }
+
+    &_lead {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+    }
+
+    &_icon {
+        width: 16px;
+        height: 16px;
+        color: var(--fg-muted);
+
+        *[fill] {
+            fill: currentColor;
+        }
+    }
+
+    // A post is one line of its text, from the match on.
+    &_text {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &_all {
+        color: var(--fg-muted);
+        font-weight: 500;
+    }
+
+    &_empty {
+        margin: 0;
+        padding: var(--space-3) var(--space-2);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
+    }
+
+    &_tag {
+        color: var(--accent-blue);
+        font-weight: 500;
+    }
+
+    &_name {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: var(--space-1);
+        font-weight: 500;
+    }
+
+    &_verified {
+        width: 14px;
+        height: 14px;
+    }
+
+    &_meta {
+        min-width: 0;
+        overflow: hidden;
+        color: var(--fg-muted);
+        font-size: var(--text-meta);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@keyframes search_suggest_enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search_suggest_item {
+        animation: none;
+    }
+
+    .search_suggest,
+    .search_suggest_visible {
+        transform: none;
+    }
+
+    .search_suggest_body {
+        transition: none;
+    }
+}

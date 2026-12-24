@@ -98,6 +98,84 @@
         color: var(--danger);
     }
 
+    .field_error_content_success {
+        p,
+        svg {
+            color: var(--success);
+        }
+
+        svg path {
+            stroke-width: 2;
+        }
+    }
+
+    .field_rules {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .field_rule {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--text-ui);
+        line-height: 1.4;
+        color: var(--fg-subtle);
+        transition: color var(--dur) var(--ease);
+
+        // A dot until the rule holds, then a tick in its place.
+        &_mark {
+            position: relative;
+            display: grid;
+            flex-shrink: 0;
+            place-items: center;
+            width: 14px;
+            height: 14px;
+
+            &::before {
+                content: '';
+                grid-area: 1 / 1;
+                width: 4px;
+                height: 4px;
+                border-radius: var(--radius-pill);
+                background: currentColor;
+                transition: opacity var(--dur) var(--ease);
+            }
+
+            svg {
+                grid-area: 1 / 1;
+                width: 14px;
+                height: 14px;
+                opacity: 0;
+                transform: scale(0.6);
+                transition:
+                    opacity var(--dur) var(--ease),
+                    transform var(--dur) var(--ease);
+
+                path {
+                    stroke-width: 2;
+                }
+            }
+        }
+
+        &_met {
+            color: var(--success);
+
+            .field_rule_mark::before {
+                opacity: 0;
+            }
+
+            .field_rule_mark svg {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    }
+
     &.show .field_error {
         grid-template-rows: 1fr;
     }

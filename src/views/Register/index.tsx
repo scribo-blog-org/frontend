@@ -14,6 +14,13 @@ import {
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import {
+    PASSWORD_MISMATCH,
+    isEmail,
+    isPasswordLength,
+    passwordRules,
+    repeatPasswordState,
+} from '../../utils/credentials';
+import {
     RESEND_SECONDS,
     THROTTLED_MESSAGE,
     codeExpired,
@@ -52,6 +59,8 @@ const RegisterForm = ({
         userDescription: '',
         userAvatar: null,
     });
+    // Checked here only: the server gets one password.
+    const [passwordRepeat, setPasswordRepeat] = useState('');
     const [errors, setErrors] = useState<any>({});
     const { showToast } = useContext(AppContext);
     const [isLoading, setIsLoading] = useState<any>(false);
@@ -116,6 +125,13 @@ const RegisterForm = ({
             setErrors((prevErrors: any) => ({
                 ...prevErrors,
                 userPassword: `Password must be at most ${FIELD_LIMITS.password.max} characters`,
+            }));
+            is_error = true;
+        }
+        if (fields.userPassword !== passwordRepeat) {
+            setErrors((prevErrors: any) => ({
+                ...prevErrors,
+                passwordRepeat: PASSWORD_MISMATCH,
             }));
             is_error = true;
         }
@@ -190,6 +206,12 @@ const RegisterForm = ({
 
         setErrors(other);
     };
+
+    const repeat = repeatPasswordState(
+        fields.userPassword,
+        passwordRepeat,
+        errors?.passwordRepeat,
+    );
 
     return (
         <AuthLayout art="profile" direction={direction}>
@@ -277,7 +299,7 @@ const RegisterForm = ({
                     </Field>
                     <Field
                         title="Password"
-                        hint={`At least ${FIELD_LIMITS.password.min} characters`}
+                        rules={passwordRules(fields.userPassword)}
                         error={errors?.userPassword ?? null}
                     >
                         <InputField
@@ -294,6 +316,27 @@ const RegisterForm = ({
                             placeholder="Choose a password"
                             value={fields.userPassword}
                             error={errors?.userPassword ?? null}
+                            success={isPasswordLength(fields.userPassword)}
+                            length={FIELD_LIMITS.password.max}
+                            disabled={isLoading}
+                        />
+                    </Field>
+                    <Field
+                        title="Repeat the password"
+                        error={repeat.error}
+                        success={repeat.success}
+                    >
+                        <InputField
+                            type="password"
+                            autoComplete="new-password"
+                            onChange={(e: any) =>
+                                setPasswordRepeat(e.target.value)
+                            }
+                            onFocus={() => handleFocus('passwordRepeat')}
+                            placeholder="Repeat the password"
+                            value={passwordRepeat}
+                            error={repeat.error}
+                            success={repeat.success}
                             length={FIELD_LIMITS.password.max}
                             disabled={isLoading}
                         />
@@ -587,7 +630,7 @@ const Register = () => {
     };
 
     const field_validation = () => {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+        if (!isEmail(fields.email)) {
             setErrors({
                 userEmail: 'Incorrect email!',
             });
@@ -686,6 +729,7 @@ const Register = () => {
                         placeholder="you@example.com"
                         value={email ?? fields.email}
                         error={errors?.userEmail ?? null}
+                        success={isEmail(fields.email)}
                         confirmed={Boolean(email)}
                         length={FIELD_LIMITS.email.max}
                         disabled={locked}

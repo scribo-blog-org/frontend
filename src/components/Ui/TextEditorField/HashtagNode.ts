@@ -1,5 +1,7 @@
 import { $createTextNode, TextNode } from 'lexical';
 
+import { $isCodeText } from './codeText';
+
 function isCompleteHashtag(text: any) {
     return /^#[^\s#]+$/.test(text);
 }
@@ -107,7 +109,7 @@ export function $isHashtagNode(node: any) {
 
 function registerHashtagTextTransform(editor: any) {
     return editor.registerNodeTransform(TextNode, (textNode: any) => {
-        if (textNode.getParent()?.getType() === 'code') {
+        if ($isCodeText(textNode)) {
             if ($isHashtagNode(textNode)) {
                 const plain = $createTextNode(textNode.getTextContent());
                 plain.setFormat(textNode.getFormat());
@@ -164,7 +166,7 @@ export function registerHashtagTransform(editor: any) {
     const unregisterInCode = editor.registerNodeTransform(
         HashtagNode,
         (node: any) => {
-            if (node.getParent()?.getType() === 'code') {
+            if ($isCodeText(node)) {
                 const plain = $createTextNode(node.getTextContent());
                 plain.setFormat(node.getFormat());
                 plain.setStyle(node.getStyle());

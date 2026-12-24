@@ -1,6 +1,6 @@
 /**
- * Links that used to live in the site footer. Shown as a row of small links
- * at the bottom of the right column (desktop) and in Settings → About (phones).
+ * Links that used to live in the site footer. Shown at the
+ * bottom of the right column (desktop) and in Settings → About (phones).
  */
 export type SiteLink = {
     key: string;

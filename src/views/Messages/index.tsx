@@ -100,7 +100,8 @@ import {
 import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import ConversationRow from './conversationRow';
 import { NewChatForm } from './newChat';
-import { GroupPanel, confirmLeaveGroup, useMediaQuery } from './groupPanel';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { GroupPanel, confirmLeaveGroup } from './groupPanel';
 import {
     ChatSearchBar,
     messageMatches,
@@ -4142,7 +4143,6 @@ const MessagesPage = () => {
     useSearchHighlights({
         needle,
         matchIds: searchMatchIds,
-        currentId: searchCurrentId,
         version: messages,
     });
 
@@ -4163,6 +4163,7 @@ const MessagesPage = () => {
         showModalWindow({
             title: 'New group',
             subtitle: 'Add a name, a photo and people',
+            type: 'window',
             icon: <PeoplesIcon />,
             size: 'small',
             showCloseButton: true,
@@ -4192,6 +4193,7 @@ const MessagesPage = () => {
         showModalWindow({
             title: 'New chat',
             subtitle: 'Who do you want to write to?',
+            type: 'window',
             icon: <MessageIcon />,
             size: 'small',
             showCloseButton: true,

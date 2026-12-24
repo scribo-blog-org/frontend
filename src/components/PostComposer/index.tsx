@@ -207,6 +207,7 @@ const PostComposer = ({
     const [linkOpen, setLinkOpen] = useState(false);
     const [linkValue, setLinkValue] = useState('');
     const [linkSelection, setLinkSelection] = useState(false);
+    const [linkActive, setLinkActive] = useState(false);
     const editorApi = useRef<any>(null);
     const [linkPreview, setLinkPreview] = useState<UrlPreview | null>(null);
     const [progress, setProgress] = useState(0);
@@ -699,6 +700,18 @@ const PostComposer = ({
           }
         : undefined;
 
+    // Folds the inline composer. With nothing typed it folds in place; a draft
+    // is confirmed first and then dropped by the owner.
+    const cancelInline = () => {
+        if (hasContent) {
+            requestCancel();
+            return;
+        }
+        closeLink();
+        (document.activeElement as HTMLElement | null)?.blur();
+        setFocused(false);
+    };
+
     const publish = () => {
         if (!ready || submitting) {
             return;
@@ -790,6 +803,7 @@ const PostComposer = ({
                             disabled={submitting}
                             onChange={(value: string) => setHtml(value)}
                             editorApiRef={editorApi}
+                            onLinkActive={setLinkActive}
                             belowEditor={
                                 <>
                                     {linkOpen ? (
@@ -937,9 +951,11 @@ const PostComposer = ({
                                     <Tooltip text="Add link">
                                         <button
                                             type="button"
-                                            className={`app-transition${linkOpen ? ' text_editor_tool_active' : ''}`}
+                                            className={`app-transition${linkOpen || linkActive ? ' text_editor_tool_active' : ''}`}
                                             aria-label="Add link"
-                                            aria-pressed={linkOpen}
+                                            aria-pressed={
+                                                linkOpen || linkActive
+                                            }
                                             disabled={submitting}
                                             onMouseDown={(event) =>
                                                 event.preventDefault()
@@ -952,9 +968,7 @@ const PostComposer = ({
                                 </>
                             }
                             toolbarTrailing={
-                                <div
-                                    className={`composer_actions${hasContent ? '' : ' composer_actions_idle'}`}
-                                >
+                                <div className="composer_actions">
                                     {total >= MAX_MEDIA_BYTES * 0.8 ? (
                                         <span
                                             className={`composer_counter${overLimit ? ' composer_counter_over' : ''}`}
@@ -962,6 +976,14 @@ const PostComposer = ({
                                             {formatBytes(total)} /{' '}
                                             {formatBytes(MAX_MEDIA_BYTES)}
                                         </span>
+                                    ) : null}
+                                    {inline ? (
+                                        <ActionButton
+                                            className="composer_cancel"
+                                            onClick={cancelInline}
+                                        >
+                                            Cancel
+                                        </ActionButton>
                                     ) : null}
                                     <PrimaryButton
                                         className="composer_publish"

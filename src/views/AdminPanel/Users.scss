@@ -7,23 +7,6 @@
     width: 100%;
     min-width: 0;
 
-    @media (min-width: 769px) {
-        flex: 1 1 0%;
-        min-height: 0;
-
-        .pagination {
-            flex: 1 1 0%;
-            min-height: 0;
-            justify-content: space-between;
-
-            &_content {
-                flex: 1 1 0%;
-                min-height: 0;
-                overflow-y: auto;
-            }
-        }
-    }
-
     &_found {
         color: var(--fg);
     }
@@ -37,24 +20,37 @@
     }
 
     &_search {
-        flex: 0 1 300px;
-        min-width: 200px;
+        flex: 2 1 200px;
 
         @include screen() {
             flex: 1 1 100%;
         }
     }
 
-    &_roles.search_select {
-        flex: 0 1 240px;
-        min-width: 180px;
+    // A line of its own, so most picked roles fit without scrolling.
+    &_toolbar_roles {
+        display: flex;
+        flex: 1 1 100%;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
 
-        @include screen() {
-            flex: 1 1 100%;
+        .multi_select {
+            flex: 1;
         }
     }
 
-    &_role_option_icon {
+    &_filter.search_select {
+        flex: 1 1 150px;
+        min-width: 0;
+
+        // Two in a row.
+        @include screen() {
+            flex: 1 1 40%;
+        }
+    }
+
+    &_role_icon {
         display: flex;
         flex-shrink: 0;
         color: var(--fg-muted);
@@ -63,49 +59,6 @@
             width: 14px;
             height: 14px;
         }
-    }
-
-    // Collapses to nothing when empty; grows smoothly when people are picked.
-    &_bulk {
-        display: grid;
-        grid-template-rows: 0fr;
-        margin-top: calc(-1 * var(--space-4));
-        opacity: 0;
-        transition:
-            grid-template-rows var(--dur) var(--ease),
-            margin-top var(--dur) var(--ease),
-            opacity var(--dur) var(--ease);
-
-        &_visible {
-            grid-template-rows: 1fr;
-            margin-top: 0;
-            opacity: 1;
-        }
-
-        &_inner {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        &_count {
-            margin-right: var(--space-2);
-            font-size: var(--text-ui);
-            color: var(--fg-muted);
-        }
-    }
-
-    .admin_users_cell_role svg {
-        flex-shrink: 0;
-        width: 14px;
-        height: 14px;
-    }
-
-    .admin_users_cell_role span {
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .data_table_item .admin_users_cell_strong {
@@ -231,9 +184,5 @@
 @media (prefers-reduced-motion: reduce) {
     .admin_user_drawer_log {
         animation: none;
-    }
-
-    .admin_users_bulk {
-        transition: opacity var(--dur) var(--ease);
     }
 }

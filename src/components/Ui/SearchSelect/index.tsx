@@ -8,6 +8,14 @@ import {
     useRef,
     useState,
 } from 'react';
+import {
+    autoUpdate,
+    flip,
+    FloatingPortal,
+    offset,
+    size,
+    useFloating,
+} from '@floating-ui/react';
 
 import './SearchSelect.scss';
 import { useOverlayPresence } from '../useOverlayEnter';
@@ -57,6 +65,7 @@ const SearchSelect = ({
     const [highlightedIndex, setHighlightedIndex] = useState<any>(-1);
 
     const wrapperRef = useRef<any>(null);
+    const listRef = useRef<HTMLDivElement | null>(null);
     const optionRefs = useRef<any[]>([]);
     const inputRef = useRef<any>(null);
     const selectOnFocusRef = useRef(false);
@@ -178,7 +187,30 @@ const SearchSelect = ({
         resetValue();
     }, [resetValue]);
 
-    useLayer(isOpen, closeSelect);
+    const zIndex = useLayer(isOpen, closeSelect);
+
+    // Over the page, not inside the parent: a modal or a scroll area would cut
+    // the list off.
+    const { refs, floatingStyles } = useFloating({
+        open: listMounted,
+        placement: 'bottom-start',
+        strategy: 'fixed',
+        transform: false,
+        middleware: [
+            offset(8),
+            flip({ padding: 8 }),
+            size({
+                padding: 8,
+                apply({ rects, availableHeight, elements }) {
+                    Object.assign(elements.floating.style, {
+                        width: `${rects.reference.width}px`,
+                        maxHeight: `${Math.max(160, Math.min(400, availableHeight))}px`,
+                    });
+                },
+            }),
+        ],
+        whileElementsMounted: autoUpdate,
+    });
 
     const optionsRef = useRef(options);
     optionsRef.current = options;
@@ -202,7 +234,10 @@ const SearchSelect = ({
 
     useEffect(() => {
         const handleClickOutside = (e: any) => {
-            if (!wrapperRef.current?.contains(e.target)) {
+            if (
+                !wrapperRef.current?.contains(e.target) &&
+                !listRef.current?.contains(e.target)
+            ) {
                 closeSelect();
             }
         };
@@ -349,6 +384,7 @@ const SearchSelect = ({
             className={`search_select ${className} app-transition${disabled ? ' search_select_disabled' : ''}`}
         >
             <div
+                ref={refs.setReference}
                 className={`search_select_input ${error ? 'incorrect_field' : ''} app-transition`}
             >
                 {Icon ? (
@@ -423,66 +459,73 @@ const SearchSelect = ({
             </div>
 
             {listMounted && !disabled && (
-                <div
-                    className={`search_select_list overlay_surface${listVisible ? ' search_select_list_visible' : ''}`}
-                    onScroll={(e: any) => {
-                        const el = e.currentTarget;
+                <FloatingPortal>
+                    <div
+                        ref={(node) => {
+                            listRef.current = node;
+                            refs.setFloating(node);
+                        }}
+                        style={{ ...floatingStyles, zIndex }}
+                        className={`search_select_list overlay_surface${listVisible ? ' search_select_list_visible' : ''}`}
+                        onScroll={(e: any) => {
+                            const el = e.currentTarget;
 
-                        if (
-                            hasMore &&
-                            !loading &&
-                            el.scrollTop + el.clientHeight >=
-                                el.scrollHeight - 24
-                        ) {
-                            onLoadMore?.();
-                        }
-                    }}
-                >
-                    {filteredOptions.length ? (
-                        filteredOptions.map((option: any, index: any) => {
-                            const picked = multiple
-                                ? selectedValues.includes(option.value)
-                                : option.value === value;
+                            if (
+                                hasMore &&
+                                !loading &&
+                                el.scrollTop + el.clientHeight >=
+                                    el.scrollHeight - 24
+                            ) {
+                                onLoadMore?.();
+                            }
+                        }}
+                    >
+                        {filteredOptions.length ? (
+                            filteredOptions.map((option: any, index: any) => {
+                                const picked = multiple
+                                    ? selectedValues.includes(option.value)
+                                    : option.value === value;
 
-                            return (
-                                <button
-                                    key={optionKey(option, index)}
-                                    ref={(el: any) =>
-                                        (optionRefs.current[index] = el)
-                                    }
-                                    type="button"
-                                    className={`search_select_item ${option.className ?? ''} ${highlightedIndex === index ? 'search_select_item_selected' : ''}${picked ? ' search_select_item_active' : ''} app-transition`}
-                                    onMouseDown={() => handleSelect(option)}
-                                >
-                                    {option.render?.() ?? (
-                                        <>
-                                            {option.iconObject ? (
-                                                <div
-                                                    className={`search_select_icon ${option.className ?? ''}`}
-                                                >
-                                                    <option.iconObject />
-                                                </div>
-                                            ) : null}
-                                            <p>{optionLabel(option)}</p>
-                                        </>
-                                    )}
-                                    {picked ? (
-                                        <TickIcon className="search_select_item_check" />
-                                    ) : null}
-                                </button>
-                            );
-                        })
-                    ) : loading ? null : (
-                        <div className="search_select_empty">
-                            <p>{emptyLabel}</p>
-                        </div>
-                    )}
-                    {loading && !filteredOptions.length ? (
-                        <div className="search_select_empty">
-                            <p>Loading…</p>
-                        </div>
-                    ) : null}
-                </div>
+                                return (
+                                    <button
+                                        key={optionKey(option, index)}
+                                        ref={(el: any) =>
+                                            (optionRefs.current[index] = el)
+                                        }
+                                        type="button"
+                                        className={`search_select_item ${option.className ?? ''} ${highlightedIndex === index ? 'search_select_item_selected' : ''}${picked ? ' search_select_item_active' : ''} app-transition`}
+                                        onMouseDown={() => handleSelect(option)}
+                                    >
+                                        {option.render?.() ?? (
+                                            <>
+                                                {option.iconObject ? (
+                                                    <div
+                                                        className={`search_select_icon ${option.className ?? ''}`}
+                                                    >
+                                                        <option.iconObject />
+                                                    </div>
+                                                ) : null}
+                                                <p>{optionLabel(option)}</p>
+                                            </>
+                                        )}
+                                        {picked ? (
+                                            <TickIcon className="search_select_item_check" />
+                                        ) : null}
+                                    </button>
+                                );
+                            })
+                        ) : loading ? null : (
+                            <div className="search_select_empty">
+                                <p>{emptyLabel}</p>
+                            </div>
+                        )}
+                        {loading && !filteredOptions.length ? (
+                            <div className="search_select_empty">
+                                <p>Loading…</p>
+                            </div>
+                        ) : null}
+                    </div>
+                </FloatingPortal>
             )}
         </div>
     );

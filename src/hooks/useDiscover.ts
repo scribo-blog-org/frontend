@@ -11,25 +11,46 @@ const TTL_MS = 120_000;
 type Discover = { tags: any[]; people: any[] };
 
 let shared: { at: number; data: Discover; viewer: string } | null = null;
-let inFlight: Promise<Discover> | null = null;
+// Keyed by viewer: a guest's answer may contain the account that has just
+// signed in.
+let inFlight: { viewer: string; request: Promise<Discover> } | null = null;
 
-const load = (viewer: string) => {
+export const loadDiscover = (viewer: string) => {
     if (shared && shared.viewer === viewer && Date.now() - shared.at < TTL_MS) {
         return Promise.resolve(shared.data);
     }
 
-    if (!inFlight) {
-        inFlight = getDiscover()
-            .then((data: Discover) => {
-                shared = { at: Date.now(), data, viewer };
+    if (inFlight?.viewer === viewer) {
+        return inFlight.request;
+    }
+
+    const current = {
+        viewer,
+        request: getDiscover()
+            .then((result: Discover) => {
+                const data = {
+                    ...result,
+                    people: result.people.filter(
+                        (user) => !viewer || String(user._id) !== viewer,
+                    ),
+                };
+
+                if (inFlight === current) {
+                    shared = { at: Date.now(), data, viewer };
+                }
+
                 return data;
             })
             .finally(() => {
-                inFlight = null;
-            });
-    }
+                if (inFlight === current) {
+                    inFlight = null;
+                }
+            }),
+    };
 
-    return inFlight;
+    inFlight = current;
+
+    return current.request;
 };
 
 export function useDiscover(viewerId?: string | null) {
@@ -41,7 +62,7 @@ export function useDiscover(viewerId?: string | null) {
     useEffect(() => {
         let cancelled = false;
 
-        load(viewer).then((next) => {
+        loadDiscover(viewer).then((next) => {
             if (!cancelled) {
                 setData(next);
             }

@@ -39,6 +39,10 @@
     // StickyBar while stuck: a 36px control with 12 above and below.
     --page-bar-height: 60px;
 
+    // Found text, the same in every search and both themes.
+    --match-bg: #facc15;
+    --match-fg: #161616;
+
     // Radius: five steps. Nested corners: inner = outer - inset.
     --radius-xs: 6px; // tags, chips, badges, small icon tiles
     --radius-sm: 8px; // buttons, fields, menu items

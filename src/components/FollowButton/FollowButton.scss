@@ -1,0 +1,26 @@
+// Only the three labels: the look comes from the kit buttons.
+.follow_button {
+    // All labels lie in one cell, so the width never changes between states.
+    &_faces {
+        display: grid;
+    }
+
+    &_face {
+        grid-area: 1 / 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        opacity: 0;
+        visibility: hidden;
+        // The labels cross-fade together with the color of the button.
+        transition:
+            opacity var(--dur) var(--ease),
+            visibility var(--dur) var(--ease);
+
+        &_active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}

@@ -6,7 +6,12 @@ import Tooltip from '../../components/Ui/Tooltip';
 import { Banner } from '../../components/Ui/Panel';
 import WarningIcon from '../../assets/svg/warning-icon.svg';
 
-import { formatDuration, type Timing } from './logFormat';
+import {
+    durationTone,
+    formatDuration,
+    toneClass,
+    type Timing,
+} from './logFormat';
 
 export const MANY_QUERIES = 30;
 const VERY_SLOW_MS = 3000;
@@ -105,7 +110,7 @@ export const TimingBreakdown = ({ timing }: { timing: Timing }) => {
             <div className="log_timing_panel_total">
                 <span className="log_timing_panel_label">Total</span>
                 <span
-                    className={`log_timing_panel_value log_timing_panel_value_${toneOf(timing.total)}`}
+                    className={`log_timing_panel_value${toneClass(durationTone(timing.total))}`}
                 >
                     {formatDuration(timing.total)}
                 </span>

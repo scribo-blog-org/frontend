@@ -103,6 +103,10 @@
         );
     }
 
+    &_floating .dropdown_list.overlay_surface {
+        position: static;
+    }
+
     &_item {
         display: flex;
         align-items: center;

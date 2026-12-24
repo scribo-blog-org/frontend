@@ -7,7 +7,9 @@ import { AppContext } from '@/providers/AppProviders';
 import { searchSite } from '../../api/search.api';
 import { useDiscover } from '../../hooks/useDiscover';
 import InputField from '../../components/Ui/InputField';
+import Highlight, { HighlightProvider } from '../../components/Ui/Highlight';
 import Tabs from '../../components/Ui/Tabs';
+import { fromMatch } from '../../utils/highlight';
 import {
     ActionButton,
     EmptyState,
@@ -32,7 +34,9 @@ import CrossIcon from '../../assets/svg/cross-icon.svg';
 import ClockIcon from '../../assets/svg/clock.svg';
 import SearchIcon from '../../assets/svg/search.svg';
 
-import SearchSuggestions, { type Suggestion } from './SearchSuggestions';
+import SearchSuggestions, {
+    type Suggestion,
+} from '../../components/SearchSuggestions';
 
 import './Search.scss';
 
@@ -209,8 +213,10 @@ const SearchPage = () => {
             return;
         }
 
-        remember(trimmedValue);
-        navigate(`/users/${item.user.nick_name}`);
+        if (item.kind === 'user') {
+            remember(trimmedValue);
+            navigate(`/users/${item.user.nick_name}`);
+        }
     };
 
     const handleKeyDown = (event: any) => {
@@ -474,68 +480,78 @@ const SearchPage = () => {
                         onChange={(key: ResultTab) => setPickedTab(key)}
                     />
 
-                    {activeTab === 'people' ? (
-                        <section
-                            key="people"
-                            className="search_page_group"
-                            role="tabpanel"
-                        >
-                            {foundPeople.length ? (
-                                <Panel>
-                                    {foundPeople.map((user: any) => (
-                                        <UserRow
-                                            key={user._id}
-                                            user={user}
-                                            status={false}
-                                            onClick={() =>
-                                                navigate(
-                                                    `/users/${user.nick_name}`,
-                                                )
-                                            }
-                                            description={
-                                                user.description ||
-                                                'Profile on the site'
-                                            }
-                                            trailing={
-                                                <ChevronRightIcon
-                                                    className="search_page_chevron"
-                                                    aria-hidden="true"
-                                                />
-                                            }
-                                        />
-                                    ))}
-                                </Panel>
-                            ) : (
-                                <p className="search_page_hint">
-                                    No people match this search.
-                                </p>
-                            )}
-                        </section>
-                    ) : (
-                        <section
-                            key="posts"
-                            className="search_page_group search_page_posts"
-                            role="tabpanel"
-                        >
-                            {posts.length ? (
-                                <Panel>
-                                    {posts.map((post: any) => (
-                                        <PostPreview
-                                            key={post._id}
-                                            post={post}
-                                            href={`/posts/${post._id}`}
-                                            media="side"
-                                            showDate
-                                        />
-                                    ))}
-                                </Panel>
-                            ) : (
-                                <p className="search_page_hint">
-                                    No posts match this search.
-                                </p>
-                            )}
-                        </section>
-                    )}
+                    <HighlightProvider value={resultsQuery}>
+                        {activeTab === 'people' ? (
+                            <section
+                                key="people"
+                                className="search_page_group"
+                                role="tabpanel"
+                            >
+                                {foundPeople.length ? (
+                                    <Panel>
+                                        {foundPeople.map((user: any) => (
+                                            <UserRow
+                                                key={user._id}
+                                                user={user}
+                                                status={false}
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/users/${user.nick_name}`,
+                                                    )
+                                                }
+                                                description={
+                                                    user.description ? (
+                                                        <Highlight>
+                                                            {fromMatch(
+                                                                user.description,
+                                                                resultsQuery,
+                                                            )}
+                                                        </Highlight>
+                                                    ) : (
+                                                        'Profile on the site'
+                                                    )
+                                                }
+                                                trailing={
+                                                    <ChevronRightIcon
+                                                        className="search_page_chevron"
+                                                        aria-hidden="true"
+                                                    />
+                                                }
+                                            />
+                                        ))}
+                                    </Panel>
+                                ) : (
+                                    <p className="search_page_hint">
+                                        No people match this search.
+                                    </p>
+                                )}
+                            </section>
+                        ) : (
+                            <section
+                                key="posts"
+                                className="search_page_group search_page_posts"
+                                role="tabpanel"
+                            >
+                                {posts.length ? (
+                                    <Panel>
+                                        {posts.map((post: any) => (
+                                            <PostPreview
+                                                key={post._id}
+                                                post={post}
+                                                href={`/posts/${post._id}`}
+                                                media="side"
+                                                showDate
+                                            />
+                                        ))}
+                                    </Panel>
+                                ) : (
+                                    <p className="search_page_hint">
+                                        No posts match this search.
+                                    </p>
+                                )}
+                            </section>
+                        )}
+                    </HighlightProvider>
                 </div>
             )}
         </div>

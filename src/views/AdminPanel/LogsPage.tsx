@@ -1,24 +1,30 @@
 'use client';
 
+import { HighlightProvider } from '../../components/Ui/Highlight';
+
 import EventLogs from './Logs';
-import { LogsAside } from './LogsFilters';
+import LogsBar from './LogsBar';
 import RuntimeLogs from './RuntimeLogs';
 import { LogsToolbarProvider, useLogsToolbarState } from './logsToolbar';
 
+import './Logs.scss';
 import './RuntimeLogs.scss';
 
 const LogsPage = () => {
     const toolbar = useLogsToolbarState();
-    const { view } = toolbar;
 
     return (
         <LogsToolbarProvider value={toolbar}>
-            <div className="logs_root">
+            <LogsBar />
+            <HighlightProvider value={toolbar.search}>
                 <div className="logs_page">
-                    <LogsAside />
-                    {view === 'events' ? <EventLogs /> : <RuntimeLogs />}
+                    {toolbar.view === 'events' ? (
+                        <EventLogs />
+                    ) : (
+                        <RuntimeLogs />
+                    )}
                 </div>
-            </div>
+            </HighlightProvider>
         </LogsToolbarProvider>
     );
 };

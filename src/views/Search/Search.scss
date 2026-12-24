@@ -1,5 +1,4 @@
 @use '../../styles/helpers.scss' as *;
-@use '../../styles/overlaySurface.scss' as *;
 
 .search_page {
     display: flex;
@@ -74,12 +73,41 @@
         list-style: none;
 
         &_item {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: var(--space-2);
             max-height: 48px;
+            padding: 0 var(--space-2);
             border-bottom: 1px solid var(--border);
             animation: search_group_enter var(--dur) var(--ease) backwards;
+
+            // The fill covers the whole row, the remove button included.
+            &::before {
+                position: absolute;
+                inset: 1px 0;
+                border-radius: var(--radius-sm);
+                background: var(--bg-hover);
+                opacity: 0;
+                content: '';
+                pointer-events: none;
+                transition: opacity var(--dur) var(--ease);
+            }
+
+            @include hover {
+                &::before {
+                    opacity: 1;
+                }
+            }
+
+            > * {
+                position: relative;
+            }
+
+            .icon_button {
+                @include hover {
+                    background: var(--bg-active);
+                }
+            }
 
             &_leaving {
                 overflow: hidden;
@@ -87,8 +115,7 @@
             }
         }
 
-        // A quiet button as wide as the row; the icon lines up with the
-        // section title.
+        // A quiet button as wide as the row; the row draws the hover fill.
         &_query.action_button {
             flex: 1;
             justify-content: flex-start;
@@ -98,11 +125,9 @@
             font-weight: 400;
             color: var(--fg);
 
-            @include hover {
-                .search_page_recent_text {
-                    text-decoration: underline;
-                    text-underline-offset: 2px;
-                }
+            &:is(:hover, :active):not(.ui_button_disabled, .ui_button_loading) {
+                background: none;
+                box-shadow: none;
             }
 
             &:focus-visible {
@@ -165,129 +190,6 @@
     }
 }
 
-// Suggestions dropdown under the search field.
-.search_suggest {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    left: 0;
-    @include overlay-surface;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(-4px) scale(0.99);
-    transform-origin: center top;
-    pointer-events: none;
-    transition:
-        opacity var(--dur) var(--ease),
-        transform var(--dur) var(--ease);
-
-    &_visible {
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-        transition:
-            opacity var(--dur) var(--ease),
-            transform var(--dur) var(--ease-out);
-    }
-
-    &_body {
-        max-height: min(360px, 50vh);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        transition: height var(--dur) var(--ease-panel);
-    }
-
-    &_list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        padding: var(--space-1);
-    }
-
-    &_group {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    &_title {
-        margin: 0;
-        padding: var(--space-2) var(--space-2) var(--space-1);
-        color: var(--fg-muted);
-        font-size: var(--text-meta);
-        font-weight: 500;
-    }
-
-    &_item {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        min-height: var(--control-md);
-        padding: var(--space-1) var(--space-2);
-        border-radius: var(--radius-sm);
-        color: var(--fg);
-        font-size: var(--text-ui);
-        cursor: pointer;
-        user-select: none;
-        animation: search_group_enter var(--dur) var(--ease) backwards;
-        transition:
-            background-color var(--dur) var(--ease),
-            transform var(--dur) var(--ease);
-        // The row under the pointer already has the pressed fill.
-        @include pressable(0.99);
-
-        &_active {
-            background: var(--bg-active);
-        }
-    }
-
-    &_lead {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-    }
-
-    &_icon {
-        width: 16px;
-        height: 16px;
-        color: var(--fg-muted);
-
-        *[fill] {
-            fill: currentColor;
-        }
-    }
-
-    &_tag {
-        color: var(--accent-blue);
-        font-weight: 500;
-    }
-
-    &_name {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        gap: var(--space-1);
-        font-weight: 500;
-    }
-
-    &_verified {
-        width: 14px;
-        height: 14px;
-    }
-
-    &_meta {
-        min-width: 0;
-        overflow: hidden;
-        color: var(--fg-muted);
-        font-size: var(--text-meta);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-}
-
 @keyframes search_group_enter {
     from {
         opacity: 0;
@@ -311,17 +213,7 @@
     .search_page_group,
     .search_page_section,
     .search_page_recent_item,
-    .search_page_hint,
-    .search_suggest_item {
+    .search_page_hint {
         animation: none;
-    }
-
-    .search_suggest,
-    .search_suggest_visible {
-        transform: none;
-    }
-
-    .search_suggest_body {
-        transition: none;
     }
 }

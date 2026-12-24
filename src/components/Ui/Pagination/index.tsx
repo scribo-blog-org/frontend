@@ -1,28 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './Pagination.scss';
+
+import IconButton from '../IconButton';
+import { pageSlots } from './pageSlots';
 
 import ChevronLeft from '../../../assets/svg/chevron-left.svg';
 import ChevronRight from '../../../assets/svg/chevron-right.svg';
-
-const getPaginationRange = (currentPage: any, pagesCount: any) => {
-    const range = 3;
-
-    if (pagesCount <= range) {
-        return Array.from({ length: pagesCount }, (_: any, i: any) => i);
-    }
-
-    if (currentPage === 0) {
-        return [0, 1, 2];
-    }
-
-    if (currentPage === pagesCount - 1) {
-        return [pagesCount - 3, pagesCount - 2, pagesCount - 1];
-    }
-
-    return [currentPage - 1, currentPage, currentPage + 1];
-};
 
 const Pagination = ({
     content = [],
@@ -31,9 +16,10 @@ const Pagination = ({
     pagesCount: pagesCountProp,
     onPageChange,
     children,
-    prevLabel = 'Back',
-    nextLabel = 'Forward',
+    // The list is the page itself: a new page of it opens at the top.
+    scrollToTop = false,
 }: any) => {
+    const rootRef = useRef<HTMLDivElement | null>(null);
     const isServer =
         typeof pagesCountProp === 'number' &&
         typeof onPageChange === 'function';
@@ -60,6 +46,12 @@ const Pagination = ({
     }, [isServer, pagesCount]);
 
     const goTo = (next: any) => {
+        if (scrollToTop) {
+            rootRef.current
+                ?.closest('.app-shell_content')
+                ?.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
         if (isServer) {
             onPageChange(next);
             return;
@@ -73,55 +65,61 @@ const Pagination = ({
         : content.slice(activePage * limit, activePage * limit + limit);
 
     return (
-        <div className="pagination">
+        <div className="pagination" ref={rootRef}>
             <div className="pagination_content">{children(visibleContent)}</div>
 
             {pagesCount > 1 && (
-                <div className="pagination_panel">
-                    {activePage > 0 && (
-                        <button
-                            type="button"
-                            className="app-transition pagination_navigation_button"
-                            onMouseDown={(e: any) => e.stopPropagation()}
-                            onClick={() => goTo(activePage - 1)}
-                        >
-                            <ChevronLeft className="app-transition" />
+                <nav className="pagination_panel" aria-label="Pages">
+                    <IconButton
+                        label="Previous page"
+                        className="pagination_arrow"
+                        disabled={activePage <= 0}
+                        onMouseDown={(e: any) => e.stopPropagation()}
+                        onClick={() => goTo(activePage - 1)}
+                    >
+                        <ChevronLeft />
+                    </IconButton>
 
-                            <p>{prevLabel}</p>
-                        </button>
-                    )}
-
-                    {getPaginationRange(activePage, pagesCount).map(
-                        (index: any) => (
+                    {pageSlots(activePage, pagesCount).map((slot) =>
+                        typeof slot === 'number' ? (
                             <button
                                 type="button"
-                                key={index}
-                                onMouseDown={(e: any) => e.stopPropagation()}
-                                onClick={() => goTo(index)}
-                                className={`app-transition ${
-                                    activePage === index
-                                        ? 'pagination_active'
+                                key={slot}
+                                className={`pagination_page app-transition${
+                                    activePage === slot
+                                        ? ' pagination_page_active'
                                         : ''
                                 }`}
+                                aria-label={`Page ${slot + 1}`}
+                                aria-current={
+                                    activePage === slot ? 'page' : undefined
+                                }
+                                onMouseDown={(e: any) => e.stopPropagation()}
+                                onClick={() => goTo(slot)}
                             >
-                                <p>{index + 1}</p>
+                                {slot + 1}
                             </button>
+                        ) : (
+                            <span
+                                key={slot}
+                                className="pagination_gap"
+                                aria-hidden="true"
+                            >
+                                …
+                            </span>
                         ),
                     )}
 
-                    {activePage < pagesCount - 1 && (
-                        <button
-                            type="button"
-                            className="app-transition pagination_navigation_button"
-                            onMouseDown={(e: any) => e.stopPropagation()}
-                            onClick={() => goTo(activePage + 1)}
-                        >
-                            <p>{nextLabel}</p>
-
-                            <ChevronRight className="app-transition" />
-                        </button>
-                    )}
-                </div>
+                    <IconButton
+                        label="Next page"
+                        className="pagination_arrow"
+                        disabled={activePage >= pagesCount - 1}
+                        onMouseDown={(e: any) => e.stopPropagation()}
+                        onClick={() => goTo(activePage + 1)}
+                    >
+                        <ChevronRight />
+                    </IconButton>
+                </nav>
             )}
         </div>
     );

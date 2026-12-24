@@ -2,11 +2,13 @@
 
 .share_post_modal {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     gap: var(--space-5);
 
     &_group {
         display: flex;
+        flex: 1;
         flex-direction: column;
         gap: var(--space-2);
     }
@@ -37,10 +39,11 @@
         text-overflow: ellipsis;
     }
 
-    // Loader, chat grid and empty state share one fixed box, so the modal
-    // keeps its height while the chats load.
+    // Loader, chat grid and empty state take the same free space of the
+    // window.
     &_area {
-        height: min(216px, 32vh);
+        flex: 1 1 0;
+        min-height: 200px;
     }
 
     &_chats {

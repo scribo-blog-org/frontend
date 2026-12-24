@@ -96,13 +96,12 @@
 
     // These fill the panel edge to edge: no room kept for a scrollbar.
     &_content:has(.messages_page),
-    &_content:has(.tabs_page),
     &_content:has(.auth-container) {
         scrollbar-gutter: auto;
     }
 
     &_content:has(.messages_page),
-    &_content:has(.tabs_page) {
+    &_content:has(.tabs_page_fill) {
         overflow: hidden;
 
         .app-shell_body {
@@ -117,7 +116,7 @@
     }
 
     &_content:has(.messages_page) .page-layout,
-    &_content:has(.tabs_page) .page-layout {
+    &_content:has(.tabs_page_fill) .page-layout {
         padding-bottom: 0;
     }
 
@@ -134,7 +133,7 @@
         }
     }
 
-    &_main:has(> .navigation_bar) &_content:has(.tabs_page),
+    &_main:has(> .navigation_bar) &_content:has(.tabs_page_fill),
     &_main:has(> .navigation_bar) &_content:has(.messages_page) {
         @include screen() {
             .app-shell_body,

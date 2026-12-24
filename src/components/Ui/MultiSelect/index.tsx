@@ -31,6 +31,8 @@ export type MultiSelectOption = {
     value: string;
     label: string;
     description?: string;
+    /** What kind of thing it is, on the right of its line. */
+    hint?: string;
     icon?: React.ReactNode;
     disabled?: boolean;
 };
@@ -41,6 +43,15 @@ type MultiSelectProps = {
     onChange: (next: string[], option?: MultiSelectOption) => void;
     /** Called on every input change; use it to load options from the server. */
     onSearch?: (query: string) => void;
+    /**
+     * The typed text when it is a search of its own next to the chips; pass
+     * its setter as `onSearch`. Options are then only suggestions: none is
+     * highlighted until an arrow key, so Enter keeps the text.
+     */
+    text?: string;
+    maxLength?: number;
+    /** Names of the picked values, when `options` may lack them. */
+    chips?: MultiSelectOption[];
     /** When set, options are not filtered locally (the parent does it). */
     external?: boolean;
     placeholder?: string;
@@ -49,6 +60,8 @@ type MultiSelectProps = {
     multiple?: boolean;
     disabled?: boolean;
     autoFocus?: boolean;
+    /** Keeps one line: chips that do not fit scroll sideways inside. */
+    singleLine?: boolean;
     /** @deprecated The match list always floats below the field now. */
     inline?: boolean;
     className?: string;
@@ -66,6 +79,9 @@ const MultiSelect = ({
     value,
     onChange,
     onSearch,
+    text,
+    maxLength,
+    chips: namedChips,
     external = false,
     placeholder = 'Search',
     emptyLabel = 'Nothing found',
@@ -73,13 +89,17 @@ const MultiSelect = ({
     multiple = true,
     disabled = false,
     autoFocus = false,
+    singleLine = false,
     className = '',
 }: MultiSelectProps) => {
     const listId = useId();
     const rootRef = useRef<HTMLDivElement | null>(null);
+    const fieldRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-    const [query, setQuery] = useState('');
+    const [ownQuery, setQuery] = useState('');
+    const freeText = text !== undefined;
+    const query = text ?? ownQuery;
     const [focused, setFocused] = useState(false);
     const [active, setActive] = useState(-1);
     const [leaving, setLeaving] = useState<string[]>([]);
@@ -123,7 +143,9 @@ const MultiSelect = ({
     // Floats under the field like SearchSelect: opens on focus when there is
     // something to show (suggestions or a typed query).
     const open =
-        !disabled && focused && (query.trim() !== '' || matches.length > 0);
+        !disabled &&
+        focused &&
+        ((!freeText && query.trim() !== '') || matches.length > 0);
     const { mounted, visible } = useOverlayPresence(open);
 
     const close = useCallback(() => {
@@ -156,8 +178,8 @@ const MultiSelect = ({
     });
 
     useEffect(() => {
-        setActive(matches.length ? 0 : -1);
-    }, [matches]);
+        setActive(matches.length && !freeText ? 0 : -1);
+    }, [matches, freeText]);
 
     useEffect(() => {
         if (active >= 0) {
@@ -191,6 +213,53 @@ const MultiSelect = ({
 
         return () => document.removeEventListener('pointerdown', onPointerDown);
     }, [focused]);
+
+    // A new chip lands at the end of the line: show it.
+    const chipsCount = useRef(value.length);
+
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (singleLine && field && value.length > chipsCount.current) {
+            field.scrollTo({ left: field.scrollWidth, behavior: 'smooth' });
+        }
+
+        chipsCount.current = value.length;
+    }, [singleLine, value.length]);
+
+    // Typing happens at the end of the line too.
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (singleLine && field && query) {
+            field.scrollLeft = field.scrollWidth;
+        }
+    }, [singleLine, query]);
+
+    // A mouse wheel only scrolls down, so turn it sideways over the line.
+    useEffect(() => {
+        const field = fieldRef.current;
+
+        if (!singleLine || !field) {
+            return;
+        }
+
+        const onWheel = (event: WheelEvent) => {
+            if (
+                field.scrollWidth <= field.clientWidth ||
+                Math.abs(event.deltaX) > Math.abs(event.deltaY)
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            field.scrollLeft += event.deltaY;
+        };
+
+        field.addEventListener('wheel', onWheel, { passive: false });
+
+        return () => field.removeEventListener('wheel', onWheel);
+    }, [singleLine]);
 
     const updateQuery = (next: string) => {
         setQuery(next);
@@ -233,11 +302,7 @@ const MultiSelect = ({
 
         if (event.key === 'ArrowUp') {
             event.preventDefault();
-            setActive((index) =>
-                matches.length
-                    ? (index - 1 + matches.length) % matches.length
-                    : -1,
-            );
+            setActive((index) => (index > 0 ? index - 1 : matches.length - 1));
             return;
         }
 
@@ -254,7 +319,11 @@ const MultiSelect = ({
         }
     };
 
-    const chips = value.map((id) => known[id] ?? { value: id, label: id });
+    const chips = value.map(
+        (id) =>
+            namedChips?.find((chip) => chip.value === id) ??
+            known[id] ?? { value: id, label: id },
+    );
 
     return (
         <div
@@ -264,10 +333,13 @@ const MultiSelect = ({
             } ${className}`.trim()}
         >
             <div
-                ref={refs.setReference}
+                ref={(node) => {
+                    fieldRef.current = node;
+                    refs.setReference(node);
+                }}
                 className={`multi_select_field app-transition${
                     focused ? ' multi_select_field_focused' : ''
-                }`}
+                }${singleLine ? ' multi_select_field_single' : ''}`}
                 onMouseDown={(event) => {
                     if (event.target !== inputRef.current) {
                         event.preventDefault();
@@ -310,6 +382,7 @@ const MultiSelect = ({
                     value={query}
                     placeholder={chips.length ? '' : placeholder}
                     disabled={disabled}
+                    maxLength={maxLength}
                     role="combobox"
                     aria-expanded={open}
                     aria-controls={listId}
@@ -378,6 +451,11 @@ const MultiSelect = ({
                                                 </span>
                                             ) : null}
                                         </span>
+                                        {option.hint ? (
+                                            <span className="multi_select_option_hint">
+                                                {option.hint}
+                                            </span>
+                                        ) : null}
                                         <span className="multi_select_option_mark">
                                             {selected ? (
                                                 <TickIcon />

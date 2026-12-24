@@ -171,6 +171,10 @@ export function linkifyHashtagsInHtml(html: any) {
         if (!tag.startsWith('#')) {
             return;
         }
+        if (node.closest('pre, code')) {
+            node.replaceWith(doc.createTextNode(tag));
+            return;
+        }
         const link = doc.createElement('a');
         link.className = 'hashtag';
         link.href = hashtagSearchPath(tag);
@@ -186,7 +190,11 @@ export function linkifyHashtagsInHtml(html: any) {
 
     for (const node of nodes) {
         const parent = node.parentElement;
-        if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest('a')) {
+        if (
+            !parent ||
+            SKIP_TAGS.has(parent.tagName) ||
+            parent.closest('a, pre, code')
+        ) {
             continue;
         }
 

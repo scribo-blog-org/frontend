@@ -1,22 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import LinkIcon from '../../../assets/svg/link-icon.svg';
-import { copyText } from '../../../utils/share';
 import ActionButton from '../ActionButton';
+
+import { useCopied } from './useCopied';
 
 import './CopyButton.scss';
 
-const COPIED_MS = 2000;
-
 type CopyButtonProps = {
-    text: string;
+    /** A function when the text is only known at the click. */
+    text: string | (() => string);
     children?: ReactNode;
     copiedLabel?: string;
     icon?: ReactNode;
     size?: 'sm' | 'md';
+    variant?: 'secondary' | 'quiet';
     disabled?: boolean;
     className?: string;
     onError?: () => void;
@@ -32,32 +32,17 @@ const CopyButton = ({
     copiedLabel = 'Copied',
     icon = <LinkIcon />,
     size = 'md',
+    variant = 'secondary',
     disabled = false,
     className = '',
     onError,
 }: CopyButtonProps) => {
-    const [copied, setCopied] = useState(false);
-    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-    useEffect(() => () => clearTimeout(timer.current), []);
-
-    const copy = async () => {
-        try {
-            await copyText(text);
-        } catch (error) {
-            console.error(error);
-            onError?.();
-            return;
-        }
-
-        clearTimeout(timer.current);
-        setCopied(true);
-        timer.current = setTimeout(() => setCopied(false), COPIED_MS);
-    };
+    const { copied, copy } = useCopied(text, { onError });
 
     return (
         <ActionButton
             size={size}
+            variant={variant}
             disabled={disabled}
             className={`copy_button${copied ? ' copy_button_copied' : ''} ${className}`.trim()}
             onClick={copy}

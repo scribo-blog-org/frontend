@@ -1,14 +1,5 @@
 @use '../../styles/helpers' as *;
 
-.logs_root {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0%;
-    min-height: 0;
-    min-width: 0;
-    gap: var(--space-3);
-}
-
 .logs_list {
     --rt-cols: 8px 104px 72px minmax(0, 1fr) 52px 76px 16px;
     --rt-head-h: 29px;
@@ -82,21 +73,6 @@
     white-space: nowrap;
 }
 
-.rt_status_ok,
-.rt_took_fast {
-    color: var(--success);
-}
-
-.rt_status_warn,
-.rt_took_warn {
-    color: var(--warning);
-}
-
-.rt_status_error,
-.rt_took_slow {
-    color: var(--danger);
-}
-
 .rt_query {
     font-size: var(--text-ui);
     color: var(--fg-muted);
@@ -108,98 +84,6 @@
     gap: 2px;
     min-width: 0;
     word-break: break-all;
-}
-
-.logs_filters {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 280px;
-    gap: var(--space-3);
-    min-width: 0;
-    overflow-y: auto;
-    padding-right: 2px;
-
-    @include screen() {
-        flex-basis: auto;
-        overflow: visible;
-    }
-
-    .tabs {
-        margin-bottom: 0;
-    }
-
-    &_toggle {
-        display: none;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-2);
-        height: var(--control-md);
-        padding: 0 var(--space-3);
-        font-size: var(--text-ui);
-        color: var(--fg);
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-sm);
-
-        svg {
-            width: 16px;
-            height: 16px;
-            margin-left: auto;
-            transition: transform var(--dur) var(--ease);
-        }
-
-        @include screen() {
-            display: flex;
-        }
-    }
-
-    &_open &_toggle svg {
-        transform: rotate(180deg);
-    }
-
-    &_body {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-
-        @include screen() {
-            display: none;
-        }
-    }
-
-    &_open &_body {
-        @include screen() {
-            display: flex;
-        }
-    }
-}
-
-.logs_field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
-
-    &_label {
-        font-size: var(--text-meta);
-        font-weight: 500;
-        color: var(--fg-muted);
-    }
-}
-
-.logs_actions {
-    display: flex;
-    gap: var(--space-2);
-
-    > :first-child {
-        flex: 1 1 auto;
-    }
-}
-
-.logs_checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
 }
 
 .rt_source {

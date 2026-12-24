@@ -118,7 +118,23 @@
     }
 
     &_modal .text_editor_compose .text_editor_body_input {
+        flex: 1 0 auto;
         min-height: 140px;
+    }
+
+    // The window has its own height: the text takes the free space, so the
+    // tools stay at the bottom.
+    &_modal,
+    &_modal &_card,
+    &_modal &_body,
+    &_modal .text_editor_compose,
+    &_modal .text_editor_compose .text_editor_body {
+        display: flex;
+        flex: 1 0 auto;
+    }
+
+    &_modal .text_editor_compose {
+        flex-direction: column;
     }
 
     // The tools come from the editor, which sits next to the avatar: pull
@@ -176,6 +192,21 @@
 
         &.ui_button_loading {
             color: transparent;
+        }
+    }
+
+    // Same for Cancel next to it.
+    .composer_actions .composer_cancel.action_button {
+        width: auto;
+        height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
+        color: var(--fg);
+        font-size: var(--text-ui);
+        font-weight: 500;
+
+        @include hover {
+            background-color: var(--bg-elevated);
         }
     }
 
@@ -432,17 +463,6 @@
         > * {
             min-height: 0;
             overflow: hidden;
-        }
-    }
-
-    &_inline &_actions {
-        transition:
-            opacity var(--dur) var(--ease),
-            visibility var(--dur);
-
-        &_idle {
-            opacity: 0;
-            visibility: hidden;
         }
     }
 

@@ -1,0 +1,24 @@
+// Syntax colors, the same in the editor and in a published post. The doubled
+// class wins over the text colors of the editor.
+$kinds: (
+    comment,
+    string,
+    number,
+    keyword,
+    control,
+    function,
+    type,
+    variable,
+    constant,
+    tag,
+    attribute,
+    selector,
+    regex,
+    muted
+);
+
+@each $kind in $kinds {
+    .code_token.code_token_#{$kind} {
+        color: var(--code-#{$kind});
+    }
+}

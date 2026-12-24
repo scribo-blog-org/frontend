@@ -32,7 +32,8 @@
 
     &_head {
         position: sticky;
-        top: 0;
+        // Under the bar of the page (TabsPage).
+        top: var(--page-sticky-top, 0px);
         z-index: 1;
         min-height: var(--control-md);
         background: var(--bg-subtle);
@@ -99,6 +100,11 @@
         text-overflow: ellipsis;
     }
 
+    // The hover circle of an icon button is wider than its column.
+    &_cell_interactive {
+        overflow: visible;
+    }
+
     &_cell_end {
         justify-content: flex-end;
     }
@@ -118,6 +124,7 @@
         background: none;
         font: inherit;
         letter-spacing: inherit;
+        white-space: nowrap;
         color: inherit;
         cursor: pointer;
 

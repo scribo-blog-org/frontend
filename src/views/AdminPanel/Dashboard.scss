@@ -13,14 +13,6 @@
         gap: var(--space-5);
         min-width: 0;
 
-        &_head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-3) var(--space-5);
-            flex-wrap: wrap;
-        }
-
         &_copy {
             display: flex;
             flex-direction: column;

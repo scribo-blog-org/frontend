@@ -14,6 +14,39 @@
         display: flex;
     }
 
+    // Closed, it takes no room: the margin undoes the button's gap.
+    &_count {
+        display: inline-grid;
+        grid-template-columns: 0fr;
+        margin-left: calc(-1 * var(--space-2));
+        opacity: 0;
+        transition:
+            grid-template-columns var(--dur) var(--ease),
+            margin-left var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
+
+        &_shown {
+            grid-template-columns: 1fr;
+            margin-left: 0;
+            opacity: 1;
+        }
+
+        &_clip {
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        &_value {
+            display: block;
+        }
+    }
+
+    // The far right of the row; the number ends level with the post's edge.
+    &_end {
+        margin-right: calc(-1 * var(--space-2));
+        margin-left: auto;
+    }
+
     &_views {
         cursor: default;
         user-select: none;

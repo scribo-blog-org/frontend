@@ -23,6 +23,24 @@
         &_focused {
             border-color: var(--fg);
         }
+
+        &_single {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+
+            .multi_select_chip {
+                flex-shrink: 0;
+                max-width: none;
+            }
+
+            // Scrolls with the chips instead of squeezing the typed text.
+            .multi_select_chip ~ .multi_select_input {
+                flex-shrink: 0;
+                min-width: 48px;
+            }
+        }
     }
 
     &_search_icon {
@@ -51,6 +69,14 @@
 
         &::placeholder {
             color: var(--fg-subtle);
+        }
+
+        // Next to chips it is as wide as the typed text, so an empty input
+        // does not take a line of its own.
+        .multi_select_chip ~ & {
+            flex: 1 1 auto;
+            min-width: 16px;
+            field-sizing: content;
         }
     }
 
@@ -199,6 +225,12 @@
             font-size: var(--text-ui);
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        &_hint {
+            flex-shrink: 0;
+            color: var(--fg-muted);
+            font-size: var(--text-meta);
         }
 
         &_mark {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useContext, useEffect, useState } from 'react';
-import { useNavigate, useParams } from '@/navigation';
+import { Navigate, useParams } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
 import {
@@ -18,24 +18,22 @@ import {
 } from './constants';
 import { format_date_time } from '../../utils/format';
 
-import { MetaGrid, Pill } from '../../components/Ui/Panel';
+import { useGoBack } from '../../hooks/useGoBack';
+import { Pill } from '../../components/Ui/Panel';
 import Field from '../../components/Ui/Field/index';
 import RichInputField from '../../components/RichInputField';
 import RichText from '../../components/RichText';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
 import DropDown from '../../components/Ui/DropDown';
-import Tooltip from '../../components/Ui/Tooltip';
-import RelativeTime from '../../components/RelativeTime';
+import { Step, Steps, type StepTone } from '../../components/Ui/Steps';
 import Loading from '../../components/Ui/Loading';
 import UserBadge from '../../components/UserBadge/index';
 
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
-import CalendarIcon from '../../assets/svg/calendar-icon.svg';
-import ClockIcon from '../../assets/svg/clock.svg';
-import TagIcon from '../../assets/svg/tag.svg';
 
-import '../AdminPanel/Requests.scss';
+import { requestSteps } from './requestSteps';
+
 import '../AdminPanel/RequestDetail.scss';
 import './Support.scss';
 
@@ -46,13 +44,18 @@ const StatusBadge = ({ status }: any) => (
     <Pill tone={statusTone(status)}>{statusLabel(status)}</Pill>
 );
 
-const EntryTime = ({ date }: any) => (
-    <Tooltip text={format_date_time(date)}>
-        <span className="support_request_detail_time">
-            <RelativeTime date={date} intervalMs={30000} />
-        </span>
-    </Tooltip>
-);
+// The point of a status step has the color of the new status.
+const STATUS_NODES: Record<string, StepTone> = {
+    in_review: 'warning',
+    reviewed: 'success',
+};
+
+const StaffName = ({ admin }: any) =>
+    admin ? (
+        <UserBadge data={admin} />
+    ) : (
+        <span className="support_request_detail_author">Scribo team</span>
+    );
 
 const RequesterName = ({ item, showEmail }: any) => {
     if (item.requester) {
@@ -68,7 +71,6 @@ const RequesterName = ({ item, showEmail }: any) => {
 
 const SupportRequestPage = () => {
     const { key } = useParams();
-    const navigate = useNavigate();
     const { profile, showToast } = useContext(AppContext);
     const [item, setItem] = useState<any>(null);
     const [loading, setLoading] = useState<any>(true);
@@ -80,6 +82,13 @@ const SupportRequestPage = () => {
     const isStaff = canManageSupport(profile);
     const canReply = Boolean(item?.can_reply);
     const showStatus = item?.status != null;
+    const goBack = useGoBack(
+        isStaff
+            ? '/admin-panel?tab=support'
+            : item?.is_owner
+              ? '/support/mine'
+              : '/support',
+    );
 
     useEffect(() => {
         let cancelled = false;
@@ -198,7 +207,7 @@ const SupportRequestPage = () => {
     }
 
     if (!item) {
-        navigate('/404');
+        return <Navigate href="/404" replace />;
     }
 
     const requesterName = <RequesterName item={item} showEmail={isStaff} />;
@@ -208,18 +217,10 @@ const SupportRequestPage = () => {
             <div className="support_request_detail_top">
                 <ActionButton
                     disabled={sending || statusSaving}
-                    onClick={() =>
-                        navigate(
-                            isStaff
-                                ? '/admin-panel?tab=support'
-                                : item.is_owner
-                                  ? '/support/mine'
-                                  : '/support',
-                        )
-                    }
+                    onClick={goBack}
                 >
-                    <ArrowLeftIcon />
-                    Support
+                    <ArrowLeftIcon aria-hidden="true" />
+                    Back
                 </ActionButton>
                 <div className="support_request_detail_tags">
                     {item._id ? (
@@ -244,70 +245,73 @@ const SupportRequestPage = () => {
                 </div>
             </div>
 
-            <MetaGrid
-                items={[
-                    {
-                        label: 'Kind',
-                        icon: <TagIcon />,
-                        value: kindLabel(item.kind),
-                    },
-                    {
-                        label: 'Created',
-                        icon: <CalendarIcon />,
-                        value: format_date_time(item.created_date),
-                    },
-                    {
-                        label: 'Last update',
-                        icon: <ClockIcon />,
-                        value: item.updated_date
-                            ? format_date_time(item.updated_date)
-                            : null,
-                    },
-                ]}
-            />
-
-            <div className="support_request_detail_thread">
-                <div className="support_request_detail_entry">
-                    <div className="support_request_detail_entry_head">
-                        {requesterName}
-                        <EntryTime date={item.created_date} />
-                    </div>
-                    <RichText
-                        className="support_request_detail_entry_text"
-                        text={item.message}
-                    />
-                </div>
-                {item.replies?.map((entry: any) => (
-                    <div
-                        key={entry._id}
-                        className={`support_request_detail_entry${
-                            entry.author_type === 'staff'
-                                ? ' support_request_detail_entry_staff'
-                                : ''
-                        }`}
-                    >
-                        <div className="support_request_detail_entry_head">
-                            {entry.author_type === 'staff' && entry.admin ? (
-                                <UserBadge data={entry.admin} />
-                            ) : entry.author_type === 'staff' ? (
-                                <span className="support_request_detail_author">
-                                    Scribo team
-                                </span>
-                            ) : (
-                                requesterName
-                            )}
-                            {entry.author_type === 'staff' ? (
-                                <Pill tone="info">Staff</Pill>
+            <Steps>
+                <Step
+                    title="Request created"
+                    meta={format_date_time(item.created_date)}
+                >
+                    <div className="support_request_detail_card">
+                        <dl className="support_request_detail_facts">
+                            <dt>From</dt>
+                            <dd>{requesterName}</dd>
+                            <dt>Kind</dt>
+                            <dd>{kindLabel(item.kind)}</dd>
+                            {isStaff && item.requester && item.email ? (
+                                <>
+                                    <dt>Email</dt>
+                                    <dd>{item.email}</dd>
+                                </>
                             ) : null}
-                            <EntryTime date={entry.created_date} />
-                        </div>
+                        </dl>
                         <RichText
-                            className="support_request_detail_entry_text"
-                            text={entry.text}
+                            className="support_request_detail_text"
+                            text={item.message}
                         />
                     </div>
-                ))}
-            </div>
+                </Step>
+
+                {requestSteps(item).map(({ kind, date, entry }, index) =>
+                    kind === 'status' ? (
+                        <Step
+                            key={`${kind}-${date}-${index}`}
+                            title="Status changed"
+                            tone={STATUS_NODES[entry.to]}
+                            meta={format_date_time(date)}
+                        >
+                            <div className="support_request_detail_change">
+                                <StatusBadge status={entry.from} />
+                                <ArrowLeftIcon aria-label="to" />
+                                <StatusBadge status={entry.to} />
+                                <span className="support_request_detail_by">
+                                    by <StaffName admin={entry.admin} />
+                                </span>
+                            </div>
+                        </Step>
+                    ) : (
+                        <Step
+                            key={`${kind}-${date}-${index}`}
+                            title={
+                                entry.author_type === 'staff' ? (
+                                    <>
+                                        <StaffName admin={entry.admin} />
+                                        <Pill tone="info">Staff</Pill>
+                                    </>
+                                ) : (
+                                    requesterName
+                                )
+                            }
+                            meta={format_date_time(date)}
+                        >
+                            <div className="support_request_detail_card">
+                                <RichText
+                                    className="support_request_detail_text"
+                                    text={entry.text}
+                                />
+                            </div>
+                        </Step>
+                    ),
+                )}
+            </Steps>
 
             {canReply ? (
                 <form

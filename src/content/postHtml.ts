@@ -110,6 +110,10 @@ function linkifyPlainMentionsInHtml(html: any) {
     const doc = parser.parseFromString(html, 'text/html');
 
     doc.querySelectorAll('span.mention').forEach((node: any) => {
+        if (node.closest('pre, code')) {
+            node.replaceWith(doc.createTextNode(node.textContent || ''));
+            return;
+        }
         const nick = (node.textContent || '').replace(/^@/, '');
         const link = doc.createElement('a');
         link.className = 'mention';
@@ -126,7 +130,11 @@ function linkifyPlainMentionsInHtml(html: any) {
 
     for (const node of nodes) {
         const parent = node.parentElement;
-        if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest('a')) {
+        if (
+            !parent ||
+            SKIP_TAGS.has(parent.tagName) ||
+            parent.closest('a, pre, code')
+        ) {
             continue;
         }
 
@@ -192,7 +200,10 @@ function openLinksInNewTab(html: any) {
 
     return doc.body.innerHTML;
 }
-export function enrichPostHtml(html: any) {
+export function enrichPostHtml(
+    html: any,
+    highlight?: Parameters<typeof decorateCodeBlocksHtml>[1],
+) {
     if (!html) {
         return '';
     }
@@ -203,6 +214,7 @@ export function enrichPostHtml(html: any) {
             linkifyHashtagsInHtml(
                 linkifyPlainMentionsInHtml(linkifyPlainUrlsInHtml(cleaned)),
             ),
+            highlight,
         ),
     );
 }
