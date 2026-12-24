@@ -101,6 +101,7 @@ import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import ConversationRow from './conversationRow';
 import { NewChatForm } from './newChat';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { DirectPanel } from './chatInfo';
 import { GroupPanel, confirmLeaveGroup } from './groupPanel';
 import {
     ChatSearchBar,
@@ -116,7 +117,12 @@ const LIST_TABS = [
     { key: 'groups', title: 'Groups' },
 ];
 
-const GROUP_PANEL_KEY = 'scribo.messages.groupPanel';
+type ChatKind = 'group' | 'direct';
+
+const INFO_PANEL_KEYS: Record<ChatKind, string> = {
+    group: 'scribo.messages.groupPanel',
+    direct: 'scribo.messages.directPanel',
+};
 const OLDER_PAGE_SIZE = 100;
 // Upper bound of history pages one search step may pull in, so a query with
 // no hits in a long chat does not download the whole history.
@@ -1124,8 +1130,11 @@ const MessagesPage = () => {
     const [searchCurrentId, setSearchCurrentId] = useState<string | null>(null);
     const [isSearchingOlder, setIsSearchingOlder] = useState(false);
     const searchTokenRef = useRef(0);
-    const [groupPanelPreferred, setGroupPanelPreferred] = useState(true);
-    const [groupDrawerOpen, setGroupDrawerOpen] = useState(false);
+    // Whether the info column is open, remembered per kind of chat.
+    const [infoPreferred, setInfoPreferred] = useState<
+        Record<ChatKind, boolean>
+    >({ group: true, direct: false });
+    const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
     const isWide = useMediaQuery('(min-width: 1360px)');
     useMinuteTick();
 
@@ -2040,14 +2049,19 @@ const MessagesPage = () => {
         setSearchQuery('');
         setSearchCurrentId(null);
         setIsSearchingOlder(false);
-        setGroupDrawerOpen(false);
+        setInfoDrawerOpen(false);
     }, [conversationId, updateHasOlder]);
 
     useEffect(() => {
-        const stored = window.localStorage.getItem(GROUP_PANEL_KEY);
-        if (stored !== null) {
-            setGroupPanelPreferred(stored === '1');
-        }
+        const stored = (kind: ChatKind, fallback: boolean) => {
+            const value = window.localStorage.getItem(INFO_PANEL_KEYS[kind]);
+            return value === null ? fallback : value === '1';
+        };
+
+        setInfoPreferred({
+            group: stored('group', true),
+            direct: stored('direct', false),
+        });
     }, []);
 
     // Older history is fetched on demand (search). Each page is put above the
@@ -3877,6 +3891,14 @@ const MessagesPage = () => {
         [conversations],
     );
 
+    const followIds = useMemo<string[]>(
+        () =>
+            (profile?.follows || []).map((item: any) =>
+                String(item?._id ?? item),
+            ),
+        [profile?.follows],
+    );
+
     const knownNickByUserId = useMemo(() => {
         const map: Record<string, string> = {};
 
@@ -4162,7 +4184,7 @@ const MessagesPage = () => {
     const openCreateGroup = useCallback(() => {
         showModalWindow({
             title: 'New group',
-            subtitle: 'Add a name, a photo and people',
+            subtitle: 'People, then a name and a photo',
             type: 'window',
             icon: <PeoplesIcon />,
             size: 'small',
@@ -4171,6 +4193,8 @@ const MessagesPage = () => {
             content: (
                 <CreateGroupForm
                     profileId={profile?._id}
+                    chatPeople={directPeople}
+                    followIds={followIds}
                     showToast={showToast}
                     onClose={requestCloseModal}
                     onCreated={(detail: any) => {
@@ -4183,6 +4207,8 @@ const MessagesPage = () => {
     }, [
         showModalWindow,
         profile?._id,
+        directPeople,
+        followIds,
         showToast,
         requestCloseModal,
         applyGroupUpdate,
@@ -4201,9 +4227,7 @@ const MessagesPage = () => {
             content: (
                 <NewChatForm
                     profileId={profile?._id}
-                    followIds={(profile?.follows || []).map((item: any) =>
-                        String(item?._id ?? item),
-                    )}
+                    followIds={followIds}
                     chatUserIds={directPeople.map((user: any) =>
                         String(user._id),
                     )}
@@ -4230,7 +4254,7 @@ const MessagesPage = () => {
     }, [
         showModalWindow,
         profile?._id,
-        profile?.follows,
+        followIds,
         directPeople,
         conversations,
         requestCloseModal,
@@ -4238,25 +4262,67 @@ const MessagesPage = () => {
         showToast,
     ]);
 
-    const groupPanelInline = Boolean(
-        groupChat && isGroupChat(activeConversation) && isWide,
-    );
-    const groupPanelShown = groupPanelInline
-        ? groupPanelPreferred
-        : groupDrawerOpen;
+    const chatKind: ChatKind = groupChat ? 'group' : 'direct';
+    const infoLabel = groupChat ? 'Group info' : 'Chat info';
+    const infoInline = Boolean(isWide && conversationId && activeConversation);
+    const infoOpen = infoPreferred[chatKind];
+    const infoShown = infoInline ? infoOpen : infoDrawerOpen;
 
-    const toggleGroupPanel = useCallback(() => {
+    const toggleInfo = useCallback(() => {
         if (!isWide) {
-            setGroupDrawerOpen((current) => !current);
+            setInfoDrawerOpen((current) => !current);
             return;
         }
 
-        setGroupPanelPreferred((current) => {
-            const next = !current;
-            window.localStorage.setItem(GROUP_PANEL_KEY, next ? '1' : '0');
-            return next;
-        });
-    }, [isWide]);
+        const next = !infoPreferred[chatKind];
+        window.localStorage.setItem(
+            INFO_PANEL_KEYS[chatKind],
+            next ? '1' : '0',
+        );
+        setInfoPreferred((current) => ({ ...current, [chatKind]: next }));
+    }, [isWide, infoPreferred, chatKind]);
+
+    const messagesRevision = `${messages.length}:${messages.at(-1)?._id ?? ''}`;
+
+    const renderInfo = ({
+        active,
+        onClose,
+        onLeft,
+    }: {
+        active: boolean;
+        onClose?: () => void;
+        onLeft: (id: string) => void;
+    }) =>
+        !activeConversation ? null : isGroupChat(activeConversation) ? (
+            <GroupPanel
+                key={activeConversation._id}
+                group={activeConversation}
+                profileId={profile._id}
+                chatPeople={directPeople}
+                followIds={followIds}
+                revision={messagesRevision}
+                active={active}
+                onlineByUserId={onlineByUserId}
+                activityAtByUserId={activityAtByUserId}
+                showToast={showToast}
+                showModalWindow={showModalWindow}
+                requestCloseModal={requestCloseModal}
+                onUpdated={applyGroupUpdate}
+                onLeft={onLeft}
+                onClose={onClose}
+            />
+        ) : (
+            <DirectPanel
+                key={activeConversation._id}
+                conversation={activeConversation}
+                online={participantOnline}
+                lastSeen={participantLastSeen}
+                revision={messagesRevision}
+                active={active}
+                showToast={showToast}
+                onClose={onClose}
+            />
+        );
 
     const leaveActiveGroup = useCallback(() => {
         if (!isGroupChat(activeConversation)) {
@@ -4648,7 +4714,7 @@ const MessagesPage = () => {
                                         <button
                                             type="button"
                                             className="messages_chat_peer messages_group_open app-transition"
-                                            onClick={toggleGroupPanel}
+                                            onClick={toggleInfo}
                                             aria-label="Group info"
                                         >
                                             <UserAvatar
@@ -4752,18 +4818,17 @@ const MessagesPage = () => {
                                             <SearchIcon />
                                         </IconButton>
                                     </Tooltip>
-                                    {groupChat ? (
-                                        <Tooltip text="Group info">
-                                            <IconButton
-                                                label="Group info"
-                                                active={groupPanelShown}
-                                                aria-pressed={groupPanelShown}
-                                                onClick={toggleGroupPanel}
-                                            >
-                                                <InfoIcon />
-                                            </IconButton>
-                                        </Tooltip>
-                                    ) : null}
+                                    <Tooltip text={infoLabel}>
+                                        <IconButton
+                                            label={infoLabel}
+                                            active={infoShown}
+                                            aria-pressed={infoShown}
+                                            disabled={!activeConversation}
+                                            onClick={toggleInfo}
+                                        >
+                                            <InfoIcon />
+                                        </IconButton>
+                                    </Tooltip>
                                     <Popup
                                         body={
                                             groupChat
@@ -5235,29 +5300,19 @@ const MessagesPage = () => {
                         </>
                     )}
                 </SplitLayout.Main>
-                {groupPanelInline && conversationId ? (
+                {infoInline ? (
                     <aside
-                        className={`messages_group_aside${
-                            groupPanelPreferred
-                                ? ' messages_group_aside_open'
-                                : ''
+                        className={`messages_info_aside${
+                            infoOpen ? ' messages_info_aside_open' : ''
                         }`}
-                        inert={!groupPanelPreferred}
+                        inert={!infoOpen}
                     >
-                        <div className="messages_group_aside_inner">
-                            <GroupPanel
-                                key={activeConversation?._id}
-                                group={activeConversation}
-                                profileId={profile._id}
-                                onlineByUserId={onlineByUserId}
-                                activityAtByUserId={activityAtByUserId}
-                                showToast={showToast}
-                                showModalWindow={showModalWindow}
-                                requestCloseModal={requestCloseModal}
-                                onUpdated={applyGroupUpdate}
-                                onLeft={removeConversationFromState}
-                                onClose={toggleGroupPanel}
-                            />
+                        <div className="messages_info_aside_inner">
+                            {renderInfo({
+                                active: infoOpen,
+                                onClose: toggleInfo,
+                                onLeft: removeConversationFromState,
+                            })}
                         </div>
                     </aside>
                 ) : null}
@@ -5268,35 +5323,19 @@ const MessagesPage = () => {
                 ) : null}
             </SplitLayout>
             <Drawer
-                open={
-                    !isWide &&
-                    groupDrawerOpen &&
-                    isGroupChat(activeConversation)
-                }
-                onClose={() => setGroupDrawerOpen(false)}
-                title="Group info"
+                open={!isWide && infoDrawerOpen && Boolean(activeConversation)}
+                onClose={() => setInfoDrawerOpen(false)}
+                title={infoLabel}
                 size="small"
-                className="messages_group_drawer"
+                className="messages_info_drawer"
             >
-                <GroupPanel
-                    key={activeConversation?._id}
-                    group={
-                        isGroupChat(activeConversation)
-                            ? activeConversation
-                            : null
-                    }
-                    profileId={profile._id}
-                    onlineByUserId={onlineByUserId}
-                    activityAtByUserId={activityAtByUserId}
-                    showToast={showToast}
-                    showModalWindow={showModalWindow}
-                    requestCloseModal={requestCloseModal}
-                    onUpdated={applyGroupUpdate}
-                    onLeft={(id: string) => {
-                        setGroupDrawerOpen(false);
+                {renderInfo({
+                    active: !isWide && infoDrawerOpen,
+                    onLeft: (id: string) => {
+                        setInfoDrawerOpen(false);
                         removeConversationFromState(id);
-                    }}
-                />
+                    },
+                })}
             </Drawer>
             <MessageContextMenu
                 menu={messageMenu}

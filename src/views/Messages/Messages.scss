@@ -1405,6 +1405,145 @@
     gap: var(--space-5);
 }
 
+// One step of a group window; the next one fades in over the same box.
+.messages_group_step {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    animation: messages_step_enter var(--dur) var(--ease) backwards;
+}
+
+@keyframes messages_step_enter {
+    from {
+        opacity: 0;
+    }
+}
+
+// The picked people: one line of a constant height that scrolls sideways.
+.messages_picked {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-rows: 0fr;
+    margin: 0 calc(-1 * var(--space-5));
+    opacity: 0;
+    transition:
+        grid-template-rows var(--dur) var(--ease-panel),
+        opacity var(--dur) var(--ease);
+
+    @include screen() {
+        margin: 0 calc(-1 * var(--space-3));
+    }
+
+    &_open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    &_line {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        padding: 0 calc(var(--space-5) - 6px);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+
+        @include screen() {
+            padding: 0 calc(var(--space-3) - 6px);
+        }
+    }
+
+    &_person {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        box-sizing: border-box;
+        width: 68px;
+        padding: var(--space-3) 4px 0;
+        overflow: hidden;
+        border: 0;
+        background: none;
+        color: var(--fg-muted);
+        cursor: pointer;
+        animation: messages_picked_enter var(--dur) var(--ease-panel) backwards;
+        transition:
+            width var(--dur) var(--ease-panel),
+            padding var(--dur) var(--ease-panel),
+            opacity var(--dur) var(--ease),
+            color var(--dur) var(--ease);
+
+        @include hover {
+            color: var(--fg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fg);
+            outline-offset: -2px;
+            border-radius: var(--radius-sm);
+        }
+
+        &_leaving {
+            width: 0;
+            padding-right: 0;
+            padding-left: 0;
+            opacity: 0;
+        }
+    }
+
+    &_avatar {
+        position: relative;
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    &_cross {
+        position: absolute;
+        right: -3px;
+        bottom: -3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--bg-elevated);
+        border-radius: 50%;
+        background: var(--fg-muted);
+        color: var(--bg-elevated);
+        transition: background-color var(--dur) var(--ease);
+
+        svg {
+            width: 8px;
+            height: 8px;
+        }
+    }
+
+    &_person:hover &_cross {
+        background: var(--fg);
+    }
+
+    &_name {
+        max-width: 60px;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@keyframes messages_picked_enter {
+    from {
+        width: 0;
+        padding-right: 0;
+        padding-left: 0;
+        opacity: 0;
+    }
+}
+
+.messages_people,
 .messages_new_chat {
     display: flex;
     flex: 1 0 auto;
@@ -1499,42 +1638,6 @@
     gap: var(--space-3);
 }
 
-.messages_group_share {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    svg {
-        width: 16px;
-        height: 16px;
-    }
-}
-
-.messages_group_form .search_select {
-    position: relative;
-    z-index: 2;
-}
-
-// Quiet sm ActionButton; removing someone reads as a danger on hover.
-.messages_panel_text_button.action_button {
-    @include hover {
-        &:not(:disabled) {
-            color: var(--danger);
-        }
-    }
-}
-
-.messages_group_member {
-    animation: messages_list_enter var(--dur) var(--ease) backwards;
-
-    .panel_row_trailing {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-    }
-}
-
 @keyframes messages_list_enter {
     from {
         opacity: 0;
@@ -1554,7 +1657,8 @@
     .messages_conversation_unread,
     .messages_empty_state,
     .messages_empty_hint,
-    .messages_group_member {
+    .messages_group_step,
+    .messages_picked_person {
         animation: none;
     }
 }
@@ -1732,8 +1836,8 @@
     color: var(--match-fg);
 }
 
-// Group panel: a third column on wide screens, a drawer on narrow ones.
-.messages_group_aside {
+// Info of a group or a direct chat: a third column on wide screens, a drawer on narrow ones.
+.messages_info_aside {
     position: relative;
     flex: 0 0 auto;
     width: 0;
@@ -1768,7 +1872,7 @@
     }
 }
 
-.messages_group_panel {
+.messages_info_panel {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1818,13 +1922,59 @@
         overflow-wrap: anywhere;
     }
 
-    &_invite.action_button {
+    &_title_link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+
+        @include hover {
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+    }
+
+    &_photo {
+        display: flex;
+        margin-bottom: var(--space-2);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        cursor: zoom-in;
+        @include use-transition();
+        @include pressable;
+
+        @include hover {
+            opacity: 0.85;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--fg);
+            outline-offset: 2px;
+        }
+    }
+
+    &_hero &_photo .user_badge_avatar {
+        margin-bottom: 0;
+    }
+
+    &_details {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+
+        .meta_grid {
+            margin-bottom: var(--space-2);
+        }
+    }
+
+    &_button.action_button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         width: 100%;
-        margin-top: var(--space-3);
 
         svg {
             width: 14px;
@@ -1853,38 +2003,6 @@
         }
     }
 
-    &_add {
-        display: grid;
-        grid-template-rows: 0fr;
-        opacity: 0;
-        transition:
-            grid-template-rows var(--dur) var(--ease-panel),
-            opacity var(--dur) var(--ease);
-
-        &_open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-        }
-
-        &_clip {
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        &_body {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-2);
-            padding: 2px 0 var(--space-2);
-        }
-
-        &_actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: var(--space-2);
-        }
-    }
-
     &_list {
         display: flex;
         flex-direction: column;
@@ -1894,77 +2012,19 @@
         list-style: none;
     }
 
-    // The whole row (link + actions menu) shares one hover plate.
     &_member {
         display: flex;
         align-items: center;
-        gap: 4px;
+        justify-content: space-between;
+        gap: var(--space-2);
         min-width: 0;
-        padding-right: 6px;
-        border-radius: var(--radius-sm);
+        padding: 6px 0;
         animation: messages_list_enter var(--dur) var(--ease) backwards;
-        transition:
-            opacity var(--dur) var(--ease),
-            background-color var(--dur) var(--ease);
-
-        @include hover {
-            background: var(--bg-hover);
-        }
-
-        &:has(.popup_menu_open, [aria-expanded='true']) {
-            background: var(--bg-hover);
-        }
+        transition: opacity var(--dur) var(--ease);
 
         &_busy {
             opacity: 0.5;
             pointer-events: none;
-        }
-
-        &_link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1 1 auto;
-            min-width: 0;
-            padding: 6px;
-            border-radius: var(--radius-sm);
-            color: inherit;
-            text-decoration: none;
-        }
-
-        &_copy {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-        }
-
-        &_name {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            min-width: 0;
-            font-size: var(--text-ui);
-            font-weight: 500;
-            line-height: 1.25;
-            color: var(--fg);
-
-            > span {
-                min-width: 0;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-            }
-        }
-
-        &_status {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 12px;
-            line-height: 1.25;
-            color: var(--fg-muted);
         }
     }
 
@@ -1982,24 +2042,25 @@
     }
 }
 
-.messages_group_drawer .messages_group_panel {
-    .messages_group_panel_hero {
+.messages_info_drawer .messages_info_panel {
+    .messages_info_panel_hero {
         padding-top: 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .messages_search,
-    .messages_group_aside,
-    .messages_group_aside_inner,
-    .messages_group_panel_add,
+    .messages_info_aside,
+    .messages_info_aside_inner,
+    .messages_picked,
+    .messages_picked_person,
     .messages_chat_head_main,
     .messages_chat_head_actions {
         transition: none;
     }
 
     .messages_chat_peer_status,
-    .messages_group_panel_member,
+    .messages_info_panel_member,
     .messages_search_status_busy {
         animation: none;
     }
