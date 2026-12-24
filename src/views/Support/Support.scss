@@ -3,142 +3,36 @@
 .support_page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
     @include page-column;
 
-    &_intro {
+    &_form {
         display: flex;
         flex-direction: column;
-        gap: var(--space-2);
-
-        h1 {
-            font-size: var(--text-heading);
-        }
-
-        p {
-            font-size: var(--text-ui);
-            color: var(--fg-muted);
-        }
-    }
-
-    .form_input {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-4);
+        gap: var(--space-5);
         width: 100%;
-    }
 
-    .field {
-        width: 100%;
-    }
-
-    // The page column is wide: short fields share a row, Send sits at the
-    // end at its own width. Phones stack everything full width.
-    &_row {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-4);
-        align-items: start;
-
-        @include screen() {
-            grid-template-columns: minmax(0, 1fr);
+        .field {
+            width: 100%;
         }
-    }
 
-    .primary_button {
-        align-self: flex-end;
+        // Send sits at the end at its own width; phones get it full width.
+        .primary_button {
+            align-self: flex-end;
 
-        @include screen() {
-            align-self: stretch;
-        }
-    }
-
-    &_note {
-        font-size: var(--text-meta);
-        line-height: 1.4;
-        color: var(--fg-muted);
-
-        a {
-            font-weight: 500;
-            text-decoration: underline;
-            @include use-transition();
-
-            &[aria-disabled='true'] {
-                opacity: 0.5;
-                pointer-events: none;
-                cursor: not-allowed;
+            @include screen() {
+                align-self: stretch;
             }
         }
     }
 
-    &_list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
+    .support_page_message {
+        color: var(--fg);
 
-        .pagination_content {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-    }
-
-    &_item {
-        display: grid;
-        grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-        gap: var(--space-3);
-        align-items: center;
-        width: 100%;
-        padding: var(--space-3) var(--space-4);
-        border: 0;
-        border-radius: var(--radius-sm);
-        text-align: left;
-        cursor: pointer;
-        animation: support_page_enter var(--dur) var(--ease) backwards;
-
-        @include hover {
-            background: var(--bg-hover);
-        }
-
-        @include row-press;
-
-        @include screen() {
-            grid-template-columns: 1fr;
-            align-items: flex-start;
-        }
-
-        &_meta {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            flex-wrap: wrap;
-        }
-
-        &_preview {
+        span {
+            min-width: 0;
             overflow: hidden;
-            font-size: var(--text-ui);
-            color: var(--fg-muted);
             text-overflow: ellipsis;
-            white-space: nowrap;
         }
-
-        &_time {
-            font-size: var(--text-meta);
-            color: var(--fg-muted);
-            white-space: nowrap;
-        }
-    }
-}
-
-@keyframes support_page_enter {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .support_page_item {
-        animation: none;
     }
 }

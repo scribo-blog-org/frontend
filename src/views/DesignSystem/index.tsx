@@ -8,6 +8,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { AppContext } from '@/providers/AppProviders';
 import { PageAside } from '../../layouts/PageAside';
 
+import Mention from '../../components/Mention';
 import PageHeader from '../../components/PageHeader';
 import ThemePicker from '../../components/ThemePicker';
 import {
@@ -15,6 +16,7 @@ import {
     Banner,
     Checkbox,
     ChipButton,
+    ChoiceCards,
     ConfirmDialog,
     CopyButton,
     CopyValue,
@@ -23,6 +25,7 @@ import {
     DataTable,
     Drawer,
     DropDown,
+    DropFile,
     EmptyState,
     Field,
     Flyout,
@@ -111,6 +114,16 @@ const NESTED_OPTIONS = [
             { value: 'unlisted', name: 'Unlisted' },
         ],
     },
+];
+
+const CHOICE_OPTIONS = [
+    {
+        value: 'question',
+        name: 'Question',
+        description: 'How something works',
+    },
+    { value: 'help', name: 'Help', description: 'Something is broken' },
+    { value: 'idea', name: 'Idea', description: 'Something is missing' },
 ];
 
 const SELECT_OPTIONS = [
@@ -384,6 +397,8 @@ const DesignSystem = () => {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('secret-pass');
+    const [choice, setChoice] = useState('question');
+    const [file, setFile] = useState<File | null>(null);
     const [search, setSearch] = useState('design');
     const [kind, setKind] = useState('request');
     const [toggle, setToggle] = useState(true);
@@ -610,8 +625,7 @@ const DesignSystem = () => {
                                 </a>
                                 , hashtags look like{' '}
                                 <span className="hashtag">#scribo</span> and
-                                mentions like{' '}
-                                <span className="mention">@maks</span>.
+                                mentions like <Mention nick="maks" />.
                             </p>
                         </div>
                         <div className="ds_type_row">
@@ -1001,9 +1015,6 @@ const DesignSystem = () => {
                                 onClear={() => setSearch('')}
                             />
                         </Field>
-                        <Field title="Confirmed">
-                            <InputField value="maks@scribo.pp.ua" confirmed />
-                        </Field>
                         <Field title="Disabled">
                             <InputField value="Read only" disabled />
                         </Field>
@@ -1028,6 +1039,27 @@ const DesignSystem = () => {
                         onChange={() => {}}
                         label="Disabled"
                         disabled
+                    />
+                </Demo>
+                <Demo title="Choice cards" note="ChoiceCards" stack>
+                    <ChoiceCards
+                        label="Topic"
+                        options={CHOICE_OPTIONS}
+                        value={choice}
+                        onChange={setChoice}
+                    />
+                </Demo>
+                <Demo
+                    title="File"
+                    note="DropFile variant='file', fileNote"
+                    stack
+                >
+                    <DropFile
+                        variant="file"
+                        value={file}
+                        fileNote="Ready to upload"
+                        fileTypes="Any file up to 4 MB"
+                        onChange={setFile}
                     />
                 </Demo>
                 <Demo

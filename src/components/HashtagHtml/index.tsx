@@ -8,6 +8,7 @@ import CopyIcon from '../../assets/svg/copy.svg';
 import { hasCodeBlocks } from '../../content/codeBlocks';
 import { enrichPostHtml } from '../../content/postHtml';
 import { escapeHtml, linkifyHashtagsInHtml } from '../../utils/hashtags';
+import Mention from '../Mention';
 import CopyButton from '../Ui/CopyButton';
 
 import '../../styles/codeTokens.scss';
@@ -45,12 +46,23 @@ async function loadHighlighter(): Promise<Highlighter> {
 const readCode = (slot: Element) =>
     slot.closest('.code_block')?.querySelector('pre')?.textContent || '';
 
+/** Finds the places in the written HTML that components render into. */
+const findSlots = (root: HTMLElement | null, selector: string) => {
+    const slots = Array.from(
+        root?.querySelectorAll<HTMLElement>(selector) ?? [],
+    );
+
+    return (current: HTMLElement[]) =>
+        current.length || slots.length ? slots : current;
+};
+
 const HashtagHtml = ({ html, text, className, as = 'div', id }: any) => {
     const navigate = useNavigate();
     const Tag = as;
     const ref = useRef<HTMLElement>(null);
     const [markup, setMarkup] = useState(() => plainMarkup(html, text));
-    const [copySlots, setCopySlots] = useState<Element[]>([]);
+    const [copySlots, setCopySlots] = useState<HTMLElement[]>([]);
+    const [mentionSlots, setMentionSlots] = useState<HTMLElement[]>([]);
 
     useEffect(() => {
         if (html) {
@@ -84,16 +96,12 @@ const HashtagHtml = ({ html, text, className, as = 'div', id }: any) => {
     }, [html, text]);
 
     // The same object until the markup changes: with a new one React writes the
-    // HTML again and the copy buttons are lost.
+    // HTML again and what is rendered into it is lost.
     const content = useMemo(() => ({ __html: markup }), [markup]);
 
     useLayoutEffect(() => {
-        const slots = Array.from(
-            ref.current?.querySelectorAll('.code_block_action') ?? [],
-        );
-        setCopySlots((current) =>
-            current.length || slots.length ? slots : current,
-        );
+        setCopySlots(findSlots(ref.current, '.code_block_action'));
+        setMentionSlots(findSlots(ref.current, '.mention_slot'));
     }, [content]);
 
     return (
@@ -104,7 +112,7 @@ const HashtagHtml = ({ html, text, className, as = 'div', id }: any) => {
                 className={`rich_html ${className || ''}`.trim()}
                 dangerouslySetInnerHTML={content}
                 onClick={(event: any) => {
-                    const link = event.target.closest('a.hashtag, a.mention');
+                    const link = event.target.closest('a.hashtag');
                     if (
                         !link ||
                         event.defaultPrevented ||
@@ -121,6 +129,13 @@ const HashtagHtml = ({ html, text, className, as = 'div', id }: any) => {
                     navigate(href);
                 }}
             />
+            {mentionSlots.map((slot, index) =>
+                createPortal(
+                    <Mention nick={slot.dataset.nick ?? ''} />,
+                    slot,
+                    `mention-${index}`,
+                ),
+            )}
             {copySlots.map((slot, index) =>
                 createPortal(
                     <CopyButton

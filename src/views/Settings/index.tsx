@@ -731,13 +731,9 @@ const Settings = () => {
                             />
                             {profile?.email ? (
                                 <Field title="Email">
-                                    <InputField
-                                        type="email"
-                                        value={profile.email}
-                                        confirmed={Boolean(profile.is_verified)}
-                                        onChange={() => {}}
-                                        disabled={isLoading}
-                                    />
+                                    <p className="settings_email">
+                                        {profile.email}
+                                    </p>
                                 </Field>
                             ) : null}
                             <Field

@@ -13,21 +13,44 @@
     transition:
         border-color var(--dur) var(--ease),
         opacity var(--dur) var(--ease),
-        transform var(--dur) var(--ease);
+        height var(--dur) var(--ease),
+        padding var(--dur) var(--ease);
 
     > .posts_item_media,
     > .post_actions {
         margin-top: var(--space-1);
     }
 
+    // A deleted post fades and folds up, and the feed closes over it. The
+    // height starts from the inline one set by PostCard.
     &_leaving {
+        height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        overflow-x: visible;
+        overflow-y: clip;
+        border-color: transparent;
         opacity: 0;
-        transform: translateY(-6px);
         pointer-events: none;
+
+        > * {
+            flex-shrink: 0;
+        }
     }
 
     &:last-child {
         border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    // The neighbour takes the edge of the feed while the first or the last
+    // post folds up, not in a jump after it.
+    &_leaving:first-child + & {
+        padding-top: 0;
+    }
+
+    &:has(+ &_leaving:last-child) {
+        border-color: transparent;
         padding-bottom: 0;
     }
 

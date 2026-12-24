@@ -15,7 +15,7 @@
         overflow-y: auto;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        background: var(--bg-subtle);
+        background: var(--bg);
         scrollbar-gutter: stable;
     }
 }
@@ -111,7 +111,7 @@
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--fg-muted);
-    background: var(--bg-subtle);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
 }
 
@@ -463,6 +463,17 @@
 
         @include screen() {
             text-align: left;
+        }
+    }
+
+    // Two roles or statuses may not fit side by side in the drawer.
+    .log_role_change {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 100%;
+
+        @include screen() {
+            justify-content: flex-start;
         }
     }
 

@@ -12,7 +12,13 @@ import HashtagHtml from '../HashtagHtml';
 
 import { normalizePostMedia } from '../../utils/postMedia';
 
+// The confirmation window closes first, so the post is seen leaving.
+const MODAL_CLOSE_MS = 300;
+// --dur and a few frames: the timer starts before the transition does.
+const COLLAPSE_MS = 340;
+
 const PostCard = ({ post, setPosts }: any) => {
+    const cardRef = useRef<HTMLElement>(null);
     const updatePost = useCallback(
         (next: any) => {
             setPosts((prev: any) =>
@@ -43,8 +49,20 @@ const PostCard = ({ post, setPosts }: any) => {
                 return;
             }
 
-            setIsLeaving(true);
-            window.setTimeout(remove, 340);
+            window.setTimeout(() => {
+                const card = cardRef.current;
+
+                if (!card) {
+                    remove();
+                    return;
+                }
+
+                // Height can't animate from `auto`: go through a fixed px.
+                card.style.height = `${card.offsetHeight}px`;
+                card.getBoundingClientRect();
+                setIsLeaving(true);
+                window.setTimeout(remove, COLLAPSE_MS);
+            }, MODAL_CLOSE_MS);
         },
         [setPosts],
     );
@@ -54,6 +72,7 @@ const PostCard = ({ post, setPosts }: any) => {
 
     return (
         <article
+            ref={cardRef}
             data-post-id={post._id}
             className={`posts_item app-transition${isLeaving ? ' posts_item_leaving' : ''}`}
         >

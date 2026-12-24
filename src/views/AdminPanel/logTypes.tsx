@@ -172,6 +172,15 @@ export const LOG_TYPES: Record<string, LogTypeConfig> = {
                 : 'Deleted the chat with',
         object: 'user',
     },
+    export_conversation: {
+        title: 'Chat export',
+        tone: 'info',
+        text: (log) =>
+            log.data?.group
+                ? `Exported the group chat${log.data?.title ? ` “${log.data.title}”` : ''}`
+                : 'Exported the chat with',
+        object: 'user',
+    },
     create_category: {
         title: 'Category creation',
         tone: 'create',

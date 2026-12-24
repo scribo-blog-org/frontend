@@ -1,5 +1,6 @@
 export { default as ActionButton } from './ActionButton';
 export { default as Checkbox } from './Checkbox';
+export { default as ChoiceCards } from './ChoiceCards';
 export { default as DataTable } from './DataTable';
 export type { DataTableColumn, DataTableSort } from './DataTable';
 export { default as ChipButton } from './ChipButton';

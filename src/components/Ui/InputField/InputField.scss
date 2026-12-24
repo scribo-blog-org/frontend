@@ -19,15 +19,6 @@
     resize: none;
     @include field-font;
 
-    // A confirmed value is read-only: looks like any field, but has no focus
-    // outline, no caret and no text cursor.
-    &.confirmed,
-    &.confirmed:focus {
-        border-color: var(--border-strong);
-        cursor: default;
-        caret-color: transparent;
-    }
-
     &:focus {
         border: 1px solid var(--fg);
     }
@@ -289,19 +280,4 @@ textarea.input_field[rows='1'] {
 .incorrect_field,
 .incorrect_field:focus {
     border: 1px solid var(--danger) !important;
-}
-
-.input_confirmed_icon {
-    color: var(--success);
-    height: 18px;
-    pointer-events: none;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 18px;
-
-    path {
-        stroke-width: 2;
-    }
 }

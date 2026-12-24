@@ -4,46 +4,87 @@ import { useContext, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from '@/navigation';
 
 import { AppContext } from '@/providers/AppProviders';
-import {
-    createSupportRequest,
-    getMySupportRequests,
-} from '../../api/support.api';
-import { FIELD_LIMITS } from '../../constants/fieldLimits';
-import { SUPPORT_KINDS, kindLabel, statusLabel, statusTone } from './constants';
+import { getMySupportRequests } from '../../api/support.api';
+import { kindLabel, statusLabel, statusTone } from './constants';
 import { format_back, format_date_time } from '../../utils/format';
 
-import { Pill } from '../../components/Ui/Panel';
-import Field from '../../components/Ui/Field/index';
-import RichInputField from '../../components/RichInputField';
-import PrimaryButton from '../../components/Ui/PrimaryButton';
-import Pagination from '../../components/Ui/Pagination';
-import Loading from '../../components/Ui/Loading';
-import Tooltip from '../../components/Ui/Tooltip';
-import DropDown from '../../components/Ui/DropDown';
+import PageHeader from '../../components/PageHeader';
+import DataTable from '../../components/Ui/DataTable';
+import type { DataTableColumn } from '../../components/Ui/DataTable';
 import EmptyState from '../../components/Ui/EmptyState';
+import Loading from '../../components/Ui/Loading';
+import Pagination from '../../components/Ui/Pagination';
+import { Pill } from '../../components/Ui/Panel';
+import PrimaryButton from '../../components/Ui/PrimaryButton';
+import Tooltip from '../../components/Ui/Tooltip';
+
+import PlusIcon from '../../assets/svg/plus-icon.svg';
 import SupportIcon from '../../assets/svg/support.svg';
 
 import './Support.scss';
 
+const PAGE_SIZE = 20;
+
+const COLUMNS: DataTableColumn<any>[] = [
+    {
+        key: 'status',
+        header: 'Status',
+        width: '96px',
+        render: (item) => (
+            <Pill tone={statusTone(item.status)}>
+                {statusLabel(item.status)}
+            </Pill>
+        ),
+    },
+    {
+        key: 'message',
+        header: 'Message',
+        width: 'minmax(0, 1fr)',
+        className: 'support_page_message',
+        render: (item) => <span>{item.message_preview}</span>,
+    },
+    {
+        key: 'kind',
+        header: 'Topic',
+        width: '96px',
+        mobileWidth: null,
+        render: (item) => kindLabel(item.kind),
+    },
+    {
+        key: 'created',
+        header: 'Sent',
+        width: '104px',
+        render: (item) => (
+            <Tooltip text={format_date_time(item.created_date)}>
+                <span>{format_back(item.created_date)}</span>
+            </Tooltip>
+        ),
+    },
+];
+
+/** The requests of the signed-in person; a new one is written on /support. */
 const SupportMine = () => {
     const navigate = useNavigate();
     const { showToast, profile, profileLoading } = useContext(AppContext);
-    const [isLoading, setIsLoading] = useState<any>(false);
-    const [fields, setFields] = useState<any>({
-        supportKind: 'request',
-        supportMessage: '',
-    });
-    const [errors, setErrors] = useState<any>({});
+    const profileId = profile?._id;
     const [items, setItems] = useState<any[]>([]);
-    const [listLoading, setListLoading] = useState<any>(true);
-    const [page, setPage] = useState<any>(1);
-    const [pagesCount, setPagesCount] = useState<any>(0);
+    const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [pagesCount, setPagesCount] = useState(0);
 
     useEffect(() => {
+        if (!profileId) {
+            return;
+        }
+
         let cancelled = false;
 
-        const fetchMine = async () => {
-            const result = await getMySupportRequests({ page, limit: 9 });
+        const load = async () => {
+            setLoading(true);
+            const result = await getMySupportRequests({
+                page,
+                limit: PAGE_SIZE,
+            });
 
             if (cancelled) {
                 return;
@@ -51,97 +92,19 @@ const SupportMine = () => {
 
             if (!result.status) {
                 showToast({ type: 'error', message: result.message });
-                setItems([]);
-                setPagesCount(0);
-                setListLoading(false);
-                return;
             }
 
             setItems(result.data?.items || []);
             setPagesCount(result.data?.pagination?.pages || 0);
-            setListLoading(false);
+            setLoading(false);
         };
 
-        if (profile) {
-            fetchMine();
-        }
+        load();
 
         return () => {
             cancelled = true;
         };
-    }, [page, profile, showToast]);
-
-    const handleFocus = (fieldName: any) => {
-        const next = { ...errors };
-        delete next[fieldName];
-        setErrors(next);
-    };
-
-    const validate = () => {
-        const next: any = {};
-
-        if (!fields.supportKind) {
-            next.supportKind = 'Choose a subject';
-        }
-
-        if (!fields.supportMessage.trim()) {
-            next.supportMessage = 'Write a message';
-        } else if (
-            fields.supportMessage.trim().length <
-            FIELD_LIMITS.supportMessage.min
-        ) {
-            next.supportMessage = `Message must be at least ${FIELD_LIMITS.supportMessage.min} characters`;
-        } else if (
-            fields.supportMessage.length > FIELD_LIMITS.supportMessage.max
-        ) {
-            next.supportMessage = `Message must be at most ${FIELD_LIMITS.supportMessage.max} characters`;
-        }
-
-        setErrors(next);
-        return Object.keys(next).length === 0;
-    };
-
-    const handleSubmit = async () => {
-        if (!validate()) {
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            const result = await createSupportRequest({
-                supportKind: fields.supportKind,
-                supportMessage: fields.supportMessage.trim(),
-            });
-
-            if (result.status === true && result.data?.access_key) {
-                showToast({ message: 'Message sent', type: 'success' });
-                navigate(`/support/${result.data.access_key}`);
-                return;
-            }
-
-            showToast({
-                message: result.message || 'Could not send the message',
-                type: 'error',
-            });
-
-            if (result?.errors?.body) {
-                setErrors(
-                    Object.fromEntries(
-                        Object.entries(result.errors.body).map(
-                            ([field, obj]: any) => [field, obj.message],
-                        ),
-                    ),
-                );
-            }
-        } catch {
-            showToast({
-                message: 'Could not send the message',
-                type: 'error',
-            });
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    }, [page, profileId, showToast]);
 
     if (profileLoading) {
         return <Loading size={40} />;
@@ -151,107 +114,51 @@ const SupportMine = () => {
         return <Navigate href="/auth/login" replace />;
     }
 
-    return (
-        <div className="support_page support_page_mine">
-            <form
-                className="form_input app-transition"
-                onSubmit={(event: any) => {
-                    event.preventDefault();
-                    handleSubmit();
-                }}
-            >
-                <Field title="Subject" error={errors?.supportKind ?? null}>
-                    <DropDown
-                        options={SUPPORT_KINDS}
-                        value={fields.supportKind}
-                        placeholder="Choose a subject"
-                        error={Boolean(errors?.supportKind)}
-                        onChange={(value: any) => {
-                            handleFocus('supportKind');
-                            setFields({ ...fields, supportKind: value });
-                        }}
-                    />
-                </Field>
-                <Field title="Message" error={errors?.supportMessage ?? null}>
-                    <RichInputField
-                        preset="social"
-                        isMultiline={true}
-                        multilineRows={6}
-                        length={FIELD_LIMITS.supportMessage.max}
-                        value={fields.supportMessage}
-                        placeholder="Describe the situation"
-                        onChange={(event: any) =>
-                            setFields({
-                                ...fields,
-                                supportMessage: event.target.value,
-                            })
-                        }
-                        onFocus={() => handleFocus('supportMessage')}
-                        error={errors?.supportMessage ?? null}
-                    />
-                </Field>
-                <PrimaryButton type="submit" isLoading={isLoading}>
-                    Send
-                </PrimaryButton>
-            </form>
+    const newRequest = (
+        <PrimaryButton onClick={() => navigate('/support')}>
+            <PlusIcon />
+            New request
+        </PrimaryButton>
+    );
 
-            <div className="support_page_list">
-                <h2 className="kicker">History</h2>
-                {listLoading ? (
-                    <Loading size={40} />
-                ) : (
-                    <Pagination
-                        content={items}
-                        page={page - 1}
-                        pagesCount={pagesCount}
-                        onPageChange={(index: any) => setPage(index + 1)}
-                    >
-                        {(visibleContent: any) =>
-                            visibleContent.length ? (
-                                visibleContent.map((item: any) => (
-                                    <button
-                                        type="button"
-                                        key={item._id}
-                                        className="support_page_item app-transition"
-                                        onClick={() =>
-                                            navigate(
-                                                `/support/${item.access_key}`,
-                                            )
-                                        }
-                                    >
-                                        <div className="support_page_item_meta">
-                                            <Pill
-                                                tone={statusTone(item.status)}
-                                            >
-                                                {statusLabel(item.status)}
-                                            </Pill>
-                                            <Pill>{kindLabel(item.kind)}</Pill>
-                                        </div>
-                                        <p className="support_page_item_preview">
-                                            {item.message_preview}
-                                        </p>
-                                        <Tooltip
-                                            text={format_date_time(
-                                                item.created_date,
-                                            )}
-                                        >
-                                            <p className="support_page_item_time">
-                                                {format_back(item.created_date)}
-                                            </p>
-                                        </Tooltip>
-                                    </button>
-                                ))
-                            ) : (
-                                <EmptyState
-                                    icon={SupportIcon}
-                                    title="No requests yet"
-                                    hint="Requests you send will show up here with their status."
-                                />
-                            )
+    if (!loading && !items.length) {
+        return (
+            <EmptyState
+                fill
+                icon={SupportIcon}
+                title="No requests yet"
+                hint="Requests you send will show up here with their status."
+                action={newRequest}
+            />
+        );
+    }
+
+    return (
+        <div className="support_page">
+            <PageHeader
+                description="Your requests to the Scribo team."
+                actions={newRequest}
+            />
+            <Pagination
+                scrollToTop
+                content={items}
+                page={page - 1}
+                pagesCount={pagesCount}
+                onPageChange={(index: any) => setPage(index + 1)}
+            >
+                {(visible: any) => (
+                    <DataTable
+                        ariaLabel="My requests"
+                        columns={COLUMNS}
+                        rows={visible}
+                        rowKey={(item: any) => String(item._id)}
+                        loading={loading}
+                        onRowClick={(item: any) =>
+                            navigate(`/support/${item.access_key}`)
                         }
-                    </Pagination>
+                    />
                 )}
-            </div>
+            </Pagination>
         </div>
     );
 };

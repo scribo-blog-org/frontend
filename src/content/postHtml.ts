@@ -1,5 +1,5 @@
 import { MENTION_STORAGE_PATTERN } from './mentions';
-import { MENTION_IN_TEXT, profilePathFromNick } from './plainRichText';
+import { MENTION_IN_TEXT } from './plainRichText';
 import { linkifyHashtagsInHtml } from '../utils/hashtags';
 import { decorateCodeBlocksHtml } from './codeBlocks';
 
@@ -101,6 +101,15 @@ function linkifyPlainUrlsInHtml(html: any) {
 
     return doc.body.innerHTML;
 }
+
+/** The place where HashtagHtml renders the Mention component. */
+function mentionSlot(doc: Document, nick: string) {
+    const slot = doc.createElement('span');
+    slot.className = 'mention_slot';
+    slot.dataset.nick = nick;
+    return slot;
+}
+
 function linkifyPlainMentionsInHtml(html: any) {
     if (!html) {
         return '';
@@ -115,11 +124,7 @@ function linkifyPlainMentionsInHtml(html: any) {
             return;
         }
         const nick = (node.textContent || '').replace(/^@/, '');
-        const link = doc.createElement('a');
-        link.className = 'mention';
-        link.href = profilePathFromNick(nick);
-        link.textContent = node.textContent || `@${nick}`;
-        node.replaceWith(link);
+        node.replaceWith(mentionSlot(doc, nick));
     });
 
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
@@ -156,12 +161,7 @@ function linkifyPlainMentionsInHtml(html: any) {
                 );
             }
 
-            const nick = match[0].slice(1);
-            const link = doc.createElement('a');
-            link.className = 'mention';
-            link.href = profilePathFromNick(nick);
-            link.textContent = match[0];
-            fragment.appendChild(link);
+            fragment.appendChild(mentionSlot(doc, match[0].slice(1)));
             lastIndex = match.index + match[0].length;
             match = MENTION_IN_TEXT.exec(text);
         }
@@ -185,9 +185,6 @@ function openLinksInNewTab(html: any) {
     const doc = parser.parseFromString(html, 'text/html');
 
     doc.querySelectorAll('a[href]').forEach((link: any) => {
-        if (link.classList.contains('mention')) {
-            return;
-        }
         if (link.classList.contains('hashtag')) {
             return;
         }

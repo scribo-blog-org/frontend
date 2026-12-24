@@ -10,7 +10,7 @@
     overflow: clip;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--bg-subtle);
+    background: var(--bg);
 
     &_row {
         display: grid;
@@ -36,7 +36,7 @@
         top: var(--page-sticky-top, 0px);
         z-index: 1;
         min-height: var(--control-md);
-        background: var(--bg-subtle);
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
         font-size: var(--text-meta);
         font-weight: 500;
