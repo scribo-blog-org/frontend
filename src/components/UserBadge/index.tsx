@@ -6,6 +6,7 @@ import { Link } from '@/navigation';
 import './UserBadge.scss';
 
 import Verified from '../../assets/svg/verified.svg';
+import Highlight from '../Ui/Highlight';
 import Tooltip from '../Ui/Tooltip/index';
 import UserAvatar from './UserAvatar';
 import UserHoverCard from '../UserHoverCard';
@@ -61,7 +62,7 @@ const UserBadge = ({
                 <span className="user_badge_info">
                     <span className="user_badge_info_line">
                         <span className="user_badge_info_name">
-                            {data.nick_name}
+                            <Highlight>{data.nick_name}</Highlight>
                         </span>
                         {data.is_verified ? (
                             <Tooltip text="Verified user">

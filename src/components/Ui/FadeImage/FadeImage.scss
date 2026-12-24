@@ -1,5 +1,5 @@
 .fade_image {
-    transition: opacity 300ms ease;
+    transition: opacity var(--dur) var(--ease);
 
     &_pending {
         opacity: 0;

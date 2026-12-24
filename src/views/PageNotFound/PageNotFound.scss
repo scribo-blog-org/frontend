@@ -15,7 +15,7 @@
         flex-direction: column;
         justify-content: flex-end;
         min-height: 220px;
-        padding: 28px 8px 20px 28px;
+        padding: var(--space-5) var(--space-2) var(--space-5) var(--space-5);
         user-select: none;
 
         > :not(.page_not_found_rules) {
@@ -31,13 +31,9 @@
             bottom: 0;
             z-index: 1;
             width: 1px;
-            background-color: red;
+            background-color: var(--danger);
             opacity: 0.55;
             @include use-transition();
-        }
-
-        @at-root .dark-theme #{&}::before {
-            background-color: var(--red-f5);
         }
     }
 
@@ -55,23 +51,19 @@
         display: block;
         height: 1px;
         width: 100%;
-        background-color: var(--gray-10);
-
-        @at-root .dark-theme #{&} {
-            background-color: var(--gray-3);
-        }
+        background-color: var(--border);
     }
 
     &_code {
         display: flex;
         align-items: center;
-        gap: 8px;
-        margin: 0 0 6px;
-        font-size: 80px;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-2);
+        font-size: var(--text-display);
         font-weight: 600;
         letter-spacing: -0.07em;
         line-height: 0.9;
-        color: var(--text-color);
+        color: var(--fg);
 
         @include screen() {
             font-size: 56px;
@@ -82,7 +74,7 @@
         display: inline-block;
         width: 0.72em;
         height: 0.72em;
-        border: 3px solid var(--text-color);
+        border: 3px solid var(--fg);
         border-radius: 50%;
         box-sizing: border-box;
         opacity: 0.32;
@@ -93,10 +85,10 @@
         display: flex;
         align-items: center;
         gap: 2px;
-        font-size: 14px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
         min-height: 20px;
-        margin-bottom: 8px;
+        margin-bottom: var(--space-2);
     }
 
     &_caret {
@@ -104,7 +96,7 @@
         width: 8px;
         height: 16px;
         margin-left: 2px;
-        background: var(--text-color);
+        background: var(--fg);
         animation: page-not-found-caret 1s steps(1) infinite;
     }
 
@@ -117,15 +109,15 @@
     }
 
     h1 {
-        font-size: var(--text-2xl);
+        font-size: var(--text-heading);
         font-weight: 600;
         letter-spacing: -0.04em;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     &_lead {
-        font-size: var(--text-md);
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
         line-height: 1.5;
         margin-bottom: var(--space-2);
     }

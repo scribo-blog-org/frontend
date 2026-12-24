@@ -10,15 +10,15 @@ import {
     ActionButton,
     CopyButton,
     EmptyState,
+    IconButton,
     InputField,
     ModalFooter,
     Panel,
     PanelRow,
     PrimaryButton,
 } from '../Ui';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
+import UserAvatar from '../UserBadge/UserAvatar';
 import { absoluteUrl } from '../../seo/site';
-import { imageSrc } from '../../utils/image';
 import { canUseNativeShare, sharePostNative } from '../../utils/share';
 
 import ArrowLeftIcon from '../../assets/svg/arrow-left.svg';
@@ -164,15 +164,15 @@ const SharePostModal = ({
     return (
         <div className="share_post_modal">
             {onBack ? (
-                <button
-                    type="button"
-                    className="share_post_modal_back app-transition"
+                <IconButton
+                    size="sm"
+                    label="Back"
+                    className="share_post_modal_back"
                     disabled={isSending}
                     onClick={onBack}
                 >
                     <ArrowLeftIcon />
-                    Back
-                </button>
+                </IconButton>
             ) : null}
 
             <div className="share_post_modal_link_row">
@@ -186,7 +186,6 @@ const SharePostModal = ({
                     onClick={(event: any) => event.target.select()}
                 />
                 <CopyButton
-                    size="lg"
                     text={shareUrl}
                     disabled={isSending}
                     onError={() =>
@@ -230,7 +229,6 @@ const SharePostModal = ({
                     >
                         {chats.map((item: any) => {
                             const id = String(item._id);
-                            const isGroup = item.kind === 'group';
                             const selected = selectedIds.includes(id);
 
                             return (
@@ -247,14 +245,18 @@ const SharePostModal = ({
                                     onClick={() => toggleChat(id)}
                                 >
                                     <span className="share_post_modal_chat_avatar">
-                                        <img
-                                            src={imageSrc(
-                                                isGroup
-                                                    ? item.photo
-                                                    : item.participant?.avatar,
-                                                DefaultProfileAvatar,
-                                            )}
-                                            alt=""
+                                        <UserAvatar
+                                            data={
+                                                item.kind === 'group'
+                                                    ? {
+                                                          avatar: item.photo,
+                                                          title: chatTitle(
+                                                              item,
+                                                          ),
+                                                      }
+                                                    : item.participant
+                                            }
+                                            size={56}
                                         />
                                         <span className="share_post_modal_chat_check">
                                             <CheckIcon />

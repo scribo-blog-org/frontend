@@ -10,24 +10,34 @@ import {
 
 import CrossIcon from '../../../assets/svg/cross-icon.svg';
 import IconButton from '../IconButton';
+import { ModalFooterContext } from '../ModalFooter';
 import { useLayer } from '../layers';
 import { lockPageScroll, unlockPageScroll } from '../scrollLock';
 
 import './ModalWindow.scss';
 
+// The content is swapped once it has mostly faded out.
 const SWAP_MS = 180;
-const CLOSE_MS = 300;
+// --dur and a few frames: the timer starts before the transition does.
+const CLOSE_MS = 340;
 // Height changes animate only right after one modal is swapped for another.
 // Content that loads inside an open modal resizes it at once, so the window
 // never "stretches" while a list is loading.
 const SWAP_RESIZE_WINDOW_MS = 420;
 
 const SIZES = new Set(['small', 'medium', 'large']);
+const TYPES = new Set(['dialog', 'window']);
 
 /**
  * Global modal. Open it with `showModalWindow({...})` from AppContext.
  *
- * Options: `title`, `subtitle`, `icon`, `content`, `footer`,
+ * The box depends on `type` and `size`, never on what loads inside:
+ * - `type: 'dialog'` (default) is a short question or note. `size` sets the
+ *   width, the fixed text sets the height.
+ * - `type: 'window'` is for forms, lists and steps. `size` sets both the width
+ *   and the height; longer content scrolls, the footer stays at the bottom.
+ *
+ * Options: `title`, `subtitle`, `icon`, `content`, `footer`, `type`,
  * `size` ('small' | 'medium' | 'large'), `hideHeader`, `showCloseButton`,
  * `closeOnEscape` (default true), `closeFunc`, `beforeClose` (return false to
  * keep the modal open when the user tries to close it).
@@ -45,6 +55,7 @@ const ModalWindow = ({
     const [animateHeight, setAnimateHeight] = useState<boolean>(false);
     const closeTimeoutRef = useRef<any>(null);
     const contentRef = useRef<any>(null);
+    const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
     const lockedRef = useRef(false);
 
     const closeModalWindow = useCallback(() => {
@@ -166,25 +177,24 @@ const ModalWindow = ({
         const timer = setTimeout(() => {
             setActiveModal(modalWindow);
             setIsSwapping(false);
+            setAnimateHeight(true);
         }, SWAP_MS);
 
         return () => clearTimeout(timer);
     }, [modalWindow, activeModal]);
 
     useEffect(() => {
-        if (!activeModal) {
-            setAnimateHeight(false);
+        if (!animateHeight) {
             return;
         }
 
-        setAnimateHeight(true);
         const timer = setTimeout(
             () => setAnimateHeight(false),
             SWAP_RESIZE_WINDOW_MS,
         );
 
         return () => clearTimeout(timer);
-    }, [activeModal]);
+    }, [activeModal, animateHeight]);
 
     useLayoutEffect(() => {
         const node = contentRef.current;
@@ -205,6 +215,7 @@ const ModalWindow = ({
     }, [activeModal]);
 
     const size = SIZES.has(activeModal?.size) ? activeModal.size : 'medium';
+    const type = TYPES.has(activeModal?.type) ? activeModal.type : 'dialog';
 
     return (
         <div
@@ -228,7 +239,7 @@ const ModalWindow = ({
                         ? activeModal.title
                         : undefined
                 }
-                className={`modal_window_body modal_window_body_${size}${
+                className={`modal_window_body modal_window_body_${size} modal_window_body_${type}${
                     isSwapping ? ' modal_window_body_swapping' : ''
                 }${activeModal?.className ? ` ${activeModal.className}` : ''}`}
             >
@@ -279,7 +290,9 @@ const ModalWindow = ({
                             : ''
                     }`}
                     style={
-                        contentHeight == null
+                        // Pinned only for the swap animation. Otherwise the
+                        // content sets the height, with no frame of delay.
+                        contentHeight == null || !(isSwapping || animateHeight)
                             ? undefined
                             : { height: `${contentHeight}px` }
                     }
@@ -288,9 +301,16 @@ const ModalWindow = ({
                         className="modal_window_body_content_inner"
                         ref={contentRef}
                     >
-                        {activeModal?.content ?? null}
+                        <ModalFooterContext.Provider value={footerSlot}>
+                            {activeModal?.content ?? null}
+                        </ModalFooterContext.Provider>
                     </div>
                 </div>
+
+                <div
+                    ref={setFooterSlot}
+                    className="modal_window_body_footer_slot"
+                />
 
                 {activeModal?.footer ? (
                     <div className="modal_window_body_footer">

@@ -1,6 +1,5 @@
 'use client';
 
-import { createPortal } from 'react-dom';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
@@ -12,7 +11,6 @@ import {
     $createLineBreakNode,
     $createParagraphNode,
     $createTextNode,
-    $getNodeByKey,
     $getRoot,
     $getSelection,
     $isParagraphNode,
@@ -21,6 +19,8 @@ import {
     $setSelection,
     FORMAT_TEXT_COMMAND,
     TextNode,
+    type LexicalNode,
+    type RangeSelection,
 } from 'lexical';
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
@@ -29,6 +29,7 @@ import {
     INSERT_ORDERED_LIST_COMMAND,
     ListItemNode,
     ListNode,
+    REMOVE_LIST_COMMAND,
 } from '@lexical/list';
 import { AutoLinkNode, LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
@@ -42,6 +43,7 @@ import {
     CodeNode,
 } from '@lexical/code';
 import { $setBlocksType } from '@lexical/selection';
+import { $getNearestNodeOfType } from '@lexical/utils';
 
 import { parseHttpUrl } from '../../../utils/embed';
 
@@ -52,17 +54,19 @@ import HashtagPlugin from './HashtagPlugin';
 import HashtagSuggestPlugin from './HashtagSuggestPlugin';
 import MentionPlugin from './MentionPlugin';
 import MentionSuggestPlugin from './MentionSuggestPlugin';
+import CodeBlockPlugin, {
+    $isInCodeBlock,
+    CODE_HIGHLIGHT_THEME,
+} from './CodeBlockPlugin';
 
 import './TextEditorField.scss';
-import SwitchBar from '../SwitchBar';
+import Tabs from '../Tabs';
 import Tooltip from '../Tooltip/index';
-import DropDown from '../DropDown';
 
 import BoldText from '../../../assets/svg/bold-text.svg';
 import ItalicText from '../../../assets/svg/italic-text.svg';
 import MarkList from '../../../assets/svg/mark-list-icon.svg';
 import NumList from '../../../assets/svg/num-list-icon.svg';
-import CopyIcon from '../../../assets/svg/copy.svg';
 import CodeBlockIcon from '../../../assets/svg/code-block.svg';
 
 import { useRef, useState, useEffect } from 'react';
@@ -70,26 +74,6 @@ import {
     exportCodeBlocksHtml,
     importCodeBlocksHtml,
 } from '../../../content/codeBlocks';
-
-const CODE_LANGUAGES = [
-    ['', 'Plain'],
-    ['js', 'JavaScript'],
-    ['ts', 'TypeScript'],
-    ['tsx', 'TSX'],
-    ['json', 'JSON'],
-    ['html', 'HTML'],
-    ['css', 'CSS'],
-    ['python', 'Python'],
-    ['bash', 'Bash'],
-    ['sql', 'SQL'],
-    ['java', 'Java'],
-    ['c', 'C'],
-    ['cpp', 'C++'],
-    ['csharp', 'C#'],
-    ['go', 'Go'],
-    ['rust', 'Rust'],
-    ['php', 'PHP'],
-];
 
 const URL_REGEX = /(?:https?:\/\/|www\.)[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}]/i;
 
@@ -228,137 +212,7 @@ function EditorApiPlugin({
 
     return null;
 }
-function CodeLanguagePlugin() {
-    const [editor] = useLexicalComposerContext();
-    const [items, setItems] = useState<
-        {
-            key: string;
-            language: string;
-            top: number;
-            left: number;
-            right: number;
-        }[]
-    >([]);
 
-    useEffect(() => {
-        let languages = new Map<string, string>();
-
-        const measure = () => {
-            const next: {
-                key: string;
-                language: string;
-                top: number;
-                left: number;
-                right: number;
-            }[] = [];
-
-            languages.forEach((language, key) => {
-                const element = editor.getElementByKey(key);
-                if (!element) {
-                    return;
-                }
-                const rect = element.getBoundingClientRect();
-                next.push({
-                    key,
-                    language,
-                    top: Math.round(rect.top),
-                    left: Math.round(rect.left),
-                    right: Math.round(rect.right),
-                });
-            });
-
-            setItems((prev) =>
-                JSON.stringify(prev) === JSON.stringify(next) ? prev : next,
-            );
-        };
-
-        const off = editor.registerUpdateListener(({ editorState }: any) => {
-            editorState.read(() => {
-                const next = new Map<string, string>();
-                $getRoot()
-                    .getChildren()
-                    .forEach((node: any) => {
-                        if ($isCodeNode(node)) {
-                            next.set(node.getKey(), node.getLanguage() || '');
-                        }
-                    });
-                languages = next;
-            });
-            measure();
-        });
-
-        window.addEventListener('scroll', measure, true);
-        window.addEventListener('resize', measure);
-
-        return () => {
-            off();
-            window.removeEventListener('scroll', measure, true);
-            window.removeEventListener('resize', measure);
-        };
-    }, [editor]);
-
-    const [copied, setCopied] = useState<string | null>(null);
-
-    const copyCode = (key: string) => {
-        const text = editor.getEditorState().read(() => {
-            const node = $getNodeByKey(key);
-            return $isCodeNode(node) ? node.getTextContent() : '';
-        });
-
-        navigator.clipboard?.writeText(text).then(() => {
-            setCopied(key);
-            window.setTimeout(() => setCopied(null), 1500);
-        });
-    };
-
-    const changeLanguage = (key: string, language: string) => {
-        editor.update(() => {
-            const node = $getNodeByKey(key);
-            if ($isCodeNode(node)) {
-                node.setLanguage(language);
-            }
-        });
-    };
-
-    if (typeof document === 'undefined') {
-        return null;
-    }
-
-    return createPortal(
-        <>
-            {items.map((item) => (
-                <div key={item.key}>
-                    <div
-                        className="text_editor_code_language"
-                        style={{ top: item.top + 8, left: item.left + 8 }}
-                    >
-                        <DropDown
-                            className="text_editor_language"
-                            options={CODE_LANGUAGES.map(([value, label]) => ({
-                                value,
-                                label,
-                            }))}
-                            value={item.language}
-                            onChange={(language: string) =>
-                                changeLanguage(item.key, language)
-                            }
-                        />
-                    </div>
-                    <button
-                        type="button"
-                        className="text_editor_code_copy app-transition"
-                        style={{ top: item.top + 8, left: item.right - 8 }}
-                        onClick={() => copyCode(item.key)}
-                    >
-                        <CopyIcon />
-                        {copied === item.key ? 'Copied' : 'Copy'}
-                    </button>
-                </div>
-            ))}
-        </>,
-        document.body,
-    );
-}
 const editorConfig = {
     namespace: 'TextEditor',
     theme: {
@@ -371,6 +225,7 @@ const editorConfig = {
         hashtag: 'hashtag',
         mention: 'mention',
         code: 'text_editor_code',
+        codeHighlight: CODE_HIGHLIGHT_THEME,
         list: {
             ul: 'text_editor_ul',
             ol: 'text_editor_ol',
@@ -449,29 +304,78 @@ function InitialHtmlPlugin({ html, onLoad }: any) {
     return null;
 }
 
+type TextStyles = {
+    bold: boolean;
+    italic: boolean;
+    list: string | null;
+    link: boolean;
+    code: boolean;
+};
+
+const NO_STYLES: TextStyles = {
+    bold: false,
+    italic: false,
+    list: null,
+    link: false,
+    code: false,
+};
+
+// What the toolbar shows as on: the styles of the whole selection, or of the
+// text typed next when nothing is selected.
+function $readTextStyles(selection: RangeSelection): TextStyles {
+    if ($isInCodeBlock(selection)) {
+        return { ...NO_STYLES, code: true };
+    }
+
+    const listAt = (node: LexicalNode) =>
+        $getNearestNodeOfType(node, ListNode)?.getListType() ?? null;
+    const list = listAt(selection.anchor.getNode());
+    const inLink = (node: LexicalNode) =>
+        $getNearestNodeOfType(node, LinkNode) !== null;
+
+    return {
+        bold: selection.hasFormat('bold'),
+        italic: selection.hasFormat('italic'),
+        list: list === listAt(selection.focus.getNode()) ? list : null,
+        link:
+            inLink(selection.anchor.getNode()) &&
+            inLink(selection.focus.getNode()),
+        code: false,
+    };
+}
+
 const EditorToolbar = ({
     compact = false,
     leading = null,
     trailing = null,
+    onLinkActive,
 }: any) => {
     const [editor] = useLexicalComposerContext();
-    const [codeLanguage, setCodeLanguage] = useState<string | null>(null);
+    const [styles, setStyles] = useState<TextStyles>(NO_STYLES);
 
     useEffect(() => {
         return editor.registerUpdateListener(({ editorState }: any) => {
             editorState.read(() => {
                 const selection = $getSelection();
-                if (!$isRangeSelection(selection)) {
-                    setCodeLanguage(null);
-                    return;
-                }
-                const top = selection.anchor.getNode().getTopLevelElement();
-                setCodeLanguage(
-                    $isCodeNode(top) ? top.getLanguage() || '' : null,
+                const next = $isRangeSelection(selection)
+                    ? $readTextStyles(selection)
+                    : NO_STYLES;
+                setStyles((current) =>
+                    current.bold === next.bold &&
+                    current.italic === next.italic &&
+                    current.list === next.list &&
+                    current.link === next.link &&
+                    current.code === next.code
+                        ? current
+                        : next,
                 );
             });
         });
     }, [editor]);
+
+    useEffect(() => {
+        onLinkActive?.(styles.link);
+    }, [onLinkActive, styles.link]);
 
     const toggleCodeBlock = () => {
         editor.update(() => {
@@ -529,12 +433,17 @@ const EditorToolbar = ({
         editor.focus();
     };
 
+    const toolClass = (active: boolean) =>
+        `app-transition${active ? ' text_editor_tool_active' : ''}`;
+
     const formatTools = (
         <>
             <Tooltip text="Bold">
                 <button
                     type="button"
-                    className="text_editor_body_top_side_toolbar_bold app-transition"
+                    aria-pressed={styles.bold}
+                    disabled={styles.code}
+                    className={`text_editor_body_top_side_toolbar_bold ${toolClass(styles.bold)}`}
                     onClick={() =>
                         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')
                     }
@@ -546,7 +455,9 @@ const EditorToolbar = ({
             <Tooltip text="Italic">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.italic}
+                    disabled={styles.code}
+                    className={toolClass(styles.italic)}
                     onClick={() =>
                         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')
                     }
@@ -558,10 +469,14 @@ const EditorToolbar = ({
             <Tooltip text="Bulleted list">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.list === 'bullet'}
+                    disabled={styles.code}
+                    className={toolClass(styles.list === 'bullet')}
                     onClick={() =>
                         editor.dispatchCommand(
-                            INSERT_UNORDERED_LIST_COMMAND,
+                            styles.list === 'bullet'
+                                ? REMOVE_LIST_COMMAND
+                                : INSERT_UNORDERED_LIST_COMMAND,
                             undefined,
                         )
                     }
@@ -573,10 +488,14 @@ const EditorToolbar = ({
             <Tooltip text="Numbered list">
                 <button
                     type="button"
-                    className="app-transition"
+                    aria-pressed={styles.list === 'number'}
+                    disabled={styles.code}
+                    className={toolClass(styles.list === 'number')}
                     onClick={() =>
                         editor.dispatchCommand(
-                            INSERT_ORDERED_LIST_COMMAND,
+                            styles.list === 'number'
+                                ? REMOVE_LIST_COMMAND
+                                : INSERT_ORDERED_LIST_COMMAND,
                             undefined,
                         )
                     }
@@ -591,8 +510,8 @@ const EditorToolbar = ({
         <Tooltip text="Code block">
             <button
                 type="button"
-                aria-pressed={codeLanguage !== null}
-                className={`app-transition${codeLanguage !== null ? ' text_editor_tool_active' : ''}`}
+                aria-pressed={styles.code}
+                className={toolClass(styles.code)}
                 onClick={toggleCodeBlock}
             >
                 <CodeBlockIcon />
@@ -648,6 +567,8 @@ export default function TextEditor({
     toolbarTrailing = null,
     belowEditor = null,
     editorApiRef,
+    // Whether the cursor stands on a link.
+    onLinkActive,
 }: any) {
     const [switcherActiveIndex, setSwitcherActiveIndex] = useState<any>(0);
     const compose = variant === 'compose';
@@ -657,6 +578,7 @@ export default function TextEditor({
             compact={compose}
             leading={toolbarLeading}
             trailing={toolbarTrailing}
+            onLinkActive={onLinkActive}
         />
     );
 
@@ -682,10 +604,15 @@ export default function TextEditor({
                     {compose ? null : (
                         <div className="text_editor_body_top_side app-transition">
                             {toolbar}
-                            <SwitchBar
-                                activeIndex={switcherActiveIndex}
-                                setActiveIndex={setSwitcherActiveIndex}
-                                items={['Edit', 'Preview']}
+                            <Tabs
+                                variant="segmented"
+                                label="Editor mode"
+                                activeKey={switcherActiveIndex}
+                                onChange={setSwitcherActiveIndex}
+                                items={[
+                                    { key: 0, title: 'Edit' },
+                                    { key: 1, title: 'Preview' },
+                                ]}
                             />
                         </div>
                     )}
@@ -717,9 +644,10 @@ export default function TextEditor({
                             rel: 'noopener noreferrer',
                         }}
                     />
+                    {/* Before the auto links, see $toCodeText. */}
+                    <CodeBlockPlugin />
                     <AutoLinkPlugin matchers={AUTO_LINK_MATCHERS} />
                     <AutoLinkInCodePlugin />
-                    <CodeLanguagePlugin />
                     <HashtagPlugin />
                     <MentionPlugin />
                     <HashtagSuggestPlugin enabled={switcherActiveIndex === 0} />

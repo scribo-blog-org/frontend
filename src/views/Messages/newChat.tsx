@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { searchUsers } from '../../api/search.api';
 import { getUsersByIds } from '../../api/users.api';
 import UserBadge from '../../components/UserBadge';
-import UserAvatar from '../../components/UserBadge/UserAvatar';
 import { EmptyState, InputField, Loading } from '../../components/Ui';
 import MessageIcon from '../../assets/svg/message.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
@@ -13,17 +12,10 @@ import SearchIcon from '../../assets/svg/search.svg';
 
 const SEARCH_DELAY_MS = 300;
 const MIN_QUERY = 2;
-const FOLLOWS_LIMIT = 50;
-
-export const userOption = (user: any, description?: string) => ({
-    value: String(user._id),
-    label: user.nick_name || 'User',
-    description,
-    icon: <UserAvatar data={user} size={24} />,
-});
+export const FOLLOWS_LIMIT = 50;
 
 /** Debounced people search. `active` is false until the query is long enough. */
-function useUserSearch() {
+export function useUserSearch() {
     const [query, setQuery] = useState('');
     const [found, setFound] = useState<{ needle: string; users: any[] }>({
         needle: '',
@@ -59,37 +51,6 @@ function useUserSearch() {
         active,
         users: found.users,
         loading: active && found.needle !== needle,
-    };
-}
-
-/**
- * People search for MultiSelect. With an empty query it offers `suggestions`
- * (people the viewer already talks to).
- */
-export function useUserSearchOptions({
-    excludeIds = [],
-    suggestions = [],
-}: {
-    excludeIds?: string[];
-    suggestions?: any[];
-}) {
-    const { setQuery, active, users, loading } = useUserSearch();
-    const excludeKey = excludeIds.map(String).join(',');
-
-    const options = useMemo(() => {
-        const excluded = new Set(excludeKey.split(',').filter(Boolean));
-        const source = !active ? suggestions : loading ? [] : users;
-
-        return source
-            .filter((user: any) => user?._id && !excluded.has(String(user._id)))
-            .map((user: any) => userOption(user));
-    }, [active, loading, users, suggestions, excludeKey]);
-
-    return {
-        options,
-        loading,
-        onSearch: setQuery,
-        emptyLabel: active ? 'Nothing found' : 'Type at least 2 characters',
     };
 }
 
@@ -169,6 +130,7 @@ export function NewChatForm({
                 aria-label="Search by nickname"
                 value={search.query}
                 onChange={(event: any) => search.setQuery(event.target.value)}
+                onClear={() => search.setQuery('')}
                 onKeyDown={(event: any) => {
                     if (event.key === 'Enter' && !loading && people.length) {
                         event.preventDefault();

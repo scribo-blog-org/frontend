@@ -1,0 +1,4 @@
+// The hover card wraps the mention; it stays a word of the text around it.
+.flyout_trigger:has(> .mention) {
+    display: inline;
+}

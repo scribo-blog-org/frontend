@@ -20,9 +20,9 @@ import TagIcon from '../../assets/svg/tag.svg';
 import Popup from '../../components/Ui/Popup';
 import RoleBadge from '../../components/RoleBadge/index';
 import UserBadge from '../../components/UserBadge';
-import { kindLabel, statusLabel } from '../Support/constants';
-
-import './Requests.scss';
+import Highlight from '../../components/Ui/Highlight';
+import { Pill } from '../../components/Ui/Panel';
+import { kindLabel, statusLabel, statusTone } from '../Support/constants';
 
 const GLYPHS: any = {
     post: PostIcon,
@@ -38,14 +38,18 @@ export const EntityView = ({ kind, name, deleted = false, title }: any) => {
     const Glyph = GLYPHS[kind];
 
     return (
-        <span
-            className={`log_chip${deleted ? ' log_chip_deleted' : ''}`}
-            title={title ?? (typeof name === 'string' ? name : undefined)}
-        >
-            {Glyph ? <Glyph className="log_chip_glyph" /> : null}
-            <span className="log_chip_label">{name}</span>
-            {deleted ? <span className="log_chip_tag">deleted</span> : null}
-        </span>
+        <>
+            <Pill
+                className={`log_chip${deleted ? ' log_chip_deleted' : ''}`}
+                icon={Glyph ? <Glyph /> : null}
+                title={title ?? (typeof name === 'string' ? name : undefined)}
+            >
+                <span className="log_chip_label">
+                    <Highlight>{name}</Highlight>
+                </span>
+            </Pill>
+            {deleted ? <Pill tone="danger">deleted</Pill> : null}
+        </>
     );
 };
 
@@ -91,11 +95,12 @@ export const UserEntity = ({
                         }
                     }
                     size={22}
+                    online={false}
                     asLink={false}
                     hoverCard={false}
                     interactive={Boolean(data)}
                 />
-                {data ? null : <span className="log_chip_tag">deleted</span>}
+                {data ? null : <Pill tone="danger">deleted</Pill>}
             </span>
         </Popup>
     );
@@ -235,14 +240,17 @@ export const SupportEntity = ({ id, accessKey, kind, setFilter }: any) => {
 
 export const SupportStatus = ({ status }: any) =>
     status ? (
-        <span className={`support_status support_status_${status}`}>
-            {statusLabel(status)}
-        </span>
+        <Pill tone={statusTone(status)}>{statusLabel(status)}</Pill>
     ) : null;
 
 export const GuestEntity = ({ email }: any) => (
     <span className="log_entity log_entity_muted">
-        Guest{email ? ` · ${email}` : ''}
+        Guest
+        {email ? (
+            <span>
+                · <Highlight>{email}</Highlight>
+            </span>
+        ) : null}
     </span>
 );
 
@@ -282,11 +290,7 @@ export const RoleChip = ({ role, setFilter }: any) => {
             <RoleBadge user={{ role }} />
         </span>
     ) : (
-        <span className="log_chip">
-            <span className="log_chip_label">
-                {PLAIN_ROLES[role] ?? role ?? '—'}
-            </span>
-        </span>
+        <Pill>{PLAIN_ROLES[role] ?? role ?? '—'}</Pill>
     );
 
     if (!setFilter || !role) {

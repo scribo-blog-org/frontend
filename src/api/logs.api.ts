@@ -46,6 +46,22 @@ const getRuntimeLogs = async (query: any = {}) => {
     return await response.json();
 };
 
+/** Users, posts and chats that appear in the log, by part of their name. */
+const getLogEntities = async (search: string, limit = 8) => {
+    const params = new URLSearchParams({ search, limit: String(limit) });
+    const response = await apiFetch(
+        `${apiUrl()}/api/logs/entities?${params.toString()}`,
+        {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        },
+    );
+
+    return await response.json();
+};
+
 /** Latest events that involve one user, for previews. Never throws. */
 const getUserLogs = async (userId: string, limit = 5) => {
     try {
@@ -56,4 +72,4 @@ const getUserLogs = async (userId: string, limit = 5) => {
     }
 };
 
-export { getAllLogs, getRuntimeLogs, getUserLogs };
+export { getAllLogs, getLogEntities, getRuntimeLogs, getUserLogs };

@@ -6,12 +6,12 @@ import IconButton from '../../components/Ui/IconButton';
 import { useLayer } from '../../components/Ui/layers';
 import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
 
+import InputField from '../../components/Ui/InputField';
 import SearchIcon from '../../assets/svg/search.svg';
 import CrossIcon from '../../assets/svg/cross-icon.svg';
 import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
 
-const HIGHLIGHT_ALL = 'messages-search';
-const HIGHLIGHT_CURRENT = 'messages-search-current';
+const HIGHLIGHT = 'messages-search';
 
 export const searchNeedle = (query: string) => query.trim().toLowerCase();
 
@@ -61,12 +61,10 @@ const textRanges = (root: Element, needle: string) => {
 export function useSearchHighlights({
     needle,
     matchIds,
-    currentId,
     version,
 }: {
     needle: string;
     matchIds: string[];
-    currentId: string | null;
     version: unknown;
 }) {
     useEffect(() => {
@@ -77,8 +75,7 @@ export function useSearchHighlights({
         }
 
         const clear = () => {
-            api.registry.delete(HIGHLIGHT_ALL);
-            api.registry.delete(HIGHLIGHT_CURRENT);
+            api.registry.delete(HIGHLIGHT);
         };
 
         if (!needle || !matchIds.length) {
@@ -87,8 +84,7 @@ export function useSearchHighlights({
         }
 
         const frame = requestAnimationFrame(() => {
-            const all: Range[] = [];
-            const current: Range[] = [];
+            const ranges: Range[] = [];
 
             matchIds.forEach((id) => {
                 const text = document.querySelector(
@@ -99,25 +95,18 @@ export function useSearchHighlights({
                     return;
                 }
 
-                const ranges = textRanges(text, needle);
-                (id === currentId ? current : all).push(...ranges);
+                ranges.push(...textRanges(text, needle));
             });
 
-            api.registry.set(HIGHLIGHT_ALL, new api.HighlightCtor(...all));
-            api.registry.set(
-                HIGHLIGHT_CURRENT,
-                new api.HighlightCtor(...current),
-            );
+            api.registry.set(HIGHLIGHT, new api.HighlightCtor(...ranges));
         });
 
         return () => cancelAnimationFrame(frame);
-    }, [needle, matchIds, currentId, version]);
+    }, [needle, matchIds, version]);
 
     useEffect(
         () => () => {
-            const api = highlightRegistry();
-            api?.registry.delete(HIGHLIGHT_ALL);
-            api?.registry.delete(HIGHLIGHT_CURRENT);
+            highlightRegistry()?.registry.delete(HIGHLIGHT);
         },
         [],
     );
@@ -183,37 +172,38 @@ export function ChatSearchBar({
             className={`messages_search${visible ? ' messages_search_visible' : ''}`}
             role="search"
         >
-            <label className="messages_search_field app-transition">
-                <SearchIcon className="messages_search_icon" />
-                <input
-                    ref={inputRef}
-                    className="messages_search_input"
-                    value={query}
-                    placeholder="Search in this chat"
-                    aria-label="Search in this chat"
-                    onChange={(event) => onQueryChange(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                            event.preventDefault();
-                            if (event.shiftKey) {
-                                onNewer();
-                            } else {
-                                onOlder();
-                            }
+            <InputField
+                ref={inputRef}
+                wrapperClassName="messages_search_field"
+                rounded
+                icon={<SearchIcon />}
+                value={query}
+                placeholder="Search in this chat"
+                aria-label="Search in this chat"
+                onChange={(event: any) => onQueryChange(event.target.value)}
+                onKeyDown={(event: any) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        if (event.shiftKey) {
+                            onNewer();
+                        } else {
+                            onOlder();
                         }
-                    }}
-                />
-                <span
-                    className={`messages_search_status${
-                        searching && hasQuery
-                            ? ' messages_search_status_busy'
-                            : ''
-                    }`}
-                    aria-live="polite"
-                >
-                    {status}
-                </span>
-            </label>
+                    }
+                }}
+                end={
+                    <span
+                        className={`messages_search_status${
+                            searching && hasQuery
+                                ? ' messages_search_status_busy'
+                                : ''
+                        }`}
+                        aria-live="polite"
+                    >
+                        {status}
+                    </span>
+                }
+            />
             <IconButton
                 className="messages_search_older"
                 label="Older match"

@@ -3,6 +3,7 @@
 .pagination {
     display: flex;
     flex-direction: column;
+    gap: var(--space-4);
 
     &_content {
         display: flex;
@@ -13,45 +14,66 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
+        gap: var(--space-1);
 
-        button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 999px;
-            gap: 4px;
-            height: 40px;
-            width: 40px;
+        // Nine slots have to fit a phone.
+        @include screen() {
+            gap: 2px;
+        }
+    }
 
-            p {
-                user-select: none;
-            }
+    &_page,
+    &_gap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--control-md);
+        height: var(--control-md);
+        padding: 0 var(--space-1);
+        font-size: var(--text-ui);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        color: var(--fg-muted);
+        user-select: none;
 
-            @include hover {
-                background-color: var(--section-item-hover-background-color);
-            }
+        @include screen() {
+            min-width: var(--control-sm);
+        }
+    }
 
-            svg {
-                color: var(--text-color);
-                width: 16px;
-                height: 16px;
-            }
+    &_page {
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        cursor: pointer;
+        @include pressable;
+
+        @include hover {
+            color: var(--fg);
+            background: var(--bg-hover);
         }
 
-        .pagination_navigation_button {
-            width: auto;
-            padding: 12px;
-            border-radius: 8px;
-
-            p {
-                line-height: 2;
-                user-select: none;
-            }
+        &:focus-visible {
+            outline: 2px solid var(--fg);
+            outline-offset: 2px;
         }
+    }
 
-        .pagination_active {
-            background: var(--section-item-hover-background-color);
+    &_page.pagination_page_active {
+        color: var(--fg);
+        background: var(--bg-active);
+    }
+
+    &_gap {
+        color: var(--fg-subtle);
+    }
+
+    .pagination_arrow {
+        border-radius: var(--radius-sm);
+
+        @include screen() {
+            width: var(--control-sm);
         }
     }
 }

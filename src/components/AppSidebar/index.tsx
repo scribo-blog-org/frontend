@@ -63,7 +63,9 @@ function AppSidebar() {
     };
 
     const mainItems: SideNavItem[] = [
-        link('home', 'Home', '/', { icon: HomeIcon }),
+        link('home', 'Home', '/', {
+            icon: HomeIcon,
+        }),
         link('search', 'Search', '/search', {
             icon: SearchIcon,
             trailing: (
@@ -90,6 +92,9 @@ function AppSidebar() {
                   }),
                   link('support', 'Support', '/support/mine', {
                       icon: SupportIcon,
+                      active: ['/support', '/support/mine'].includes(
+                          location.pathname,
+                      ),
                   }),
               ]
             : []),
@@ -121,7 +126,6 @@ function AppSidebar() {
 
     return (
         <SideNav
-            variant="app"
             className="app-sidebar"
             label="Navigation"
             header={

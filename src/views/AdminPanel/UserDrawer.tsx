@@ -11,17 +11,12 @@ import { format_time } from '../../utils/format';
 import UserBadge from '../../components/UserBadge';
 import Drawer from '../../components/Ui/Drawer';
 import ActionButton from '../../components/Ui/ActionButton';
-import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ConfirmDialog from '../../components/Ui/ConfirmDialog';
 import Detail from './Detail';
+import RedirectIcon from '../../assets/svg/redirect.svg';
 import VerifiedIcon from '../../assets/svg/verified.svg';
 
-import {
-    canGiveVerification,
-    roleChoices,
-    roleIcon,
-    roleLabel,
-} from './adminRoles';
+import { canGiveVerification, roleIcon, roleLabel } from './adminRoles';
 import { formatNumber } from './DashboardParts/format';
 import { typeOf } from './logTypes';
 import { formatDate, lastSeenLabel } from './adminPeople';
@@ -49,14 +44,7 @@ const logTime = (value: any) => {
         : formatDate(value);
 };
 
-const UserDrawer = ({
-    user,
-    open,
-    online,
-    onClose,
-    onAssignRole,
-    onPatch,
-}: any) => {
+const UserDrawer = ({ user, open, online, onClose, onPatch }: any) => {
     const navigate = useNavigate();
     const { profile, showToast } = useContext(AppContext);
     // Keyed by user, so another user's events never show while new ones load.
@@ -92,7 +80,6 @@ const UserDrawer = ({
 
     const logs = loaded.userId === userId ? loaded.items : null;
 
-    const choices = roleChoices(profile, user);
     const lastAction = user.last_action;
 
     const applyVerified = async () => {
@@ -129,18 +116,11 @@ const UserDrawer = ({
             size="medium"
             className="admin_user_drawer"
             footer={
-                <>
-                    <ActionButton
-                        onClick={() => navigate(`/users/${user.nick_name}`)}
-                    >
-                        Open profile
-                    </ActionButton>
-                    {choices.length ? (
-                        <PrimaryButton onClick={() => onAssignRole(user)}>
-                            Assign role
-                        </PrimaryButton>
-                    ) : null}
-                </>
+                <ActionButton
+                    onClick={() => navigate(`/users/${user.nick_name}`)}
+                >
+                    Open profile
+                </ActionButton>
             }
         >
             <UserBadge
@@ -200,13 +180,10 @@ const UserDrawer = ({
             <section className="admin_user_drawer_logs">
                 <div className="admin_user_drawer_logs_head">
                     <h4>In the logs</h4>
-                    <button
-                        type="button"
-                        className="admin_user_drawer_link app-transition"
-                        onClick={openLogs}
-                    >
+                    <ActionButton variant="quiet" size="sm" onClick={openLogs}>
                         All logs
-                    </button>
+                        <RedirectIcon />
+                    </ActionButton>
                 </div>
                 {logs === null ? (
                     <div className="admin_user_drawer_logs_list" aria-busy>

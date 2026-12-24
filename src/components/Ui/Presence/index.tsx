@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import './Presence.scss';
 
-const LEAVE_MS = 220;
+const LEAVE_MS = 340;
 
 type PresenceProps = {
     value: number | boolean | null | undefined;

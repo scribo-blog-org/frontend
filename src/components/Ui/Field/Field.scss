@@ -8,10 +8,10 @@
         gap: var(--space-2);
 
         &_label {
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             line-height: 20px;
             font-weight: 500;
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         &_head {
@@ -22,7 +22,7 @@
         }
 
         &_hint {
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             line-height: 1.4;
             color: var(--fg-subtle);
         }
@@ -39,8 +39,8 @@
 
         .field_content_hint {
             transition:
-                opacity 200ms ease,
-                transform 300ms ease;
+                opacity var(--dur) var(--ease),
+                transform var(--dur) var(--ease);
         }
 
         .field_error_content {
@@ -65,7 +65,7 @@
     .field_error {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 300ms ease;
+        transition: grid-template-rows var(--dur) var(--ease);
     }
 
     .field_error_content {
@@ -76,8 +76,8 @@
         opacity: 0;
         transform: translateY(-6px);
         transition:
-            opacity 300ms ease,
-            transform 300ms ease;
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
 
         > * {
             margin-top: var(--space-2);
@@ -85,9 +85,9 @@
     }
 
     .field_error_content p {
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         line-height: 1.4;
-        color: var(--error-color);
+        color: var(--danger);
     }
 
     .field_error_content svg {
@@ -95,7 +95,85 @@
         height: 14px;
         min-width: 14px;
         margin-right: 6px;
-        color: var(--error-color);
+        color: var(--danger);
+    }
+
+    .field_error_content_success {
+        p,
+        svg {
+            color: var(--success);
+        }
+
+        svg path {
+            stroke-width: 2;
+        }
+    }
+
+    .field_rules {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .field_rule {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--text-ui);
+        line-height: 1.4;
+        color: var(--fg-subtle);
+        transition: color var(--dur) var(--ease);
+
+        // A dot until the rule holds, then a tick in its place.
+        &_mark {
+            position: relative;
+            display: grid;
+            flex-shrink: 0;
+            place-items: center;
+            width: 14px;
+            height: 14px;
+
+            &::before {
+                content: '';
+                grid-area: 1 / 1;
+                width: 4px;
+                height: 4px;
+                border-radius: var(--radius-pill);
+                background: currentColor;
+                transition: opacity var(--dur) var(--ease);
+            }
+
+            svg {
+                grid-area: 1 / 1;
+                width: 14px;
+                height: 14px;
+                opacity: 0;
+                transform: scale(0.6);
+                transition:
+                    opacity var(--dur) var(--ease),
+                    transform var(--dur) var(--ease);
+
+                path {
+                    stroke-width: 2;
+                }
+            }
+        }
+
+        &_met {
+            color: var(--success);
+
+            .field_rule_mark::before {
+                opacity: 0;
+            }
+
+            .field_rule_mark svg {
+                opacity: 1;
+                transform: none;
+            }
+        }
     }
 
     &.show .field_error {

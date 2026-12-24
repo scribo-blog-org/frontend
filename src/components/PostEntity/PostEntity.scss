@@ -6,12 +6,12 @@
     gap: 6px;
     padding: 8px 12px;
     border-radius: 8px;
-    background: var(--section-item-hover-background-color);
+    background: var(--bg-hover);
     min-width: 0;
     overflow: hidden;
 
     svg {
-        color: var(--section-light-color);
+        color: var(--fg-subtle);
         height: 18px;
         width: 18px;
         flex-shrink: 0;
@@ -20,7 +20,7 @@
     &_title {
         font-size: 14px;
         line-height: 1.2;
-        color: var(--text-color);
+        color: var(--fg);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -28,7 +28,7 @@
 
     &_deleted_label {
         font-size: 12px;
-        color: var(--section-light-color);
+        color: var(--fg-subtle);
     }
 
     &_deleted {
@@ -46,21 +46,21 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--line-color);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--input-background-color);
+    background: var(--bg-elevated);
     color: inherit;
     text-decoration: none;
     min-width: 0;
     @include use-transition();
 
     @include hover() {
-        border-color: var(--text-color);
+        border-color: var(--fg);
     }
 
     &_media {
         aspect-ratio: 16 / 9;
-        background: var(--main-background);
+        background: var(--bg);
         overflow: hidden;
 
         img {
@@ -83,7 +83,7 @@
 
     &_site {
         font-size: 12px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         text-transform: uppercase;
         letter-spacing: 0.02em;
     }
@@ -92,7 +92,7 @@
         font-size: 14px;
         font-weight: 600;
         line-height: 1.35;
-        color: var(--text-color);
+        color: var(--fg);
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -102,7 +102,7 @@
     &_excerpt {
         font-size: 12px;
         line-height: 1.4;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -127,9 +127,9 @@
 }
 
 .messages_item_own .link_preview_card {
-    background: var(--main-background);
+    background: var(--bg);
 }
 
 .messages_item_own .post_message_card {
-    background: var(--main-background);
+    background: var(--bg);
 }

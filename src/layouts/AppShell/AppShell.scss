@@ -29,9 +29,9 @@
     &_main {
         position: relative;
         box-sizing: border-box;
-        border: var(--shell-border) solid var(--line-color);
+        border: var(--shell-border) solid var(--border);
         border-radius: var(--radius-lg);
-        background: var(--main-background);
+        background: var(--bg);
 
         @include screen() {
             border-radius: 0;
@@ -72,6 +72,9 @@
         max-width: 100%;
         overflow-x: clip;
         overflow-y: auto;
+        // The scrollbar keeps its place when there is nothing to scroll, so
+        // the page does not jump sideways (feed tabs, short pages, modals).
+        scrollbar-gutter: stable;
         overscroll-behavior-y: none;
         scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
@@ -91,8 +94,14 @@
         }
     }
 
+    // These fill the panel edge to edge: no room kept for a scrollbar.
     &_content:has(.messages_page),
-    &_content:has(.tabs_page) {
+    &_content:has(.auth-container) {
+        scrollbar-gutter: auto;
+    }
+
+    &_content:has(.messages_page),
+    &_content:has(.tabs_page_fill) {
         overflow: hidden;
 
         .app-shell_body {
@@ -107,7 +116,7 @@
     }
 
     &_content:has(.messages_page) .page-layout,
-    &_content:has(.tabs_page) .page-layout {
+    &_content:has(.tabs_page_fill) .page-layout {
         padding-bottom: 0;
     }
 
@@ -124,7 +133,7 @@
         }
     }
 
-    &_main:has(> .navigation_bar) &_content:has(.tabs_page),
+    &_main:has(> .navigation_bar) &_content:has(.tabs_page_fill),
     &_main:has(> .navigation_bar) &_content:has(.messages_page) {
         @include screen() {
             .app-shell_body,

@@ -1,4 +1,5 @@
 import { apiUrl } from '../config';
+import { saveFile } from '../utils/download';
 import { apiFetch } from './http';
 
 const API = () => `${apiUrl()}/api/backups`;
@@ -83,14 +84,7 @@ const downloadBackup = async (id: string) => {
 
     const disposition = response.headers.get('Content-Disposition') || '';
     const name = /filename="([^"]+)"/.exec(disposition)?.[1] || 'backup.gz';
-    const url = URL.createObjectURL(await response.blob());
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    saveFile(await response.blob(), name);
 
     return { status: true };
 };

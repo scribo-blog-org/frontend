@@ -1,23 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { createGroup } from '../../api/chat.api';
-import { searchUsers } from '../../api/search.api';
-import UserBadge from '../../components/UserBadge';
-import UserRow from '../../components/UserRow';
 import ActionButton from '../../components/Ui/ActionButton';
 import { MetaGrid, ModalFooter, Panel, PanelRow } from '../../components/Ui';
 import DropFile from '../../components/Ui/DropFile';
 import InputField from '../../components/Ui/InputField';
 import SharePostModal from '../../components/SharePostModal';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
-import SearchSelect from '../../components/Ui/SearchSelect';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
+import UserAvatar from '../../components/UserBadge/UserAvatar';
 import InfoIcon from '../../assets/svg/info.svg';
 import PeoplesIcon from '../../assets/svg/peoples.svg';
-import { imageSrc } from '../../utils/image';
+
+import { PeoplePicker, PickedPeople } from './peoplePicker';
 
 export const isGroupChat = (item: any) => item?.kind === 'group';
 
@@ -45,124 +42,15 @@ export const TypingDots = () => (
     </span>
 );
 
-export function UserSearchSelect({
-    excludeIds = [],
-    onPick,
-    placeholder = 'Search by nickname',
-    className = '',
-    disabled = false,
-}: any) {
-    const [options, setOptions] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
-    const excludeKey = excludeIds.map(String).join(',');
-    const timerRef = useRef<number | null>(null);
-    const requestRef = useRef(0);
-    const lastNeedleRef = useRef('');
-
-    const reset = () => {
-        if (timerRef.current) {
-            window.clearTimeout(timerRef.current);
-            timerRef.current = null;
-        }
-        requestRef.current += 1;
-        lastNeedleRef.current = '';
-        setLoading(false);
-        setOptions([]);
-    };
-
-    const handleInput = (raw: string) => {
-        const needle = String(raw || '')
-            .trim()
-            .replace(/^@/, '');
-
-        if (needle.length < 2) {
-            reset();
-            return;
-        }
-
-        if (needle === lastNeedleRef.current) {
-            return;
-        }
-
-        if (timerRef.current) {
-            window.clearTimeout(timerRef.current);
-        }
-        setLoading(true);
-
-        timerRef.current = window.setTimeout(async () => {
-            timerRef.current = null;
-            const requestId = requestRef.current + 1;
-            requestRef.current = requestId;
-            lastNeedleRef.current = needle;
-
-            const users = await searchUsers(needle);
-            if (requestId !== requestRef.current) {
-                return;
-            }
-
-            const excluded = new Set(excludeKey.split(',').filter(Boolean));
-            const next = (Array.isArray(users) ? users : [])
-                .filter(
-                    (user: any) => user?._id && !excluded.has(String(user._id)),
-                )
-                .map((user: any) => ({
-                    value: String(user._id),
-                    name: user.nick_name || 'User',
-                    user,
-                    render: () => (
-                        <UserBadge
-                            data={user}
-                            asLink={false}
-                            hoverCard={false}
-                        />
-                    ),
-                }));
-
-            setOptions(next);
-            setLoading(false);
-        }, 300);
-    };
-
-    useEffect(
-        () => () => {
-            if (timerRef.current) {
-                window.clearTimeout(timerRef.current);
-            }
-        },
-        [],
-    );
-
-    return (
-        <SearchSelect
-            className={className}
-            options={options}
-            placeholder={placeholder}
-            emptyLabel="Nothing found"
-            loading={loading}
-            disabled={disabled}
-            minSearchLength={2}
-            clearOnSelect
-            onInput={handleInput}
-            onSelect={(option: any) => {
-                reset();
-                if (option?.user) {
-                    onPick(option.user);
-                }
-            }}
-        />
-    );
-}
-
 const imageDropProps = {
     dropFileType: 'image/*',
     fileTypes: 'SVG, PNG, JPEG, JPG, and others',
 };
 
-export const ModalAvatar = ({ src }: any) => (
-    <img
+export const ModalAvatar = ({ src, title }: any) => (
+    <UserAvatar
         className="messages_modal_avatar"
-        src={imageSrc(src, DefaultProfileAvatar)}
-        alt=""
+        data={{ avatar: src, title }}
     />
 );
 
@@ -218,26 +106,28 @@ export function JoinGroupPrompt({ invite, onAccept, onDecline }: any) {
     );
 }
 
+/**
+ * New group in two steps inside one window of a fixed size: the people first,
+ * then the name, the photo and the description.
+ */
 export function CreateGroupForm({
     profileId,
+    chatPeople,
+    followIds,
     showToast,
     onClose,
     onCreated,
 }: any) {
+    const [step, setStep] = useState<'people' | 'about'>('people');
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [photo, setPhoto] = useState<any>(null);
     const [members, setMembers] = useState<any[]>([]);
     const [isSaving, setIsSaving] = useState(false);
-
-    const excludeIds = useMemo(
-        () => [profileId, ...members.map((member) => member._id)],
-        [profileId, members],
-    );
+    const canCreate = name.trim().length >= FIELD_LIMITS.groupName.min;
 
     const handleCreate = async () => {
-        const title = name.trim();
-        if (title.length < FIELD_LIMITS.groupName.min || isSaving) {
+        if (!canCreate || isSaving) {
             return;
         }
 
@@ -246,7 +136,7 @@ export function CreateGroupForm({
         try {
             result = await createGroup(
                 {
-                    name: title,
+                    name: name.trim(),
                     description: description.trim(),
                     memberIds: members.map((member) => member._id),
                 },
@@ -268,92 +158,83 @@ export function CreateGroupForm({
         onClose();
     };
 
+    if (step === 'people') {
+        return (
+            <div key="people" className="messages_group_step">
+                <PeoplePicker
+                    profileId={profileId}
+                    picked={members}
+                    onChange={setMembers}
+                    chatPeople={chatPeople}
+                    followIds={followIds}
+                />
+                <ModalFooter
+                    hint={
+                        members.length
+                            ? `${members.length} selected`
+                            : 'You can add people later'
+                    }
+                >
+                    <ActionButton onClick={onClose}>Cancel</ActionButton>
+                    <PrimaryButton onClick={() => setStep('about')}>
+                        {members.length ? 'Next' : 'Skip'}
+                    </PrimaryButton>
+                </ModalFooter>
+            </div>
+        );
+    }
+
     return (
-        <div className="messages_group_form messages_modal_body">
-            <Panel title="About">
-                <div className="messages_panel_fields">
-                    <DropFile
-                        value={photo}
-                        setValue={setPhoto}
-                        disabled={isSaving}
-                        {...imageDropProps}
-                    />
-                    <InputField
-                        value={name}
-                        placeholder="Group name"
-                        disabled={isSaving}
-                        length={FIELD_LIMITS.groupName.max}
-                        onChange={(event: any) => setName(event.target.value)}
-                    />
-                    <InputField
-                        value={description}
-                        placeholder="Description (optional)"
-                        isMultiline
-                        multilineRows={3}
-                        disabled={isSaving}
-                        length={FIELD_LIMITS.groupDescription.max}
-                        onChange={(event: any) =>
-                            setDescription(event.target.value)
-                        }
-                    />
-                </div>
-            </Panel>
-            <Panel
-                title={`Participants${members.length ? ` · ${members.length}` : ''}`}
-            >
-                <div className="messages_panel_fields">
-                    <UserSearchSelect
-                        excludeIds={excludeIds}
-                        placeholder="Add people"
-                        disabled={isSaving}
-                        onPick={(user: any) =>
-                            setMembers((current) =>
-                                current.some(
-                                    (member) =>
-                                        String(member._id) === String(user._id),
-                                )
-                                    ? current
-                                    : [...current, user],
-                            )
-                        }
-                    />
-                </div>
-                {members.map((member) => (
-                    <UserRow
-                        key={member._id}
-                        className="messages_group_member"
-                        user={member}
-                        asLink={false}
-                        status={false}
-                        trailing={
-                            <button
-                                type="button"
-                                className="messages_panel_text_button app-transition"
-                                disabled={isSaving}
-                                onClick={() =>
-                                    setMembers((current) =>
-                                        current.filter(
-                                            (item) =>
-                                                String(item._id) !==
-                                                String(member._id),
-                                        ),
-                                    )
-                                }
-                            >
-                                Remove
-                            </button>
-                        }
-                    />
-                ))}
-            </Panel>
+        <div key="about" className="messages_group_step messages_group_form">
+            <DropFile
+                value={photo}
+                setValue={setPhoto}
+                disabled={isSaving}
+                {...imageDropProps}
+            />
+            <InputField
+                autoFocus
+                value={name}
+                placeholder="Group name"
+                disabled={isSaving}
+                length={FIELD_LIMITS.groupName.max}
+                onChange={(event: any) => setName(event.target.value)}
+                onKeyDown={(event: any) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        void handleCreate();
+                    }
+                }}
+            />
+            <InputField
+                value={description}
+                placeholder="Description (optional)"
+                isMultiline
+                multilineRows={3}
+                disabled={isSaving}
+                length={FIELD_LIMITS.groupDescription.max}
+                onChange={(event: any) => setDescription(event.target.value)}
+            />
+            <PickedPeople
+                people={members}
+                disabled={isSaving}
+                onRemove={(id) =>
+                    setMembers((current) =>
+                        current.filter((member) => String(member._id) !== id),
+                    )
+                }
+            />
             <ModalFooter hint="You will be the administrator">
-                <ActionButton onClick={onClose} disabled={isSaving}>
-                    Cancel
+                <ActionButton
+                    onClick={() => setStep('people')}
+                    disabled={isSaving}
+                >
+                    Back
                 </ActionButton>
                 <PrimaryButton
                     isLoading={isSaving}
-                    disabled={name.trim().length < FIELD_LIMITS.groupName.min}
-                    onClick={handleCreate}
+                    disabled={!canCreate}
+                    onClick={() => void handleCreate()}
                 >
                     Create
                 </PrimaryButton>
@@ -371,6 +252,7 @@ export function openGroupShareModal({
 }: any) {
     showModalWindow?.({
         title: 'Share',
+        type: 'window',
         size: 'small',
         showCloseButton: true,
         closeFunc: () => {},

@@ -4,6 +4,7 @@ import { Link } from '@/navigation';
 
 import MessageStatus from '../../components/MessageStatus';
 import UserAvatar from '../../components/UserBadge/UserAvatar';
+import CountBadge from '../../components/Ui/CountBadge';
 import VerifiedIcon from '../../assets/svg/verified.svg';
 
 import { canShowPresence, conversationStamp } from './chatPresence';
@@ -56,7 +57,7 @@ function ConversationRow({
             }`}
         >
             <UserAvatar
-                data={group ? { avatar: item.photo } : participant}
+                data={group ? { avatar: item.photo, title: name } : participant}
                 size={40}
                 online={!group && online && canShowPresence(participant)}
             />
@@ -86,9 +87,10 @@ function ConversationRow({
                         </span>
                     )}
                     {item.unread > 0 ? (
-                        <span className="messages_conversation_unread">
-                            {item.unread > 99 ? '99+' : item.unread}
-                        </span>
+                        <CountBadge
+                            value={item.unread}
+                            className="messages_conversation_unread"
+                        />
                     ) : item.last_message_is_own ? (
                         <span className="messages_conversation_meta">
                             <MessageStatus

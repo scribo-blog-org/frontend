@@ -4,12 +4,70 @@
     position: relative;
     align-items: center;
     justify-content: center;
-    border: 1px dashed var(--drop-file-border-color);
-    background-color: var(--drop-file-background-color);
+    border: 1px dashed var(--border-strong);
+    background-color: transparent;
     border-width: 1px;
     box-sizing: border-box;
     overflow: hidden;
     outline: none;
+
+    // The picture lies over the empty state; the two cross-fade.
+    &_preview {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0;
+        transition: opacity var(--dur) var(--ease);
+    }
+
+    &_filled &_preview {
+        opacity: 1;
+    }
+
+    &_filled &_info {
+        opacity: 0;
+    }
+
+    &_plain {
+        width: 100%;
+        min-height: 200px;
+        padding: var(--space-5) var(--space-4);
+        border-radius: var(--radius);
+        text-align: center;
+    }
+
+    &_card {
+        flex-direction: row;
+        gap: var(--space-3);
+        padding: 0 var(--space-5);
+        text-align: left;
+
+        &_icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            color: var(--fg-muted);
+        }
+
+        &_copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        &_name {
+            overflow: hidden;
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &_note {
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
+        }
+    }
 
     .remove_image {
         position: absolute;
@@ -17,15 +75,15 @@
         justify-content: space-between;
         align-items: center;
         bottom: 20px;
-        background-color: var(--submit-button-secondary-color);
-        border: 1px solid var(--line-color);
-        border-radius: 8px;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
 
         .remove_image_button {
             cursor: pointer;
 
             svg {
-                color: var(--red-f5);
+                color: var(--danger);
                 height: 20px;
             }
         }
@@ -59,31 +117,32 @@
     }
 
     &_info {
+        transition: opacity var(--dur) var(--ease);
         display: flex;
         flex-direction: column;
         align-items: center;
 
         &_upload_icon {
-            color: var(--drop-file-border-color);
+            color: var(--border-strong);
         }
 
         &_main_text {
-            margin-top: 10px;
-            color: var(--text-color);
+            margin-top: var(--space-3);
+            color: var(--fg);
         }
 
         &_help_text {
-            font-size: 14px;
-            color: var(--light-text-color);
+            font-size: var(--text-ui);
+            color: var(--fg-muted);
         }
 
         &_select {
-            color: var(--blue-button-primary-color);
-            border: 1px solid var(--blue-button-primary-color);
-            padding: 6px 16px;
-            border-radius: 6px;
-            margin-top: 16px;
-            font-size: 12px;
+            color: var(--fg);
+            border: 1px solid var(--fg);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-xs);
+            margin-top: var(--space-4);
+            font-size: var(--text-meta);
         }
     }
 }
@@ -94,19 +153,19 @@
 
 .drop_file_dragged,
 .drop_file:hover {
-    border: 1px dashed var(--drop-file-hover-border-color);
+    border: 1px dashed var(--fg-muted);
     border-width: 1px;
-    background: var(--drop-file-hover-background-color);
+    background: var(--bg-subtle);
 }
 
 .drop_file_incorrect_field:hover {
-    border: 1px dashed var(--red-f5);
+    border: 1px dashed var(--danger);
     border-width: 1px;
-    background: var(--drop-file-hover-background-color);
+    background: var(--bg-subtle);
 }
 
 .drop_file_incorrect_field {
-    border: 1px dashed var(--red-f5);
+    border: 1px dashed var(--danger);
     border-width: 1px;
     box-shadow: 0 0 20px rgb(255 0 0 / 50%);
 }
@@ -115,7 +174,10 @@
     visibility: hidden;
     opacity: 0;
     height: 0;
-    transition: 300ms ease;
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease),
+        height var(--dur) var(--ease);
     transform: translateY(10px);
 }
 
@@ -126,7 +188,7 @@
     height: 54px;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5);
 
     .drop_file_error_message {
         display: flex;
@@ -144,7 +206,7 @@
     p {
         text-align: center;
         color: red;
-        font-size: 14px;
+        font-size: var(--text-ui);
     }
 }
 

@@ -1,14 +1,15 @@
 @use '../../../styles/helpers' as *;
 
+// Underline (default): page sections. Segmented: view or period switches.
 .tabs {
     position: relative;
     display: flex;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--space-1);
     flex-shrink: 0;
     width: 100%;
     min-width: 0;
-    border-bottom: 1px solid var(--line-color);
+    border-bottom: 1px solid var(--border);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -25,19 +26,16 @@
     bottom: 0;
     left: 0;
     height: 2px;
-    border-radius: 0;
-    background: var(--text-color);
+    background: var(--fg);
     pointer-events: none;
     z-index: 1;
+}
+
+.tabs_placed > .tabs_indicator {
     transition:
-        transform 300ms ease,
-        width 300ms ease,
-        opacity 300ms ease,
-        background-color 300ms ease,
-        background 300ms ease,
-        color 300ms ease,
-        border-color 300ms ease,
-        box-shadow 300ms ease;
+        transform var(--dur) var(--ease),
+        width var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
 }
 
 .tabs_tab {
@@ -45,14 +43,20 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    gap: var(--space-2);
     flex-shrink: 0;
-    padding: 12px 14px;
+    height: var(--control-md);
+    padding: 0 var(--space-3);
     border: 0;
     background: none;
-    color: var(--tab-item-color, var(--section-light-color));
+    color: var(--fg-muted);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    line-height: 1;
     white-space: nowrap;
     @include use-transition();
+    @include pressable;
 
     svg {
         width: 16px;
@@ -61,82 +65,79 @@
     }
 
     span {
-        font-size: 14px;
-        line-height: 1;
+        font-size: inherit;
+        line-height: inherit;
         color: inherit;
     }
 
     @include hover {
-        color: var(--section-light-hover-color);
+        color: var(--fg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: -2px;
+        border-radius: var(--radius-sm);
     }
 
     // Negative margins: the counter must not make its tab taller.
     &_badge {
         margin: -4px -4px -4px 0;
-        @include count-badge;
     }
 
     &_dot {
         position: absolute;
-        top: 9px;
-        right: 6px;
+        top: var(--space-2);
+        right: var(--space-1);
         width: 6px;
         height: 6px;
-        border-radius: 50%;
-        background: var(--red-f5);
+        border-radius: var(--radius-pill);
+        background: var(--danger);
     }
 
     &_active {
-        color: var(--text-color);
-
-        @include hover {
-            color: var(--text-color);
-        }
+        color: var(--fg);
     }
 }
 
-// Pill variant: shared tinted track, filled floating indicator.
-.tabs.tabs_pill {
+// Segmented: tinted track, filled indicator. Track 12 = indicator 8 + inset.
+.tabs.tabs_segmented {
     width: fit-content;
     max-width: 100%;
     gap: 2px;
     padding: 3px;
     border-bottom: 0;
-    border-radius: 10px;
-    background: var(--switcher-bar-track-color);
+    border-radius: var(--radius);
+    background: var(--segment-track);
 
     > .tabs_indicator {
         top: 3px;
         bottom: auto;
         height: calc(100% - 6px);
-        border-radius: 8px;
-        background: var(--switcher-bar-active-item-background-color);
-        box-shadow: var(--switcher-bar-indicator-shadow);
+        border-radius: var(--radius-sm);
+        background: var(--segment-indicator);
+        box-shadow: var(--segment-indicator-shadow);
         z-index: 0;
-        transition:
-            transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-            width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-            opacity 200ms ease;
     }
 
     .tabs_tab {
-        padding: 7px 14px;
-        border-radius: 8px;
-        font-weight: 500;
-
-        span {
-            font-weight: 500;
-        }
+        height: calc(var(--control-md) - 6px);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
     }
+}
 
-    .tabs_tab_dot {
-        top: 6px;
-        right: 4px;
+.tabs.tabs_fill {
+    width: 100%;
+
+    .tabs_tab {
+        flex: 1 1 0;
+        min-width: 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tabs > .tabs_indicator {
-        transition: opacity 150ms ease;
+    .tabs_placed > .tabs_indicator {
+        transition: opacity var(--dur) var(--ease);
     }
 }

@@ -1,10 +1,7 @@
 :root {
-    --header-height: 80px;
-    --header-height-mobile: 60px;
     --mobile-nav-height: 78px;
     --app-sidebar-width: 240px;
     --z-tooltip: 10000;
-    --z-header: 1000;
     --z-popup-content: 900;
     --z-popup-header: 1100;
 
@@ -14,8 +11,8 @@
     --gray-4: #1f1f1f;
     --gray-5: #262626;
     --gray-6: #3d3d3d;
-    --gray-7: #666666;
-    --gray-8: #7a7a7a;
+    --gray-7: #5c5c5c;
+    --gray-8: #6e6e6e;
     --gray-9: #a1a1a1;
     --gray-10: #bdbdbd;
     --gray-11: #cfcfcf;
@@ -35,52 +32,55 @@
         ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
         monospace;
 
+    // One content width for every page; only admin and messages fill the panel.
     --page-width: 872px;
-    --page-width-medium: 720px;
-    --page-width-narrow: 560px;
     --page-aside-width: 288px;
     --page-aside-gap: 48px;
+    // StickyBar while stuck: a 36px control with 12 above and below.
+    --page-bar-height: 60px;
 
-    --radius-lg: 16px;
-    --radius: 12px;
-    --radius-sm: 8px;
+    // Found text, the same in every search and both themes.
+    --match-bg: #facc15;
+    --match-fg: #161616;
+
+    // Radius: five steps. Nested corners: inner = outer - inset.
+    --radius-xs: 6px; // tags, chips, badges, small icon tiles
+    --radius-sm: 8px; // buttons, fields, menu items
+    --radius: 12px; // cards, menus, popovers, segmented tracks
+    --radius-lg: 16px; // the main panel, modals, drawers
+    --radius-pill: 999px; // pills, avatars, round buttons
+
+    // Spacing: multiples of 4. Inside a group 8–12, between groups 24,
+    // between sections 48.
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
     --space-5: 24px;
     --space-6: 32px;
-    --text-kicker: 11px;
-    --text-xs: 12px;
-    --text-sm: 13px;
-    --text-md: 14px;
-    --text-lg: 16px;
-    --control-height-sm: 32px;
-    --control-height: 40px;
-    --control-height-lg: 48px;
-    // One scale for buttons and fields: a button never sits lower than the
-    // input next to it.
-    --button-height-sm: 30px;
-    --button-height: 36px;
-    --button-height-lg: var(--control-height);
-    --text-xl: 22px;
-    --text-2xl: 24px;
+    --space-7: 48px;
 
-    --red-b9: #b93434;
-    --red-c4: #c44444;
-    --red-fd: #fd2d2d;
-    --red-f5: #ff4545;
-    --red-f1: #ff5151;
-    --red-6d: #ff6d6d;
-    --red-fa: #ffdada;
-    --red-34: #312424;
-    --red-2e: #2f1e1e;
-    --red-ff: #ffefef;
+    // Type: one size per role.
+    --text-meta: 12px; // time, counters, hints, captions
+    --text-ui: 14px; // menus, buttons, fields, tables
+    --text-body: 16px; // posts, comments, messages
+    --text-lead: 18px; // the bold first line of a post, which acts as its title
+    --text-title: 20px; // section titles
+    --text-heading: 24px; // big numbers, auth screens
+    --text-display: 80px; // the 404 code, nothing else
 
-    --blue-39: #3b76c9;
-    --blue-8f: #84aeff;
-    --blue-de: #dfedfe;
-    --blue-2f: #2e363f;
+    // One height scale for buttons and fields together. The main action stands
+    // out by its fill, not by a bigger size.
+    --control-sm: 32px; // rows, tables, toolbars
+    --control-md: 36px; // default
+    --row-height: 44px; // rows of tables and logs, not a control
+
+    // Motion
+    --dur: 300ms; // the one duration: controls, menus, windows, pages
+    --ease: ease; // the default curve
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     --verified-icon-color: #1d9bf0;
 
@@ -89,16 +89,10 @@
 
     --swagger-post-color-dark: #237b46;
     --swagger-post-color-light: #249762;
+}
 
-    --author-color-dark: rgb(72 166 255);
-    --author-color-light: rgb(5 134 255);
-
-    --moderator-color-dark: #d95bff;
-    --moderator-color-light: #c502ff;
-
-    --admin-color-dark: rgb(255 89 89);
-    --admin-color-light: rgb(255 109 109);
-
-    --tech-admin-color-dark: rgb(146 46 255);
-    --tech-admin-color-light: rgb(111 0 255);
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --dur: 0ms;
+    }
 }

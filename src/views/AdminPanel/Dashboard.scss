@@ -3,39 +3,15 @@
 .analytics {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--space-6) * 1.5);
+    gap: var(--space-7);
     width: 100%;
     min-width: 0;
-
-    .loader {
-        margin: 32px auto;
-    }
 
     &_section {
         display: flex;
         flex-direction: column;
         gap: var(--space-5);
         min-width: 0;
-
-        &_head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--space-3) var(--space-5);
-            flex-wrap: wrap;
-
-            // The dates stay in sight as long as their numbers are.
-            &_sticky {
-                @media (min-width: 769px) {
-                    position: sticky;
-                    top: 0;
-                    z-index: 5;
-                    padding: var(--space-3) 0;
-                    border-bottom: 1px solid var(--line-color);
-                    background: var(--main-background);
-                }
-            }
-        }
 
         &_copy {
             display: flex;
@@ -46,8 +22,8 @@
 
         &_title {
             margin: 0;
-            color: var(--text-color);
-            font-size: var(--text-xl);
+            color: var(--fg);
+            font-size: var(--text-title);
             font-weight: 600;
             letter-spacing: -0.02em;
             line-height: 1.3;
@@ -55,8 +31,8 @@
 
         &_hint {
             margin: 0;
-            color: var(--light-text-color);
-            font-size: var(--text-sm);
+            color: var(--fg-muted);
+            font-size: var(--text-ui);
         }
     }
 
@@ -66,13 +42,8 @@
         gap: var(--space-3);
         flex-wrap: wrap;
 
-        .switcher_bar {
+        .tabs {
             flex-shrink: 0;
-        }
-
-        .switcher_bar_item {
-            padding: 6px 16px;
-            white-space: nowrap;
         }
 
         &_dates {
@@ -83,13 +54,13 @@
         }
 
         &_dash {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
 
         &_error {
             margin: 0;
-            font-size: 13px;
-            color: var(--error-color);
+            font-size: var(--text-ui);
+            color: var(--danger);
         }
     }
 
@@ -98,14 +69,6 @@
         flex-direction: column;
         gap: var(--space-6);
         min-width: 0;
-        transition: opacity 300ms ease;
-
-        // Only a slow answer dims the numbers.
-        &_loading {
-            opacity: 0.5;
-            pointer-events: none;
-            transition-delay: 250ms;
-        }
     }
 
     &_group {
@@ -118,39 +81,32 @@
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3);
             flex-wrap: wrap;
         }
 
         > .kicker,
         &_head > .kicker {
             margin: 0;
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
         }
 
         &_hint {
-            font-size: 12px;
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
     }
 
     &_group_note {
         margin: 0;
-        font-size: 12px;
-        color: var(--light-text-color);
+        font-size: var(--text-meta);
+        color: var(--fg-muted);
     }
 
-    // One light panel split by hairlines instead of a row of heavy tiles.
     &_stats {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        overflow: hidden;
-        border: 1px solid var(--line-color);
-        border-radius: var(--radius);
-        background: var(--section-background-color);
-        transition:
-            background-color 300ms ease,
-            border-color 300ms ease;
+        gap: var(--space-4);
 
         @include screen() {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -160,27 +116,18 @@
     &_stat {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 20px 24px 22px;
+        gap: var(--space-2);
         min-width: 0;
-        // Right and bottom hairlines; the panel clips the outer ones.
-        box-shadow:
-            1px 0 0 var(--line-color),
-            0 1px 0 var(--line-color);
-
-        @include screen() {
-            padding: 16px 18px;
-        }
+        @include card;
 
         &_label {
-            font-size: 13px;
+            font-size: var(--text-ui);
             font-weight: 400;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
 
         &_value {
-            margin-top: 2px;
-            font-size: var(--text-2xl);
+            font-size: var(--text-heading);
             font-weight: 600;
             letter-spacing: -0.03em;
             line-height: 1.15;
@@ -189,13 +136,13 @@
 
         &_hint,
         &_delta {
-            font-size: 12px;
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
 
         &_hint,
         &_delta {
-            animation: analytics_fade_in 400ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_delta_up {
@@ -212,14 +159,14 @@
     }
 
     &_chart_end {
-        stroke: var(--section-background-color);
+        stroke: var(--bg-subtle);
         stroke-width: 1.5;
     }
 
     &_grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-5);
+        gap: var(--space-4);
 
         @include screen() {
             grid-template-columns: 1fr;
@@ -229,16 +176,9 @@
     &_block {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--space-3);
         min-width: 0;
-        padding: 24px 28px;
-        background: var(--section-background-color);
-        border: 1px solid var(--line-color);
-        border-radius: var(--radius);
-
-        @include screen() {
-            padding: 16px 20px;
-        }
+        @include card;
 
         h2,
         h3 {
@@ -246,29 +186,29 @@
         }
 
         &_title {
-            font-size: 14px;
+            font-size: var(--text-ui);
             font-weight: 500;
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         &_hint {
             margin: 0;
-            font-size: 12px;
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
     }
 
     &_legend {
         display: flex;
-        gap: 12px;
+        gap: var(--space-3);
         flex-wrap: wrap;
 
         &_item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            color: var(--light-text-color);
+            gap: var(--space-2);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
 
         &_swatch {
@@ -282,7 +222,7 @@
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--space-3);
     }
 
     &_chart {
@@ -296,20 +236,20 @@
         circle,
         text {
             transition:
-                fill 300ms ease,
-                stroke 300ms ease,
-                opacity 300ms ease,
-                color 300ms ease;
+                fill var(--dur) var(--ease),
+                stroke var(--dur) var(--ease),
+                opacity var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
 
         &_grid {
-            stroke: var(--line-color);
+            stroke: var(--border);
             stroke-width: 1;
             opacity: 0.7;
         }
 
         &_ticks {
-            animation: analytics_fade_in 500ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_area {
@@ -323,40 +263,40 @@
         }
 
         &_dot {
-            stroke: var(--section-background-color);
+            stroke: var(--bg-subtle);
             stroke-width: 2;
         }
 
         &_guide {
-            stroke: var(--line-color);
+            stroke: var(--border);
             stroke-width: 1;
             stroke-dasharray: 3 3;
         }
 
         &_ytick,
         &_tick {
-            fill: var(--light-text-color);
-            font-size: 11px;
+            fill: var(--fg-muted);
+            font-size: var(--text-meta);
         }
 
         &_tooltip {
             position: absolute;
             z-index: 2;
-            padding: 8px 10px;
-            border-radius: 8px;
-            background: var(--section-background-color);
-            box-shadow: 0 0 0 1px var(--line-color);
-            font-size: 12px;
-            color: var(--text-color);
+            padding: var(--space-2) var(--space-2);
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            box-shadow: 0 0 0 1px var(--border);
+            font-size: var(--text-meta);
+            color: var(--fg);
             pointer-events: none;
             white-space: nowrap;
             transition:
-                background-color 300ms ease,
-                color 300ms ease,
-                box-shadow 300ms ease;
+                background-color var(--dur) var(--ease),
+                color var(--dur) var(--ease),
+                box-shadow var(--dur) var(--ease);
 
             p + p {
-                color: var(--light-text-color);
+                color: var(--fg-muted);
                 margin-top: 2px;
             }
         }
@@ -365,13 +305,18 @@
     &_bars {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: var(--space-2);
 
         &_row {
             display: grid;
             grid-template-columns: 168px minmax(0, 1fr) 88px;
-            gap: 10px;
+            gap: var(--space-2);
             align-items: center;
+        }
+
+        // The bar under the pointer stands out from the quiet ones.
+        &_row:hover &_fill {
+            background: var(--fg);
         }
 
         &_wide &_row {
@@ -386,7 +331,7 @@
         @include screen() {
             &_wide &_row {
                 grid-template-columns: minmax(0, 1fr) max-content;
-                row-gap: 4px;
+                row-gap: var(--space-1);
             }
 
             &_wide &_track {
@@ -395,9 +340,26 @@
             }
         }
 
+        // No bars: the label and its number share a line.
+        &_plain &_row {
+            grid-template-columns: minmax(0, 1fr) max-content;
+        }
+
+        &_skeleton {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 32px;
+        }
+
+        &_tip {
+            width: auto;
+            min-width: 0;
+        }
+
         &_label,
         &_value {
-            font-size: 12px;
+            font-size: var(--text-ui);
             min-width: 0;
         }
 
@@ -405,14 +367,14 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            color: var(--text-color);
+            color: var(--fg);
             text-decoration: none;
-            animation: analytics_fade_in 400ms ease;
+            animation: analytics_fade_in var(--dur) var(--ease);
         }
 
         &_value {
             text-align: right;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -420,19 +382,19 @@
 
         &_track {
             height: 8px;
-            border-radius: 999px;
-            background: var(--section-item-hover-background-color);
+            border-radius: var(--radius-pill);
+            background: var(--bg-hover);
             overflow: hidden;
-            transition: background-color 300ms ease;
+            transition: background-color var(--dur) var(--ease);
         }
 
         &_fill {
             height: 100%;
-            border-radius: 999px;
-            background: var(--text-color);
+            border-radius: var(--radius-pill);
+            background: var(--chart-bar);
             transition:
-                background-color 300ms ease,
-                width 700ms cubic-bezier(0.16, 1, 0.3, 1);
+                background-color var(--dur) var(--ease),
+                width 700ms var(--ease-out);
 
             @starting-style {
                 width: 0 !important;
@@ -441,9 +403,9 @@
     }
 
     &_empty {
-        font-size: 13px;
-        color: var(--light-text-color);
-        padding: 12px 0;
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
+        padding: var(--space-3) 0;
     }
 }
 
@@ -461,7 +423,7 @@
 
 .analytics_grid .analytics_bars_wide .analytics_bars_row {
     grid-template-columns: minmax(0, 1fr) max-content;
-    row-gap: 4px;
+    row-gap: var(--space-1);
 }
 
 .analytics_grid .analytics_bars_wide .analytics_bars_track {

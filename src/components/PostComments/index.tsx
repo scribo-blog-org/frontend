@@ -34,7 +34,7 @@ import UserAvatar from '../UserBadge/UserAvatar';
 import UserHoverCard from '../UserHoverCard';
 import RichInputField from '../RichInputField';
 import PrimaryButton from '../Ui/PrimaryButton/index';
-import CancelButton from '../../components/Ui/CancelButton/index';
+import ActionButton from '../../components/Ui/ActionButton';
 import Tooltip from '../Ui/Tooltip/index';
 import Popup from '../Ui/Popup/index';
 import RichText from '../RichText';
@@ -108,12 +108,12 @@ const CommentForm = ({
                     <>
                         <span>It only takes a moment</span>
                         <div className="modal_window_body_footer_actions">
-                            <CancelButton
+                            <ActionButton
                                 size="sm"
                                 onClick={() => requestCloseModal()}
                             >
                                 Not now
-                            </CancelButton>
+                            </ActionButton>
                             <PrimaryButton
                                 size="sm"
                                 onClick={() => {
@@ -171,14 +171,14 @@ const CommentForm = ({
 
                 <div className="comment_form_actions">
                     {onCancel && (
-                        <CancelButton
+                        <ActionButton
                             type="button"
                             size="sm"
                             disabled={isLoading}
                             onClick={onCancel}
                         >
                             Cancel
-                        </CancelButton>
+                        </ActionButton>
                     )}
 
                     <PrimaryButton
@@ -403,7 +403,7 @@ const Comment = ({
                         '(prefers-reduced-motion: reduce)',
                     ).matches
                         ? 0
-                        : 220;
+                        : 340;
                     const request = deleteComment(comment._id).catch(
                         () => null,
                     );

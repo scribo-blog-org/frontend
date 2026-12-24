@@ -10,13 +10,13 @@ const ChipButton = memo(
         children,
         className = '',
         disabled = false,
-        variant = 'default',
     }: any) => (
         <button
             type="button"
-            className={`chip_button app-transition ${variant === 'quiet' ? 'chip_button_quiet' : ''} ${isActive ? 'chip_button_active' : ''} ${disabled ? 'chip_button_disabled' : ''} ${className}`}
+            className={`chip_button app-transition ${isActive ? 'chip_button_active' : ''} ${disabled ? 'chip_button_disabled' : ''} ${className}`}
             onClick={disabled ? undefined : onClick}
             disabled={disabled}
+            aria-pressed={isActive}
         >
             {typeof children === 'string' || typeof children === 'number' ? (
                 <p>{children}</p>

@@ -41,8 +41,8 @@
         align-items: center;
         gap: 4px;
         min-width: 0;
-        color: var(--text-color);
-        font-size: var(--text-md);
+        color: var(--fg);
+        font-size: var(--text-ui);
         font-weight: 600;
 
         &_text {
@@ -60,14 +60,14 @@
     }
 
     &_meta {
-        color: var(--light-text-color);
-        font-size: var(--text-sm);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
     }
 
     &_bio {
         margin: 0;
-        color: var(--text-color);
-        font-size: var(--text-sm);
+        color: var(--fg);
+        font-size: var(--text-ui);
         line-height: 1.45;
         overflow-wrap: anywhere;
         display: -webkit-box;

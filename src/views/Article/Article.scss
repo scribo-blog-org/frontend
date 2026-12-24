@@ -1,7 +1,7 @@
 @use '../../styles/helpers.scss' as *;
 
 .article {
-    animation: article_enter 260ms ease backwards;
+    animation: article_enter var(--dur) var(--ease) backwards;
 
     .article_topic {
         display: flex;
@@ -59,7 +59,7 @@
         }
 
         a:not(.hashtag):not(.mention) {
-            color: var(--link-text-color);
+            color: var(--accent-blue);
             text-decoration: none;
 
             @include hover {
@@ -70,13 +70,13 @@
 
         a.hashtag,
         .hashtag {
-            color: var(--hashtag-color);
+            color: var(--accent-blue);
             cursor: pointer;
         }
 
         a.mention,
         .mention {
-            color: var(--mention-color);
+            color: var(--accent-blue);
             cursor: pointer;
         }
 

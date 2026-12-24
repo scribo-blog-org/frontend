@@ -9,12 +9,13 @@ import SupportIcon from '../../assets/svg/support.svg';
 import ChartIcon from '../../assets/svg/chart.svg';
 import BackupIcon from '../../assets/svg/backup.svg';
 
-import { useNavigate } from '@/navigation';
+import { useNavigate, useSearchParams } from '@/navigation';
 import { useContext, useEffect, useState } from 'react';
 
 import { AppContext } from '@/providers/AppProviders';
 import { getAppInfo } from '../../api/analytics.api';
 import { Pill } from '../../components/Ui';
+import { SkeletonGate, SkeletonLines } from '../../components/Ui/Skeleton';
 
 import { useAdminAttention } from '../../hooks/useAdminAttention';
 import TabsPage from '../../components/TabsPage/index';
@@ -32,6 +33,13 @@ const AdminPanel = () => {
     const adminAttention = useAdminAttention(profile);
     const [version, setVersion] = useState<string | null>(null);
     const isAdmin = ['admin', 'tech_admin'].includes(profile?.role);
+    const isTechAdmin = profile?.role === 'tech_admin';
+
+    // The role is not known yet on a direct link: keep the tab from the
+    // address instead of showing the dashboard until the profile arrives.
+    const [searchParams] = useSearchParams();
+    const awaitingBackups =
+        profileLoading && searchParams.get('tab') === 'backups';
 
     useEffect(() => {
         if (!isAdmin) {
@@ -81,7 +89,8 @@ const AdminPanel = () => {
         },
         {
             title: 'Support',
-            key: 'requests',
+            key: 'support',
+            aliases: ['requests'],
             icon: <SupportIcon />,
             dot: adminAttention.support,
             content: <RequestsPage />,
@@ -90,15 +99,26 @@ const AdminPanel = () => {
             title: 'Logs',
             key: 'logs',
             icon: <LogsIcon />,
+            fill: true,
             content: <LogsPage />,
         },
-        ...(profile?.role === 'tech_admin'
+        ...(isTechAdmin || awaitingBackups
             ? [
                   {
                       title: 'Backups',
                       key: 'backups',
                       icon: <BackupIcon />,
-                      content: <BackupsPage />,
+                      content: isTechAdmin ? (
+                          <BackupsPage />
+                      ) : (
+                          <SkeletonGate>
+                              <SkeletonLines
+                                  count={6}
+                                  height={36}
+                                  lastWidth="100%"
+                              />
+                          </SkeletonGate>
+                      ),
                   },
               ]
             : []),
@@ -108,7 +128,7 @@ const AdminPanel = () => {
         <div className="admin_panel_page">
             <TabsPage
                 label="Admin panel"
-                variant="pill"
+                variant="segmented"
                 pages={pages}
                 aside={version ? <Pill tone="neutral">v{version}</Pill> : null}
             />

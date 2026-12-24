@@ -81,10 +81,44 @@ export const describeChanges = (changes: any) =>
         };
     });
 
+export type ValueTone = 'success' | 'warning' | 'danger';
+
+/** Color of an HTTP status; none for redirects and for what is not a code. */
+export const statusTone = (value: unknown): ValueTone | undefined => {
+    const status = Number(value);
+
+    return status >= 500
+        ? 'danger'
+        : status >= 400
+          ? 'warning'
+          : status >= 200 && status < 300
+            ? 'success'
+            : undefined;
+};
+
+// 1000 ms is the backend's slow-request threshold (SLOW_REQUEST_MS)
+const WARN_MS = 300;
+const SLOW_MS = 1000;
+
+export const durationTone = (ms: number): ValueTone | undefined =>
+    !Number.isFinite(ms)
+        ? undefined
+        : ms >= SLOW_MS
+          ? 'danger'
+          : ms >= WARN_MS
+            ? 'warning'
+            : 'success';
+
+export const toneClass = (tone: ValueTone | undefined) =>
+    tone ? ` log_tone_${tone}` : '';
+
 export type DetailRow = {
     label: string;
     value: string;
     mono?: boolean;
+    tone?: ValueTone;
+    /** Shows a button that copies the value. */
+    copy?: boolean;
     change?: {
         kind: 'role' | 'status' | 'text';
         from: string | null;
@@ -240,9 +274,16 @@ export function describeDetails(
         value: any,
         mono = false,
         change?: DetailRow['change'],
+        extra?: Pick<DetailRow, 'tone' | 'copy'>,
     ) => {
         if (present(value)) {
-            facts.push({ label, value: String(value), mono, change });
+            facts.push({
+                label,
+                value: String(value),
+                mono,
+                change,
+                ...extra,
+            });
         }
     };
 
@@ -376,6 +417,9 @@ export function describeDetails(
     add(
         'Duration',
         present(data.duration_ms) ? formatDuration(data.duration_ms) : null,
+        false,
+        undefined,
+        { tone: durationTone(Number(data.duration_ms)) },
     );
     add('Query shape', data.filter, true);
     add('Similar events skipped', data.repeats);
@@ -409,7 +453,7 @@ export function describeDetails(
         }
     });
 
-    add('Record ID', log?._id, true);
+    add('Record ID', log?._id, true, undefined, { copy: true });
 
     const request: DetailRow[] = [];
     const meta = data.request ?? {};
@@ -430,6 +474,7 @@ export function describeDetails(
                 label: label as string,
                 value: String(value),
                 mono: label !== 'Browser',
+                ...(label === 'Request ID' ? { copy: true } : {}),
             });
         }
     });
@@ -437,7 +482,11 @@ export function describeDetails(
     const error: DetailRow[] = [];
 
     if (log?.type === 'server_error' && present(data.status)) {
-        error.push({ label: 'Response code', value: String(data.status) });
+        error.push({
+            label: 'Response code',
+            value: String(data.status),
+            tone: statusTone(data.status),
+        });
     }
 
     if (present(data.error)) {

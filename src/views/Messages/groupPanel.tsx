@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-
-import { Link } from '@/navigation';
+import { useMemo, useState } from 'react';
 
 import {
     addGroupMember,
@@ -10,13 +8,8 @@ import {
     updateGroup,
     updateGroupMemberRole,
 } from '../../api/chat.api';
-import UserAvatar from '../../components/UserBadge/UserAvatar';
-import {
-    CopyButton,
-    IconButton,
-    ModalFooter,
-    MultiSelect,
-} from '../../components/Ui';
+import UserBadge from '../../components/UserBadge';
+import { CopyButton, IconButton, ModalFooter } from '../../components/Ui';
 import ActionButton from '../../components/Ui/ActionButton';
 import DangerButton from '../../components/Ui/DangerButton';
 import DropFile from '../../components/Ui/DropFile';
@@ -24,7 +17,6 @@ import InputField from '../../components/Ui/InputField';
 import Popup from '../../components/Ui/Popup';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import Tooltip from '../../components/Ui/Tooltip';
-import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { absoluteUrl } from '../../seo/site';
 import { pluralize } from '../../utils/format';
@@ -34,25 +26,10 @@ import EditIcon from '../../assets/svg/edit.svg';
 import LogoutIcon from '../../assets/svg/logout.svg';
 import NewUserIcon from '../../assets/svg/new-user.svg';
 import ThreeDotsIcon from '../../assets/svg/three-dots.svg';
-import VerifiedIcon from '../../assets/svg/verified.svg';
 
 import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
-import { useUserSearchOptions } from './newChat';
-
-export function useMediaQuery(query: string) {
-    const [matches, setMatches] = useState(false);
-
-    useEffect(() => {
-        const media = window.matchMedia(query);
-        const update = () => setMatches(media.matches);
-
-        update();
-        media.addEventListener('change', update);
-        return () => media.removeEventListener('change', update);
-    }, [query]);
-
-    return matches;
-}
+import { ChatPhoto, ChatStats, ExportChatButton } from './chatInfo';
+import { PeoplePicker } from './peoplePicker';
 
 const failToast = (showToast: any, result: any, fallback: string) =>
     showToast?.({ type: 'error', message: result?.message || fallback });
@@ -90,6 +67,7 @@ function LeaveGroupActions({
                     Cancel
                 </ActionButton>
                 <DangerButton
+                    isActive
                     isLoading={isLeaving}
                     onClick={() => void leave()}
                 >
@@ -231,6 +209,96 @@ export function GroupEditForm({ group, showToast, onClose, onSaved }: any) {
     );
 }
 
+/** "Add members": the same picker as in a new group, without members. */
+export function AddMembersForm({
+    group,
+    profileId,
+    chatPeople,
+    followIds,
+    showToast,
+    onClose,
+    onUpdated,
+}: any) {
+    const [picked, setPicked] = useState<any[]>([]);
+    const [isSaving, setIsSaving] = useState(false);
+    const [memberIds, setMemberIds] = useState<string[]>(() =>
+        (group?.members || []).map((member: any) => String(member._id)),
+    );
+
+    const add = async () => {
+        if (!picked.length || isSaving) {
+            return;
+        }
+
+        setIsSaving(true);
+        let latest: any = null;
+        let failure: any = null;
+        const failed: any[] = [];
+        try {
+            for (const user of picked) {
+                const result = await addGroupMember(group._id, user._id);
+                if (result?.status) {
+                    latest = result.data;
+                } else {
+                    failed.push(user);
+                    failure = result;
+                }
+            }
+        } finally {
+            setIsSaving(false);
+        }
+
+        if (latest) {
+            onUpdated(latest);
+            setMemberIds(
+                latest.members.map((member: any) => String(member._id)),
+            );
+        }
+
+        if (failed.length) {
+            setPicked(failed);
+            failToast(
+                showToast,
+                failure,
+                failed.length === 1
+                    ? `Could not add ${failed[0].nick_name}`
+                    : `Could not add ${failed.length} people`,
+            );
+            return;
+        }
+
+        onClose();
+    };
+
+    return (
+        <div className="messages_group_step">
+            <PeoplePicker
+                profileId={profileId}
+                picked={picked}
+                onChange={setPicked}
+                chatPeople={chatPeople}
+                followIds={followIds}
+                memberIds={memberIds}
+                disabled={isSaving}
+            />
+            <ModalFooter
+                hint={picked.length ? `${picked.length} selected` : null}
+            >
+                <ActionButton onClick={onClose} disabled={isSaving}>
+                    Cancel
+                </ActionButton>
+                <PrimaryButton
+                    isLoading={isSaving}
+                    disabled={!picked.length}
+                    onClick={() => void add()}
+                >
+                    Add
+                </PrimaryButton>
+            </ModalFooter>
+        </div>
+    );
+}
+
 const roleRank = (member: any, profileId: string, online: boolean) => {
     if (member.role === 'admin') return 0;
     if (String(member._id) === String(profileId)) return 1;
@@ -240,6 +308,11 @@ const roleRank = (member: any, profileId: string, online: boolean) => {
 type GroupPanelProps = {
     group: any;
     profileId: string;
+    chatPeople: any[];
+    followIds: string[];
+    /** See ChatStats. */
+    revision: string;
+    active: boolean;
     onlineByUserId: Record<string, boolean>;
     activityAtByUserId: Record<string, any>;
     showToast: any;
@@ -257,6 +330,10 @@ type GroupPanelProps = {
 export function GroupPanel({
     group,
     profileId,
+    chatPeople,
+    followIds,
+    revision,
+    active,
     onlineByUserId,
     activityAtByUserId,
     showToast,
@@ -267,10 +344,6 @@ export function GroupPanel({
     onClose,
 }: GroupPanelProps) {
     useMinuteTick();
-    const [isAdding, setIsAdding] = useState(false);
-    const addPresence = useOverlayPresence(isAdding);
-    const [picked, setPicked] = useState<string[]>([]);
-    const [isSavingMembers, setIsSavingMembers] = useState(false);
     const [busyIds, setBusyIds] = useState<string[]>([]);
     const isAdmin = group?.my_role === 'admin';
     const rawMembers = group?.members;
@@ -278,14 +351,6 @@ export function GroupPanel({
         () => (Array.isArray(rawMembers) ? rawMembers : []),
         [rawMembers],
     );
-    const memberIds = useMemo(
-        () => members.map((member: any) => String(member._id)),
-        [members],
-    );
-    const search = useUserSearchOptions({
-        excludeIds: [profileId, ...memberIds],
-    });
-
     const sortedMembers = useMemo(() => {
         const activity = (member: any) =>
             new Date(
@@ -314,6 +379,7 @@ export function GroupPanel({
     const openEditor = () =>
         showModalWindow?.({
             title: 'Edit group',
+            type: 'window',
             subtitle: 'Photo, name and description',
             icon: <EditIcon />,
             size: 'small',
@@ -329,36 +395,27 @@ export function GroupPanel({
             ),
         });
 
-    const addMembers = async () => {
-        if (!picked.length || isSavingMembers) {
-            return;
-        }
-
-        setIsSavingMembers(true);
-        let latest = null;
-        const failed: string[] = [];
-        try {
-            for (const userId of picked) {
-                const result = await addGroupMember(group._id, userId);
-                if (result?.status) {
-                    latest = result.data;
-                } else {
-                    failed.push(userId);
-                    failToast(showToast, result, 'Could not add this person');
-                }
-            }
-        } finally {
-            setIsSavingMembers(false);
-        }
-
-        if (latest) {
-            onUpdated(latest);
-        }
-        setPicked(failed);
-        if (!failed.length) {
-            setIsAdding(false);
-        }
-    };
+    const openAddMembers = () =>
+        showModalWindow?.({
+            title: 'Add members',
+            type: 'window',
+            subtitle: group.title || 'Group',
+            icon: <NewUserIcon />,
+            size: 'small',
+            showCloseButton: true,
+            closeFunc: () => {},
+            content: (
+                <AddMembersForm
+                    group={group}
+                    profileId={profileId}
+                    chatPeople={chatPeople}
+                    followIds={followIds}
+                    showToast={showToast}
+                    onClose={requestCloseModal}
+                    onUpdated={onUpdated}
+                />
+            ),
+        });
 
     const removeMember = async (userId: string) => {
         setBusy(userId, true);
@@ -393,8 +450,8 @@ export function GroupPanel({
         });
 
     return (
-        <div className="messages_group_panel">
-            <div className="messages_group_panel_tools">
+        <div className="messages_info_panel">
+            <div className="messages_info_panel_tools">
                 <Tooltip text="Edit group">
                     <IconButton label="Edit group" onClick={openEditor}>
                         <EditIcon />
@@ -407,18 +464,29 @@ export function GroupPanel({
                 ) : null}
             </div>
 
-            <div className="messages_group_panel_hero">
-                <UserAvatar data={{ avatar: group.photo }} size={80} />
-                <p className="messages_group_panel_title">
+            <div className="messages_info_panel_hero">
+                <ChatPhoto
+                    data={{ avatar: group.photo, title: group.title }}
+                    label="Open group photo"
+                />
+                <p className="messages_info_panel_title">
                     {group.title || 'Group'}
                 </p>
                 {group.description ? (
-                    <p className="messages_group_panel_description">
+                    <p className="messages_info_panel_description">
                         {group.description}
                     </p>
                 ) : null}
+            </div>
+
+            <div className="messages_info_panel_details">
+                <ChatStats
+                    conversation={group}
+                    revision={revision}
+                    active={active}
+                />
                 <CopyButton
-                    className="messages_group_panel_invite"
+                    className="messages_info_panel_button"
                     text={absoluteUrl(`/messages/${group._id}`)}
                     copiedLabel="Link copied"
                     onError={() =>
@@ -430,76 +498,26 @@ export function GroupPanel({
                 >
                     Copy invite link
                 </CopyButton>
+                <ExportChatButton conversation={group} showToast={showToast} />
             </div>
 
-            <div className="messages_group_panel_members">
-                <div className="messages_group_panel_members_head">
+            <div className="messages_info_panel_members">
+                <div className="messages_info_panel_members_head">
                     <p>
                         {members.length}{' '}
                         {pluralize(members.length, 'member', 'members')}
                     </p>
-                    <Tooltip text={isAdding ? 'Close' : 'Add members'}>
+                    <Tooltip text="Add members">
                         <IconButton
                             label="Add members"
-                            active={isAdding}
-                            aria-expanded={isAdding}
-                            onClick={() => {
-                                setIsAdding((current) => !current);
-                                setPicked([]);
-                            }}
+                            onClick={openAddMembers}
                         >
                             <NewUserIcon />
                         </IconButton>
                     </Tooltip>
                 </div>
 
-                <div
-                    className={`messages_group_panel_add${
-                        isAdding ? ' messages_group_panel_add_open' : ''
-                    }`}
-                    aria-hidden={!isAdding}
-                >
-                    <div className="messages_group_panel_add_clip">
-                        {addPresence.mounted ? (
-                            <div className="messages_group_panel_add_body">
-                                <MultiSelect
-                                    external
-                                    autoFocus
-                                    placeholder="Add people"
-                                    options={search.options}
-                                    value={picked}
-                                    loading={search.loading}
-                                    emptyLabel={search.emptyLabel}
-                                    disabled={isSavingMembers}
-                                    onSearch={search.onSearch}
-                                    onChange={(next) => setPicked(next)}
-                                />
-                                <div className="messages_group_panel_add_actions">
-                                    <ActionButton
-                                        size="sm"
-                                        disabled={isSavingMembers}
-                                        onClick={() => {
-                                            setIsAdding(false);
-                                            setPicked([]);
-                                        }}
-                                    >
-                                        Cancel
-                                    </ActionButton>
-                                    <PrimaryButton
-                                        size="sm"
-                                        isLoading={isSavingMembers}
-                                        disabled={!picked.length}
-                                        onClick={() => void addMembers()}
-                                    >
-                                        Add
-                                    </PrimaryButton>
-                                </div>
-                            </div>
-                        ) : null}
-                    </div>
-                </div>
-
-                <ul className="messages_group_panel_list">
+                <ul className="messages_info_panel_list">
                     {sortedMembers.map((member: any) => {
                         const id = String(member._id);
                         const isSelf = id === String(profileId);
@@ -519,40 +537,25 @@ export function GroupPanel({
                         return (
                             <li
                                 key={id}
-                                className={`messages_group_panel_member${
+                                className={`messages_info_panel_member${
                                     busy
-                                        ? ' messages_group_panel_member_busy'
+                                        ? ' messages_info_panel_member_busy'
                                         : ''
                                 }`}
                             >
-                                <Link
-                                    href={`/users/${member.nick_name}`}
-                                    className="messages_group_panel_member_link app-transition"
-                                >
-                                    <UserAvatar
-                                        data={member}
-                                        size={36}
-                                        online={online}
-                                    />
-                                    <span className="messages_group_panel_member_copy">
-                                        <span className="messages_group_panel_member_name">
-                                            <span>
-                                                {member.nick_name || 'User'}
-                                            </span>
-                                            {member.is_verified ? (
-                                                <VerifiedIcon className="messages_conversation_verified verified-icon" />
-                                            ) : null}
-                                        </span>
-                                        <span className="messages_group_panel_member_status">
-                                            {status ||
-                                                (online
-                                                    ? 'Online'
-                                                    : showPresence && lastSeen
-                                                      ? lastSeenLabel(lastSeen)
-                                                      : 'Participant')}
-                                        </span>
-                                    </span>
-                                </Link>
+                                <UserBadge
+                                    data={member}
+                                    size={36}
+                                    online={online}
+                                    meta={
+                                        status ||
+                                        (online
+                                            ? 'Online'
+                                            : showPresence && lastSeen
+                                              ? lastSeenLabel(lastSeen)
+                                              : 'Participant')
+                                    }
+                                />
                                 {isAdmin && !isSelf ? (
                                     <Popup
                                         body={
@@ -602,10 +605,7 @@ export function GroupPanel({
                 </ul>
             </div>
 
-            <DangerButton
-                className="messages_group_panel_leave"
-                onClick={leave}
-            >
+            <DangerButton className="messages_info_panel_leave" onClick={leave}>
                 <LogoutIcon />
                 Leave group
             </DangerButton>

@@ -10,6 +10,8 @@
     margin-left: auto;
     margin-right: auto;
     --container-padding: 60px;
+    // The glass of StickyBar spans the whole panel, not just the column.
+    --sticky-bar-bleed: 100vw;
     padding-left: var(--container-padding);
     padding-right: var(--container-padding);
 

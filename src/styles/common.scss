@@ -2,12 +2,10 @@
 @use './theme';
 @use './illustration';
 @use './helpers.scss' as *;
+@use './overlaySurface.scss' as *;
 
 * {
     box-sizing: border-box;
-}
-
-:root {
 }
 
 html,
@@ -34,8 +32,8 @@ body {
 
 body {
     background-color: var(--bg);
-    color: var(--text-color);
-    font-size: var(--text-md);
+    color: var(--fg);
+    font-size: var(--text-ui);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -55,18 +53,18 @@ h5,
 h6 {
     margin: 0;
     padding: 0;
-    color: var(--text-color);
+    color: var(--fg);
 }
 
 h1 {
-    font-size: var(--text-2xl);
+    font-size: var(--text-heading);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.25;
 }
 
 h2 {
-    font-size: var(--text-lg);
+    font-size: var(--text-title);
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.3;
@@ -75,41 +73,35 @@ h2 {
 .kicker,
 h1.kicker,
 h2.kicker {
-    font-size: var(--text-lg);
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--text-color);
+    color: var(--fg);
     line-height: 1.3;
 }
 
 h3 {
-    font-size: var(--text-md);
+    font-size: var(--text-ui);
     font-weight: 600;
     line-height: 1.35;
 }
 
 p {
-    font-size: var(--text-md);
+    font-size: var(--text-ui);
     line-height: 1.5;
 }
 
 small {
-    font-size: var(--text-xs);
-    color: var(--light-text-color);
+    font-size: var(--text-meta);
+    color: var(--fg-muted);
     line-height: 1.4;
 }
 
-p::selection,
-h1::selection,
-h2::selection,
-h3::selection,
-h4::selection,
-h5::selection,
-h6::selection,
-span::selection {
-    color: var(--text-selection-color);
-    background-color: var(--text-selection-background-color);
+// One rule for all text and fields.
+::selection {
+    color: var(--selection-fg);
+    background-color: var(--selection-bg);
 }
 
 .app-transition {
@@ -117,12 +109,10 @@ span::selection {
 }
 
 :where(button, a, input, textarea, select) {
-    transition:
-        color 300ms ease,
-        background-color 300ms ease,
-        border-color 300ms ease,
-        box-shadow 300ms ease,
-        opacity 300ms ease;
+    transition-property:
+        color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--dur);
+    transition-timing-function: var(--ease);
 }
 
 * {
@@ -131,12 +121,6 @@ span::selection {
 
 :where(button, a, [role='button'], summary, label) {
     touch-action: manipulation;
-}
-
-:where(button, [role='button']) {
-    transition-property:
-        color, background-color, border-color, box-shadow, opacity;
-    transition-duration: 300ms;
 }
 
 .app-transition svg.app-transition {
@@ -150,21 +134,15 @@ span::selection {
     transition: none !important;
 }
 
+// `.section` is the old name of `.card`; pages move to `.card`.
+.card,
 .section {
-    background: var(--section-background-color);
-    border-radius: var(--radius);
-    border: 0;
-    padding: var(--space-5) 28px;
-
-    @include screen() {
-        padding: var(--space-4) 20px;
-    }
+    @include card;
 }
 
-.float_section {
-    background: var(--float-section-background-color);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--float-section-line-color);
+// Menus, popovers, dropdown lists, hover cards, toasts.
+.overlay_surface {
+    @include overlay-surface;
 }
 
 a {
@@ -174,7 +152,7 @@ a {
 
 // Text link in the accent color: "Forgot password?", "Change", inline actions.
 .link {
-    color: var(--link-text-color);
+    color: var(--accent-blue);
     font-weight: 500;
     text-underline-offset: 3px;
 
@@ -183,20 +161,20 @@ a {
     }
 
     &:focus-visible {
-        outline: 2px solid var(--link-text-color);
+        outline: 2px solid var(--accent-blue);
         outline-offset: 2px;
-        border-radius: 2px;
+        border-radius: var(--radius-xs);
     }
 }
 
 .hashtag {
-    color: var(--hashtag-color);
+    color: var(--accent-blue);
     cursor: pointer;
 }
 
 .mention,
 a.mention {
-    color: var(--mention-color);
+    color: var(--accent-blue);
     cursor: pointer;
 
     &:hover {
@@ -228,7 +206,7 @@ button {
     height: 100%;
     max-height: var(--app-height, 100dvh);
     overflow: hidden;
-    color: var(--text-color);
+    color: var(--fg);
 }
 
 img,
@@ -239,10 +217,12 @@ svg {
     -o-user-select: none;
 }
 
+// No will-change here: a layer per icon makes Chromium re-layer every icon
+// when an overlay (menu, modal) with backdrop-filter opens or closes, and
+// the icons blink.
 svg {
     min-width: 0;
     min-height: 0;
-    will-change: transform;
 }
 
 textarea:focus-visible {

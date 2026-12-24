@@ -7,6 +7,14 @@ type Options = {
     resetKey: string;
     enabled?: boolean;
     initial?: { items: any[]; pages: number };
+    // A list left earlier, all of its loaded pages. Shown as is: the first
+    // page is not requested again until `resetKey` changes.
+    restored?: {
+        items: any[];
+        page: number;
+        pages: number;
+        total: number;
+    } | null;
     keepStale?: boolean;
     // Keep at most this many pages in memory. Pages that fall off the end the
     // user is scrolling away from are dropped and loaded again on the way
@@ -21,14 +29,23 @@ export function usePagedList({
     resetKey,
     enabled = true,
     initial,
+    restored,
     keepStale = true,
     windowPages,
 }: Options) {
-    const [items, setItems] = useState<any[]>(initial?.items || []);
-    const [page, setPage] = useState<number>(initial?.items.length ? 1 : 0);
-    const [pages, setPages] = useState<number>(initial?.pages || 0);
-    const [total, setTotal] = useState<number>(initial?.items.length || 0);
-    const [loading, setLoading] = useState<boolean>(true);
+    const [items, setItems] = useState<any[]>(
+        restored?.items || initial?.items || [],
+    );
+    const [page, setPage] = useState<number>(
+        restored?.page ?? (initial?.items.length ? 1 : 0),
+    );
+    const [pages, setPages] = useState<number>(
+        restored?.pages ?? (initial?.pages || 0),
+    );
+    const [total, setTotal] = useState<number>(
+        restored?.total ?? (initial?.items.length || 0),
+    );
+    const [loading, setLoading] = useState<boolean>(!restored);
     const [loadingNext, setLoadingNext] = useState<boolean>(false);
     const [loadingPrev, setLoadingPrev] = useState<boolean>(false);
     const [firstPage, setFirstPage] = useState<number>(1);
@@ -43,9 +60,8 @@ export function usePagedList({
     const itemsRef = useRef(items);
     const firstPageRef = useRef(1);
     // how many items each loaded page contributed, oldest page first
-    const lensRef = useRef<number[]>(
-        initial?.items.length ? [initial.items.length] : [],
-    );
+    const lensRef = useRef<number[]>(items.length ? [items.length] : []);
+    const restoredKeyRef = useRef(restored ? resetKey : null);
 
     fetchRef.current = fetchPage;
     pageRef.current = page;
@@ -58,9 +74,11 @@ export function usePagedList({
     }, []);
 
     useEffect(() => {
-        if (!enabled) {
+        if (!enabled || restoredKeyRef.current === resetKey) {
             return;
         }
+
+        restoredKeyRef.current = null;
 
         const request = ++requestRef.current;
         busyRef.current = false;
@@ -245,6 +263,8 @@ export function usePagedList({
         items,
         setItems,
         total,
+        page,
+        pages,
         loading,
         loadingNext,
         loadingPrev,

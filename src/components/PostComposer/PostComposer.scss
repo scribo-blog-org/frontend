@@ -3,18 +3,18 @@
 // One look for the composer page and the composer modal: header, avatar +
 // editor, and a full-width bottom bar with the tools and Publish.
 .composer {
-    --composer-pad: 20px;
+    --composer-pad: var(--space-4);
     --composer-indent: 48px;
 
     display: flex;
     flex-direction: column;
 
     @include screen() {
-        --composer-pad: 10px;
+        --composer-pad: var(--space-3);
     }
 
     &_page {
-        @include page-column(var(--page-width-medium));
+        @include page-column;
     }
 
     &_card {
@@ -25,25 +25,25 @@
 
     &_page &_card {
         overflow: hidden;
-        border: 1px solid var(--line-color);
-        border-radius: 16px;
-        background: var(--modal-window-body-background-color);
-        box-shadow: var(--modal-window-shadow);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--bg-elevated);
+        box-shadow: var(--shadow-modal);
     }
 
     &_head {
         display: flex;
         align-items: center;
         gap: var(--space-3);
-        padding: 16px var(--composer-pad) 4px;
+        padding: var(--space-4) var(--composer-pad) var(--space-1);
     }
 
     &_title {
         flex: 1;
         min-width: 0;
         margin: 0;
-        color: var(--modal-window-title-text-color);
-        font-size: var(--text-xl);
+        color: var(--fg);
+        font-size: var(--text-title);
         font-weight: 600;
         letter-spacing: -0.02em;
         line-height: 1.25;
@@ -52,7 +52,7 @@
     &_body {
         position: relative;
         display: flex;
-        gap: 12px;
+        gap: var(--space-3);
         min-width: 0;
     }
 
@@ -70,11 +70,11 @@
         border: 1.5px dashed var(--border-strong);
         border-radius: var(--radius);
         background: color-mix(in srgb, var(--bg) 88%, transparent);
-        color: var(--text-color);
-        font-size: var(--text-md);
+        color: var(--fg);
+        font-size: var(--text-ui);
         font-weight: 500;
         pointer-events: none;
-        animation: composer_fade_in 160ms ease both;
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     &_page &_drop {
@@ -108,7 +108,7 @@
     }
 
     &_nick {
-        font-size: var(--text-md);
+        font-size: var(--text-ui);
         font-weight: 600;
         line-height: 1.4;
     }
@@ -118,7 +118,23 @@
     }
 
     &_modal .text_editor_compose .text_editor_body_input {
+        flex: 1 0 auto;
         min-height: 140px;
+    }
+
+    // The window has its own height: the text takes the free space, so the
+    // tools stay at the bottom.
+    &_modal,
+    &_modal &_card,
+    &_modal &_body,
+    &_modal .text_editor_compose,
+    &_modal .text_editor_compose .text_editor_body {
+        display: flex;
+        flex: 1 0 auto;
+    }
+
+    &_modal .text_editor_compose {
+        flex-direction: column;
     }
 
     // The tools come from the editor, which sits next to the avatar: pull
@@ -127,9 +143,9 @@
         margin: var(--space-4) calc(-1 * var(--composer-pad))
             calc(-1 * var(--composer-pad))
             calc(-1 * (var(--composer-indent) + var(--composer-pad)));
-        padding: 10px var(--composer-pad);
-        border-top: 1px solid var(--line-color);
-        background: var(--modal-window-body-background-color);
+        padding: var(--space-2) var(--composer-pad);
+        border-top: 1px solid var(--border);
+        background: var(--bg-elevated);
     }
 
     &_modal .text_editor_compose .text_editor_compose_toolbar {
@@ -145,35 +161,52 @@
         margin-left: auto;
     }
 
-    // Beats the editor's toolbar button rules (icon-sized, muted colour).
+    // Publish is the system primary at 36 (size md). The editor's toolbar
+    // rules shrink every button in the bar to an icon, so the button's own
+    // size, shape and colours are restated here.
     .composer_actions .composer_publish.primary_button {
         width: auto;
         min-width: 84px;
-        height: 34px;
-        padding: 0 16px;
-        border-radius: 999px;
-        color: var(--submit-button-secondary-color);
-        font-size: var(--text-sm);
-        font-weight: 600;
+        height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
+        color: var(--bg);
+        font-size: var(--text-ui);
+        font-weight: 500;
 
         svg {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
         }
 
         @include hover {
-            color: var(--submit-button-secondary-color);
-            background-color: var(--submit-button-primary-hover-color);
+            color: var(--bg);
+            background-color: var(--inverse-bg-hover);
         }
 
-        &.primary_button_disabled {
-            color: var(--submit-button-disabled-color);
-            background-color: var(--submit-button-disabled-background-color);
+        // After the hover, so an inert button does not react to it.
+        &.ui_button_disabled,
+        &.ui_button_loading {
+            background-color: var(--inverse-bg);
         }
 
-        &.primary_button_loading {
+        &.ui_button_loading {
             color: transparent;
-            background-color: var(--submit-button-loading-background-color);
+        }
+    }
+
+    // Same for Cancel next to it.
+    .composer_actions .composer_cancel.action_button {
+        width: auto;
+        height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-sm);
+        color: var(--fg);
+        font-size: var(--text-ui);
+        font-weight: 500;
+
+        @include hover {
+            background-color: var(--bg-elevated);
         }
     }
 
@@ -197,14 +230,14 @@
         max-height: 280px;
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: var(--radius);
         background: var(--bg-subtle);
         scroll-snap-align: start;
-        animation: composer_tile_in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+        animation: composer_tile_in var(--dur) var(--ease-out);
 
         &_leaving {
             pointer-events: none;
-            animation: composer_tile_out 240ms ease forwards;
+            animation: composer_tile_out var(--dur) var(--ease) forwards;
         }
 
         &_openable {
@@ -217,7 +250,7 @@
             height: 100%;
             object-fit: cover;
             filter: blur(0);
-            transition: filter 450ms ease;
+            transition: filter var(--dur) var(--ease);
         }
 
         &_busy img {
@@ -238,7 +271,7 @@
         &_host {
             max-width: 100%;
             color: var(--fg-muted);
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             font-weight: 500;
             text-align: center;
             overflow-wrap: anywhere;
@@ -314,13 +347,13 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--bg-subtle);
-        animation: composer_pop_in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        animation: composer_pop_in var(--dur) var(--ease-out) both;
 
         &_title {
             margin: 0;
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             font-weight: 600;
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         &_row {
@@ -330,29 +363,29 @@
             input {
                 flex: 1;
                 min-width: 0;
-                height: 36px;
-                padding: 0 10px;
-                border: 1px solid var(--input-outline-color);
-                border-radius: 6px;
+                height: var(--control-md);
+                padding: 0 var(--space-3);
+                border: 1px solid var(--border-strong);
+                border-radius: var(--radius-sm);
                 background: var(--bg);
-                color: var(--text-color);
+                color: var(--fg);
                 font: inherit;
-                font-size: var(--text-md);
+                font-size: var(--text-ui);
                 outline: none;
 
                 &:focus {
-                    border-color: var(--input-outline-active-color);
+                    border-color: var(--fg);
                 }
             }
 
             button {
                 flex-shrink: 0;
-                height: 36px;
+                height: var(--control-md);
             }
         }
 
         &_hint {
-            font-size: var(--text-xs);
+            font-size: var(--text-meta);
             color: var(--fg-subtle);
         }
 
@@ -360,7 +393,7 @@
             display: flex;
             align-items: center;
             gap: var(--space-3);
-            font-size: var(--text-sm);
+            font-size: var(--text-ui);
             color: var(--fg-muted);
 
             img {
@@ -374,7 +407,7 @@
 
     &_counter {
         padding: 0 var(--space-1);
-        font-size: var(--text-xs);
+        font-size: var(--text-meta);
         color: var(--fg-subtle);
         white-space: nowrap;
 
@@ -386,24 +419,15 @@
 
     &_hint {
         margin: var(--space-2) 0 0;
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         color: var(--fg-subtle);
-        animation: composer_fade_in 200ms ease both;
-    }
-
-    &_link_cancel.cancel_button {
-        color: var(--danger);
-
-        @include hover {
-            color: var(--danger);
-            background: rgb(from var(--danger) r g b / 0.1);
-        }
+        animation: composer_fade_in var(--dur) var(--ease) both;
     }
 
     // In the feed: one line until it gets the focus or some content.
     &_inline {
         padding-bottom: var(--space-5);
-        border-bottom: 1px solid var(--line-color);
+        border-bottom: 1px solid var(--border);
         cursor: text;
     }
 
@@ -417,7 +441,7 @@
 
     &_inline .text_editor_compose .text_editor_body_input {
         min-height: 24px;
-        transition: min-height 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition: min-height var(--dur) var(--ease-out);
     }
 
     &_inline .text_editor_compose .text_editor_compose_toolbar {
@@ -431,25 +455,14 @@
         opacity: 0;
         visibility: hidden;
         transition:
-            grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1),
-            margin-top 280ms cubic-bezier(0.16, 1, 0.3, 1),
-            opacity 220ms ease,
-            visibility 280ms;
+            grid-template-rows var(--dur) var(--ease-out),
+            margin-top var(--dur) var(--ease-out),
+            opacity var(--dur) var(--ease),
+            visibility var(--dur);
 
         > * {
             min-height: 0;
             overflow: hidden;
-        }
-    }
-
-    &_inline &_actions {
-        transition:
-            opacity 200ms ease,
-            visibility 200ms;
-
-        &_idle {
-            opacity: 0;
-            visibility: hidden;
         }
     }
 

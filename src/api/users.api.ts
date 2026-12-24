@@ -61,6 +61,9 @@ const getAdminUsers = async ({
     sort = 'activity',
     order = '',
     roles = '',
+    verified = '',
+    active = '',
+    registered = '',
 }: any = {}) => {
     const params = new URLSearchParams({
         page: String(page),
@@ -70,6 +73,9 @@ const getAdminUsers = async ({
     if (order) params.set('order', order);
     if (search) params.set('search', search);
     if (roles) params.set('roles', roles);
+    if (verified) params.set('verified', verified);
+    if (active) params.set('active', active);
+    if (registered) params.set('registered', registered);
 
     try {
         const response = await apiFetch(
@@ -131,7 +137,7 @@ const getUsersByIds = async (ids: any = []) => {
         return [];
     }
 
-    const result = await getUsers([{ _id: unique.join(',') }]);
+    const result = await getUsers(unique.map((_id) => ({ _id })));
     return result?.status && Array.isArray(result.data) ? result.data : [];
 };
 

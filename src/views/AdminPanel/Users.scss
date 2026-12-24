@@ -7,25 +7,8 @@
     width: 100%;
     min-width: 0;
 
-    @media (min-width: 769px) {
-        flex: 1 1 0%;
-        min-height: 0;
-
-        .pagination {
-            flex: 1 1 0%;
-            min-height: 0;
-            justify-content: space-between;
-
-            &_content {
-                flex: 1 1 0%;
-                min-height: 0;
-                overflow-y: auto;
-            }
-        }
-    }
-
     &_found {
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     // Same control height as every other field (date pickers, selects).
@@ -37,27 +20,40 @@
     }
 
     &_search {
-        flex: 0 1 300px;
-        min-width: 200px;
+        flex: 2 1 200px;
 
         @include screen() {
             flex: 1 1 100%;
         }
     }
 
-    &_roles.search_select {
-        flex: 0 1 240px;
-        min-width: 180px;
+    // A line of its own, so most picked roles fit without scrolling.
+    &_toolbar_roles {
+        display: flex;
+        flex: 1 1 100%;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
 
-        @include screen() {
-            flex: 1 1 100%;
+        .multi_select {
+            flex: 1;
         }
     }
 
-    &_role_option_icon {
+    &_filter.search_select {
+        flex: 1 1 150px;
+        min-width: 0;
+
+        // Two in a row.
+        @include screen() {
+            flex: 1 1 40%;
+        }
+    }
+
+    &_role_icon {
         display: flex;
         flex-shrink: 0;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
 
         svg {
             width: 14px;
@@ -65,51 +61,8 @@
         }
     }
 
-    // Collapses to nothing when empty; grows smoothly when people are picked.
-    &_bulk {
-        display: grid;
-        grid-template-rows: 0fr;
-        margin-top: calc(-1 * var(--space-4));
-        opacity: 0;
-        transition:
-            grid-template-rows 220ms ease,
-            margin-top 220ms ease,
-            opacity 180ms ease;
-
-        &_visible {
-            grid-template-rows: 1fr;
-            margin-top: 0;
-            opacity: 1;
-        }
-
-        &_inner {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        &_count {
-            margin-right: var(--space-2);
-            font-size: 13px;
-            color: var(--light-text-color);
-        }
-    }
-
-    .admin_users_cell_role svg {
-        flex-shrink: 0;
-        width: 14px;
-        height: 14px;
-    }
-
-    .admin_users_cell_role span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
     .data_table_item .admin_users_cell_strong {
-        color: var(--text-color);
+        color: var(--fg);
     }
 }
 
@@ -117,12 +70,12 @@
     &_role {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--space-2);
 
         svg {
             width: 14px;
             height: 14px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
         }
     }
 
@@ -138,7 +91,7 @@
         flex-direction: column;
         gap: var(--space-3);
         padding-top: var(--space-4);
-        border-top: 1px solid var(--line-color);
+        border-top: 1px solid var(--border);
 
         &_head {
             display: flex;
@@ -147,29 +100,16 @@
 
             h4 {
                 margin: 0;
-                font-size: 13px;
+                font-size: var(--text-ui);
                 font-weight: 500;
-                color: var(--text-color);
+                color: var(--fg);
             }
         }
 
         &_list {
             display: flex;
             flex-direction: column;
-            gap: 6px;
-        }
-    }
-
-    &_link {
-        padding: 0;
-        border: 0;
-        background: none;
-        font-size: 12px;
-        color: var(--light-text-color);
-        cursor: pointer;
-
-        @include hover {
-            color: var(--text-color);
+            gap: var(--space-2);
         }
     }
 
@@ -179,11 +119,11 @@
         justify-content: space-between;
         gap: var(--space-3);
         min-height: 56px;
-        padding: 12px 14px;
-        border: 1px solid var(--line-color);
-        border-radius: var(--radius-sm, 8px);
+        padding: var(--space-3) var(--space-4);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
         box-sizing: border-box;
-        animation: admin_users_enter 220ms ease backwards;
+        animation: admin_users_enter var(--dur) var(--ease) backwards;
 
         &_copy {
             display: flex;
@@ -193,28 +133,28 @@
         }
 
         &_title {
-            font-size: 13px;
-            color: var(--text-color);
+            font-size: var(--text-ui);
+            color: var(--fg);
         }
 
         &_note {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 12px;
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
 
         &_time {
             flex-shrink: 0;
-            font-size: 12px;
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
         }
 
         &_skeleton {
             flex-direction: column;
             justify-content: center;
-            gap: 6px;
+            gap: var(--space-2);
             animation: none;
 
             .skeleton {
@@ -229,8 +169,8 @@
     }
 
     &_empty {
-        font-size: 13px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
     }
 }
 
@@ -244,9 +184,5 @@
 @media (prefers-reduced-motion: reduce) {
     .admin_user_drawer_log {
         animation: none;
-    }
-
-    .admin_users_bulk {
-        transition: opacity 150ms ease;
     }
 }

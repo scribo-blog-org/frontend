@@ -2,316 +2,150 @@ body {
     // Behind the rounded main panel; --bg is the panel itself.
     --bg-shell: var(--gray-15);
     --bg: var(--gray-18);
-    --bg-subtle: var(--gray-17);
-    --bg-raised: var(--gray-18);
+    --bg-subtle: var(--gray-15);
+    // Fields, secondary buttons, modals, drawers; menus and popovers use it
+    // at 78% with a blur.
+    --bg-elevated: var(--bg);
     --bg-hover: rgba(0, 0, 0, 0.04);
     --bg-active: rgba(0, 0, 0, 0.07);
     --border: var(--gray-14);
     --border-strong: var(--gray-12);
     --fg: var(--gray-1);
+    // Every text color keeps 4.5:1 on --bg and on the cards (--bg-subtle).
     --fg-muted: var(--gray-7);
-    --fg-subtle: var(--gray-9);
+    --fg-subtle: var(--gray-8);
     --inverse-bg: var(--gray-1);
     --inverse-fg: var(--gray-18);
     --inverse-bg-hover: var(--gray-5);
-    --danger: #e5484d;
-    --success: #2f9e44;
-    --warning: #d97706;
-    --overlay: rgba(0, 0, 0, 0.4);
+    --danger: #c8292e;
+    --success: #1e7333;
+    --warning: #a04904;
+    // Bars of charts: quiet on light, where the text color is too heavy.
+    --chart-bar: var(--gray-9);
+    --bubble-in: var(--bg-subtle);
+    --bubble-own: #e2e2e2;
+    // Filled destructive button: on dark the base red is too light for white
+    // text, so the fill is a deeper red there.
+    --danger-fill: var(--danger);
+    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 76%, black);
+    --danger-fg: var(--gray-18);
+    --overlay: rgba(0, 0, 0, 0.6);
     --shadow-menu:
         0 8px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
     --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.16);
 
-    --accent-color: var(--fg);
-    --accent-blue: #1b73fb;
+    --accent-blue: #0f5fe0;
+    // Under white text, e.g. counters.
+    --accent-blue-fill: var(--accent-blue);
+    // Selected text. Its own pair, softer than --inverse-*: a primary button
+    // needs the full contrast, a paragraph does not.
+    --selection-bg: #333333;
+    --selection-fg: #f1f1f1;
 
-    --main-background: var(--bg);
+    --success-background-color: rgba(30, 115, 51, 0.1);
 
-    --warning-color: var(--warning);
-    --warning-background-color: rgba(217, 119, 6, 0.1);
+    // Syntax colors of VS Code Light+; some are a bit darker to keep the
+    // contrast on --bg-subtle.
+    --code-comment: #007a00;
+    --code-string: #a31515;
+    --code-number: #087a50;
+    --code-keyword: #0000ff;
+    --code-control: #af00db;
+    --code-function: #795e26;
+    --code-type: #1f7189;
+    --code-variable: #001080;
+    --code-constant: #0067b5;
+    --code-tag: #800000;
+    --code-attribute: #c80000;
+    --code-selector: #800000;
+    --code-regex: #811f3f;
+    --code-muted: #800000;
 
-    --success-color: var(--success);
-    --success-background-color: rgba(47, 158, 68, 0.1);
-
-    --error-color: var(--danger);
-    --error-background-color: rgba(229, 72, 77, 0.1);
-
-    --svg-logo-color: var(--fg);
-
-    --administrator-color: var(--fg);
-
-    --line-color: var(--border);
-
-    --text-color: var(--fg);
-    --light-text-color: var(--fg-muted);
-
-    --text-selection-color: var(--inverse-fg);
-    --text-selection-background-color: var(--inverse-bg);
-
-    --background-text-color: var(--gray-14);
-    --post-text-color: var(--fg);
-
-    --link-text-color: var(--accent-blue);
-    --hashtag-color: var(--accent-blue);
-    --mention-color: var(--accent-blue);
-
-    --user-badge-name-color: var(--fg);
-    --user-badge-name-hover-color: var(--fg);
-
-    --input-text-color: var(--fg);
-    --input-background-color: var(--bg);
-    --input-outline-color: var(--border-strong);
-    --input-outline-active-color: var(--fg);
-    --input-placeholder-color: var(--fg-subtle);
-
-    --drop-file-background-color: transparent;
-    --drop-file-hover-background-color: var(--bg-subtle);
-    --drop-file-border-color: var(--border-strong);
-    --drop-file-hover-border-color: var(--fg-muted);
-
-    --avatar-icon-color: var(--bg-subtle);
-
-    --submit-button-primary-color: var(--inverse-bg);
-    --submit-button-primary-hover-color: var(--inverse-bg-hover);
-    --submit-button-secondary-color: var(--bg);
-    --submit-button-loading-background-color: var(--gray-12);
-    --submit-button-disabled-background-color: var(--gray-15);
-    --submit-button-disabled-color: var(--fg-subtle);
-
-    // Secondary buttons wear the input's fill and outline, so they read as
-    // controls on a card instead of an empty frame.
-    --secondary-button-background-color: var(--input-background-color);
-    --secondary-button-border-color: var(--input-outline-color);
-    --secondary-button-hover-background-color: var(--bg-hover);
-    --secondary-button-disabled-background-color: var(--bg-subtle);
-    --secondary-button-disabled-color: var(--fg-subtle);
-    --secondary-button-disabled-border-color: var(--border);
-
-    --section-background-color: var(--bg-subtle);
-    --section-light-color: var(--fg-subtle);
-    --section-light-hover-color: var(--fg);
-    --section-item-hover-background-color: var(--bg-hover);
-
-    --float-section-background-color: rgba(255, 255, 255, 0.8);
-    --float-section-line-color: var(--border-strong);
-    --menu-surface-background: rgba(255, 255, 255, 0.78);
-    --menu-surface-border: var(--border);
-    --menu-shadow: var(--shadow-menu);
-
-    --loader-color: var(--fg);
-
-    --sticky-button-background-color: rgba(255, 255, 255, 0.8);
-
-    --red-button-primary-color: var(--danger);
-    --red-button-hover-color: var(--red-6d);
-    --red-button-secondary-color: var(--gray-18);
-    --red-button-third-color: var(--danger);
-    --red-button-disabled-background-color: color-mix(
-        in srgb,
-        var(--danger) 22%,
-        var(--gray-18)
-    );
-    --red-button-disabled-color: color-mix(
-        in srgb,
-        var(--danger) 55%,
-        var(--gray-18)
-    );
-
-    --profile-badge-background-color: var(--bg-subtle);
-    --profile-badge-hover-background-color: var(--bg-hover);
-
-    --blue-button-primary-color: var(--fg);
-
-    --header-text-color: var(--fg-muted);
-    --header-background: rgba(255, 255, 255, 0.8);
-    --header-button-color: var(--fg-muted);
-    --header-button-hover-color: var(--fg);
-
-    --banner-haze: 1;
-
-    --post-title-color: var(--fg);
-
-    --modal-window-body-background-color: var(--bg);
-    --modal-window-background-color: var(--overlay);
     --modal-window-backdrop-filter: blur(8px);
-    --modal-window-button-color: var(--fg-muted);
-    --modal-window-button-hover-color: var(--fg);
-    --modal-window-title-text-color: var(--fg);
-    --modal-window-shadow: var(--shadow-modal);
-    --panel-frame-color: var(--bg-subtle);
-    --panel-row-color: var(--bg);
-    --panel-row-hover-color: var(--bg-subtle);
-    --panel-row-border-color: var(--border);
 
-    --post-card-description-color: var(--fg-muted);
-    --post-card-hover-background-color: var(--bg-subtle);
-
-    --footer-background: var(--bg);
-    --footer-line-color: var(--border);
-    --footer-content-color: var(--fg-subtle);
-    --footer-content-hover-color: var(--fg);
-
-    --swagger-patch-color: var(--swagger-patch-color-light);
-    --swagger-post-color: var(--swagger-post-color-light);
     --swagger-main-text-color: black;
     --swagger-secondary-text-color: black;
     --swagger-field-background-color: rgba(255, 255, 255, 0.5);
     --swagger-field-color: black;
     --swagger-titles-color: #3b4151;
     --swagger-option-background-color: #f1f5f9;
-    --swagger-servers-background-color: rgba(255, 255, 255, 0.4);
 
-    --dropdown-outline-color: var(--border-strong);
-    --dropdown-selected-background-color: var(--bg-active);
-    --dropdown-item-hover-background-color: var(--bg-hover);
+    // Avatar without a picture. Opaque: avatars overlap in stacks.
+    --avatar-bg: var(--gray-13);
+    --avatar-fg: var(--gray-7);
 
-    --toggle-track-background: var(--gray-11);
-    --toggle-active-track-background: var(--inverse-bg);
-    --toggle-thumb-background: var(--gray-18);
-    --toggle-active-thumb-background: var(--gray-18);
-
-    --text-editor-toolbar-item-hover-background: var(--bg-hover);
-    --text-editor-toolbar-item-color: var(--fg-muted);
-
-    --switcher-bar-border-color: var(--border-strong);
-    --switcher-bar-track-color: rgba(0, 0, 0, 0.05);
-    --switcher-bar-item-color: var(--fg-muted);
-    --switcher-bar-item-hover-background-color: var(--bg-hover);
-    --switcher-bar-active-item-background-color: var(--bg);
-    --switcher-bar-indicator-shadow:
+    --segment-track: rgba(0, 0, 0, 0.05);
+    --segment-indicator: var(--bg);
+    --segment-indicator-shadow:
         0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
-    --switcher-bar-active-item-color: var(--fg);
-
-    --tab-item-color: var(--fg-muted);
 
     --nav-badge-background: color-mix(
         in srgb,
         var(--accent-blue) 14%,
         transparent
     );
-    --nav-badge-color: var(--accent-blue);
-
-    --administrator-badge-background-color: var(--bg-subtle);
-    --administrator-badge-color: var(--fg-muted);
-
-    --chip-button-background-color: transparent;
-    --chip-button-text-color: var(--fg-muted);
-    --chip-button-hover-background-color: var(--bg-hover);
-
-    --reply-button-color: var(--fg-muted);
-    --reply-button-background-color: var(--bg-subtle);
-    --reply-button-hover-background-color: var(--bg-active);
-
-    --tooltip-background-color: #ffffff;
-    --tooltip-text-color: #636363;
-    --tooltip-border-color: #b5b5b5;
-
-    --chip-active-button-text-color: var(--inverse-fg);
-    --chip-active-button-background-color: var(--inverse-bg);
-    --chip-active-button-hover-background-color: var(--inverse-bg-hover);
-
-    --popup-button-background-color: var(--bg-subtle);
-    --popup-background-color: rgba(255, 255, 255, 0.85);
-    --popup-button-background-hover-color: var(--bg-hover);
-    --popup-border-color: var(--border-strong);
-    --popup-text-color: var(--text-color);
-
-    --cancel-button-primary-color: var(--fg-muted);
-    --cancel-button-hover-background-color: var(--bg-hover);
-
-    --navigation-bar-active-item-background-color: var(--bg-active);
-
-    --log-create-color: var(--success);
-    --log-error-color: var(--danger);
-    --log-update-color: var(--warning);
-    --log-register-color: var(--fg-muted);
-
-    --author-color: var(--fg-muted);
-    --moderator-color: var(--fg-muted);
-    --admin-color: var(--fg-muted);
-    --tech-admin-color: var(--fg-muted);
 }
 
 body.dark-theme {
-    --tooltip-background-color: #1e1e1e;
-    --tooltip-text-color: #b5b5b5;
-    --tooltip-border-color: #252525;
     --accent-blue: #5b9bff;
+    --accent-blue-fill: #2a6fdb;
+    --selection-bg: #e2e2e2;
+    --selection-fg: #161616;
     --verified-icon-color: var(--accent-blue);
     --bg-shell: #111111;
     --bg: #1a1a1a;
     --bg-subtle: #242424;
-    --bg-raised: #2a2a2a;
+    --bg-elevated: #1f1f1f;
     --bg-hover: rgba(255, 255, 255, 0.06);
     --bg-active: rgba(255, 255, 255, 0.1);
     --border: #292929;
     --border-strong: #363636;
     --fg: #ededed;
     --fg-muted: #a0a0a0;
-    --fg-subtle: #808080;
+    --fg-subtle: #8c8c8c;
     --inverse-bg: #e2e2e2;
     --inverse-fg: #161616;
     --inverse-bg-hover: #cfcfcf;
     --danger: #ff6369;
     --success: #5ccf75;
     --warning: #f5a524;
-    --overlay: rgba(0, 0, 0, 0.45);
+    --chart-bar: var(--fg);
+    --bubble-own: color-mix(in srgb, var(--fg) 10%, var(--bg-subtle));
+    --danger-fill: #c44444;
+    --danger-fill-hover: color-mix(in srgb, var(--danger-fill) 88%, white);
     --shadow-menu: 0 8px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
     // On the dimmed dark page a soft shadow only shows up as bands.
     --shadow-modal: none;
 
-    --warning-background-color: rgba(245, 165, 36, 0.12);
     --success-background-color: rgba(92, 207, 117, 0.12);
-    --error-background-color: rgba(255, 99, 105, 0.12);
 
-    --background-text-color: #2a2a2a;
+    // Syntax colors of VS Code Dark+.
+    --code-comment: #6a9955;
+    --code-string: #ce9178;
+    --code-number: #b5cea8;
+    --code-keyword: #569cd6;
+    --code-control: #c586c0;
+    --code-function: #dcdcaa;
+    --code-type: #4ec9b0;
+    --code-variable: #9cdcfe;
+    --code-constant: #4fc1ff;
+    --code-tag: #569cd6;
+    --code-attribute: #9cdcfe;
+    --code-selector: #d7ba7d;
+    --code-regex: #d16969;
+    --code-muted: #8c8c8c;
 
-    --input-background-color: #1f1f1f;
-    --submit-button-loading-background-color: #333333;
-    --submit-button-disabled-background-color: #2a2a2a;
-
-    --float-section-background-color: rgba(26, 26, 26, 0.8);
-    --menu-surface-background: rgba(31, 31, 31, 0.78);
-    --sticky-button-background-color: rgba(26, 26, 26, 0.8);
-
-    --red-button-hover-color: var(--red-c4);
-    --red-button-disabled-background-color: color-mix(
-        in srgb,
-        var(--danger) 28%,
-        var(--gray-3)
-    );
-    --red-button-disabled-color: color-mix(
-        in srgb,
-        var(--danger) 55%,
-        var(--gray-8)
-    );
-
-    --header-background: rgba(26, 26, 26, 0.8);
-
-    --banner-haze: 0;
-
-    --modal-window-body-background-color: #1f1f1f;
-
-    --panel-row-color: var(--bg-raised);
-    --panel-row-hover-color: #303030;
-
-    --swagger-patch-color: var(--swagger-patch-color-dark);
-    --swagger-post-color: var(--swagger-post-color-dark);
     --swagger-main-text-color: #d3d3d3;
     --swagger-secondary-text-color: #a3a3a3;
     --swagger-field-background-color: rgba(0, 0, 0, 0.1);
     --swagger-field-color: white;
     --swagger-titles-color: #a2acc7;
     --swagger-option-background-color: #1b2229;
-    --swagger-servers-background-color: rgba(89, 89, 89, 0.1);
 
-    --switcher-bar-track-color: rgba(255, 255, 255, 0.05);
-    --switcher-bar-active-item-background-color: rgba(255, 255, 255, 0.1);
-    --switcher-bar-indicator-shadow: none;
+    --segment-track: rgba(255, 255, 255, 0.05);
+    --segment-indicator: rgba(255, 255, 255, 0.1);
+    --segment-indicator-shadow: none;
 
-    --toggle-track-background: #3a3a3a;
-    --toggle-thumb-background: #161616;
-    --toggle-active-thumb-background: #161616;
-
-    --popup-background-color: rgba(31, 31, 31, 0.85);
+    --avatar-bg: #333333;
+    --avatar-fg: #c4c4c4;
 }

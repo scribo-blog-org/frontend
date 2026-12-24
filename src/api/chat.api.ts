@@ -138,6 +138,13 @@ const getConversation = async (conversationId: any) => {
     return parse(response);
 };
 
+const exportConversation = async (conversationId: any) => {
+    const response = await apiFetch(
+        `${apiUrl()}/api/chat/conversations/${conversationId}/export`,
+    );
+    return parse(response);
+};
+
 const getMessages = async (conversationId: any, params: any = {}) => {
     const search = new URLSearchParams();
 
@@ -247,6 +254,7 @@ export {
     updateGroupMemberRole,
     deleteConversation,
     getConversation,
+    exportConversation,
     getMessages,
     sendMessage,
     markConversationRead,

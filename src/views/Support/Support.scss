@@ -3,88 +3,36 @@
 .support_page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    @include page-column(var(--page-width-medium));
+    gap: var(--space-5);
+    @include page-column;
 
-    &_intro {
+    &_form {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: var(--space-5);
+        width: 100%;
 
-        h1 {
-            font-size: var(--text-2xl);
+        .field {
+            width: 100%;
         }
 
-        p {
-            font-size: var(--text-md);
-            color: var(--light-text-color);
-        }
-    }
+        // Send sits at the end at its own width; phones get it full width.
+        .primary_button {
+            align-self: flex-end;
 
-    .form_input {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        width: 100%;
-    }
-
-    .field {
-        width: 100%;
-    }
-
-    .primary_button {
-        width: 100%;
-    }
-
-    &_note {
-        font-size: 13px;
-        line-height: 1.4;
-        color: var(--light-text-color);
-
-        a {
-            font-weight: 500;
-            text-decoration: underline;
-            @include use-transition();
-
-            &[aria-disabled='true'] {
-                opacity: 0.5;
-                pointer-events: none;
-                cursor: not-allowed;
+            @include screen() {
+                align-self: stretch;
             }
         }
     }
 
-    &_list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
+    .support_page_message {
+        color: var(--fg);
 
-        .pagination_content {
-            display: flex;
-            flex-direction: column;
-            gap: 0;
+        span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-    }
-
-    .admin_panel_content_requests_page_item {
-        grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-    }
-}
-
-.support_request_detail {
-    &_reference {
-        font-size: var(--text-sm);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: var(--light-text-color);
-    }
-
-    &_entry_head {
-        flex-wrap: wrap;
-        gap: var(--space-2);
-    }
-
-    &_time {
-        margin-left: auto;
-        color: var(--light-text-color);
     }
 }

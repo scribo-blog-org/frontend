@@ -1,9 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import type {
+    AnimationEvent,
+    CSSProperties,
+    KeyboardEvent,
+    MouseEvent,
+    ReactNode,
+} from 'react';
 
 import ChevronDownIcon from '../../../assets/svg/chevron-down.svg';
+import { useSlow } from '../../../hooks/useSlow';
+import { Skeleton } from '../Skeleton';
 
 import './DataTable.scss';
 
@@ -29,6 +37,8 @@ export type DataTableColumn<T> = {
     /** Clicks inside the cell do not open the row (menus, checkboxes). */
     interactive?: boolean;
     render: (row: T, index: number) => ReactNode;
+    /** Placeholder of the cell while loading; a short bar by default. */
+    skeleton?: ReactNode;
 };
 
 type DataTableProps<T> = {
@@ -42,11 +52,28 @@ type DataTableProps<T> = {
     defaultSort?: DataTableSort | null;
     /** Rows already come sorted (e.g. by the server). */
     manualSort?: boolean;
+    /** Links and buttons inside the row keep their own click. */
     onRowClick?: (row: T) => void;
+    /** Rows that `onRowClick` does not apply to look and act as plain ones. */
+    isRowClickable?: (row: T) => boolean;
     isRowSelected?: (row: T) => boolean;
+    /**
+     * Shows skeleton rows: at once while there is nothing to show, and only
+     * for a slow answer when rows are already on screen.
+     */
     loading?: boolean;
+    /** How many skeleton rows to show before the first answer. */
+    skeletonRows?: number;
     empty?: ReactNode;
     className?: string;
+};
+
+// A row appears once. Without this the browser plays the animation again
+// each time sorting moves the row to another place.
+const keepEntered = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) {
+        event.currentTarget.style.animation = 'none';
+    }
 };
 
 const compare = (a: unknown, b: unknown) => {
@@ -74,13 +101,17 @@ function DataTable<T>({
     defaultSort = null,
     manualSort = false,
     onRowClick,
+    isRowClickable,
     isRowSelected,
     loading = false,
+    skeletonRows = 6,
     empty = 'Nothing here yet',
     className = '',
 }: DataTableProps<T>) {
     const [ownSort, setOwnSort] = useState<DataTableSort | null>(defaultSort);
     const sort = sortProp !== undefined ? sortProp : ownSort;
+    const slow = useSlow(loading);
+    const showSkeleton = loading && (slow || !rows.length);
 
     const toggleSort = (column: DataTableColumn<T>) => {
         const next: DataTableSort =
@@ -124,9 +155,20 @@ function DataTable<T>({
     const cellClass = (column: DataTableColumn<T>, base: string) =>
         `${base}${column.align === 'end' ? ' data_table_cell_end' : ''}${
             column.mobileWidth === null ? ' data_table_cell_desktop' : ''
-        } ${column.className ?? ''}`.trim();
+        }${column.interactive ? ' data_table_cell_interactive' : ''} ${column.className ?? ''}`.trim();
 
     const openRow = (row: T) => onRowClick?.(row);
+
+    const onRowPress = (event: MouseEvent<HTMLDivElement>, row: T) => {
+        const target = event.target as Element;
+        // A click in a card or menu opened from the row also bubbles up here.
+        if (
+            event.currentTarget.contains(target) &&
+            !target.closest('a, button')
+        ) {
+            openRow(row);
+        }
+    };
 
     const onRowKeyDown = (event: KeyboardEvent<HTMLDivElement>, row: T) => {
         if (
@@ -140,7 +182,7 @@ function DataTable<T>({
 
     return (
         <div
-            className={`data_table${loading ? ' data_table_loading' : ''} ${className}`.trim()}
+            className={`data_table ${className}`.trim()}
             role="table"
             aria-label={ariaLabel}
             aria-busy={loading}
@@ -188,14 +230,43 @@ function DataTable<T>({
                 })}
             </div>
 
-            {sorted.length ? (
+            {showSkeleton ? (
+                Array.from(
+                    { length: rows.length || skeletonRows },
+                    (_, index) => (
+                        <div
+                            key={index}
+                            className="data_table_row data_table_skeleton"
+                            aria-hidden="true"
+                        >
+                            {columns.map((column) => (
+                                <span
+                                    key={column.key}
+                                    className={cellClass(
+                                        column,
+                                        'data_table_td',
+                                    )}
+                                >
+                                    {column.skeleton !== undefined ? (
+                                        column.skeleton
+                                    ) : (
+                                        <Skeleton width="60%" height={12} />
+                                    )}
+                                </span>
+                            ))}
+                        </div>
+                    ),
+                )
+            ) : sorted.length ? (
                 sorted.map((row, index) => {
-                    const clickable = Boolean(onRowClick);
+                    const clickable =
+                        Boolean(onRowClick) && (isRowClickable?.(row) ?? true);
                     return (
                         <div
                             key={rowKey(row)}
                             role="row"
                             tabIndex={clickable ? 0 : undefined}
+                            onAnimationEnd={keepEntered}
                             className={`data_table_row data_table_item app-transition${
                                 clickable ? ' data_table_item_clickable' : ''
                             }${
@@ -203,7 +274,11 @@ function DataTable<T>({
                                     ? ' data_table_item_selected'
                                     : ''
                             }`}
-                            onClick={clickable ? () => openRow(row) : undefined}
+                            onClick={
+                                clickable
+                                    ? (event) => onRowPress(event, row)
+                                    : undefined
+                            }
                             onKeyDown={
                                 clickable
                                     ? (event) => onRowKeyDown(event, row)
@@ -237,7 +312,7 @@ function DataTable<T>({
                 })
             ) : (
                 <div className="data_table_empty" role="row">
-                    <span role="cell">{loading ? '' : empty}</span>
+                    <span role="cell">{empty}</span>
                 </div>
             )}
         </div>

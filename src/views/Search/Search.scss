@@ -2,14 +2,15 @@
 
 .search_page {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    gap: var(--space-6, 28px);
-    @include page-column(var(--page-width-medium));
+    gap: var(--space-6);
+    @include page-column;
 
     &_hint {
-        font-size: var(--text-md);
-        color: var(--light-text-color);
-        animation: search_group_enter 240ms ease backwards;
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     &_field {
@@ -33,21 +34,14 @@
         }
     }
 
-    &_clear {
-        position: absolute;
-        top: 50%;
-        right: 6px;
-        transform: translateY(-50%);
-    }
-
     &_idle {
         display: flex;
         flex-direction: column;
-        gap: var(--space-6, 28px);
+        gap: var(--space-6);
     }
 
     &_section {
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Lets a whole section fold away (and give back its gap) before unmount.
@@ -55,9 +49,9 @@
         display: grid;
         grid-template-rows: 1fr;
         transition:
-            grid-template-rows 200ms ease,
-            margin-bottom 200ms ease,
-            opacity 160ms ease;
+            grid-template-rows var(--dur) var(--ease),
+            margin-bottom var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
 
         > * {
             min-height: 0;
@@ -66,7 +60,7 @@
 
         &_closed {
             grid-template-rows: 0fr;
-            margin-bottom: calc(-1 * var(--space-6, 28px));
+            margin-bottom: calc(-1 * var(--space-6));
             opacity: 0;
         }
     }
@@ -79,43 +73,71 @@
         list-style: none;
 
         &_item {
+            position: relative;
             display: flex;
             align-items: center;
-            gap: var(--space-2);
             max-height: 48px;
-            border-bottom: 1px solid var(--line-color);
-            animation: search_group_enter 200ms ease backwards;
+            padding: 0 var(--space-2);
+            border-bottom: 1px solid var(--border);
+            animation: search_group_enter var(--dur) var(--ease) backwards;
+
+            // The fill covers the whole row, the remove button included.
+            &::before {
+                position: absolute;
+                inset: 1px 0;
+                border-radius: var(--radius-sm);
+                background: var(--bg-hover);
+                opacity: 0;
+                content: '';
+                pointer-events: none;
+                transition: opacity var(--dur) var(--ease);
+            }
+
+            @include hover {
+                &::before {
+                    opacity: 1;
+                }
+            }
+
+            > * {
+                position: relative;
+            }
+
+            .icon_button {
+                @include hover {
+                    background: var(--bg-active);
+                }
+            }
 
             &_leaving {
                 overflow: hidden;
-                animation: search_row_leave 200ms ease forwards;
+                animation: search_row_leave var(--dur) var(--ease) forwards;
             }
         }
 
-        &_query {
-            display: flex;
+        // A quiet button as wide as the row; the row draws the hover fill.
+        &_query.action_button {
             flex: 1;
-            align-items: center;
-            gap: 10px;
+            justify-content: flex-start;
+            height: var(--row-height);
             min-width: 0;
-            padding: 10px 0;
-            color: var(--text-color);
-            font-size: var(--text-sm);
-            text-align: left;
+            padding: 0;
+            font-weight: 400;
+            color: var(--fg);
 
-            @include hover {
-                .search_page_recent_text {
-                    text-decoration: underline;
-                    text-underline-offset: 2px;
-                }
+            &:is(:hover, :active):not(.ui_button_disabled, .ui_button_loading) {
+                background: none;
+                box-shadow: none;
+            }
+
+            &:focus-visible {
+                outline-offset: -2px;
             }
         }
 
         &_icon {
             flex-shrink: 0;
-            width: 15px;
-            height: 15px;
-            color: var(--light-text-color);
+            color: var(--fg-muted);
 
             *[fill] {
                 fill: currentColor;
@@ -125,8 +147,8 @@
         &_text {
             min-width: 0;
             overflow: hidden;
+            line-height: 1.5;
             text-overflow: ellipsis;
-            white-space: nowrap;
         }
     }
 
@@ -134,7 +156,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
-        transition: opacity 160ms ease;
+        transition: opacity var(--dur) var(--ease);
 
         &_stale {
             opacity: 0.6;
@@ -142,8 +164,8 @@
     }
 
     .tabs_tab .search_page_tab_count {
-        margin-left: 6px;
-        color: var(--light-text-color);
+        margin-left: var(--space-2);
+        color: var(--fg-muted);
         font-variant-numeric: tabular-nums;
     }
 
@@ -151,7 +173,7 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-3);
-        animation: search_group_enter 240ms ease backwards;
+        animation: search_group_enter var(--dur) var(--ease) backwards;
     }
 
     // Post cards are bordered, so they need air between them.
@@ -163,130 +185,8 @@
         width: 14px;
         height: 14px;
         flex-shrink: 0;
-        color: var(--light-text-color);
-        transition: transform 300ms ease;
-    }
-}
-
-// Suggestions dropdown under the search field.
-.search_suggest {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    left: 0;
-    border: 1px solid var(--line-color);
-    border-radius: 12px;
-    background: var(--modal-window-body-background-color);
-    box-shadow: var(--menu-shadow);
-    overflow: hidden;
-    opacity: 0;
-    transform: translateY(-4px) scale(0.99);
-    transform-origin: center top;
-    pointer-events: none;
-    transition:
-        opacity 140ms ease,
-        transform 160ms ease;
-
-    &_visible {
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-        transition:
-            opacity 180ms ease,
-            transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    &_body {
-        max-height: min(360px, 50vh);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        transition: height 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    &_list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        padding: 6px;
-    }
-
-    &_group {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    &_title {
-        margin: 0;
-        padding: 6px 10px 4px;
-        color: var(--light-text-color);
-        font-size: var(--text-xs);
-        font-weight: 500;
-    }
-
-    &_item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        color: var(--text-color);
-        font-size: var(--text-sm);
-        cursor: pointer;
-        user-select: none;
-        animation: search_group_enter 160ms ease backwards;
-        transition: background-color 120ms ease;
-
-        &_active {
-            background: var(--bg-active);
-        }
-    }
-
-    &_lead {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-    }
-
-    &_icon {
-        width: 15px;
-        height: 15px;
-        color: var(--light-text-color);
-
-        *[fill] {
-            fill: currentColor;
-        }
-    }
-
-    &_tag {
-        color: var(--hashtag-color);
-        font-weight: 500;
-    }
-
-    &_name {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        gap: 4px;
-        font-weight: 500;
-    }
-
-    &_verified {
-        width: 13px;
-        height: 13px;
-    }
-
-    &_meta {
-        min-width: 0;
-        overflow: hidden;
-        color: var(--light-text-color);
-        font-size: var(--text-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        color: var(--fg-muted);
+        transition: transform var(--dur) var(--ease);
     }
 }
 
@@ -313,17 +213,7 @@
     .search_page_group,
     .search_page_section,
     .search_page_recent_item,
-    .search_page_hint,
-    .search_suggest_item {
+    .search_page_hint {
         animation: none;
-    }
-
-    .search_suggest,
-    .search_suggest_visible {
-        transform: none;
-    }
-
-    .search_suggest_body {
-        transition: none;
     }
 }

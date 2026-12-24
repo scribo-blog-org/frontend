@@ -16,31 +16,18 @@
         );
     }
 
-    &_bar {
+    // Fixed, not sticky: the feed scrolls in an inner container, and a sticky
+    // bar there can lag behind the scroll on phones.
+    &_bar.sticky_bar {
         display: none;
 
         @include screen() {
-            // Fixed, not sticky: the feed scrolls in an inner container, and
-            // a sticky bar there can lag behind the scroll on phones.
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 20;
             display: flex;
             align-items: stretch;
             justify-content: space-between;
             gap: var(--space-3);
-            box-sizing: border-box;
             height: var(--feed-bar-height);
             padding: 0 var(--container-padding, 16px);
-            @include glass-bar;
-            border-bottom: 1px solid transparent;
-            transition: border-color 220ms ease;
-        }
-
-        &_scrolled {
-            border-bottom-color: var(--line-color);
         }
     }
 
@@ -48,7 +35,7 @@
         display: flex;
         align-items: center;
         flex-shrink: 0;
-        color: var(--text-color);
+        color: var(--fg);
         transition: none;
     }
 
@@ -65,26 +52,13 @@
 
     &_tabs {
         display: flex;
-        align-items: stretch;
+        align-items: center;
         justify-content: flex-end;
         min-width: 0;
 
-        // The feed tabs are portaled here on phones; the bar owns the
-        // stickiness, background and hairline.
-        .posts_filters {
-            position: static;
-            display: flex;
-            align-items: center;
-            margin: 0;
-            padding: 0;
-
-            &::before {
-                content: none;
-            }
-        }
-
+        // The feed tabs are portaled here on phones.
         .tabs_tab {
-            padding: 5px 12px;
+            padding: var(--space-1) var(--space-3);
         }
     }
 
@@ -106,18 +80,5 @@
                 );
             }
         }
-    }
-}
-
-// Clips the full-width glass of the feed tabs without becoming a scroller.
-@media screen and (min-width: 769px) {
-    .page-layout:has(.feed-layout) {
-        overflow-x: clip;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .feed-layout_bar {
-        transition: none;
     }
 }

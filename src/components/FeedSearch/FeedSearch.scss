@@ -1,0 +1,19 @@
+@use '../../styles/helpers' as *;
+
+.feed_search {
+    position: relative;
+    flex: 0 1 280px;
+    min-width: 0;
+    margin-left: auto;
+
+    @include screen() {
+        display: none;
+    }
+
+    // Wider than the field, so a line of a post says something.
+    .search_suggest {
+        left: auto;
+        width: 400px;
+        transform-origin: right top;
+    }
+}

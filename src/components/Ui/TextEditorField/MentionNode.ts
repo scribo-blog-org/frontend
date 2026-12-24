@@ -1,5 +1,7 @@
 import { $createTextNode, TextNode } from 'lexical';
 
+import { $isCodeText } from './codeText';
+
 function isCompleteMention(text: any) {
     return /^@[a-zA-Z0-9_]{3,24}$/.test(text);
 }
@@ -109,7 +111,7 @@ export function $isMentionNode(node: any) {
 
 function registerMentionTextTransform(editor: any) {
     return editor.registerNodeTransform(TextNode, (textNode: any) => {
-        if (textNode.getParent()?.getType() === 'code') {
+        if ($isCodeText(textNode)) {
             if ($isMentionNode(textNode)) {
                 const plain = $createTextNode(textNode.getTextContent());
                 plain.setFormat(textNode.getFormat());
@@ -166,7 +168,7 @@ export function registerMentionTransform(editor: any) {
     const unregisterInCode = editor.registerNodeTransform(
         MentionNode,
         (node: any) => {
-            if (node.getParent()?.getType() === 'code') {
+            if ($isCodeText(node)) {
                 const plain = $createTextNode(node.getTextContent());
                 plain.setFormat(node.getFormat());
                 plain.setStyle(node.getStyle());

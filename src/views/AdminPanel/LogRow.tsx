@@ -1,7 +1,9 @@
 'use client';
 
+import Highlight from '../../components/Ui/Highlight';
 import Tooltip from '../../components/Ui/Tooltip';
-import ChevronDownIcon from '../../assets/svg/chevron-down.svg';
+import { Pill } from '../../components/Ui/Panel';
+import ChevronRightIcon from '../../assets/svg/chevron-right.svg';
 import { format_back } from '../../utils/format';
 import { formatDateTime } from './DashboardParts/format';
 
@@ -22,10 +24,7 @@ import {
     TextEntity,
     UserEntity,
 } from './LogEntities';
-import { useEffect, useRef } from 'react';
-import { useOverlayPresence } from '../../components/Ui/useOverlayEnter';
-
-import LogDetails from './LogDetails';
+import { LogRowItem } from './LogRowItem';
 import { describeChanges, reasonLabel } from './logFormat';
 import { TimingPlate } from './LogTiming';
 import { LEVELS, levelOf, typeOf } from './logTypes';
@@ -33,16 +32,22 @@ import { LEVELS, levelOf, typeOf } from './logTypes';
 const Changes = ({ changes }: any) => (
     <>
         {describeChanges(changes).map((row: any, index: any) => (
-            <span key={index} className="log_change">
-                <span className="log_change_label">{row.label}</span>
+            <Pill key={index} className="log_change">
+                <span>
+                    <Highlight>{row.label}</Highlight>
+                </span>
                 {row.from !== null ? (
                     <>
-                        <span className="log_change_from">{row.from}</span>
+                        <span className="log_change_from">
+                            <Highlight>{row.from}</Highlight>
+                        </span>
                         <Arrow />
                     </>
                 ) : null}
-                <span className="log_change_to">{row.to}</span>
-            </span>
+                <span className="log_change_to">
+                    <Highlight>{row.to}</Highlight>
+                </span>
+            </Pill>
         ))}
     </>
 );
@@ -50,14 +55,14 @@ const Changes = ({ changes }: any) => (
 const Quote = ({ text }: any) =>
     text ? (
         <span className="log_quote" title={text}>
-            «{text}»
+            «<Highlight>{text}</Highlight>»
         </span>
     ) : null;
 
 const ErrorText = ({ text, title }: any) =>
     text ? (
         <span className="log_quote log_quote_error" title={title ?? text}>
-            {text}
+            <Highlight>{text}</Highlight>
         </span>
     ) : null;
 
@@ -297,44 +302,8 @@ const detailsOf = (log: any, setFilter?: any) => {
     }
 };
 
-const LogRow = ({
-    log,
-    users,
-    posts,
-    setFilter,
-    expanded = false,
-    onToggle,
-    onPrev,
-    onNext,
-    position,
-    total,
-    hasMore,
-}: any) => {
-    const itemRef = useRef<any>(null);
-
-    const handleClick = (event: any) => {
-        if (
-            !event.currentTarget.contains(event.target) ||
-            event.target.closest('.log_entity:not(.log_entity_muted)')
-        ) {
-            return;
-        }
-
-        onToggle?.();
-    };
-
-    useEffect(() => {
-        if (expanded) {
-            itemRef.current?.scrollIntoView({
-                block: 'nearest',
-                behavior: 'smooth',
-            });
-        }
-    }, [expanded]);
-
-    const { mounted: detailsMounted, visible: detailsVisible } =
-        useOverlayPresence(expanded);
-
+/** One event of the list; its details open in a drawer. */
+const LogRow = ({ log, users, posts, setFilter, selected, onOpen }: any) => {
     const config = typeOf(log);
     const level = levelOf(log);
     const data = log.data ?? {};
@@ -355,91 +324,38 @@ const LogRow = ({
     );
 
     return (
-        <div
-            ref={itemRef}
-            className={`log_item${expanded ? ' log_item_expanded' : ''}`}
-        >
-            <div
-                className={`log_row log_row_level_${level}`}
-                role="button"
-                tabIndex={0}
-                aria-expanded={expanded}
-                onClick={handleClick}
-                onKeyDown={(event: any) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        onToggle?.();
-                    }
-                }}
-            >
-                <span
-                    className="log_row_level"
-                    title={`${LEVELS[level]} · ${config.title}`}
-                />
-                <div className="log_row_actor">{actor}</div>
-                <span className="log_row_verb">{config.text(log)}</span>
-                <div className="log_row_object">
-                    {objectOf(log, config, {
-                        users,
-                        posts,
-                        setFilter,
-                    })}
-                </div>
-                <div className="log_row_details" title={details.title}>
-                    {details.node}
-                    {data.repeats ? (
-                        <span
-                            className="log_badge log_badge_mono log_repeats"
-                            title={`${data.repeats} similar events were skipped`}
-                        >
-                            +{data.repeats}
-                        </span>
-                    ) : null}
-                </div>
-                <Tooltip
-                    text={formatDateTime(log.date_time)}
-                    className="log_row_time"
-                >
-                    <span>{format_back(log.date_time)}</span>
-                </Tooltip>
-                <ChevronDownIcon className="log_row_chevron" />
+        <LogRowItem level={level} selected={selected} onOpen={onOpen}>
+            <span
+                className="log_row_level"
+                title={`${LEVELS[level]} · ${config.title}`}
+            />
+            <div className="log_row_actor">{actor}</div>
+            <span className="log_row_verb">
+                <Highlight>{config.text(log)}</Highlight>
+            </span>
+            <div className="log_row_object">
+                {objectOf(log, config, { users, posts, setFilter })}
             </div>
-            <div
-                className={`log_item_collapse${detailsVisible ? ' log_item_collapse_open' : ''}`}
-            >
-                <div className="log_item_collapse_inner">
-                    {detailsMounted ? (
-                        <LogDetails
-                            log={log}
-                            config={config}
-                            level={level}
-                            names={{
-                                user: users.find(
-                                    (u: any) => u._id === String(data.user),
-                                )?.nick_name,
-                                target: users.find(
-                                    (u: any) =>
-                                        u._id ===
-                                        String(
-                                            data.target_user ??
-                                                data.updated_user,
-                                        ),
-                                )?.nick_name,
-                                post: posts.find(
-                                    (p: any) => p._id === data.post,
-                                )?.title,
-                            }}
-                            setFilter={setFilter}
-                            onPrev={onPrev}
-                            onNext={onNext}
-                            position={position}
-                            total={total}
-                            hasMore={hasMore}
-                        />
-                    ) : null}
-                </div>
+            <div className="log_row_details" title={details.title}>
+                {details.node}
+                {data.repeats ? (
+                    <Pill
+                        mono
+                        className="log_repeats"
+                        title={`${data.repeats} similar events were skipped`}
+                    >
+                        +{data.repeats}
+                    </Pill>
+                ) : null}
             </div>
-        </div>
+            <Tooltip
+                text={formatDateTime(log.date_time)}
+                className="log_row_time"
+            >
+                <span>{format_back(log.date_time)}</span>
+            </Tooltip>
+            <ChevronRightIcon className="log_row_chevron" />
+        </LogRowItem>
     );
 };
 

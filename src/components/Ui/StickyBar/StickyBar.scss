@@ -1,0 +1,52 @@
+@use '../../../styles/helpers' as *;
+
+.sticky_bar {
+    --sticky-bar-padding: var(--space-3);
+
+    // Sits over the page's top padding, already where it sticks: it doesn't
+    // move when the scroll starts.
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    box-sizing: border-box;
+    align-content: center;
+    min-width: 0;
+    min-height: var(--page-bar-height);
+    margin-top: calc(-1 * var(--page-padding-top, 0px));
+    padding-block: var(--sticky-bar-padding);
+
+    // The glass is a layer of its own: a backdrop-filter on the bar itself
+    // would switch off the blur of menus opened from it. In a page column it
+    // reaches both edges of the panel (--sticky-bar-bleed, DefaultContainer);
+    // PageLayout clips the rest. The glass is always on (it can't be seen over
+    // an empty page), so nothing shows through while the hairline fades in.
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 calc(-1 * var(--sticky-bar-bleed, 0px));
+        z-index: -1;
+        border-bottom: 1px solid transparent;
+        pointer-events: none;
+        transition: border-color var(--dur) var(--ease);
+        @include glass-bar;
+    }
+
+    &_stuck::before {
+        border-bottom-color: var(--border);
+    }
+
+    &_fixed {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        min-height: 0;
+        margin: 0;
+        padding-block: 0;
+
+        &::before {
+            inset: 0;
+        }
+    }
+}

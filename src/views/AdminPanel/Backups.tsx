@@ -21,6 +21,7 @@ import {
     Pill,
 } from '../../components/Ui/Panel';
 import Pagination from '../../components/Ui/Pagination';
+import { PageToolbar } from '../../components/TabsPage/toolbar';
 import Loading from '../../components/Ui/Loading';
 import Tooltip from '../../components/Ui/Tooltip';
 import DataTable from '../../components/Ui/DataTable';
@@ -36,6 +37,8 @@ import WarningIcon from '../../assets/svg/warning-icon.svg';
 import LoginIcon from '../../assets/svg/login.svg';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import ActionButton from '../../components/Ui/ActionButton';
+import DropFile from '../../components/Ui/DropFile';
+import Field from '../../components/Ui/Field';
 import Drawer from '../../components/Ui/Drawer';
 import ModalFooter from '../../components/Ui/ModalFooter';
 import DangerButton from '../../components/Ui/DangerButton/index';
@@ -131,7 +134,11 @@ const TypePills = ({ item, current }: any) => (
         <Pill tone={item.kind === 'pre_restore' ? 'warning' : 'neutral'}>
             {kindLabel(item)}
         </Pill>
-        {current ? <Pill tone="info">Current</Pill> : null}
+        {current ? (
+            <Pill tone="success" dot>
+                Current
+            </Pill>
+        ) : null}
     </span>
 );
 
@@ -307,6 +314,115 @@ const BackupDrawer = ({
     );
 };
 
+/** Choose an archive, then send it. `onUpload` answers with an error text. */
+const UploadDialog = ({ maxBytes, onCancel, onUpload }: any) => {
+    const [file, setFile] = useState<File | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+
+    // A file dropped past the zone would open instead of this page.
+    useEffect(() => {
+        const ignore = (event: DragEvent) => event.preventDefault();
+        window.addEventListener('dragover', ignore);
+        window.addEventListener('drop', ignore);
+        return () => {
+            window.removeEventListener('dragover', ignore);
+            window.removeEventListener('drop', ignore);
+        };
+    }, []);
+
+    const submit = async () => {
+        if (!file || isUploading) return;
+        setIsUploading(true);
+        setError(null);
+        try {
+            setError(await onUpload(file));
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    return (
+        <>
+            <Field error={error}>
+                <DropFile
+                    variant="file"
+                    value={file}
+                    fileNote={file ? formatSize(file.size) : ''}
+                    onChange={(next: File | null) => {
+                        setFile(next);
+                        setError(null);
+                    }}
+                    fileTypes={
+                        maxBytes
+                            ? `Backup archive, up to ${formatSize(maxBytes)}`
+                            : 'Backup archive'
+                    }
+                    maxSizeBytes={maxBytes || Infinity}
+                    sizeError={`File is larger than ${formatSize(maxBytes)}`}
+                    addNewErrors={(errors: string[]) => setError(errors[0])}
+                    errors={Boolean(error)}
+                    disabled={isUploading}
+                />
+            </Field>
+            <ModalFooter hint="The current data stays untouched until you restore">
+                <ActionButton disabled={isUploading} onClick={onCancel}>
+                    Cancel
+                </ActionButton>
+                <PrimaryButton
+                    onClick={submit}
+                    disabled={!file}
+                    isLoading={isUploading}
+                >
+                    <UploadIcon />
+                    {isUploading ? 'Uploading and checking…' : 'Upload'}
+                </PrimaryButton>
+            </ModalFooter>
+        </>
+    );
+};
+
+const RunDialog = ({ info, onCancel, onRun }: any) => {
+    const [isStarting, setIsStarting] = useState(false);
+
+    const run = async () => {
+        if (isStarting) return;
+        setIsStarting(true);
+        try {
+            await onRun();
+        } finally {
+            setIsStarting(false);
+        }
+    };
+
+    return (
+        <>
+            <MetaGrid
+                items={[
+                    { label: 'Database', value: info?.db_name },
+                    { label: 'App version', value: info?.app_version },
+                    { label: 'Data version', value: info?.db_version },
+                    {
+                        label: 'Next scheduled',
+                        value: info?.schedule_at_utc
+                            ? `${info.schedule_at_utc} UTC`
+                            : null,
+                    },
+                ]}
+            />
+            <ModalFooter>
+                <ActionButton disabled={isStarting} onClick={onCancel}>
+                    Cancel
+                </ActionButton>
+                <PrimaryButton onClick={run} isLoading={isStarting}>
+                    <BackupIcon />
+                    Run
+                </PrimaryButton>
+            </ModalFooter>
+        </>
+    );
+};
+
 const UploadedDialog = ({ item, info, duplicate }: any) => (
     <>
         <Banner tone={duplicate ? 'info' : 'success'} icon={<InfoIcon />}>
@@ -393,6 +509,8 @@ const RestoreDialog = ({ item, info, onCancel, onStarted, showToast }: any) => {
     );
 };
 
+const PAGE_SIZE = 50;
+
 const BackupsPage = () => {
     const { showToast, showModalWindow, requestCloseModal } =
         useContext(AppContext);
@@ -409,11 +527,11 @@ const BackupsPage = () => {
         item: null,
         open: false,
     });
-    const fileInput = useRef<any>(null);
+    const uploadingRef = useRef(false);
     const wasRestoring = useRef<any>(false);
 
     const load = useCallback(async () => {
-        const result = await getBackups({ page, limit: 9 });
+        const result = await getBackups({ page, limit: PAGE_SIZE });
 
         if (!result.status) {
             showToast({ type: 'error', message: result.message });
@@ -482,44 +600,64 @@ const BackupsPage = () => {
             return;
         }
 
+        requestCloseModal();
         showToast({ type: 'success', message: 'Backup started' });
         setPage(1);
         await load();
     };
 
-    const upload = async (event: any) => {
-        const file = event.target.files?.[0];
-        event.target.value = '';
+    const askRun = () =>
+        showModalWindow({
+            title: 'Run a backup?',
+            subtitle:
+                'Saves the database and uploaded files. The site keeps working meanwhile.',
+            icon: <BackupIcon />,
+            content: (
+                <RunDialog
+                    info={info}
+                    onCancel={requestCloseModal}
+                    onRun={start}
+                />
+            ),
+            showCloseButton: false,
+            closeFunc: () => {},
+        });
 
-        if (!file) {
-            return;
-        }
+    const askUpload = () =>
+        showModalWindow({
+            title: 'Upload a backup',
+            subtitle: 'The archive is checked and added to the list.',
+            icon: <UploadIcon />,
+            content: (
+                <UploadDialog
+                    maxBytes={info?.upload_max_bytes}
+                    onCancel={requestCloseModal}
+                    onUpload={upload}
+                />
+            ),
+            showCloseButton: false,
+            // Closing would not stop the upload, only hide it.
+            beforeClose: () => !uploadingRef.current,
+            closeFunc: () => {},
+        });
 
-        if (info?.upload_max_bytes && file.size > info.upload_max_bytes) {
-            showToast({
-                type: 'error',
-                message: `File is larger than ${formatSize(info.upload_max_bytes)}`,
-            });
-            return;
-        }
-
-        if (starting || uploading) return;
-
+    const upload = async (file: File): Promise<string | null> => {
+        uploadingRef.current = true;
         setUploading(true);
         let result;
         try {
             result = await uploadBackup(file);
         } finally {
+            uploadingRef.current = false;
             setUploading(false);
         }
 
         if (!result.status) {
-            showToast({ type: 'error', message: result.message });
-            return;
+            return result.message || 'Could not upload the archive';
         }
 
         setPage(1);
-        await load();
+        void load();
         showModalWindow({
             title: result.data?.already_listed
                 ? 'This backup is already in the list'
@@ -556,6 +694,7 @@ const BackupsPage = () => {
             showCloseButton: false,
             closeFunc: () => {},
         });
+        return null;
     };
 
     const download = async (item: any) => {
@@ -578,6 +717,7 @@ const BackupsPage = () => {
     const askRestore = (item: any) => {
         showModalWindow({
             title: 'Restore this backup?',
+            type: 'window',
             subtitle: 'Replaces the current database and uploaded files.',
             icon: <RestoreIcon />,
             content: (
@@ -599,20 +739,20 @@ const BackupsPage = () => {
         });
     };
 
-    if (loading) {
-        return <Loading size={40} />;
-    }
-
     const last = info?.last_restore;
-    const newestId = items.reduce(
-        (newest: any, item: any) =>
-            !newest ||
-            new Date(item.started_at).getTime() >
-                new Date(newest.started_at).getTime()
-                ? item
-                : newest,
-        null,
-    )?._id;
+    // Newest first, so only the first page can hold the current backup.
+    const newestId =
+        page === 1
+            ? items.reduce(
+                  (newest: any, item: any) =>
+                      !newest ||
+                      new Date(item.started_at).getTime() >
+                          new Date(newest.started_at).getTime()
+                          ? item
+                          : newest,
+                  null,
+              )?._id
+            : undefined;
     const job = info?.restore_job;
     const busy = running || restoring || starting || uploading;
 
@@ -721,47 +861,34 @@ const BackupsPage = () => {
 
     return (
         <div className="admin_backups">
-            <header className="admin_section_head">
-                <div className="admin_section_head_copy">
-                    <p className="admin_section_subtitle">
-                        {info && !info.enabled
-                            ? 'Backups are disabled in this environment.'
-                            : 'Archives of the database and uploaded files.'}
-                    </p>
-                </div>
-                <div className="admin_backups_actions">
+            <PageToolbar>
+                <div className="admin_toolbar_actions">
                     {info?.upload_enabled ? (
-                        <>
-                            <input
-                                ref={fileInput}
-                                type="file"
-                                hidden
-                                onChange={upload}
-                            />
-                            <ActionButton
-                                size="sm"
-                                onClick={() => fileInput.current?.click()}
-                                isLoading={uploading}
-                                disabled={busy}
-                            >
-                                <UploadIcon />
-                                {uploading
-                                    ? 'Uploading and checking…'
-                                    : 'Upload a backup'}
-                            </ActionButton>
-                        </>
+                        <ActionButton
+                            size="sm"
+                            onClick={askUpload}
+                            disabled={busy}
+                        >
+                            <UploadIcon />
+                            Upload a backup
+                        </ActionButton>
                     ) : null}
                     <PrimaryButton
                         size="sm"
-                        onClick={start}
-                        isLoading={starting}
+                        onClick={askRun}
                         disabled={!info?.enabled || busy}
                     >
                         <BackupIcon />
                         {running ? 'Backup in progress…' : 'Run a backup'}
                     </PrimaryButton>
                 </div>
-            </header>
+            </PageToolbar>
+
+            {info && !info.enabled ? (
+                <p className="admin_section_subtitle">
+                    Backups are disabled in this environment.
+                </p>
+            ) : null}
 
             {restoring ? (
                 <Banner tone="warning" icon={<WarningIcon />}>
@@ -795,6 +922,7 @@ const BackupsPage = () => {
             ) : null}
 
             <Pagination
+                scrollToTop
                 content={items}
                 page={page - 1}
                 pagesCount={pagesCount}
@@ -806,6 +934,7 @@ const BackupsPage = () => {
                         columns={columns}
                         rows={visible}
                         rowKey={(item: any) => String(item._id)}
+                        loading={loading}
                         empty="No backups yet"
                         onRowClick={(item: any) =>
                             setDrawer({ item, open: true })
@@ -821,7 +950,7 @@ const BackupsPage = () => {
                 }
                 info={info}
                 open={drawer.open}
-                current={drawer.item?._id === newestId}
+                current={Boolean(drawer.item) && drawer.item._id === newestId}
                 busy={busy}
                 downloading={
                     Boolean(drawer.item) && downloadingId === drawer.item._id

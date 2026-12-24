@@ -53,7 +53,6 @@ import {
     notifyTyping,
     notifyTypingStop,
 } from '../../sockets/typing';
-import MessageStatus from '../../components/MessageStatus';
 import ActionButton from '../../components/Ui/ActionButton';
 import { Banner } from '../../components/Ui/Panel';
 import DangerButton from '../../components/Ui/DangerButton';
@@ -61,7 +60,7 @@ import Popup from '../../components/Ui/Popup';
 import PrimaryButton from '../../components/Ui/PrimaryButton';
 import InputField from '../../components/Ui/InputField';
 import RichInputField from '../../components/RichInputField';
-import MessageContent from '../../components/MessageContent';
+import MessageBubble from '../../components/MessageBubble';
 import Loading from '../../components/Ui/Loading';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import { messagePreviewText, quotePreviewText } from '../../utils/chatMessage';
@@ -101,7 +100,9 @@ import {
 import { canShowPresence, lastSeenLabel, useMinuteTick } from './chatPresence';
 import ConversationRow from './conversationRow';
 import { NewChatForm } from './newChat';
-import { GroupPanel, confirmLeaveGroup, useMediaQuery } from './groupPanel';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { DirectPanel } from './chatInfo';
+import { GroupPanel, confirmLeaveGroup } from './groupPanel';
 import {
     ChatSearchBar,
     messageMatches,
@@ -116,7 +117,12 @@ const LIST_TABS = [
     { key: 'groups', title: 'Groups' },
 ];
 
-const GROUP_PANEL_KEY = 'scribo.messages.groupPanel';
+type ChatKind = 'group' | 'direct';
+
+const INFO_PANEL_KEYS: Record<ChatKind, string> = {
+    group: 'scribo.messages.groupPanel',
+    direct: 'scribo.messages.directPanel',
+};
 const OLDER_PAGE_SIZE = 100;
 // Upper bound of history pages one search step may pull in, so a query with
 // no hits in a long chat does not download the whole history.
@@ -252,7 +258,7 @@ const groupReactions = (reactions: any[] = [], profileId: any) => {
     return groups;
 };
 
-const REACTIONS_MOTION_MS = 280;
+const REACTIONS_MOTION_MS = 340;
 
 // The row of chips grows open when the first reaction lands and folds shut
 // when the last one goes; single chips pop in and shrink away. Reactions a
@@ -818,6 +824,7 @@ const MessageItem = memo(
         message,
         motionKey,
         groupChat,
+        peer,
         runFirst = true,
         runLast = true,
         leaveHeight,
@@ -831,7 +838,12 @@ const MessageItem = memo(
         const isLeaving = leaveHeight !== undefined;
         const isOwn = message.is_own;
         const isDeleted = Boolean(message.deleted_at);
-        const hasEmbeds = !isDeleted && /https?:\/\//.test(message.text || '');
+        // Incoming messages carry who sent them, in groups and direct chats:
+        // the name over the first message of a run, the avatar by the last.
+        const showSender = !isOwn && !isDeleted;
+        const sender = message.sender?.nick_name
+            ? message.sender
+            : (peer ?? message.sender);
         const replyTargetId = message.reply_to || message.reply_preview?._id;
         const onLayoutChange = useCallback(
             () => ui.current.scrollIfPinned(),
@@ -844,7 +856,7 @@ const MessageItem = memo(
                 data-motion-key={motionKey}
                 className={`messages_item app-transition${
                     isOwn ? ' messages_item_own' : ''
-                }${isLeaving ? ' messages_item_leaving' : ''}${
+                }${runFirst ? ' messages_item_run_start' : ''}${isLeaving ? ' messages_item_leaving' : ''}${
                     motion ? ' messages_item_enter' : ''
                 }${motion === 'to' ? ' messages_item_enter_open' : ''}${
                     isMenuTarget ? ' messages_item_menu_target' : ''
@@ -956,15 +968,13 @@ const MessageItem = memo(
                     ) : null}
                     <div
                         className={`messages_bubble_wrap${
-                            groupChat && !isOwn
-                                ? ' messages_bubble_wrap_incoming'
-                                : ''
+                            showSender ? ' messages_bubble_wrap_incoming' : ''
                         }`}
                     >
-                        {groupChat && !isOwn && !isDeleted ? (
+                        {showSender ? (
                             runLast ? (
                                 <UserBadge
-                                    data={message.sender}
+                                    data={sender}
                                     avatarOnly
                                     size={32}
                                     className="messages_group_avatar"
@@ -977,87 +987,39 @@ const MessageItem = memo(
                             )
                         ) : null}
                         <div className="messages_bubble_column">
-                            {groupChat && !isOwn && !isDeleted && runFirst ? (
+                            {showSender && runFirst ? (
                                 <span
                                     className="messages_sender"
                                     style={{
-                                        color: senderColor(message.sender?._id),
+                                        color: senderColor(sender?._id),
                                     }}
                                 >
-                                    {message.sender?.nick_name || 'User'}
+                                    {sender?.nick_name || 'User'}
                                 </span>
                             ) : null}
-                            <div className="messages_bubble">
-                                {replyQuote ? (
-                                    replyQuote.deleted ? (
-                                        <div className="messages_quote messages_quote_deleted app-transition">
-                                            <span className="messages_quote_author">
-                                                {replyQuote.author}
-                                            </span>
-                                            <span className="messages_quote_text">
-                                                {replyQuote.text}
-                                            </span>
-                                        </div>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="messages_quote app-transition"
-                                            onClick={() =>
-                                                ui.current.handleReplyPreviewClick(
-                                                    {
-                                                        _id: replyTargetId,
-                                                        deleted:
-                                                            replyQuote.deleted,
-                                                    },
-                                                )
-                                            }
-                                        >
-                                            <span className="messages_quote_author">
-                                                {replyQuote.author}
-                                            </span>
-                                            <span className="messages_quote_text">
-                                                {replyQuote.text}
-                                            </span>
-                                        </button>
-                                    )
-                                ) : null}
-
-                                <div
-                                    className={`messages_body${
-                                        hasEmbeds
-                                            ? ' messages_body_with_post'
-                                            : ''
-                                    }`}
-                                >
-                                    <MessageContent
-                                        text={message.text}
-                                        className="messages_text"
-                                        deleted={isDeleted}
-                                        onLayoutChange={onLayoutChange}
+                            <MessageBubble
+                                text={message.text}
+                                time={format_time(message.created_at)}
+                                own={isOwn}
+                                deleted={isDeleted}
+                                edited={Boolean(message.edited_at)}
+                                status={message.status}
+                                quote={replyQuote}
+                                onQuoteClick={() =>
+                                    ui.current.handleReplyPreviewClick({
+                                        _id: replyTargetId,
+                                        deleted: replyQuote?.deleted,
+                                    })
+                                }
+                                onLayoutChange={onLayoutChange}
+                                reactions={
+                                    <MessageReactions
+                                        message={message}
+                                        ui={ui}
+                                        hold={isMenuSource}
                                     />
-
-                                    <div className="messages_meta">
-                                        <span className="messages_time">
-                                            {format_time(message.created_at)}
-                                        </span>
-                                        {message.edited_at ? (
-                                            <span className="messages_edited">
-                                                updated
-                                            </span>
-                                        ) : null}
-                                        {isOwn ? (
-                                            <MessageStatus
-                                                status={message.status}
-                                            />
-                                        ) : null}
-                                    </div>
-                                </div>
-                                <MessageReactions
-                                    message={message}
-                                    ui={ui}
-                                    hold={isMenuSource}
-                                />
-                            </div>
+                                }
+                            />
                         </div>
                     </div>
                 </div>
@@ -1068,6 +1030,7 @@ const MessageItem = memo(
         prev.message === next.message &&
         prev.motionKey === next.motionKey &&
         prev.groupChat === next.groupChat &&
+        prev.peer === next.peer &&
         prev.runFirst === next.runFirst &&
         prev.runLast === next.runLast &&
         prev.leaveHeight === next.leaveHeight &&
@@ -1129,7 +1092,7 @@ const MessagesPage = () => {
         setMenuSourceId((current) =>
             current && leavingIdsRef.current.has(current) ? null : current,
         );
-        const timer = window.setTimeout(() => setMenuSourceId(null), 280);
+        const timer = window.setTimeout(() => setMenuSourceId(null), 300);
         return () => window.clearTimeout(timer);
     }, [messageMenu]);
     const [onlineByUserId, setOnlineByUserId] = useState<any>({});
@@ -1167,8 +1130,11 @@ const MessagesPage = () => {
     const [searchCurrentId, setSearchCurrentId] = useState<string | null>(null);
     const [isSearchingOlder, setIsSearchingOlder] = useState(false);
     const searchTokenRef = useRef(0);
-    const [groupPanelPreferred, setGroupPanelPreferred] = useState(true);
-    const [groupDrawerOpen, setGroupDrawerOpen] = useState(false);
+    // Whether the info column is open, remembered per kind of chat.
+    const [infoPreferred, setInfoPreferred] = useState<
+        Record<ChatKind, boolean>
+    >({ group: true, direct: false });
+    const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
     const isWide = useMediaQuery('(min-width: 1360px)');
     useMinuteTick();
 
@@ -2083,14 +2049,19 @@ const MessagesPage = () => {
         setSearchQuery('');
         setSearchCurrentId(null);
         setIsSearchingOlder(false);
-        setGroupDrawerOpen(false);
+        setInfoDrawerOpen(false);
     }, [conversationId, updateHasOlder]);
 
     useEffect(() => {
-        const stored = window.localStorage.getItem(GROUP_PANEL_KEY);
-        if (stored !== null) {
-            setGroupPanelPreferred(stored === '1');
-        }
+        const stored = (kind: ChatKind, fallback: boolean) => {
+            const value = window.localStorage.getItem(INFO_PANEL_KEYS[kind]);
+            return value === null ? fallback : value === '1';
+        };
+
+        setInfoPreferred({
+            group: stored('group', true),
+            direct: stored('direct', false),
+        });
     }, []);
 
     // Older history is fetched on demand (search). Each page is put above the
@@ -3052,7 +3023,7 @@ const MessagesPage = () => {
 
     useEffect(() => {
         if (!contextSignature) {
-            const timer = window.setTimeout(() => setContextFrame(null), 320);
+            const timer = window.setTimeout(() => setContextFrame(null), 340);
             return () => window.clearTimeout(timer);
         }
 
@@ -3920,6 +3891,14 @@ const MessagesPage = () => {
         [conversations],
     );
 
+    const followIds = useMemo<string[]>(
+        () =>
+            (profile?.follows || []).map((item: any) =>
+                String(item?._id ?? item),
+            ),
+        [profile?.follows],
+    );
+
     const knownNickByUserId = useMemo(() => {
         const map: Record<string, string> = {};
 
@@ -4186,7 +4165,6 @@ const MessagesPage = () => {
     useSearchHighlights({
         needle,
         matchIds: searchMatchIds,
-        currentId: searchCurrentId,
         version: messages,
     });
 
@@ -4206,7 +4184,8 @@ const MessagesPage = () => {
     const openCreateGroup = useCallback(() => {
         showModalWindow({
             title: 'New group',
-            subtitle: 'Add a name, a photo and people',
+            subtitle: 'People, then a name and a photo',
+            type: 'window',
             icon: <PeoplesIcon />,
             size: 'small',
             showCloseButton: true,
@@ -4214,6 +4193,8 @@ const MessagesPage = () => {
             content: (
                 <CreateGroupForm
                     profileId={profile?._id}
+                    chatPeople={directPeople}
+                    followIds={followIds}
                     showToast={showToast}
                     onClose={requestCloseModal}
                     onCreated={(detail: any) => {
@@ -4226,6 +4207,8 @@ const MessagesPage = () => {
     }, [
         showModalWindow,
         profile?._id,
+        directPeople,
+        followIds,
         showToast,
         requestCloseModal,
         applyGroupUpdate,
@@ -4236,6 +4219,7 @@ const MessagesPage = () => {
         showModalWindow({
             title: 'New chat',
             subtitle: 'Who do you want to write to?',
+            type: 'window',
             icon: <MessageIcon />,
             size: 'small',
             showCloseButton: true,
@@ -4243,9 +4227,7 @@ const MessagesPage = () => {
             content: (
                 <NewChatForm
                     profileId={profile?._id}
-                    followIds={(profile?.follows || []).map((item: any) =>
-                        String(item?._id ?? item),
-                    )}
+                    followIds={followIds}
                     chatUserIds={directPeople.map((user: any) =>
                         String(user._id),
                     )}
@@ -4272,7 +4254,7 @@ const MessagesPage = () => {
     }, [
         showModalWindow,
         profile?._id,
-        profile?.follows,
+        followIds,
         directPeople,
         conversations,
         requestCloseModal,
@@ -4280,25 +4262,67 @@ const MessagesPage = () => {
         showToast,
     ]);
 
-    const groupPanelInline = Boolean(
-        groupChat && isGroupChat(activeConversation) && isWide,
-    );
-    const groupPanelShown = groupPanelInline
-        ? groupPanelPreferred
-        : groupDrawerOpen;
+    const chatKind: ChatKind = groupChat ? 'group' : 'direct';
+    const infoLabel = groupChat ? 'Group info' : 'Chat info';
+    const infoInline = Boolean(isWide && conversationId && activeConversation);
+    const infoOpen = infoPreferred[chatKind];
+    const infoShown = infoInline ? infoOpen : infoDrawerOpen;
 
-    const toggleGroupPanel = useCallback(() => {
+    const toggleInfo = useCallback(() => {
         if (!isWide) {
-            setGroupDrawerOpen((current) => !current);
+            setInfoDrawerOpen((current) => !current);
             return;
         }
 
-        setGroupPanelPreferred((current) => {
-            const next = !current;
-            window.localStorage.setItem(GROUP_PANEL_KEY, next ? '1' : '0');
-            return next;
-        });
-    }, [isWide]);
+        const next = !infoPreferred[chatKind];
+        window.localStorage.setItem(
+            INFO_PANEL_KEYS[chatKind],
+            next ? '1' : '0',
+        );
+        setInfoPreferred((current) => ({ ...current, [chatKind]: next }));
+    }, [isWide, infoPreferred, chatKind]);
+
+    const messagesRevision = `${messages.length}:${messages.at(-1)?._id ?? ''}`;
+
+    const renderInfo = ({
+        active,
+        onClose,
+        onLeft,
+    }: {
+        active: boolean;
+        onClose?: () => void;
+        onLeft: (id: string) => void;
+    }) =>
+        !activeConversation ? null : isGroupChat(activeConversation) ? (
+            <GroupPanel
+                key={activeConversation._id}
+                group={activeConversation}
+                profileId={profile._id}
+                chatPeople={directPeople}
+                followIds={followIds}
+                revision={messagesRevision}
+                active={active}
+                onlineByUserId={onlineByUserId}
+                activityAtByUserId={activityAtByUserId}
+                showToast={showToast}
+                showModalWindow={showModalWindow}
+                requestCloseModal={requestCloseModal}
+                onUpdated={applyGroupUpdate}
+                onLeft={onLeft}
+                onClose={onClose}
+            />
+        ) : (
+            <DirectPanel
+                key={activeConversation._id}
+                conversation={activeConversation}
+                online={participantOnline}
+                lastSeen={participantLastSeen}
+                revision={messagesRevision}
+                active={active}
+                showToast={showToast}
+                onClose={onClose}
+            />
+        );
 
     const leaveActiveGroup = useCallback(() => {
         if (!isGroupChat(activeConversation)) {
@@ -4329,7 +4353,7 @@ const MessagesPage = () => {
             showModalWindow({
                 title: invite?.title || 'Join this chat?',
                 subtitle: `Invitation · ${Number(invite?.member_count) || 0} people`,
-                icon: <ModalAvatar src={invite?.photo} />,
+                icon: <ModalAvatar src={invite?.photo} title={invite?.title} />,
                 size: 'small',
                 showCloseButton: false,
                 closeFunc: () => {
@@ -4430,7 +4454,7 @@ const MessagesPage = () => {
         }
 
         setIsRevealingChat(true);
-        const timer = window.setTimeout(() => setIsRevealingChat(false), 320);
+        const timer = window.setTimeout(() => setIsRevealingChat(false), 340);
         return () => window.clearTimeout(timer);
     }, [isChatLoading, conversationId]);
 
@@ -4471,7 +4495,6 @@ const MessagesPage = () => {
     if (!profile) {
         return (
             <div className="messages_page">
-                <h1 className="messages_title">Messages</h1>
                 <div className="messages_empty_state">
                     <p>Log in to open messages.</p>
                     <ActionButton onClick={() => navigate('/auth/login')}>
@@ -4537,7 +4560,18 @@ const MessagesPage = () => {
             >
                 <SplitLayout.Aside className="messages_sidebar">
                     <div className="messages_sidebar_head">
-                        <h1 className="messages_title">Messages</h1>
+                        <InputField
+                            className="messages_sidebar_search"
+                            type="search"
+                            icon={<SearchIcon />}
+                            placeholder="Search"
+                            aria-label="Search chats"
+                            value={conversationFilter}
+                            onChange={(event: any) =>
+                                setConversationFilter(event.target.value)
+                            }
+                            onClear={() => setConversationFilter('')}
+                        />
                         <Popup
                             className="messages_new_trigger"
                             body={[
@@ -4560,18 +4594,8 @@ const MessagesPage = () => {
                             </IconButton>
                         </Popup>
                     </div>
-                    <InputField
-                        className="messages_sidebar_search"
-                        type="search"
-                        icon={<SearchIcon />}
-                        placeholder="Search"
-                        value={conversationFilter}
-                        onChange={(event: any) =>
-                            setConversationFilter(event.target.value)
-                        }
-                    />
                     <Tabs
-                        variant="pill"
+                        variant="segmented"
                         className="messages_list_tabs"
                         label="Conversation type"
                         items={listTabs}
@@ -4690,12 +4714,13 @@ const MessagesPage = () => {
                                         <button
                                             type="button"
                                             className="messages_chat_peer messages_group_open app-transition"
-                                            onClick={toggleGroupPanel}
+                                            onClick={toggleInfo}
                                             aria-label="Group info"
                                         >
                                             <UserAvatar
                                                 data={{
                                                     avatar: groupItem?.photo,
+                                                    title: groupItem?.title,
                                                 }}
                                                 size={40}
                                             />
@@ -4793,18 +4818,17 @@ const MessagesPage = () => {
                                             <SearchIcon />
                                         </IconButton>
                                     </Tooltip>
-                                    {groupChat ? (
-                                        <Tooltip text="Group info">
-                                            <IconButton
-                                                label="Group info"
-                                                active={groupPanelShown}
-                                                aria-pressed={groupPanelShown}
-                                                onClick={toggleGroupPanel}
-                                            >
-                                                <InfoIcon />
-                                            </IconButton>
-                                        </Tooltip>
-                                    ) : null}
+                                    <Tooltip text={infoLabel}>
+                                        <IconButton
+                                            label={infoLabel}
+                                            active={infoShown}
+                                            aria-pressed={infoShown}
+                                            disabled={!activeConversation}
+                                            onClick={toggleInfo}
+                                        >
+                                            <InfoIcon />
+                                        </IconButton>
+                                    </Tooltip>
                                     <Popup
                                         body={
                                             groupChat
@@ -5028,6 +5052,11 @@ const MessagesPage = () => {
                                                                             groupChat={Boolean(
                                                                                 groupChat,
                                                                             )}
+                                                                            peer={
+                                                                                groupChat
+                                                                                    ? null
+                                                                                    : participant
+                                                                            }
                                                                             runFirst={
                                                                                 !sameRunSender(
                                                                                     group
@@ -5117,24 +5146,22 @@ const MessagesPage = () => {
                                                 className="messages_selection_bar app-transition"
                                                 role="status"
                                             >
-                                                <button
-                                                    type="button"
-                                                    className="messages_selection_close app-transition"
+                                                <IconButton
+                                                    label="Cancel selection"
+                                                    className="messages_selection_close"
                                                     onClick={clearSelection}
-                                                    aria-label="Cancel selection"
                                                 >
                                                     <CrossIcon />
-                                                </button>
+                                                </IconButton>
                                                 <p className="messages_selection_count">
                                                     {selectionIds.length === 1
                                                         ? '1 message selected'
                                                         : `${selectionIds.length} messages selected`}
                                                 </p>
                                                 <div className="messages_selection_actions">
-                                                    <button
-                                                        type="button"
-                                                        className="messages_selection_action app-transition"
-                                                        aria-label="Copy selected messages"
+                                                    <IconButton
+                                                        label="Copy selected messages"
+                                                        className="messages_selection_action"
                                                         disabled={
                                                             !selectedMessages.length
                                                         }
@@ -5143,11 +5170,10 @@ const MessagesPage = () => {
                                                         }
                                                     >
                                                         <CopyIcon />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="messages_selection_action messages_selection_action_danger app-transition"
-                                                        aria-label="Delete selected messages"
+                                                    </IconButton>
+                                                    <IconButton
+                                                        label="Delete selected messages"
+                                                        className="messages_selection_action messages_selection_action_danger"
                                                         disabled={
                                                             !selectedMessages.length ||
                                                             isDeletingSelection
@@ -5157,7 +5183,7 @@ const MessagesPage = () => {
                                                         }
                                                     >
                                                         <DeleteIcon />
-                                                    </button>
+                                                    </IconButton>
                                                 </div>
                                             </div>
                                         ) : (
@@ -5215,24 +5241,24 @@ const MessagesPage = () => {
                                                                         }
                                                                     </span>
                                                                 </div>
-                                                                <button
-                                                                    type="button"
-                                                                    className="messages_composer_reply_close app-transition"
+                                                                <IconButton
+                                                                    size="sm"
+                                                                    label={
+                                                                        contextFrame.closeLabel
+                                                                    }
+                                                                    className="messages_composer_reply_close"
                                                                     onClick={(
                                                                         event: any,
                                                                     ) => {
                                                                         event.stopPropagation();
                                                                         contextFrame.onClose();
                                                                     }}
-                                                                    aria-label={
-                                                                        contextFrame.closeLabel
-                                                                    }
                                                                     disabled={
                                                                         isChatLoading
                                                                     }
                                                                 >
                                                                     <CrossIcon />
-                                                                </button>
+                                                                </IconButton>
                                                             </div>
                                                         ) : null}
                                                     </div>
@@ -5274,29 +5300,19 @@ const MessagesPage = () => {
                         </>
                     )}
                 </SplitLayout.Main>
-                {groupPanelInline && conversationId ? (
+                {infoInline ? (
                     <aside
-                        className={`messages_group_aside${
-                            groupPanelPreferred
-                                ? ' messages_group_aside_open'
-                                : ''
+                        className={`messages_info_aside${
+                            infoOpen ? ' messages_info_aside_open' : ''
                         }`}
-                        inert={!groupPanelPreferred}
+                        inert={!infoOpen}
                     >
-                        <div className="messages_group_aside_inner">
-                            <GroupPanel
-                                key={activeConversation?._id}
-                                group={activeConversation}
-                                profileId={profile._id}
-                                onlineByUserId={onlineByUserId}
-                                activityAtByUserId={activityAtByUserId}
-                                showToast={showToast}
-                                showModalWindow={showModalWindow}
-                                requestCloseModal={requestCloseModal}
-                                onUpdated={applyGroupUpdate}
-                                onLeft={removeConversationFromState}
-                                onClose={toggleGroupPanel}
-                            />
+                        <div className="messages_info_aside_inner">
+                            {renderInfo({
+                                active: infoOpen,
+                                onClose: toggleInfo,
+                                onLeft: removeConversationFromState,
+                            })}
                         </div>
                     </aside>
                 ) : null}
@@ -5307,35 +5323,19 @@ const MessagesPage = () => {
                 ) : null}
             </SplitLayout>
             <Drawer
-                open={
-                    !isWide &&
-                    groupDrawerOpen &&
-                    isGroupChat(activeConversation)
-                }
-                onClose={() => setGroupDrawerOpen(false)}
-                title="Group info"
+                open={!isWide && infoDrawerOpen && Boolean(activeConversation)}
+                onClose={() => setInfoDrawerOpen(false)}
+                title={infoLabel}
                 size="small"
-                className="messages_group_drawer"
+                className="messages_info_drawer"
             >
-                <GroupPanel
-                    key={activeConversation?._id}
-                    group={
-                        isGroupChat(activeConversation)
-                            ? activeConversation
-                            : null
-                    }
-                    profileId={profile._id}
-                    onlineByUserId={onlineByUserId}
-                    activityAtByUserId={activityAtByUserId}
-                    showToast={showToast}
-                    showModalWindow={showModalWindow}
-                    requestCloseModal={requestCloseModal}
-                    onUpdated={applyGroupUpdate}
-                    onLeft={(id: string) => {
-                        setGroupDrawerOpen(false);
+                {renderInfo({
+                    active: !isWide && infoDrawerOpen,
+                    onLeft: (id: string) => {
+                        setInfoDrawerOpen(false);
                         removeConversationFromState(id);
-                    }}
-                />
+                    },
+                })}
             </Drawer>
             <MessageContextMenu
                 menu={messageMenu}

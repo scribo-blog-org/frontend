@@ -1,36 +1,14 @@
 'use client';
 
-import './DangerButton.scss';
-import Loader from '../Loading';
+import Button from '../Button';
 
-const buttonSize = (size: any) =>
-    size === 'sm' || size === 'lg' ? size : 'md';
-
-const loaderSize = (size: any) =>
-    size === 'sm' ? 12 : size === 'lg' ? 16 : 14;
-
-export default function DangerButton({
-    children,
-    onClick,
-    type = 'button',
-    className = '',
-    size = 'md',
-    isActive = false,
-    isLoading = false,
-    disabled = false,
-}: any) {
-    const isDisabled = disabled || isLoading;
-    const resolvedSize = buttonSize(size);
-
+/** Removing or discarding; `isActive` fills it for the confirming step. */
+export default function DangerButton({ isActive = false, ...props }: any) {
     return (
-        <button
-            className={`danger_button ui_button_${resolvedSize} app-transition ${className} ${isActive ? 'danger_button_active' : ''} ${isLoading ? 'danger_button_loading' : ''} ${isDisabled && !isLoading ? 'danger_button_disabled' : ''}`}
-            onClick={isDisabled ? undefined : onClick}
-            type={type}
-            disabled={isDisabled}
-        >
-            <Loader size={loaderSize(resolvedSize)} />
-            {children}
-        </button>
+        <Button
+            {...props}
+            look="danger"
+            extra={isActive ? 'danger_button_active' : ''}
+        />
     );
 }

@@ -16,6 +16,7 @@ import {
 
 import Flyout from '../Flyout';
 import { searchHashtags } from '../../../api/search.api';
+import { $isCodeText } from './codeText';
 import { $isHashtagNode } from './HashtagNode';
 
 function readActiveHashtag() {
@@ -25,7 +26,7 @@ function readActiveHashtag() {
     }
 
     const node = selection.anchor.getNode();
-    if (!$isTextNode(node)) {
+    if (!$isTextNode(node) || $isCodeText(node)) {
         return null;
     }
 
@@ -93,6 +94,7 @@ const HashtagSuggestPlugin = ({ enabled }: any) => {
                 setAnchor(nextAnchor);
 
                 if (!active) {
+                    requestId.current += 1;
                     setItems([]);
                     return;
                 }
@@ -193,6 +195,7 @@ const HashtagSuggestPlugin = ({ enabled }: any) => {
             KEY_ESCAPE_COMMAND,
             (event: any) =>
                 intercept(event, () => {
+                    requestId.current += 1;
                     setItems([]);
                     setAnchor(null);
                 }),

@@ -4,12 +4,13 @@ import { Link } from '@/navigation';
 
 import UserBadge from '../UserBadge';
 import { postDisplayTitle, postExcerpt } from '../../utils/postText';
-import { firstMediaThumbnail } from '../../utils/postMedia';
+import { firstMediaThumbnail, normalizePostMedia } from '../../utils/postMedia';
 import { mediaUrl } from '../../utils/image';
 import { format_back } from '../../utils/format';
 
 import './PostPreview.scss';
 import FadeImage from '../Ui/FadeImage';
+import Highlight from '../Ui/Highlight';
 
 type PostPreviewProps = {
     post: any;
@@ -35,6 +36,8 @@ const PostPreview = ({
     const thumbnail = firstMediaThumbnail(post);
     const picture = media !== 'none' && thumbnail ? mediaUrl(thumbnail) : null;
 
+    const moreMedia = normalizePostMedia(post).length - 1;
+
     const body = (
         <>
             {picture && media === 'top' ? (
@@ -49,7 +52,9 @@ const PostPreview = ({
             ) : null}
             <span className="post_preview_body">
                 <span className="post_preview_copy">
-                    <span className="post_preview_excerpt">{excerpt}</span>
+                    <span className="post_preview_excerpt">
+                        <Highlight>{excerpt}</Highlight>
+                    </span>
                 </span>
                 {picture && media === 'side' ? (
                     <span className="post_preview_thumb">
@@ -59,6 +64,11 @@ const PostPreview = ({
                             loading="lazy"
                             onLoad={onMediaLoad}
                         />
+                        {moreMedia > 0 ? (
+                            <span className="post_preview_more">
+                                +{moreMedia}
+                            </span>
+                        ) : null}
                     </span>
                 ) : null}
             </span>

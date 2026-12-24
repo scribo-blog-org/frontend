@@ -4,7 +4,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    @include page-column(var(--page-width-medium));
+    @include page-column;
 }
 
 .notifications_section {
@@ -15,8 +15,8 @@
     &_title {
         margin: 0;
         padding: 0 14px;
-        color: var(--light-text-color);
-        font-size: var(--text-sm);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
         font-weight: 500;
     }
 }
@@ -36,7 +36,7 @@
     gap: var(--space-4);
     padding: 18px 14px;
     border-radius: var(--radius);
-    animation: notifications_entry_in 280ms ease backwards;
+    animation: notifications_entry_in var(--dur) var(--ease) backwards;
 
     &::after {
         content: '';
@@ -45,8 +45,8 @@
         bottom: -1px;
         left: 14px;
         height: 1px;
-        background: var(--line-color);
-        transition: opacity 200ms ease;
+        background: var(--border);
+        transition: opacity var(--dur) var(--ease);
         pointer-events: none;
     }
 
@@ -65,8 +65,10 @@
             }
         }
 
+        @include row-press;
+
         &:focus-visible {
-            outline: 2px solid var(--input-outline-active-color);
+            outline: 2px solid var(--fg);
             outline-offset: -2px;
         }
     }
@@ -90,7 +92,7 @@
         height: 40px;
         border-radius: 50%;
         background: var(--bg-active);
-        color: var(--text-color);
+        color: var(--fg);
 
         svg {
             width: 18px;
@@ -120,8 +122,8 @@
 
     &_text {
         margin: 0;
-        color: var(--light-text-color);
-        font-size: var(--text-md);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
         line-height: 1.4;
         overflow-wrap: anywhere;
     }
@@ -135,8 +137,8 @@
     }
 
     &_time {
-        color: var(--light-text-color);
-        font-size: var(--text-xs);
+        color: var(--fg-muted);
+        font-size: var(--text-meta);
         white-space: nowrap;
     }
 
@@ -150,8 +152,8 @@
     &_preview {
         margin: 0;
         overflow: hidden;
-        color: var(--light-text-color);
-        font-size: var(--text-md);
+        color: var(--fg-muted);
+        font-size: var(--text-ui);
         line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -180,7 +182,7 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    color: var(--text-color);
+    color: var(--fg);
     font-weight: 600;
     text-decoration: none;
 
@@ -196,7 +198,7 @@
 }
 
 .notifications_others {
-    color: var(--text-color);
+    color: var(--fg);
     font-weight: 600;
 }
 

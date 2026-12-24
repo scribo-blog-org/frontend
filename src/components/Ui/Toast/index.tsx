@@ -98,8 +98,7 @@ const Toast = ({ toast }: any) => {
                         <div
                             key={item.id}
                             className={`
-                            float_section
-                            blurred
+                            overlay_surface
                             toast
                             toast_position_${index}
                             ${phase === 'enter' ? 'toast_enter' : ''}

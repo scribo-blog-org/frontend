@@ -4,58 +4,59 @@
     &_body {
         flex-direction: column;
         border-radius: var(--radius-sm);
-        border: 1px solid var(--input-outline-color);
-        background: var(--input-background-color);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        transition: border-color var(--dur) var(--ease);
 
         &_top_side {
             display: flex;
             justify-content: space-between;
             width: 100%;
-            border-bottom: 1px solid var(--input-outline-color);
-            padding: 8px;
+            border-bottom: 1px solid var(--border-strong);
+            padding: var(--space-2);
 
             @include screen() {
                 flex-direction: column;
-                gap: 8px;
+                gap: var(--space-2);
             }
 
             &_tools {
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
+                gap: var(--space-2);
                 min-width: 0;
             }
 
             &_link {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: var(--space-2);
 
                 input {
                     flex: 1;
                     min-width: 0;
-                    height: 36px;
-                    padding: 0 10px;
-                    border: 1px solid var(--input-outline-color);
-                    border-radius: 6px;
+                    height: var(--control-md);
+                    padding: 0 var(--space-3);
+                    border: 1px solid var(--border-strong);
+                    border-radius: var(--radius-sm);
                     background: transparent;
-                    color: var(--input-text-color);
+                    color: var(--fg);
                     font: inherit;
-                    font-size: 14px;
+                    font-size: var(--text-ui);
                     outline: none;
 
                     &:focus {
-                        border-color: var(--input-outline-active-color);
+                        border-color: var(--fg);
                     }
                 }
 
                 button {
-                    height: 36px;
-                    padding: 0 12px;
-                    border: 1px solid var(--input-outline-color);
-                    border-radius: 6px;
-                    color: var(--text-color);
-                    font-size: 14px;
+                    height: var(--control-md);
+                    padding: 0 var(--space-3);
+                    border: 1px solid var(--border-strong);
+                    border-radius: var(--radius-sm);
+                    color: var(--fg);
+                    font-size: var(--text-ui);
                     cursor: pointer;
                 }
             }
@@ -63,7 +64,7 @@
             &_toolbar {
                 display: flex;
                 align-items: center;
-                gap: 6px;
+                gap: var(--space-2);
 
                 @include screen() {
                     justify-content: space-between;
@@ -73,11 +74,11 @@
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    border-radius: 6px;
-                    color: var(--text-editor-toolbar-item-color);
-                    font-size: 14px;
-                    width: 40px;
-                    height: 40px;
+                    border-radius: var(--radius-xs);
+                    color: var(--fg-muted);
+                    font-size: var(--text-ui);
+                    width: var(--control-md);
+                    height: var(--control-md);
 
                     svg {
                         width: 16px;
@@ -85,9 +86,13 @@
                     }
 
                     @include hover {
-                        background: var(
-                            --text-editor-toolbar-item-hover-background
-                        );
+                        background: var(--bg-hover);
+                    }
+
+                    &:disabled {
+                        background: none;
+                        opacity: 0.45;
+                        cursor: not-allowed;
                     }
                 }
 
@@ -98,7 +103,7 @@
         }
 
         &_input {
-            padding: 18px;
+            padding: var(--space-4);
             line-height: 1.12;
             min-height: calc(1.12em * 12);
             @include field-font;
@@ -108,33 +113,33 @@
                 span,
                 li,
                 strong {
-                    font-size: 16px;
+                    font-size: var(--text-body);
                 }
             }
 
             p,
             span,
             strong {
-                color: var(--input-text-color);
+                color: var(--fg);
             }
 
             .text_editor_link {
-                color: var(--link-text-color);
+                color: var(--accent-blue);
 
                 span {
-                    color: var(--link-text-color);
+                    color: var(--accent-blue);
                 }
             }
 
             span.hashtag,
             .hashtag {
-                color: var(--hashtag-color);
+                color: var(--accent-blue);
                 cursor: pointer;
             }
 
             span.mention,
             .mention {
-                color: var(--mention-color);
+                color: var(--accent-blue);
                 cursor: pointer;
             }
         }
@@ -142,7 +147,7 @@
         &_mention_picker {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: var(--space-2);
             min-width: 220px;
             max-width: 280px;
 
@@ -160,9 +165,9 @@
 
             &_empty {
                 margin: 0;
-                padding: 8px 10px;
-                color: var(--light-text-color);
-                font-size: 13px;
+                padding: var(--space-2) var(--space-3);
+                color: var(--fg-muted);
+                font-size: var(--text-ui);
             }
         }
 
@@ -173,7 +178,7 @@
 }
 
 .text_editor_body:has(.text_editor_body_input:focus) {
-    border: 1px solid var(--input-outline-active-color);
+    border: 1px solid var(--fg);
 }
 
 .color_picker_button {
@@ -190,7 +195,7 @@
 .color_picker_preview {
     width: 20px;
     height: 20px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
 }
 
 .text_editor_bold {
@@ -219,15 +224,15 @@
     top: 18px;
     left: 18px;
     right: 18px;
-    color: var(--input-placeholder-color);
-    font-size: var(--text-md);
+    color: var(--fg-subtle);
+    font-size: var(--text-ui);
     pointer-events: none;
     user-select: none;
 }
 
 .text_editor_tool_active {
     background: var(--bg-active);
-    color: var(--text-color);
+    color: var(--fg);
 }
 
 .text_editor_language.text_editor_language.text_editor_language.text_editor_language {
@@ -235,13 +240,13 @@
 
     .dropdown_select {
         width: 100%;
-        height: 28px;
-        min-height: 28px;
-        padding: 0 8px;
+        height: var(--control-sm);
+        min-height: var(--control-sm);
+        padding: 0 var(--space-2);
         justify-content: space-between;
-        border: 1px solid var(--input-outline-color);
-        color: var(--text-color);
-        font-size: 13px;
+        border: 1px solid var(--border-strong);
+        color: var(--fg);
+        font-size: var(--text-ui);
     }
 
     .dropdown_list {
@@ -253,66 +258,47 @@
     .dropdown_item {
         width: 100%;
         height: auto;
-        min-height: 32px;
-        padding: 6px 10px;
+        min-height: var(--control-sm);
+        padding: var(--space-2) var(--space-3);
         justify-content: flex-start;
         border: 0;
-        font-size: 13px;
+        font-size: var(--text-ui);
         text-align: left;
     }
 }
 
 .text_editor_inline_code {
-    padding: 1px 5px;
+    padding: 1px var(--space-1);
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--bg-subtle);
     font-family: var(--font-mono);
     font-size: 0.9em;
 }
 
-.text_editor_code_language {
-    position: fixed;
-    z-index: 50;
-}
-
-.text_editor_code_copy {
-    position: fixed;
-    z-index: 50;
+.text_editor_code_tools {
+    position: absolute;
+    z-index: 1;
     display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 28px;
-    padding: 0 10px;
-    transform: translateX(-100%);
-    border: 1px solid var(--input-outline-color);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--light-text-color);
-    font-size: 13px;
-    cursor: pointer;
+    justify-content: space-between;
+    padding: var(--space-2);
+    pointer-events: none;
 
-    svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    &:hover {
-        color: var(--text-color);
-        background: var(--bg-hover);
+    > * {
+        pointer-events: auto;
     }
 }
 
 .text_editor_code {
     display: block;
     margin: 8px 0;
-    padding: 40px 14px 12px;
+    padding: var(--space-7) var(--space-4) var(--space-3);
     overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--bg-subtle);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-ui);
     line-height: 1.55;
     tab-size: 4;
     white-space: pre;
@@ -337,14 +323,14 @@
     .text_editor_body_input {
         min-height: 72px;
         padding: 0;
-        font-size: 16px;
+        font-size: var(--text-body);
         line-height: 1.5;
 
         p,
         span,
         strong,
         li {
-            font-size: 16px;
+            font-size: var(--text-body);
             line-height: 1.5;
         }
     }
@@ -353,7 +339,7 @@
         top: 0;
         left: 0;
         right: 0;
-        font-size: 16px;
+        font-size: var(--text-body);
         line-height: 1.5;
     }
 
@@ -370,12 +356,12 @@
         gap: 2px;
 
         button {
-            width: 36px;
-            height: 36px;
+            width: var(--control-md);
+            height: var(--control-md);
             color: var(--fg-muted);
 
             @include hover {
-                color: var(--text-color);
+                color: var(--fg);
             }
 
             svg {
@@ -385,11 +371,11 @@
         }
 
         button.text_editor_tool_active {
-            color: var(--text-color);
+            color: var(--fg);
         }
 
         button.text_editor_format_toggle {
-            font-size: 13px;
+            font-size: var(--text-ui);
             font-weight: 600;
         }
     }

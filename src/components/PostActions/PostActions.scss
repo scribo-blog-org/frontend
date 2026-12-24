@@ -14,24 +14,63 @@
         display: flex;
     }
 
+    // Closed, it takes no room: the margin undoes the button's gap.
+    &_count {
+        display: inline-grid;
+        grid-template-columns: 0fr;
+        margin-left: calc(-1 * var(--space-2));
+        opacity: 0;
+        transition:
+            grid-template-columns var(--dur) var(--ease),
+            margin-left var(--dur) var(--ease),
+            opacity var(--dur) var(--ease);
+
+        &_shown {
+            grid-template-columns: 1fr;
+            margin-left: 0;
+            opacity: 1;
+        }
+
+        &_clip {
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        &_value {
+            display: block;
+        }
+    }
+
+    // The far right of the row; the number ends level with the post's edge.
+    &_end {
+        margin-right: calc(-1 * var(--space-2));
+        margin-left: auto;
+    }
+
     &_views {
         cursor: default;
         user-select: none;
         font-variant-numeric: tabular-nums;
 
+        // A counter, not a button: no hover, no press.
         @include hover {
-            color: var(--light-text-color);
+            color: var(--fg-muted);
+            background-color: transparent;
+        }
+
+        &:active {
             background: transparent;
+            transform: none;
         }
     }
 }
 
 .post_actions_pop {
-    animation: post_actions_pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: post_actions_pop var(--dur) var(--ease-spring);
 }
 
 .post_actions_count_pop {
-    animation: post_actions_count_in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: post_actions_count_in var(--dur) var(--ease-out);
 }
 
 @keyframes post_actions_pop {

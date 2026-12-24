@@ -1,24 +1,41 @@
 @use '../../styles/helpers.scss' as *;
 
 .posts_item {
+    // Header → text 12, text → media and media → actions 16, 24 between
+    // posts around the divider.
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
     position: relative;
-    padding: var(--space-6) 0;
-    border-bottom: 1px solid var(--line-color);
-    animation: posts_item_enter 260ms ease backwards;
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--border);
+    animation: posts_item_enter var(--dur) var(--ease) backwards;
     transition:
-        color 300ms ease,
-        background-color 300ms ease,
-        border-color 300ms ease,
-        opacity 240ms ease,
-        transform 240ms ease;
+        border-color var(--dur) var(--ease),
+        opacity var(--dur) var(--ease),
+        height var(--dur) var(--ease),
+        padding var(--dur) var(--ease);
 
+    > .posts_item_media,
+    > .post_actions {
+        margin-top: var(--space-1);
+    }
+
+    // A deleted post fades and folds up, and the feed closes over it. The
+    // height starts from the inline one set by PostCard.
     &_leaving {
+        height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        overflow-x: visible;
+        overflow-y: clip;
+        border-color: transparent;
         opacity: 0;
-        transform: translateY(-6px);
         pointer-events: none;
+
+        > * {
+            flex-shrink: 0;
+        }
     }
 
     &:last-child {
@@ -26,18 +43,29 @@
         padding-bottom: 0;
     }
 
+    // The neighbour takes the edge of the feed while the first or the last
+    // post folds up, not in a jump after it.
+    &_leaving:first-child + & {
+        padding-top: 0;
+    }
+
+    &:has(+ &_leaving:last-child) {
+        border-color: transparent;
+        padding-bottom: 0;
+    }
+
     .post_header {
         min-height: 0;
 
         &_left_date {
-            font-size: var(--text-xs);
+            font-size: var(--text-meta);
         }
     }
 
     &_text_wrap {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: var(--space-2);
         min-width: 0;
     }
 
@@ -45,11 +73,11 @@
         position: relative;
         max-height: 12em;
         overflow: hidden;
-        font-size: 15px;
+        font-size: var(--text-body);
         line-height: 1.55;
-        color: var(--post-text-color);
+        color: var(--fg);
         cursor: pointer;
-        transition: max-height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        transition: max-height var(--dur) var(--ease-panel);
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
@@ -67,12 +95,13 @@
         background: none;
         font-family: inherit;
         cursor: pointer;
-        font-size: var(--text-sm);
+        font-size: var(--text-ui);
         font-weight: 500;
         color: var(--fg-muted);
+        @include use-transition();
 
-        &:hover {
-            color: var(--text-color);
+        @include hover {
+            color: var(--fg);
         }
     }
 }

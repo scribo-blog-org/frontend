@@ -248,7 +248,6 @@ const Login = () => {
                 </div>
                 <PrimaryButton
                     type="submit"
-                    size="lg"
                     isLoading={pendingAuth === 'password'}
                     disabled={locked}
                 >
@@ -256,7 +255,6 @@ const Login = () => {
                 </PrimaryButton>
                 <p className="auth_or">or</p>
                 <GoogleAuthButton
-                    size="lg"
                     setGoogleToken={setGoogleToken}
                     isLoading={pendingAuth === 'google'}
                     disabled={locked}

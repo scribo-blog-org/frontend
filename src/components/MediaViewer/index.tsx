@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useLayer } from '../Ui/layers';
+import { useOverlayPresence } from '../Ui/useOverlayEnter';
 
 import './MediaViewer.scss';
 
@@ -13,7 +14,8 @@ export type MediaViewerItem = {
     poster?: string;
 };
 
-const CLOSE_MS = 220;
+// --dur and a few frames: the timer starts before the transition does.
+const CLOSE_MS = 340;
 
 type MediaViewerProps = {
     items: MediaViewerItem[];
@@ -55,6 +57,7 @@ const ChevronIcon = ({ direction }: { direction: 'left' | 'right' }) => (
 const MediaViewer = ({ items, index = 0, onClose }: MediaViewerProps) => {
     const [current, setCurrent] = useState(index);
     const [closing, setClosing] = useState(false);
+    const { mounted, visible } = useOverlayPresence(!closing);
     const closeTimer = useRef<number>(0);
     const touchStart = useRef<number | null>(null);
     const count = items.length;
@@ -104,7 +107,7 @@ const MediaViewer = ({ items, index = 0, onClose }: MediaViewerProps) => {
         };
     }, [requestClose, go, count]);
 
-    if (typeof document === 'undefined' || !count) {
+    if (typeof document === 'undefined' || !mounted || !count) {
         return null;
     }
 
@@ -112,7 +115,7 @@ const MediaViewer = ({ items, index = 0, onClose }: MediaViewerProps) => {
 
     return createPortal(
         <div
-            className={`media_viewer${closing ? ' media_viewer_closing' : ''}`}
+            className={`media_viewer${visible ? ' media_viewer_visible' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label={
@@ -137,6 +140,7 @@ const MediaViewer = ({ items, index = 0, onClose }: MediaViewerProps) => {
                 }
             }}
         >
+            <span className="media_viewer_backdrop" aria-hidden="true" />
             <button
                 type="button"
                 className="media_viewer_button media_viewer_close"

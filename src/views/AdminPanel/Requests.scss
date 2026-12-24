@@ -1,146 +1,47 @@
 @use '../../styles/helpers' as *;
 
-.admin_panel_content_requests_page {
+.admin_requests {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    gap: 16px;
+    gap: var(--space-4);
+    width: 100%;
+    min-width: 0;
 
     &_filters {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-        overflow: visible;
-        z-index: 2;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
 
         @include screen() {
             grid-template-columns: 1fr;
         }
     }
 
-    .pagination {
-        height: 100%;
-        justify-content: space-between;
-
-        &_content {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-    }
-
-    &_empty {
-        animation: admin_requests_enter 260ms ease backwards;
-        @include empty-note;
-    }
-
-    &_item {
-        animation: admin_requests_enter 260ms ease backwards;
-        display: grid;
-        grid-template-columns:
-            minmax(0, auto) minmax(0, 1fr) minmax(0, 2fr)
-            auto;
-        gap: 12px;
-        align-items: center;
-        width: 100%;
-        text-align: left;
-        padding: 12px 16px;
-        border-radius: var(--radius-sm);
-        border: 0;
-        cursor: pointer;
+    // A status in a row: a pill with a chevron, a field only on hover.
+    &_status .dropdown_select {
+        height: var(--control-sm);
+        min-height: var(--control-sm);
+        margin-left: calc(-1 * var(--space-2));
+        padding: 0 var(--space-2);
+        border-color: transparent;
+        background: transparent;
 
         @include hover {
-            background: var(--section-item-hover-background-color);
-        }
-
-        @include screen() {
-            grid-template-columns: 1fr;
-            align-items: flex-start;
-        }
-
-        &_meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        &_email {
-            font-size: 14px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        &_preview {
-            font-size: 14px;
-            color: var(--light-text-color);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        &_time {
-            font-size: 13px;
-            color: var(--light-text-color);
-            white-space: nowrap;
+            background: var(--bg-hover);
         }
     }
-}
 
-.support_status {
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
-    @include use-transition();
-
-    &_new {
-        color: var(--warning-color);
-        background: rgb(from var(--warning-color) r g b / 0.12);
+    &_status.dropdown_floating {
+        width: 160px;
     }
 
-    &_in_review {
-        color: var(--accent-color);
-        background: rgb(from var(--accent-color) r g b / 0.12);
+    .data_table_item .admin_requests_cell_strong {
+        color: var(--fg);
     }
 
-    &_reviewed {
-        color: var(--success-color);
-        background: rgb(from var(--success-color) r g b / 0.12);
-    }
-
-    &_open {
-        color: var(--warning-color);
-        background: rgb(from var(--warning-color) r g b / 0.12);
-    }
-
-    &_answered {
-        color: var(--success-color);
-        background: rgb(from var(--success-color) r g b / 0.12);
-    }
-}
-
-.support_kind {
-    font-size: 12px;
-    color: var(--light-text-color);
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--section-item-hover-background-color);
-    white-space: nowrap;
-}
-
-@keyframes admin_requests_enter {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .admin_panel_content_requests_page_item,
-    .admin_panel_content_requests_page_empty {
-        animation: none;
+    &_text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }

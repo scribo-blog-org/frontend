@@ -14,6 +14,13 @@ import {
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import {
+    PASSWORD_MISMATCH,
+    isEmail,
+    isPasswordLength,
+    passwordRules,
+    repeatPasswordState,
+} from '../../utils/credentials';
+import {
     RESEND_SECONDS,
     THROTTLED_MESSAGE,
     codeExpired,
@@ -52,6 +59,8 @@ const RegisterForm = ({
         userDescription: '',
         userAvatar: null,
     });
+    // Checked here only: the server gets one password.
+    const [passwordRepeat, setPasswordRepeat] = useState('');
     const [errors, setErrors] = useState<any>({});
     const { showToast } = useContext(AppContext);
     const [isLoading, setIsLoading] = useState<any>(false);
@@ -116,6 +125,13 @@ const RegisterForm = ({
             setErrors((prevErrors: any) => ({
                 ...prevErrors,
                 userPassword: `Password must be at most ${FIELD_LIMITS.password.max} characters`,
+            }));
+            is_error = true;
+        }
+        if (fields.userPassword !== passwordRepeat) {
+            setErrors((prevErrors: any) => ({
+                ...prevErrors,
+                passwordRepeat: PASSWORD_MISMATCH,
             }));
             is_error = true;
         }
@@ -190,6 +206,12 @@ const RegisterForm = ({
 
         setErrors(other);
     };
+
+    const repeat = repeatPasswordState(
+        fields.userPassword,
+        passwordRepeat,
+        errors?.passwordRepeat,
+    );
 
     return (
         <AuthLayout art="profile" direction={direction}>
@@ -277,7 +299,7 @@ const RegisterForm = ({
                     </Field>
                     <Field
                         title="Password"
-                        hint={`At least ${FIELD_LIMITS.password.min} characters`}
+                        rules={passwordRules(fields.userPassword)}
                         error={errors?.userPassword ?? null}
                     >
                         <InputField
@@ -294,12 +316,33 @@ const RegisterForm = ({
                             placeholder="Choose a password"
                             value={fields.userPassword}
                             error={errors?.userPassword ?? null}
+                            success={isPasswordLength(fields.userPassword)}
+                            length={FIELD_LIMITS.password.max}
+                            disabled={isLoading}
+                        />
+                    </Field>
+                    <Field
+                        title="Repeat the password"
+                        error={repeat.error}
+                        success={repeat.success}
+                    >
+                        <InputField
+                            type="password"
+                            autoComplete="new-password"
+                            onChange={(e: any) =>
+                                setPasswordRepeat(e.target.value)
+                            }
+                            onFocus={() => handleFocus('passwordRepeat')}
+                            placeholder="Repeat the password"
+                            value={passwordRepeat}
+                            error={repeat.error}
+                            success={repeat.success}
                             length={FIELD_LIMITS.password.max}
                             disabled={isLoading}
                         />
                     </Field>
                 </div>
-                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                <PrimaryButton type="submit" isLoading={isLoading}>
                     Create account
                 </PrimaryButton>
                 <p className="auth_note">
@@ -446,7 +489,7 @@ const VerifyGmailCode = ({ email, resendAfter, onChangeEmail }: any) => {
                         disabled={busy}
                     />
                 </Field>
-                <PrimaryButton type="submit" size="lg" isLoading={isLoading}>
+                <PrimaryButton type="submit" isLoading={isLoading}>
                     Continue
                 </PrimaryButton>
                 <p className="auth_note" aria-live="polite">
@@ -513,7 +556,7 @@ const Register = () => {
     const gmail_code = locationState.gmail_code;
     const navigate = useNavigate();
 
-    const [fields, setFields] = useState<any>({ email: '' });
+    const [fields, setFields] = useState<any>({ email: email ?? '' });
     const [errors, setErrors] = useState<any>({});
     const { showToast } = useContext(AppContext);
     const [googleToken, setGoogleToken] = useState<any>();
@@ -587,7 +630,7 @@ const Register = () => {
     };
 
     const field_validation = () => {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+        if (!isEmail(fields.email)) {
             setErrors({
                 userEmail: 'Incorrect email!',
             });
@@ -684,15 +727,14 @@ const Register = () => {
                         }
                         onFocus={() => handleFocus('userEmail')}
                         placeholder="you@example.com"
-                        value={email ?? fields.email}
+                        value={fields.email}
                         error={errors?.userEmail ?? null}
-                        confirmed={Boolean(email)}
+                        success={isEmail(fields.email)}
                         length={FIELD_LIMITS.email.max}
                         disabled={locked}
                     />
                 </Field>
                 <PrimaryButton
-                    size="lg"
                     isLoading={pendingAuth === 'email'}
                     disabled={locked}
                     type="submit"
@@ -701,7 +743,6 @@ const Register = () => {
                 </PrimaryButton>
                 <p className="auth_or">or</p>
                 <GoogleAuthButton
-                    size="lg"
                     setGoogleToken={setGoogleToken}
                     isLoading={pendingAuth === 'google'}
                     disabled={locked}

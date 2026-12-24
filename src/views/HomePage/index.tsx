@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from '@/navigation';
 import Posts from '../../components/Posts/index';
 import ComposerPrompt from '../../components/Posts/ComposerPrompt';
+import FeedSearch from '../../components/FeedSearch';
 import './HomePage.scss';
 
 const HomePage = ({
@@ -27,7 +28,9 @@ const HomePage = ({
     return (
         <>
             <Posts
+                keepPosition
                 beforeList={<ComposerPrompt />}
+                filtersEnd={<FeedSearch />}
                 postsFilters={filtersFromUrl}
                 initialPosts={initialPosts}
                 initialPagesCount={initialPagesCount}

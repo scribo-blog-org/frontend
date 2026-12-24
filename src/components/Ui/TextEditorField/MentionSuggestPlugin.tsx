@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
+    $createTextNode,
     $getSelection,
     $isRangeSelection,
     $isTextNode,
@@ -17,6 +18,7 @@ import {
 import Flyout from '../Flyout';
 import { searchUsers } from '../../../api/search.api';
 import { mentionLabel } from '../../../content/mentions';
+import { $isCodeText } from './codeText';
 import { $isMentionNode } from './MentionNode';
 
 function readActiveMention() {
@@ -26,7 +28,7 @@ function readActiveMention() {
     }
 
     const node = selection.anchor.getNode();
-    if (!$isTextNode(node) || $isMentionNode(node)) {
+    if (!$isTextNode(node) || $isCodeText(node)) {
         return null;
     }
 
@@ -96,6 +98,7 @@ const MentionSuggestPlugin = ({ enabled }: any) => {
                 setAnchor(nextAnchor);
 
                 if (!active) {
+                    requestId.current += 1;
                     setItems([]);
                     return;
                 }
@@ -112,7 +115,12 @@ const MentionSuggestPlugin = ({ enabled }: any) => {
                         return;
                     }
                     setActiveIndex(0);
-                    setItems(users || []);
+                    // Nothing to suggest once the name is typed in full.
+                    setItems(
+                        users.length === 1 && users[0].nick_name === query
+                            ? []
+                            : users,
+                    );
                 }, 80);
             });
         });
@@ -133,6 +141,16 @@ const MentionSuggestPlugin = ({ enabled }: any) => {
                 const { node, at, offset } = active;
                 const text = node.getTextContent();
                 const label = `@${user.nick_name}`;
+
+                // From the third letter on the name is a node of its own.
+                if ($isMentionNode(node)) {
+                    const space = $createTextNode(' ');
+                    node.setTextContent(label);
+                    node.insertAfter(space);
+                    space.select(1, 1);
+                    return;
+                }
+
                 const next = `${text.slice(0, at)}${label} ${text.slice(offset)}`;
                 node.setTextContent(next);
                 const cursor = at + label.length + 1;
@@ -205,6 +223,7 @@ const MentionSuggestPlugin = ({ enabled }: any) => {
             KEY_ESCAPE_COMMAND,
             (event: any) =>
                 intercept(event, () => {
+                    requestId.current += 1;
                     setItems([]);
                     setAnchor(null);
                 }),

@@ -16,6 +16,13 @@ import {
 } from '../../api/auth.api';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import {
+    PASSWORD_MISMATCH,
+    isEmail,
+    isPasswordLength,
+    passwordRules,
+    repeatPasswordState,
+} from '../../utils/credentials';
+import {
     THROTTLED_MESSAGE,
     codeExpired,
     cooldownOf,
@@ -184,7 +191,7 @@ const ForgotPassword = () => {
             !next.newPasswordConfirm &&
             passwords.newPassword !== passwords.newPasswordConfirm
         ) {
-            next.newPasswordConfirm = 'Passwords do not match';
+            next.newPasswordConfirm = PASSWORD_MISMATCH;
         }
         if (Object.keys(next).length) {
             setErrors(next);
@@ -237,6 +244,12 @@ const ForgotPassword = () => {
         );
     };
 
+    const repeat = repeatPasswordState(
+        passwords.newPassword,
+        passwords.newPasswordConfirm,
+        errors?.newPasswordConfirm,
+    );
+
     const codeError =
         typeof errors?.emailCode === 'string' && errors.emailCode.trim()
             ? errors.emailCode
@@ -266,13 +279,13 @@ const ForgotPassword = () => {
                             placeholder="you@example.com"
                             value={email}
                             error={errors?.userEmail ?? null}
+                            success={isEmail(email)}
                             length={FIELD_LIMITS.email.max}
                             disabled={locked}
                         />
                     </Field>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >
@@ -328,7 +341,6 @@ const ForgotPassword = () => {
                     </Field>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >
@@ -369,7 +381,7 @@ const ForgotPassword = () => {
                     <div className="auth_form_fields">
                         <Field
                             title="New password"
-                            hint={`At least ${FIELD_LIMITS.password.min} characters`}
+                            rules={passwordRules(passwords.newPassword)}
                             error={errors?.newPassword ?? null}
                         >
                             <InputField
@@ -386,12 +398,16 @@ const ForgotPassword = () => {
                                 placeholder="New password"
                                 value={passwords.newPassword}
                                 error={errors?.newPassword ?? null}
+                                success={isPasswordLength(
+                                    passwords.newPassword,
+                                )}
                                 disabled={locked}
                             />
                         </Field>
                         <Field
                             title="Repeat the password"
-                            error={errors?.newPasswordConfirm ?? null}
+                            error={repeat.error}
+                            success={repeat.success}
                         >
                             <InputField
                                 type="password"
@@ -408,14 +424,14 @@ const ForgotPassword = () => {
                                 }
                                 placeholder="Repeat the password"
                                 value={passwords.newPasswordConfirm}
-                                error={errors?.newPasswordConfirm ?? null}
+                                error={repeat.error}
+                                success={repeat.success}
                                 disabled={locked}
                             />
                         </Field>
                     </div>
                     <PrimaryButton
                         type="submit"
-                        size="lg"
                         isLoading={pendingAction === 'submit'}
                         disabled={locked}
                     >

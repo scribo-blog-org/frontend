@@ -6,37 +6,36 @@
 .admin_panel_page {
     display: flex;
     flex-direction: column;
-    flex: 1 1 0%;
-    min-height: 0;
+    flex: 1 0 auto;
     min-width: 0;
+
+    &:has(.tabs_page_fill) {
+        flex: 1 1 0%;
+        min-height: 0;
+    }
+
+    .pagination {
+        gap: var(--space-4);
+    }
 }
 
-.admin_section_head {
+// The main actions of a tab, on the right of the bar.
+.admin_toolbar_actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
     flex-wrap: wrap;
-
-    &_copy {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        min-width: 0;
-    }
+    justify-content: flex-end;
+    gap: var(--space-2);
 }
 
 .admin_section_subtitle {
     min-height: 20px;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--text-ui);
     line-height: 20px;
-    color: var(--light-text-color);
+    color: var(--fg-muted);
 
     &_skeleton {
-        width: 260px;
-        height: 12px;
-        margin-top: 4px;
+        margin-top: var(--space-1);
     }
 }
 
@@ -44,7 +43,7 @@
 .admin_details {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-3);
 }
 
 .admin_detail {
@@ -53,24 +52,18 @@
     align-items: center;
     gap: var(--space-3);
     min-height: 20px;
-    font-size: 13px;
+    font-size: var(--text-ui);
 
     &_label {
         align-self: start;
         line-height: 20px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 
     &_value {
         min-width: 0;
         overflow-wrap: anywhere;
         line-height: 20px;
-        color: var(--text-color);
+        color: var(--fg);
     }
-}
-
-.admin_assign_role {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
 }

@@ -2,15 +2,16 @@
 
 import type { CSSProperties } from 'react';
 
-import DefaultProfileAvatar from '../../assets/images/default-profile-avatar.png';
+import ProfileIcon from '../../assets/svg/profile.svg';
 import { useOnline } from '../../sockets/useOnline';
-import { imageSrc } from '../../utils/image';
+import { mediaUrl } from '../../utils/image';
+import { initials } from '../../utils/initials';
 import FadeImage from '../Ui/FadeImage';
 
 import './UserAvatar.scss';
 
 type UserAvatarProps = {
-    /** Anything with an `avatar`: a user, or `{ avatar: group.photo }`. */
+    /** A user, or `{ avatar: group.photo, title: group.title }`. */
     data?: any;
     /** Diameter in px. */
     size?: number;
@@ -20,7 +21,10 @@ type UserAvatarProps = {
     className?: string;
 };
 
-/** Round avatar, with an online dot on its edge when the person is online. */
+/**
+ * Round avatar, with an online dot on its edge when the person is online.
+ * Without a picture it shows the initials, without a name a person icon.
+ */
 const UserAvatar = ({
     data,
     size,
@@ -30,6 +34,8 @@ const UserAvatar = ({
 }: UserAvatarProps) => {
     const isLiveOnline = useOnline(live ? data : null);
     const showDot = online || isLiveOnline;
+    const picture = mediaUrl(data?.avatar);
+    const letters = picture ? '' : initials(data?.nick_name ?? data?.title);
 
     return (
         <span
@@ -42,10 +48,19 @@ const UserAvatar = ({
                     : undefined
             }
         >
-            <FadeImage
-                src={imageSrc(data?.avatar, DefaultProfileAvatar)}
-                alt=""
-            />
+            {picture ? (
+                <FadeImage src={picture} alt="" />
+            ) : (
+                <span className="user_badge_avatar_empty" aria-hidden="true">
+                    {letters ? (
+                        <span className="user_badge_avatar_letters">
+                            {letters}
+                        </span>
+                    ) : (
+                        <ProfileIcon />
+                    )}
+                </span>
+            )}
             <span
                 className="user_badge_avatar_dot"
                 role="img"

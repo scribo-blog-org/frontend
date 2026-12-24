@@ -8,30 +8,19 @@
 .input_field {
     display: block;
     width: 100%;
-    padding: 10px 12px;
-    background-color: var(--input-background-color);
-    border: 1px solid var(--input-outline-color);
+    padding: var(--space-3) var(--space-3);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
-    color: var(--input-text-color);
+    color: var(--fg);
     outline: none;
     line-height: 1.5;
     font-family: inherit;
     resize: none;
     @include field-font;
 
-    &.confirmed {
-        &:focus {
-            border: 1px solid var(--input-outline-color);
-        }
-    }
-
-    &::selection {
-        color: var(--text-selection-color);
-        background-color: var(--text-selection-background-color);
-    }
-
     &:focus {
-        border: 1px solid var(--input-outline-active-color);
+        border: 1px solid var(--fg);
     }
 
     // Edge/IE draw their own reveal and clear buttons; ours is the only one.
@@ -43,12 +32,12 @@
     &.input_field_blocked,
     &:disabled {
         cursor: not-allowed;
-        color: var(--light-text-color);
-        border-color: var(--input-outline-color);
+        color: var(--fg-muted);
+        border-color: var(--border-strong);
         opacity: 0.55;
 
         &:focus {
-            border-color: var(--input-outline-color);
+            border-color: var(--border-strong);
         }
     }
 
@@ -60,19 +49,23 @@
         appearance: none;
     }
 
+    &:placeholder-shown {
+        text-overflow: ellipsis;
+    }
+
     &::placeholder {
         font-size: inherit;
-        color: var(--input-placeholder-color);
-        transition: 300ms;
+        color: var(--fg-subtle);
+        transition: color var(--dur) var(--ease);
     }
 }
 
 input.input_field,
 textarea.input_field[rows='1'] {
-    height: var(--control-height);
-    min-height: var(--control-height);
-    padding: 0 12px;
-    line-height: calc(var(--control-height) - 2px);
+    height: var(--control-md);
+    min-height: var(--control-md);
+    padding: 0 var(--space-3);
+    line-height: calc(var(--control-md) - 2px);
     appearance: none;
     -webkit-appearance: none;
 }
@@ -87,10 +80,10 @@ textarea.input_field[rows='1'] {
     display: flex;
     width: 16px;
     height: 16px;
-    color: var(--input-placeholder-color);
+    color: var(--fg-subtle);
     transform: translateY(-50%);
     pointer-events: none;
-    transition: color 300ms ease;
+    transition: color var(--dur) var(--ease);
 
     svg {
         width: 100%;
@@ -106,11 +99,11 @@ textarea.input_field[rows='1'] {
 .input_field_wrapper_with_icon {
     .input_field,
     input.input_field {
-        padding-left: 36px;
+        padding-left: var(--space-6);
     }
 
     &:focus-within .input_field_icon {
-        color: var(--input-text-color);
+        color: var(--fg);
     }
 }
 
@@ -132,30 +125,102 @@ textarea.input_field[rows='1'] {
 .input_field_wrapper_with_end {
     .input_field,
     input.input_field {
-        padding-right: 44px;
+        // A wider `end` (a counter) sets --input-end-space on the wrapper.
+        padding-right: var(--input-end-space, var(--space-7));
+    }
+}
+
+.input_field_wrapper_rounded {
+    .input_field {
+        border-radius: var(--radius-pill);
+    }
+
+    .input_field_end {
+        right: var(--space-1);
+    }
+}
+
+// The value passed its check: green border, and a tick before whatever else
+// sits at the end of the field.
+.input_field_success_icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 18px;
+    height: 18px;
+    color: var(--success);
+    opacity: 0;
+    transform: translateY(-50%) scale(0.6);
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
+    pointer-events: none;
+
+    path {
+        stroke-width: 2;
+    }
+}
+
+.input_field_wrapper_with_end .input_field_success_icon {
+    right: 40px;
+}
+
+.input_field_wrapper_success {
+    .input_field,
+    .input_field:focus {
+        border-color: var(--success);
+    }
+
+    .input_field,
+    input.input_field {
+        padding-right: 40px;
+    }
+
+    &.input_field_wrapper_with_end .input_field {
+        padding-right: 68px;
+    }
+
+    .input_field_success_icon {
+        opacity: 1;
+        transform: translateY(-50%);
     }
 }
 
 .input_field_reveal {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--control-sm);
+    height: var(--control-sm);
     border-radius: var(--radius-sm);
-    color: var(--input-placeholder-color);
+    color: var(--fg-subtle);
 
     svg {
         width: 18px;
         height: 18px;
     }
 
+    // Show / hide: the eye and the crossed eye swap with a fade and a turn.
+    &_icon {
+        grid-area: 1 / 1;
+        opacity: 0;
+        transform: scale(0.6) rotate(-30deg);
+        transition:
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
+
+        &_shown {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
     @include hover {
-        color: var(--input-text-color);
+        color: var(--fg);
         background: var(--bg-hover);
     }
 
     &:focus-visible {
-        outline: 2px solid var(--input-outline-active-color);
+        outline: 2px solid var(--fg);
         outline-offset: -2px;
     }
 
@@ -165,18 +230,54 @@ textarea.input_field[rows='1'] {
     }
 }
 
-.incorrect_field,
-.incorrect_field:focus {
-    border: 1px solid var(--error-color) !important;
+// Clear: the whole end of the field is the target, the mark is what shows.
+.input_field_clear {
+    display: grid;
+    place-items: center;
+    width: var(--control-sm);
+    height: 100%;
+    padding: 0;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease),
+        visibility 0s var(--dur);
+
+    &_shown {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        transition-delay: 0s;
+    }
+
+    &_mark {
+        @include clear-mark;
+    }
+
+    @include hover {
+        .input_field_clear_mark {
+            @include clear-mark-hover;
+        }
+    }
+
+    &:active .input_field_clear_mark {
+        transform: scale(0.9);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        .input_field_clear_mark {
+            outline: 2px solid var(--fg);
+            outline-offset: 1px;
+        }
+    }
 }
 
-.input_confirmed_icon {
-    color: #057905;
-    height: 16px;
-    pointer-events: none;
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 16px;
+.incorrect_field,
+.incorrect_field:focus {
+    border: 1px solid var(--danger) !important;
 }

@@ -1,20 +1,20 @@
 @use '../../styles/helpers' as *;
 
 .post_comments {
-    margin-top: 36px;
-    gap: 24px;
+    margin-top: var(--space-6);
+    gap: var(--space-5);
     display: flex;
     flex-direction: column;
 
     .comment_form {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: var(--space-3);
 
         &_content {
             display: grid;
             grid-template-columns: auto 1fr;
-            gap: 10px;
+            gap: var(--space-3);
 
             .user_badge {
                 align-self: flex-start;
@@ -34,14 +34,14 @@
             grid-column: 2;
             display: flex;
             justify-content: flex-end;
-            gap: 10px;
+            gap: var(--space-3);
         }
 
         // Inside a comment (reply / edit): no avatar column, the form sits
         // under the text it belongs to.
         &_compact {
             margin-top: var(--space-3);
-            animation: comment_enter 220ms ease both;
+            animation: comment_enter var(--dur) var(--ease) both;
 
             .comment_form_content {
                 grid-template-columns: 1fr;
@@ -57,11 +57,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--space-3);
 
         &_text {
-            font-size: 14px;
-            color: var(--light-text-color);
+            font-size: var(--text-ui);
+            color: var(--fg-muted);
         }
     }
 
@@ -77,10 +77,10 @@
         display: flex;
         gap: var(--space-3);
         min-width: 0;
-        animation: comment_enter 240ms ease backwards;
+        animation: comment_enter var(--dur) var(--ease) backwards;
         transition:
-            opacity 220ms ease,
-            transform 220ms ease;
+            opacity var(--dur) var(--ease),
+            transform var(--dur) var(--ease);
 
         &_reply {
             --comment-avatar: 28px;
@@ -107,16 +107,16 @@
         &_head {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: var(--space-2);
             min-height: 20px;
             line-height: 1.3;
         }
 
         &_name {
             overflow: hidden;
-            font-size: var(--text-md);
+            font-size: var(--text-ui);
             font-weight: 500;
-            color: var(--text-color);
+            color: var(--fg);
             white-space: nowrap;
             text-overflow: ellipsis;
 
@@ -134,31 +134,22 @@
 
         &_time {
             flex-shrink: 0;
-            font-size: var(--text-sm);
-            color: var(--light-text-color);
+            font-size: var(--text-meta);
+            color: var(--fg-muted);
             cursor: default;
         }
 
         &_text {
-            margin-top: 4px;
-            border-radius: 4px;
-            font-size: var(--text-md);
+            // Comments are content: body size, like the post text.
+            margin-top: var(--space-1);
+            border-radius: var(--radius-xs);
+            font-size: var(--text-body);
             line-height: 1.5;
-            color: var(--post-text-color);
+            color: var(--fg);
             word-break: break-word;
             transition:
-                background-color 300ms ease,
-                color 300ms ease;
-
-            .hashtag,
-            a.hashtag {
-                color: var(--hashtag-color);
-            }
-
-            .mention,
-            a.mention {
-                color: var(--mention-color);
-            }
+                background-color var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
 
         &_actions {
@@ -171,16 +162,15 @@
 
             &_count {
                 font-variant-numeric: tabular-nums;
-                animation: comment_count_in 200ms ease;
+                animation: comment_count_in var(--dur) var(--ease);
             }
 
             &_liked {
                 // Same as post likes: a filled heart in the text colour.
-                color: var(--text-color);
+                color: var(--fg);
 
                 .comment_like_icon {
-                    animation: comment_like_pop 320ms
-                        cubic-bezier(0.16, 1, 0.3, 1);
+                    animation: comment_like_pop var(--dur) var(--ease);
                 }
             }
         }
@@ -199,9 +189,9 @@
         pointer-events: none;
     }
 
+    // The comment a link leads to, for two seconds.
     .comment_highlight {
-        color: var(--main-text-selection-color);
-        background-color: var(--main-text-selection-background-color);
+        background-color: var(--bg-active);
     }
 }
 

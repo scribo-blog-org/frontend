@@ -1,6 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    FloatingPortal,
+    autoUpdate,
+    flip,
+    offset,
+    useFloating,
+} from '@floating-ui/react';
 
 import './DropDown.scss';
 import { useOverlayPresence } from '../useOverlayEnter';
@@ -27,6 +34,8 @@ const DropDown = ({
     className = '',
     renderOption,
     disabled = false,
+    // The list opens over the page, not cut by a scroll area or a card.
+    floating = false,
 }: any) => {
     const [isOpen, setIsOpen] = useState<any>(false);
     const wrapperRef = useRef<any>(null);
@@ -43,7 +52,15 @@ const DropDown = ({
 
     const close = useCallback(() => setIsOpen(false), []);
 
-    useLayer(isOpen, close);
+    const zIndex = useLayer(isOpen, close);
+
+    const { refs, floatingStyles } = useFloating({
+        open: floating && listMounted,
+        placement: 'bottom-start',
+        strategy: 'fixed',
+        middleware: [offset(8), flip({ padding: 8 })],
+        whileElementsMounted: autoUpdate,
+    });
 
     useEffect(() => {
         if (!isOpen) {
@@ -51,7 +68,10 @@ const DropDown = ({
         }
 
         const handleClickOutside = (event: any) => {
-            if (!wrapperRef.current?.contains(event.target)) {
+            if (
+                !wrapperRef.current?.contains(event.target) &&
+                !refs.floating.current?.contains(event.target)
+            ) {
                 close();
             }
         };
@@ -61,7 +81,7 @@ const DropDown = ({
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [close, isOpen]);
+    }, [close, isOpen, refs]);
 
     const handleSelect = (option: any) => {
         onChange?.(option.value);
@@ -86,9 +106,34 @@ const DropDown = ({
         </button>
     );
 
+    const list = (
+        <div
+            className={`dropdown_list overlay_surface${listVisible ? ' dropdown_list_visible' : ''}`}
+        >
+            {options.flatMap((entry: any, groupIndex: number) =>
+                isGroup(entry)
+                    ? [
+                          <p
+                              className="dropdown_group"
+                              key={`group-${groupIndex}`}
+                          >
+                              {optionLabel(entry)}
+                          </p>,
+                          ...entry.options.map((option: any) =>
+                              renderItem(option, true),
+                          ),
+                      ]
+                    : [renderItem(entry, false)],
+            )}
+        </div>
+    );
+
     return (
         <div
-            ref={wrapperRef}
+            ref={(element) => {
+                wrapperRef.current = element;
+                refs.setReference(element);
+            }}
             className={`dropdown ${isOpen ? 'dropdown_open' : ''} ${error ? 'dropdown_error' : ''} ${disabled ? 'dropdown_disabled' : ''} ${className}`.trim()}
         >
             <button
@@ -119,26 +164,17 @@ const DropDown = ({
                 <ChevronDownIcon className="dropdown_chevron" />
             </button>
 
-            {listMounted && !disabled ? (
-                <div
-                    className={`dropdown_list blurred float_section${listVisible ? ' dropdown_list_visible' : ''}`}
-                >
-                    {options.flatMap((entry: any, groupIndex: number) =>
-                        isGroup(entry)
-                            ? [
-                                  <p
-                                      className="dropdown_group"
-                                      key={`group-${groupIndex}`}
-                                  >
-                                      {optionLabel(entry)}
-                                  </p>,
-                                  ...entry.options.map((option: any) =>
-                                      renderItem(option, true),
-                                  ),
-                              ]
-                            : [renderItem(entry, false)],
-                    )}
-                </div>
+            {listMounted && !disabled && !floating ? list : null}
+            {listMounted && !disabled && floating ? (
+                <FloatingPortal>
+                    <div
+                        ref={refs.setFloating}
+                        style={{ ...floatingStyles, zIndex }}
+                        className={`dropdown_floating ${className}`.trim()}
+                    >
+                        {list}
+                    </div>
+                </FloatingPortal>
             ) : null}
         </div>
     );

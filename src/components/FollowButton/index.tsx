@@ -1,6 +1,7 @@
 'use client';
 
-import { useContext, useRef } from 'react';
+import { useContext, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { AppContext } from '@/providers/AppProviders';
 
 import { follow } from '../../api/users.api';
@@ -8,8 +9,15 @@ import { hasId, sameId, setIdPresent } from '../../utils/ids';
 
 import './FollowButton.scss';
 
-import ActionButton from '../Ui/ActionButton';
-import PrimaryButton from '../Ui/PrimaryButton';
+import CrossIcon from '../../assets/svg/cross-icon.svg';
+import NewUserIcon from '../../assets/svg/new-user.svg';
+import TickIcon from '../../assets/svg/tick.svg';
+
+import Button from '../Ui/Button';
+
+// Touch screens report a hover after a tap and never end it.
+const canHover = () =>
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const FollowButton = ({
     setNewData,
@@ -22,6 +30,7 @@ const FollowButton = ({
 }: any) => {
     const { profile, setProfile, showToast } = useContext(AppContext);
     const pendingRef = useRef(false);
+    const [hovered, setHovered] = useState(false);
 
     const isFollowing = Boolean(
         profile?.follows?.some((item: any) => hasId([item], authorId)),
@@ -103,16 +112,39 @@ const FollowButton = ({
         }
     };
 
-    const Button =
-        variant === 'primary' && !isFollowing ? PrimaryButton : ActionButton;
+    const face = !isFollowing ? 'follow' : hovered ? 'unfollow' : 'following';
+    // The kit's PrimaryButton, ActionButton and DangerButton in turn.
+    const look = {
+        follow: variant === 'primary' ? 'primary' : 'action',
+        following: 'action',
+        unfollow: 'danger',
+    }[face];
+
+    const renderFace = (name: string, icon: ReactNode, label: ReactNode) => (
+        <span
+            className={`follow_button_face${face === name ? ' follow_button_face_active' : ''}`}
+            aria-hidden={face !== name}
+        >
+            {icon}
+            {label}
+        </span>
+    );
 
     return (
         <Button
+            look={look}
             size={size}
             onClick={toggleFollow}
-            className={`follow_button app-transition ${className ?? ''} ${sameId(profile?._id, authorId) ? 'non_visible' : ''}`}
+            onMouseEnter={() => setHovered(canHover())}
+            onMouseLeave={() => setHovered(false)}
+            aria-label={isFollowing ? 'Unfollow' : undefined}
+            className={`follow_button ${className ?? ''} ${sameId(profile?._id, authorId) ? 'non_visible' : ''}`.trim()}
         >
-            {isFollowing ? 'Unfollow' : followLabel}
+            <span className="follow_button_faces">
+                {renderFace('follow', <NewUserIcon />, followLabel)}
+                {renderFace('following', <TickIcon />, 'Following')}
+                {renderFace('unfollow', <CrossIcon />, 'Unfollow')}
+            </span>
         </Button>
     );
 };

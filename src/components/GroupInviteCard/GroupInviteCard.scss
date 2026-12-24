@@ -5,17 +5,9 @@
     width: 100%;
     min-width: 0;
     padding: 10px 12px;
-    border: 1px solid var(--line-color);
+    border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--input-background-color);
-
-    &_photo {
-        width: 40px;
-        height: 40px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        object-fit: cover;
-    }
+    background: var(--bg-elevated);
 
     &_info {
         display: flex;
@@ -29,14 +21,14 @@
         overflow: hidden;
         font-size: 14px;
         font-weight: 500;
-        color: var(--text-color);
+        color: var(--fg);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
     &_muted {
         font-size: 12px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
     }
 
     .primary_button {

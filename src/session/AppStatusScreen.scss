@@ -27,7 +27,7 @@
     &_art {
         position: relative;
         width: 100%;
-        color: var(--text-color);
+        color: var(--fg);
 
         svg {
             display: block;
@@ -38,9 +38,9 @@
         svg,
         svg * {
             transition:
-                fill 300ms ease,
-                stroke 300ms ease,
-                color 300ms ease;
+                fill var(--dur) var(--ease),
+                stroke var(--dur) var(--ease),
+                color var(--dur) var(--ease);
         }
     }
 
@@ -57,13 +57,13 @@
         font-size: 24px;
         font-weight: 600;
         letter-spacing: -0.04em;
-        color: var(--text-color);
+        color: var(--fg);
     }
 
     &_lead {
         margin: 0;
         font-size: 14px;
-        color: var(--light-text-color);
+        color: var(--fg-muted);
         line-height: 1.5;
     }
 
@@ -97,13 +97,13 @@
         height: 100%;
         box-sizing: border-box;
         border: 3px solid var(--gray-11);
-        border-top-color: var(--text-color);
+        border-top-color: var(--fg);
         border-radius: 50%;
         animation: app-boot-spin 0.75s linear infinite;
 
         @at-root .dark-theme & {
             border-color: var(--gray-6);
-            border-top-color: var(--text-color);
+            border-top-color: var(--fg);
         }
     }
 }

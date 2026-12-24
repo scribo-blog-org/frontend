@@ -8,48 +8,44 @@
     min-width: 0;
     // clip (not hidden) keeps the sticky header working in a scrolling parent.
     overflow: clip;
-    border: 1px solid var(--line-color);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--section-background-color);
-    transition: opacity 300ms ease;
-
-    &_loading {
-        opacity: 0.5;
-    }
+    background: var(--bg);
 
     &_row {
         display: grid;
         grid-template-columns: var(--data-table-columns);
         align-items: center;
         column-gap: clamp(8px, 1.6vw, 20px);
-        min-height: 48px;
-        padding: 0 14px;
+        min-height: var(--row-height);
+        padding: 0 var(--space-4);
         box-sizing: border-box;
         width: 100%;
-        font-size: 13px;
-        color: var(--light-text-color);
+        font-size: var(--text-ui);
+        color: var(--fg-muted);
 
         @include screen() {
             grid-template-columns: var(--data-table-columns-mobile);
-            padding: 0 12px;
+            padding: 0 var(--space-3);
         }
     }
 
     &_head {
         position: sticky;
-        top: 0;
+        // Under the bar of the page (TabsPage).
+        top: var(--page-sticky-top, 0px);
         z-index: 1;
-        min-height: 38px;
-        background: var(--panel-frame-color);
-        border-bottom: 1px solid var(--line-color);
-        font-size: var(--text-xs, 12px);
+        min-height: var(--control-md);
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        font-size: var(--text-meta);
         font-weight: 500;
         letter-spacing: 0.02em;
     }
 
     &_item {
-        border-bottom: 1px solid var(--line-color);
-        animation: data_table_enter 260ms ease backwards;
+        border-bottom: 1px solid var(--border);
+        animation: data_table_enter var(--dur) var(--ease) backwards;
         outline: none;
 
         // Width only: resetting the colour would make it flash (through the
@@ -62,12 +58,14 @@
             cursor: pointer;
 
             @include hover {
-                background: var(--section-item-hover-background-color);
+                background: var(--bg-hover);
             }
 
+            @include row-press;
+
             &:focus-visible {
-                background: var(--section-item-hover-background-color);
-                box-shadow: inset 0 0 0 2px var(--input-outline-active-color);
+                background: var(--bg-hover);
+                box-shadow: inset 0 0 0 2px var(--fg);
             }
         }
 
@@ -77,11 +75,22 @@
         }
     }
 
+    // Fades in late, so a quick first answer shows no placeholder at all.
+    &_skeleton {
+        border-bottom: 1px solid var(--border);
+        opacity: 0;
+        animation: skeleton_appear var(--dur) var(--ease) 150ms forwards;
+
+        &:last-child {
+            border-bottom-width: 0;
+        }
+    }
+
     &_th,
     &_td {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--space-2);
         min-width: 0;
     }
 
@@ -89,6 +98,11 @@
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
+    }
+
+    // The hover circle of an icon button is wider than its column.
+    &_cell_interactive {
+        overflow: visible;
     }
 
     &_cell_end {
@@ -104,12 +118,13 @@
     &_sort {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: var(--space-1);
         padding: 0;
         border: 0;
         background: none;
         font: inherit;
         letter-spacing: inherit;
+        white-space: nowrap;
         color: inherit;
         cursor: pointer;
 
@@ -118,12 +133,12 @@
             height: 10px;
             opacity: 0;
             transition:
-                opacity 200ms ease,
-                transform 200ms ease;
+                opacity var(--dur) var(--ease),
+                transform var(--dur) var(--ease);
         }
 
         @include hover {
-            color: var(--text-color);
+            color: var(--fg);
 
             svg {
                 opacity: 0.6;
@@ -131,7 +146,7 @@
         }
 
         &_active {
-            color: var(--text-color);
+            color: var(--fg);
 
             svg,
             &:hover svg {
@@ -145,7 +160,7 @@
     }
 
     &_empty {
-        animation: data_table_enter 260ms ease backwards;
+        animation: data_table_enter var(--dur) var(--ease) backwards;
         @include empty-note;
     }
 }

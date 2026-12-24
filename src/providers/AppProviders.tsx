@@ -17,7 +17,6 @@ import AppShell from '../layouts/AppShell';
 import PageLayout from '../layouts/PageLayout';
 
 import ModalWindow from '../components/Ui/ModalWindow';
-import Footer from '../components/Footer';
 import Toast from '../components/Ui/Toast';
 import MobileNavigationBar from '../components/MobileNavigationBar';
 import ScrollToTop from '../components/ScrollToTop';
@@ -83,20 +82,6 @@ function AppModals({
     );
 }
 
-function AppFooter() {
-    const pathname = usePathname() || '';
-
-    if (
-        pathname.startsWith('/messages') ||
-        pathname.startsWith('/admin-panel') ||
-        pathname.startsWith('/auth/')
-    ) {
-        return null;
-    }
-
-    return <Footer />;
-}
-
 function AppChrome({
     children,
     hasSession,
@@ -127,7 +112,6 @@ function AppChrome({
                         <div className="app-shell_content">
                             <div className="app-shell_body">
                                 <PageLayout>{children}</PageLayout>
-                                <AppFooter />
                             </div>
                         </div>
                         <MobileNavigationBar />

@@ -1,103 +1,49 @@
 @use '../../../styles/helpers' as *;
-@use '../buttonSizes' as *;
+@use '../button' as *;
 
+// Removing or discarding. By default red text on nothing, with a red tint on
+// hover; filled with `isActive` for the confirming step.
 .danger_button {
-    display: flex;
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    border: 1px solid var(--red-button-primary-color);
+    @include ui-button;
     background-color: transparent;
-    color: var(--red-button-primary-color);
-    @include button-sizes;
-
-    svg {
-        flex-shrink: 0;
-    }
+    color: var(--danger);
 
     .loader {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 300ms;
-    }
-
-    .loader,
-    .loader-segment {
-        animation-play-state: paused;
+        color: var(--danger);
     }
 
     @include hover {
-        background-color: rgb(from var(--red-button-primary-color) r g b / 0.1);
-        border-color: var(--red-button-primary-color);
-        color: var(--red-button-primary-color);
-    }
-}
-
-.danger_button_active {
-    background-color: var(--red-button-primary-color);
-    border-color: var(--red-button-primary-color);
-    color: #fff;
-
-    @include hover {
-        background-color: var(--red-button-hover-color);
-        border-color: var(--red-button-hover-color);
-        color: #fff;
-    }
-}
-
-// Dark theme: the primary red is the lighter one, so the resting fill and
-// the hover fill trade places.
-body.dark-theme
-    .danger_button_active:not(.danger_button_disabled):not(
-        .danger_button_loading
-    ) {
-    background-color: var(--red-button-hover-color);
-    border-color: var(--red-button-hover-color);
-
-    @include hover {
-        background-color: var(--red-button-primary-color);
-        border-color: var(--red-button-primary-color);
-    }
-}
-
-.danger_button_loading {
-    color: transparent;
-    cursor: not-allowed;
-    background-color: var(--red-button-primary-color);
-    border-color: var(--red-button-primary-color);
-
-    svg {
-        visibility: hidden;
+        &:not(.ui_button_disabled):not(.ui_button_loading) {
+            background-color: color-mix(
+                in srgb,
+                var(--danger) 10%,
+                transparent
+            );
+        }
     }
 
-    .loader {
-        opacity: 1;
-        color: var(--red-button-secondary-color);
+    &:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--danger) 18%, transparent);
     }
 
-    .loader,
-    .loader-segment {
-        animation-play-state: running;
-    }
+    &.danger_button_active {
+        border-color: var(--danger-fill);
+        background-color: var(--danger-fill);
+        color: var(--danger-fg);
 
-    @include hover {
-        color: transparent;
-        background-color: var(--red-button-primary-color);
-        border-color: var(--red-button-primary-color);
-    }
-}
+        .loader {
+            color: var(--danger-fg);
+        }
 
-.danger_button_disabled {
-    cursor: not-allowed;
-    background-color: var(--red-button-disabled-background-color);
-    border-color: var(--red-button-disabled-background-color);
-    color: var(--red-button-disabled-color);
+        @include hover {
+            &:not(.ui_button_disabled):not(.ui_button_loading) {
+                border-color: var(--danger-fill-hover);
+                background-color: var(--danger-fill-hover);
+            }
+        }
 
-    @include hover {
-        background-color: var(--red-button-disabled-background-color);
-        border-color: var(--red-button-disabled-background-color);
-        color: var(--red-button-disabled-color);
+        &:active:not(:disabled) {
+            background-color: var(--danger-fill-hover);
+        }
     }
 }

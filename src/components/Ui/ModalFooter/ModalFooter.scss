@@ -1,29 +1,28 @@
 @use '../../../styles/helpers' as *;
 
 .modal_footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    margin: 0 -20px -20px;
-    padding: 12px 20px;
-    border-top: 1px solid var(--line-color);
-    background: var(--modal-window-body-background-color);
-    font-size: var(--text-sm);
-    color: var(--light-text-color);
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-ui);
+    color: var(--fg-muted);
 
     @include screen() {
         flex-direction: column-reverse;
         align-items: stretch;
-        margin: 0 -10px -10px;
-        padding: 12px 10px;
+        padding: var(--space-3) var(--space-3);
     }
 
     &_hint {
         min-width: 0;
+
+        // It has no outline: line its label up with the content above.
+        .danger_button {
+            margin-left: calc(-1 * var(--space-4));
+        }
     }
 
     &_actions {

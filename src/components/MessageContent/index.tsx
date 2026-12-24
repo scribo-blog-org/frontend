@@ -1,15 +1,12 @@
 'use client';
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Link } from '@/navigation';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
-import RichText from '../RichText';
+import RichText, { renderTextPart } from '../RichText';
 import GroupInviteCard from '../GroupInviteCard';
 import { LinkPreviewCard, PostMessageCard } from '../PostEntity';
 import { useMessageEmbeds } from '../../hooks/useMessageEmbeds';
-import { profilePathFromNick } from '../../content/plainRichText';
 import { splitMessageRichParts } from '../../utils/messageLinks';
-import { hashtagSearchPath } from '../../utils/hashtags';
 
 import './MessageContent.scss';
 
@@ -49,41 +46,6 @@ function buildMessageBlocks(parts: any) {
 
     flushText();
     return blocks;
-}
-
-function renderInlinePart(part: any, key: any) {
-    if (part.type === 'tag') {
-        return (
-            <Link
-                key={key}
-                className="hashtag"
-                href={hashtagSearchPath(part.value)}
-            >
-                {part.value}
-            </Link>
-        );
-    }
-
-    if (part.type === 'mention') {
-        return (
-            <Link
-                key={key}
-                className="mention"
-                href={profilePathFromNick(part.nick)}
-            >
-                {part.value}
-            </Link>
-        );
-    }
-
-    return String(part.value)
-        .split('\n')
-        .map((line: any, lineIndex: any, lines: any) => (
-            <Fragment key={`${key}-${lineIndex}`}>
-                {line}
-                {lineIndex < lines.length - 1 ? <br /> : null}
-            </Fragment>
-        ));
 }
 
 function RevealBlock({ children }: any) {
@@ -183,7 +145,7 @@ const MessageRichContent = ({
                 return (
                     <p key={`text-${index}`}>
                         {block.parts.map((part: any, partIndex: any) =>
-                            renderInlinePart(part, `${index}-${partIndex}`),
+                            renderTextPart(part, `${index}-${partIndex}`),
                         )}
                     </p>
                 );
