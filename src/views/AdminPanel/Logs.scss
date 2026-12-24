@@ -15,7 +15,7 @@
         overflow-y: auto;
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        background: var(--bg-table);
+        background: var(--bg);
         scrollbar-gutter: stable;
     }
 }
@@ -111,7 +111,7 @@
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--fg-muted);
-    background: var(--bg-table);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
 }
 

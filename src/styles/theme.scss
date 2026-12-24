@@ -3,8 +3,6 @@ body {
     --bg-shell: var(--gray-15);
     --bg: var(--gray-18);
     --bg-subtle: var(--gray-15);
-    // Tables and the logs list: always darker than the page around them.
-    --bg-table: var(--gray-15);
     // Fields, secondary buttons, modals, drawers; menus and popovers use it
     // at 78% with a blur.
     --bg-elevated: var(--bg);
@@ -97,7 +95,6 @@ body.dark-theme {
     --bg-shell: #111111;
     --bg: #1a1a1a;
     --bg-subtle: #242424;
-    --bg-table: #131313;
     --bg-elevated: #1f1f1f;
     --bg-hover: rgba(255, 255, 255, 0.06);
     --bg-active: rgba(255, 255, 255, 0.1);

@@ -56,7 +56,6 @@ The live reference is the page at **`/design-system`** (`src/views/DesignSystem`
 | `--bg`                         | `#ffffff`                 | `#1a1a1a`                           | the main panel, pages                                                                               |
 | `--bg-elevated`                | `--bg`                    | `#1f1f1f`                           | fields, secondary buttons, modals, drawers; menus and popovers at 78 % with a blur                  |
 | `--bg-subtle`                  | `#f4f4f4`                 | `#242424`                           | cards, icon tiles, skeletons, tooltips                                                              |
-| `--bg-table`                   | `#f4f4f4`                 | `#131313`                           | tables and the logs list, darker than the page                                                      |
 | `--bg-hover`                   | `rgba(0,0,0,.04)`         | `rgba(255,255,255,.06)`             | state: hover, laid over any fill                                                                    |
 | `--bg-active`                  | `rgba(0,0,0,.07)`         | `rgba(255,255,255,.1)`              | state: pressed / selected, laid over any fill                                                       |
 | `--border`                     | `#ededed`                 | `#292929`                           | dividers, quiet outlines                                                                            |
