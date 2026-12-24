@@ -2087,8 +2087,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
+    // Lets the row fold. Nothing is clipped: a chip pops a little past its own
+    // size, and it scales from the top edge, together with the opening row.
     min-height: 0;
-    overflow: hidden;
 }
 
 @keyframes messages_reaction_in {
@@ -2141,11 +2142,13 @@
     }
 
     &_enter {
+        transform-origin: 50% 0;
         animation: messages_reaction_in var(--dur) var(--ease-spring);
     }
 
     &_leaving {
         overflow: hidden;
+        transform-origin: 50% 0;
         pointer-events: none;
         animation: messages_reaction_out var(--dur) var(--ease-panel) forwards;
     }
