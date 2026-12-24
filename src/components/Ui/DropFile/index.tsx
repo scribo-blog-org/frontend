@@ -6,6 +6,9 @@ import './DropFile.scss';
 
 import { mediaUrl } from '../../../utils/image';
 import { useOverlayPresence } from '../useOverlayEnter';
+import IconButton from '../IconButton';
+import CrossIcon from '../../../assets/svg/cross-icon.svg';
+import DocumentIcon from '../../../assets/svg/document-upload.svg';
 import DeleteIcon from '../../../assets/svg/delete.svg';
 import WarningIcon from '../../../assets/svg/warning-icon.svg';
 import UploadFileIcon from '../../../assets/svg/upload-file-icon.svg';
@@ -13,7 +16,13 @@ import UploadFileIcon from '../../../assets/svg/upload-file-icon.svg';
 // --dur plus the frames before the fade starts.
 const PREVIEW_FADE_MS = 360;
 
+/**
+ * File drop zone. A picture by default; `variant="file"` takes any file and
+ * shows its name with `fileNote` (e.g. the size) instead of a preview.
+ */
 const DropFile = ({
+    variant = 'image',
+    fileNote = '',
     value,
     previewUrl = null,
     setValue,
@@ -31,17 +40,19 @@ const DropFile = ({
     disabled = false,
 }: any) => {
     const setFile = onChange ?? setValue;
+    const isPlainFile = variant === 'file';
     const [preview, setPreview] = useState<any>(null);
     // The picture on screen: outlives `preview` by its fade out, and fades in
     // only once it has loaded.
-    const [shown, setShown] = useState<{ src: string; name: string } | null>(
-        null,
-    );
+    const [shown, setShown] = useState<{
+        src: string;
+        name: string;
+        note: string;
+    } | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const [isPreviewHidden, setIsPreviewHidden] = useState<any>(false);
     const [isDragged, setIsDragged] = useState<any>(false);
     const fileRef = useRef<any>(null);
-    const inputRef = useRef<any>(null);
     const lastPreviewUrlRef = useRef(previewUrl);
     const disabledRef = useRef(disabled);
     disabledRef.current = disabled;
@@ -78,7 +89,7 @@ const DropFile = ({
               : 'Selected file';
 
     if (preview && shown?.src !== preview) {
-        setShown({ src: preview, name: fileName });
+        setShown({ src: preview, name: fileName, note: fileNote });
     }
 
     useEffect(() => {
@@ -95,10 +106,10 @@ const DropFile = ({
     // Waits for a painted frame: a local file can load before the first one,
     // and then there would be nothing to fade from.
     const { visible: isPreviewVisible } = useOverlayPresence(
-        Boolean(preview) && isLoaded,
+        Boolean(preview) && (isLoaded || isPlainFile),
     );
 
-    const validateImage = (file: any) => {
+    const validateFile = (file: any) => {
         const errors: any[] = [];
 
         if (
@@ -119,11 +130,9 @@ const DropFile = ({
         };
     };
 
-    const setFileHandler = (e: any) => {
-        const file = e.currentTarget.files[0];
-        if (!file) return;
-
-        const validation = validateImage(file);
+    // Picked and dropped files go through the same checks.
+    const takeFile = (file: any) => {
+        const validation = validateFile(file);
 
         if (validation.isValid) {
             setFile(file);
@@ -131,6 +140,25 @@ const DropFile = ({
         } else {
             addNewErrors?.(validation.errors);
         }
+    };
+    const takeFileRef = useRef(takeFile);
+    takeFileRef.current = takeFile;
+
+    const setFileHandler = (e: any) => {
+        const file = e.currentTarget.files[0];
+        // The same file can be picked again after an error.
+        e.currentTarget.value = '';
+        if (file) {
+            takeFile(file);
+        }
+    };
+
+    const removeFile = (e: any) => {
+        e.preventDefault();
+        setIsPreviewHidden(true);
+        setPreview(null);
+        setFile(null);
+        onRemove?.();
     };
 
     useEffect(() => {
@@ -164,7 +192,7 @@ const DropFile = ({
             setIsDragged(false);
 
             if (!disabledRef.current && e.dataTransfer.files.length > 0) {
-                setFile(e.dataTransfer.files[0]);
+                takeFileRef.current(e.dataTransfer.files[0]);
             }
         };
 
@@ -179,13 +207,13 @@ const DropFile = ({
             el.removeEventListener('dragover', handleDrag);
             el.removeEventListener('drop', handleDrop);
         };
-    }, [setFile]);
+    }, []);
 
     return (
         <>
             <div
                 ref={fileRef}
-                className={`drop_file app-transition${isDragged ? ' drop_file_dragged' : ''}${disabled ? ' drop_file_disabled' : ''}${isPreviewVisible ? ' drop_file_filled' : ''} ${
+                className={`drop_file app-transition${isPlainFile ? ' drop_file_plain' : ''}${isDragged ? ' drop_file_dragged' : ''}${disabled ? ' drop_file_disabled' : ''}${isPreviewVisible ? ' drop_file_filled' : ''} ${
                     errors ? 'drop_file_incorrect_field' : ''
                 }`}
             >
@@ -212,10 +240,28 @@ const DropFile = ({
                         accept={dropFileType}
                         onChange={setFileHandler}
                         disabled={disabled}
-                        ref={inputRef}
                     />
                 )}
-                {shown ? (
+                {shown && isPlainFile ? (
+                    <div
+                        className="drop_file_preview drop_file_card"
+                        inert={!preview}
+                    >
+                        <DocumentIcon className="drop_file_card_icon" />
+                        <div className="drop_file_card_copy">
+                            <p className="drop_file_card_name">{shown.name}</p>
+                            <p className="drop_file_card_note">{shown.note}</p>
+                        </div>
+                        <IconButton
+                            label="Remove the file"
+                            disabled={disabled}
+                            onClick={removeFile}
+                        >
+                            <CrossIcon />
+                        </IconButton>
+                    </div>
+                ) : null}
+                {shown && !isPlainFile ? (
                     <div className="drop_file_preview" inert={!preview}>
                         <img
                             src={shown.src}
@@ -231,15 +277,7 @@ const DropFile = ({
                                 disabled={disabled}
                                 className="remove_image_button"
                                 aria-label="Remove the picture"
-                                onClick={(e: any) => {
-                                    e.preventDefault();
-                                    inputRef.current &&
-                                        (inputRef.current.value = '');
-                                    setIsPreviewHidden(true);
-                                    setPreview(null);
-                                    setFile(null);
-                                    onRemove?.();
-                                }}
+                                onClick={removeFile}
                             >
                                 <DeleteIcon />
                             </button>

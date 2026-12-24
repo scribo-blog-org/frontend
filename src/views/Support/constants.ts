@@ -1,7 +1,19 @@
 export const SUPPORT_KINDS = [
-    { value: 'complaint', name: 'Complaint' },
-    { value: 'request', name: 'Question' },
-    { value: 'help', name: 'Help' },
+    {
+        value: 'request',
+        name: 'Question',
+        description: 'How something works on Scribo',
+    },
+    {
+        value: 'help',
+        name: 'Help',
+        description: 'Something is broken or does not open',
+    },
+    {
+        value: 'complaint',
+        name: 'Complaint',
+        description: 'About a post, a comment or a person',
+    },
 ];
 
 export const SUPPORT_STATUSES = [

@@ -118,6 +118,12 @@
         width: 100%;
     }
 
+    // An account has one email and it never changes: text, not a field.
+    .settings_email {
+        color: var(--fg-muted);
+        overflow-wrap: anywhere;
+    }
+
     .settings_switch {
         display: flex;
         align-items: center;

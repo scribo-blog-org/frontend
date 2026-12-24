@@ -556,7 +556,7 @@ const Register = () => {
     const gmail_code = locationState.gmail_code;
     const navigate = useNavigate();
 
-    const [fields, setFields] = useState<any>({ email: '' });
+    const [fields, setFields] = useState<any>({ email: email ?? '' });
     const [errors, setErrors] = useState<any>({});
     const { showToast } = useContext(AppContext);
     const [googleToken, setGoogleToken] = useState<any>();
@@ -727,10 +727,9 @@ const Register = () => {
                         }
                         onFocus={() => handleFocus('userEmail')}
                         placeholder="you@example.com"
-                        value={email ?? fields.email}
+                        value={fields.email}
                         error={errors?.userEmail ?? null}
                         success={isEmail(fields.email)}
-                        confirmed={Boolean(email)}
                         length={FIELD_LIMITS.email.max}
                         disabled={locked}
                     />

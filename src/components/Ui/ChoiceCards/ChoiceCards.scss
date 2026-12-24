@@ -1,0 +1,70 @@
+@use '../../../styles/helpers' as *;
+
+.choice_cards {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-3);
+    width: 100%;
+
+    @include screen() {
+        grid-auto-flow: row;
+        gap: var(--space-2);
+    }
+}
+
+// The surface of a field, with the outline of a focused one when chosen.
+.choice_card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    cursor: pointer;
+    @include use-transition();
+
+    @include hover {
+        background: var(--bg-hover);
+    }
+
+    @include row-press;
+
+    &:has(:focus-visible) {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+    }
+
+    &_active {
+        border-color: var(--fg);
+    }
+
+    &_disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    &_input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: inherit;
+    }
+
+    &_name {
+        font-size: var(--text-ui);
+        font-weight: 500;
+        color: var(--fg);
+    }
+
+    &_description {
+        font-size: var(--text-meta);
+        line-height: 1.4;
+        color: var(--fg-muted);
+    }
+}

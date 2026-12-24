@@ -92,6 +92,9 @@ function AppSidebar() {
                   }),
                   link('support', 'Support', '/support/mine', {
                       icon: SupportIcon,
+                      active: ['/support', '/support/mine'].includes(
+                          location.pathname,
+                      ),
                   }),
               ]
             : []),

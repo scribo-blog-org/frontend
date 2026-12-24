@@ -129,7 +129,7 @@ const MobileNavigationBar = () => {
             ? {
                   id: 'profile',
                   path: `/users/${profile.nick_name}`,
-                  extraPaths: ['/settings', '/support/mine'],
+                  extraPaths: ['/settings', '/support'],
                   node: (
                       <CurrentUserBadge asLink={false} avatarOnly size={24} />
                   ),

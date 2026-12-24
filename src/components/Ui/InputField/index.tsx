@@ -34,7 +34,6 @@ const InputField = forwardRef(
             value,
             placeholder,
             required = false,
-            confirmed = false,
             blocked = false,
             disabled = false,
             isMultiline = false,
@@ -53,9 +52,9 @@ const InputField = forwardRef(
         const InputComponent = isMultiline ? 'textarea' : 'input';
         const isPassword = type === 'password' && !isMultiline;
         // A read-only mask (e.g. the "********" preview) has nothing to reveal.
-        const canReveal = isPassword && !props.readOnly && !confirmed;
+        const canReveal = isPassword && !props.readOnly;
 
-        const canClear = Boolean(value) && !isBlocked && !confirmed;
+        const canClear = Boolean(value) && !isBlocked;
         const isSuccess = Boolean(success) && !error && !isBlocked;
 
         // Stays mounted while the field is empty, so it can fade both ways.
@@ -108,7 +107,7 @@ const InputField = forwardRef(
 
         // The clear button takes room only while it shows, or an empty field
         // would cut its placeholder short for nothing.
-        const hasEnd = onClear ? canClear : Boolean(endContent) || confirmed;
+        const hasEnd = onClear ? canClear : Boolean(endContent);
 
         return (
             <div
@@ -127,7 +126,7 @@ const InputField = forwardRef(
                 ) : null}
                 <InputComponent
                     ref={ref}
-                    className={`input_field ${error ? 'incorrect_field' : ''} app-transition ${className ?? ''} ${confirmed ? 'confirmed' : ''}${isBlocked ? ' input_field_blocked' : ''}`}
+                    className={`input_field ${error ? 'incorrect_field' : ''} app-transition ${className ?? ''}${isBlocked ? ' input_field_blocked' : ''}`}
                     type={canReveal && revealed ? 'text' : type}
                     onChange={onChange}
                     onFocus={onFocus}
@@ -139,7 +138,6 @@ const InputField = forwardRef(
                     wrap="hard"
                     maxLength={length}
                     value={value}
-                    readOnly={confirmed && !isBlocked}
                     disabled={isBlocked}
                     aria-disabled={isBlocked}
                     aria-invalid={error ? true : undefined}
@@ -147,23 +145,14 @@ const InputField = forwardRef(
                 />
 
                 {/* Always there, so the tick can fade both ways. */}
-                {confirmed ? null : (
-                    <TickIcon
-                        className="input_field_success_icon"
-                        aria-hidden="true"
-                    />
-                )}
+                <TickIcon
+                    className="input_field_success_icon"
+                    aria-hidden="true"
+                />
 
                 {endContent ? (
                     <span className="input_field_end">{endContent}</span>
                 ) : null}
-
-                {confirmed && !endContent && (
-                    <TickIcon
-                        className="input_confirmed_icon"
-                        aria-hidden="true"
-                    />
-                )}
             </div>
         );
     },

@@ -12,6 +12,7 @@ import { formatCount, pluralize } from '../../utils/format';
 import Flyout from '../Ui/Flyout';
 import ActionButton from '../Ui/ActionButton';
 import FollowButton from '../FollowButton';
+import { Skeleton } from '../Ui/Skeleton';
 import UserAvatar from '../UserBadge/UserAvatar';
 import Verified from '../../assets/svg/verified.svg';
 
@@ -38,15 +39,20 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
         followersCount(peekUserSummary(initial?.nick_name) ?? initial),
     );
     const [starting, setStarting] = useState(false);
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
 
         loadUserSummary(initial?.nick_name).then((data: any) => {
-            if (!cancelled && data) {
+            if (cancelled) {
+                return;
+            }
+            if (data) {
                 setUser(data);
                 setFollowers(followersCount(data));
             }
+            setLoaded(true);
         });
 
         return () => {
@@ -55,6 +61,10 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
     }, [initial?.nick_name]);
 
     const isSelf = sameId(profile?._id, user?._id);
+    // A mention knows only the name until the profile arrives, and the name
+    // may belong to nobody.
+    const isPending = !user?._id && !loaded;
+    const isMissing = !user?._id && loaded;
 
     const startChat = async () => {
         if (!profile) {
@@ -102,8 +112,16 @@ function UserHoverCardContent({ user: initial }: { user: any }) {
                         ) : null}
                     </span>
                     <span className="user_hover_card_meta">
-                        {formatCount(followers)}{' '}
-                        {pluralize(followers, 'follower', 'followers')}
+                        {isPending ? (
+                            <Skeleton width={80} height={12} />
+                        ) : isMissing ? (
+                            'User not found'
+                        ) : (
+                            <>
+                                {formatCount(followers)}{' '}
+                                {pluralize(followers, 'follower', 'followers')}
+                            </>
+                        )}
                     </span>
                 </span>
             </Link>
